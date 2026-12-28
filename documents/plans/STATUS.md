@@ -29,7 +29,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 - **Ponytail is included without its hooks**, because they read session logs.
 - **21st needs no API key.** It signs in through the browser, and we use its read-only address.
 - **The worker limit is enforced in code.** A trial showed that only a skill's wording held it.
-- **Skills are copied into the repo, not installed as plugins.** Pinning a plugin source to an exact commit needs a newer Claude Code version.
+- **Third-party skills are installed locally and ignored by Git**, at the owner's request. A script restores the reviewed versions.
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
 
 ## Open points

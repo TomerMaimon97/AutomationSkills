@@ -16,7 +16,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 
 ## Commands
 
-- Set up: `uv sync` then `uv run pre-commit install`
+- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python scripts/install_skills.py`
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
@@ -32,7 +32,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 | Run them | `/run-suite` | none |
 | Explain failures | `/triage-failures` | `failure-triager` |
 
-For the executor website: `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
+These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python scripts/install_skills.py`; their commands start with `/outsource:`. For the executor website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
 
 ## Code rules
 

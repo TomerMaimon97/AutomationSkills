@@ -3,10 +3,3 @@
 *.png binary
 *.webp binary
 *.jpg binary
-
-# Third-party skills, kept out of diffs and language statistics
-.claude/skills/astryx/** linguist-vendored
-.claude/skills/hairline-*/** linguist-vendored
-.claude/skills/hallmark/** linguist-vendored
-.claude/skills/ponytail/** linguist-vendored
-.claude/skills/unslop/** linguist-vendored
