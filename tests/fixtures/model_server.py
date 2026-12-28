@@ -1,9 +1,10 @@
-"""A stand-in for Google's AI service on this computer."""
+"""A stand-in for the AI service on this computer."""
 
 import json
 import threading
 import time
 from collections.abc import Iterator
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -23,18 +24,22 @@ class ModelServer:
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self) -> None:
-                model = self.path.rpartition("/")[2].partition(":")[0]
+                sent = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                model = sent["model"]
                 server.asked.append(model)
-                sent = self.rfile.read(int(self.headers["Content-Length"]))
-                server.requests.append(json.loads(sent))
-                time.sleep(server.delay)
+                server.requests.append(sent)
                 status, content = server.answers[model]
                 body = (content if isinstance(content, str) else json.dumps(content)).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(body)
+                # Like the real one, it sends blanks while the model works.
+                ready = time.monotonic() + server.delay
+                with suppress(ConnectionError):
+                    while time.monotonic() < ready:
+                        self.wfile.write(b" ")
+                        time.sleep(0.1)
+                    self.wfile.write(body)
 
             def log_message(self, *_: object) -> None:
                 """Keep the test output clean."""

@@ -52,6 +52,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The log uses Python's own `logging`, behind `Logger`, instead of another package.
 - A bug says which part of the site is at fault: the UI, the API, the database or the infrastructure. The first 61 were sorted by their descriptions; the owner corrects them on the site.
 - Icons come from Lucide and the map from React Flow, both open source and free. Its makers ask free users to keep the "React Flow" credit, so it stays. Charts and movement are our own CSS, without a package. Visitors who ask for less motion get none.
+- The AI answers through OpenRouter with free NVIDIA models instead of Gemini, because the site is only a demo for a few reviewers. The key cannot spend money, and allows 50 questions a day. NVIDIA may keep and learn from what is sent, so the site says so; only data that is already public is sent.
 - Results arrive by upload first. Starting runs from the website comes later.
 - Launcher starts nothing. Tests in the latest uploaded run of the chosen site and environment end as they did there, and the rest are made up. The page and both reports say that it is a demo. Allure's Google Analytics is left out of its report.
 - Launcher took the place of the "Sign in" button. Signing in, the forms and JWT are to be removed from the website and its server next.
@@ -60,8 +61,6 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 ## Open points
 
 - Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app, for reading. The smoke test passed, and a rollback and the way back were tried. To finish step 6: the owner registers a login at GitHub or Google, and `OWNER_ID` gets the owner's real ID. Until then nobody can edit online.
-- When the AI goes online: check that a made-up `x-vercel-forwarded-for` does not avoid its daily limit.
-- Before the AI is public: turn on Gemini billing with a budget limit. Its terms allow only the paid tier for visitors from the EU, UK and Switzerland, and on the free tier people may read what is sent. Until then `GEMINI_API_KEY` stays out of Vercel, which hides the button.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 

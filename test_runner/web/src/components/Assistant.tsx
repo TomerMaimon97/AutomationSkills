@@ -199,7 +199,8 @@ function Conversation({ pathname, failure }: { pathname: string; failure: Failur
         </HStack>
       </VStack>
       <Text type="supporting" color="secondary">
-        Questions go to Google’s Gemini, so leave out anything private. Answers can be wrong.
+        Questions go to OpenRouter and NVIDIA, which may keep them and learn from them. Leave
+        out anything private. Answers can be wrong.
       </Text>
     </VStack>
   );

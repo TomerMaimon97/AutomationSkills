@@ -55,19 +55,14 @@ INVALID_QUESTIONS: Final[tuple[dict[str, Json], ...]] = (
     {"topic": "failure_cause", "run_id": 1},
     {"topic": "question", "text": "a", "data": "my own evidence"},
 )
-# Answers of Google's AI, shortened from real ones.
+# Answers of OpenRouter, shortened from real ones.
 FULL_ANSWER: Final[Json] = {
-    "candidates": [
-        {"content": {"parts": [{"text": ANSWER}], "role": "model"}, "finishReason": "STOP"}
-    ]
+    "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": ANSWER}}]
 }
 UNFINISHED_ANSWER: Final[Json] = {
-    "candidates": [
-        {
-            "content": {"parts": [{"text": QUESTION_TEXT}], "role": "model"},
-            "finishReason": "MAX_TOKENS",
-        }
+    "choices": [
+        {"finish_reason": "length", "message": {"role": "assistant", "content": QUESTION_TEXT}}
     ]
 }
 NOT_JSON: Final = f"<html>{QUESTION_TEXT}</html>"
-OVERLOADED: Final[Json] = {"error": {"code": 503, "message": QUESTION_TEXT, "status": "BUSY"}}
+OVERLOADED: Final[Json] = {"error": {"code": 503, "message": QUESTION_TEXT}}

@@ -32,7 +32,7 @@ class QuestionCounter:
     """
 
     most_per_visitor = 10
-    most_per_day = 200
+    most_per_day = 50
 
     def __init__(self, database: PostgresDatabase, key: str, day: date | None = None) -> None:
         self._database = database

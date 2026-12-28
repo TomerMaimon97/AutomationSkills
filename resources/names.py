@@ -151,13 +151,13 @@ class EnvironmentVariable(StrEnum):
     SUPABASE_URL = "SUPABASE_URL"
     SUPABASE_KEY = "SUPABASE_KEY"
     OWNER_ID = "OWNER_ID"
-    GEMINI_API_KEY = "GEMINI_API_KEY"
+    OPENROUTER_KEY = "OPENROUTER_KEY"
     UPLOAD_TOKEN = "UPLOAD_TOKEN"  # noqa: S105 - the name, not the value
 
 
 # The server works without these, and leaves out what needs them.
 OPTIONAL_SETTINGS = frozenset(
-    {EnvironmentVariable.GEMINI_API_KEY, EnvironmentVariable.UPLOAD_TOKEN}
+    {EnvironmentVariable.OPENROUTER_KEY, EnvironmentVariable.UPLOAD_TOKEN}
 )
 
 
