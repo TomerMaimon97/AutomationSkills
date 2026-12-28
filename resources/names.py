@@ -24,7 +24,7 @@ SEVERE_IMPACTS = frozenset({"serious", "critical"})
 DATACLASS = "dataclass"
 # Page objects and components are dataclasses with a folder of their own.
 DATACLASS_HOMES = frozenset({"types", "pages", "components"})
-CODE_FOLDERS = ("resources", "scripts", "src", "tests", "utilities")
+CODE_FOLDERS = ("resources", "scripts", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
 PACKAGE_FILE = "__init__.py"
@@ -38,6 +38,7 @@ class SiteName(StrEnum):
 
     TOOLSHOP = "toolshop"
     SAUCEDEMO = "saucedemo"
+    TEST_RUNNER = "test_runner"
 
 
 class EnvironmentName(StrEnum):
@@ -76,9 +77,12 @@ class Option(StrEnum):
 
 
 class EnvironmentVariable(StrEnum):
-    """Settings that come from the computer, because they are secret."""
+    """Settings that come from the computer, because they are secret or differ per computer."""
 
     DATABASE_URL = "DATABASE_URL"
+    SUPABASE_URL = "SUPABASE_URL"
+    SUPABASE_KEY = "SUPABASE_KEY"
+    OWNER_ID = "OWNER_ID"
 
 
 class Folder(StrEnum):
@@ -112,6 +116,21 @@ class ApiPath(StrEnum):
     FORGOT = "/users/forgot-password"
     TOTP_SETUP = "/totp/setup"
     TOTP_VERIFY = "/totp/verify"
+
+
+class ServerPath(StrEnum):
+    """Paths of the Test Runner server."""
+
+    HEALTH = "/api/health"
+    SIGN_IN = "/api/sign-in"
+    LOCAL_SIGN_IN = "/api/local-sign-in"
+    ME = "/api/me"
+    CASES = "/api/cases"
+    CASE = "/api/cases/{record_id}"
+    CASE_HISTORY = "/api/cases/{record_id}/history"
+    BUGS = "/api/bugs"
+    BUG = "/api/bugs/{record_id}"
+    BUG_HISTORY = "/api/bugs/{record_id}/history"
 
 
 class UrlPattern(StrEnum):

@@ -14,13 +14,10 @@ from resources.names import (
     PACKAGE_FILE,
     PAGE_FILE,
     PYTHON_FILES,
-    TEST_PREFIX,
     TESTCASE_MARK,
-    TESTS_FOLDER,
-    Folder,
-    Marker,
     SiteName,
 )
+from scripts.case_scanner import CaseScanner
 from utilities.verifications import ItemsVerifier, ValueVerifier
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,19 +43,6 @@ def defines_dataclass(path: Path) -> bool:
     )
 
 
-def marks_by_test() -> dict[str, list[str]]:
-    """Return the test case marks of every test of a site, by test."""
-    return {
-        f"{path.as_posix()}::{node.name}": [
-            mark for mark in map(ast.unparse, node.decorator_list) if Marker.TESTCASE in mark
-        ]
-        for path in code_files()
-        if path.parts[0] == TESTS_FOLDER and Folder.UNIT_TESTS not in path.parts
-        for node in ast.walk(ast.parse((ROOT / path).read_text(encoding=ENCODING)))
-        if isinstance(node, ast.FunctionDef) and node.name.startswith(TEST_PREFIX)
-    }
-
-
 def test_dataclasses_live_in_their_own_folders() -> None:
     with_dataclasses = [path for path in code_files() if defines_dataclass(path)]
 
@@ -80,14 +64,14 @@ def test_every_file_of_a_site_is_named_after_a_page() -> None:
 
 
 def test_every_test_of_a_site_has_one_testcase_id() -> None:
-    ItemsVerifier(marks_by_test().items()).all_match(
+    ItemsVerifier(CaseScanner().marks().items()).all_match(
         lambda test: len(test[1]) == 1 and re.fullmatch(TESTCASE_MARK, test[1][0]) is not None,
         Check.ONE_TESTCASE,
     )
 
 
 def test_no_testcase_id_is_used_twice() -> None:
-    uses = Counter(mark for marks in marks_by_test().values() for mark in marks)
+    uses = Counter(mark for marks in CaseScanner().marks().values() for mark in marks)
 
     ValueVerifier(uses).differs_from(Counter())
     ValueVerifier(

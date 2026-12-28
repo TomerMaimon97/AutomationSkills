@@ -1,0 +1,55 @@
+"""Starts the server on this computer: ``uv run python -m test_runner.server.local``.
+
+Anyone who can open it is the owner, so it accepts only a local database and only
+requests to this computer's own name. The online server never imports this file.
+"""
+
+import os
+from typing import Final
+
+import uvicorn
+from fastapi import FastAPI
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from resources.messages import ServerMessage
+from resources.names import LOCAL_HOSTS, EnvironmentVariable, ServerPath
+from test_runner.server.app import create_app
+from test_runner.server.types.services import LocalToken, Services, SignIn
+from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
+from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+
+HOST: Final = "127.0.0.1"
+PORT: Final = 8000
+OWNER: Final = "local-owner"
+
+
+class LocalServer:
+    """Builds the server with a sign-in that needs no account."""
+
+    def __init__(self, database: str) -> None:
+        if not PostgresDatabase.is_local(database):
+            name = EnvironmentVariable.DATABASE_URL
+            raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
+        self._issuer = JwtIssuer(HOST, OWNER)
+        self._services = Services(
+            connect=lambda: PostgresDatabase(database),
+            verifier=self._issuer.verifier(),
+            owner_id=OWNER,
+            sign_in=SignIn(is_local=True),
+        )
+
+    def app(self) -> FastAPI:
+        """Return the server."""
+        app = create_app(self._services)
+
+        @app.post(ServerPath.LOCAL_SIGN_IN)
+        def sign_in() -> LocalToken:
+            return LocalToken(token=self._issuer.token(OWNER))
+
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=sorted(LOCAL_HOSTS))
+        return app
+
+
+if __name__ == "__main__":
+    address = os.environ.get(EnvironmentVariable.DATABASE_URL, "")
+    uvicorn.run(LocalServer(address).app(), host=HOST, port=PORT)

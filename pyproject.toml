@@ -7,23 +7,27 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = "==3.12.*"
 dependencies = [
+    "fastapi>=0.169",
+    "psycopg[binary]>=3.3.11",
     "pydantic>=2.14",
     "pydantic-settings>=2.10",
+    "pyjwt[crypto]>=2.15",
     "pyyaml>=6.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.3",
     "mypy>=2.5",
     "pre-commit>=4.2",
     "ruff>=0.17.8",
     "types-pyyaml>=6.0",
+    "uvicorn>=0.58",
 ]
 test = [
     "allure-pytest>=2.16.2",
     "locust>=2.48.0",
     "playwright>=1.66.1",
-    "psycopg[binary]>=3.3.11",
     "pytest>=9.0",
     "pytest-playwright>=0.10.0",
     "pytest-playwright-axe>=4.14.1",
@@ -64,7 +68,7 @@ markers = [
 strict = true
 cache_dir = ".cache/mypy"
 python_version = "3.12"
-files = ["src", "resources", "utilities", "tests", "scripts"]
+files = ["src", "resources", "utilities", "tests", "scripts", "test_runner"]
 mypy_path = ["."]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
@@ -88,6 +92,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
+"jwt".msg = "Use JwtVerifier from utilities/integrations."
 "allure".msg = "Use AllureReport from utilities/integrations."
 "locust".msg = "Use LoadUser and LoadRunner from utilities/integrations."
 "psycopg".msg = "Use PostgresDatabase from utilities/integrations."

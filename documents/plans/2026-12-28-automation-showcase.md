@@ -127,6 +127,7 @@ Selected: 2   [Add to suite] [Run]
 - **Test cases:** list, filters, and a page per case with its fields, change history and past results.
 - **Suites:** named, ordered sets of cases, built by hand.
 - **Runs:** run a suite's automated cases, and record passed, failed, blocked or skipped with a note for manual ones. Both appear in one result.
+- **Bugs:** a bug tracker with a list, filters and a page per bug: severity, status, environments, steps to reproduce, expected and actual result, linked test cases and change history. It starts with the known defects in `documents/srs`.
 - **Coverage:** share of cases automated, and requirements with no case.
 
 **Fields of a case**
@@ -137,10 +138,10 @@ Selected: 2   [Add to suite] [Run]
 | Where | Site, page, level (API, UI, end-to-end and so on), environments |
 | Sorting | Tags, priority, requirement IDs |
 | Content | Preconditions, test data, steps, each with an expected result |
-| State | Draft, ready or archived |
-| Automation | Not automated, planned, automated or not worth automating |
+| State | Draft or ready, and archived or not |
+| Automation | Planned, not planned or not worth automating. "Automated" is not a choice: it shows when a test is linked |
 | Set by the system | Linked test, last result, author (owner or Claude), dates, version |
-| Defects | Links to known defects |
+| Bugs | The bugs that name this case. The link is stored in the bug |
 
 - **Starting tags:** happy path, negative, edge, state, failure, security (cyber security), accessibility, compatibility, load, stress, smoke. The owner can add more.
 - **Archive instead of delete**, so old results keep their case.
@@ -226,7 +227,7 @@ Each phase is a branch and a pull request.
 4. **Agents and SRS:** our agents and skills, plus an SRS in our own words. Use them to write the remaining tests, which also proves they work.
 5. **Full coverage:** every scope in the table above, plus the SauceDemo smoke tests.
 6. **Test Runner**, server and website together, in slices. Each slice gets its own plan and is usable when it is done:
-   1. Test cases: database, API, owner login, list, detail and editing. Deployed at the end of the slice.
+   1. Test cases and bugs: database, API, owner login, list, detail and editing. Deployed at the end of the slice.
    2. Suites and manual results.
    3. CI sync and the MCP endpoint.
    4. Runner: pairing, queue, limits and live runs.

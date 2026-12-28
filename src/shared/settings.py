@@ -12,7 +12,7 @@ from src.shared.types.environment import Environment
 from src.shared.types.suite import Suite
 
 CONFIG_ROOT = Path(__file__).resolve().parents[2] / Folder.CONFIG
-_SAFE_NAME = re.compile(r"[a-z][a-z0-9-]*")
+_SAFE_NAME = re.compile(r"[a-z][a-z0-9_-]*")
 
 
 class ConfigurationError(Exception):

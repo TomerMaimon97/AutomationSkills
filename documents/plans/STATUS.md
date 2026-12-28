@@ -9,7 +9,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 6, s
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
 | 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is planned and its API tests are written and reviewed, except TC-0027, which waits for a decision on known defects; its browser tests are paused while Test Runner is started |
 | 5. Full test coverage | Not started |
-| 6. Test Runner, in slices | Slice 1, test cases, in progress |
+| 6. Test Runner, in slices | Slice 1, test cases and bugs, in progress: the server is built, the website is next |
 | 7. Finish the website | Not started |
 | 8. Deployment | Not started |
 
@@ -42,13 +42,13 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 6, s
 - [x] Search tests cover edge, negative, failure and security cases
 - [x] Code keeps attack-style tests off public sites, and accepts only a local address as private
 
-## Phase 6, slice 1 checklist: test cases
+## Phase 6, slice 1 checklist: test cases and bugs
 
-- [ ] Database tables, and rules for creating, editing, conflicts, archiving and undoing
-- [ ] API, with writing only for the owner
+- [x] Database tables, and rules for creating, editing, conflicts, archiving and undoing
+- [x] API, with writing only for the owner
 - [ ] Protections listed under "Security of Test Runner" in the plan, each with a test
-- [ ] Existing test cases imported from the test plans
-- [ ] Website: list, detail, editing and history
+- [x] Existing test cases and known defects can be imported from the documents
+- [ ] Website: list, detail, editing and history, for test cases and bugs
 - [ ] Browser, API and accessibility tests of the website, reviewed
 - [ ] CI: website checks, dependency scan and static security scan
 - [ ] Deployed to Vercel and Supabase, with a smoke test and a tried rollback
@@ -90,6 +90,8 @@ Details are in the plan under "Release gates".
 - **The executor is now called Test Runner everywhere**, at the owner's request, so its folder is `test_runner/`.
 - **Supabase and Vercel replace Neon, Firebase and Cloudflare**, at the owner's request. The plan lists the effects under "Free services".
 - **Test Runner starts before phases 4 and 5 are finished**, at the owner's request, and phases 6 and 7 are built in slices, server and website together, so each slice is usable.
+- **Test Runner has a bug tracker**, at the owner's request, in the first slice. Bugs and test cases share one storage class and one table.
+- **Archiving and undoing are ordinary updates**, and the content of a record is stored as one JSON value, checked on the way in and out. This leaves fewer addresses to attack and less code.
 
 ## Open points
 

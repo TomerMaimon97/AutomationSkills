@@ -22,7 +22,8 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
 - Load test, preprod only: `uv run pytest tests/stress --env preprod`
-- Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run pytest tests/unit`. Without it they are skipped.
+- Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
+- Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 
 ## Skills and agents

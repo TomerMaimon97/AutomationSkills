@@ -11,6 +11,7 @@ class PolicyMessage(StrEnum):
     PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
     PRIVATE_ONLY = "{target} is public, so tests marked intrusive do not run on it"
     NO_DATABASE = "{name} is not set, so there is no database to test"
+    DATABASE_IS_LOCAL = "tests change the database, so they only use one on this computer"
     NO_LOAD = "{target} does not allow load tests"
     LOAD_IS_LOCAL = "load tests run only against this computer, not {url}"
     MISSING_FEATURES = "{target} does not support: {features}"
@@ -98,6 +99,11 @@ class Check(StrEnum):
     REQUIRES_TOTP = "whether a TOTP code is required"
     PINNED = "commit is a full hash"
     ONE_TESTCASE = "test has one valid test case ID"
+    PLANNED_CASES = "automated cases that no test plan has"
+    HISTORY = "versions, newest first"
+    ANSWER = "answer"
+    HEADERS = "response headers"
+    PROTECTED_TABLES = "tables with row-level security"
     REPEATED_TESTCASES = "test case IDs used more than once"
 
 
@@ -120,6 +126,23 @@ class Failure(StrEnum):
     SOFT_SUMMARY = "{count} verifications failed:\n{details}"
 
 
+class ServerMessage(StrEnum):
+    """Answers of the Test Runner server when it refuses something."""
+
+    CONTROL_CHARACTERS = "control characters are not allowed"
+    NOT_FOUND = "There is nothing with this ID."
+    CONFLICT = "This was changed after you opened it. Reload it and try again."
+    SIGN_IN = "Sign in to do this."
+    OWNER_ONLY = "Only the owner of this site can do this."
+    TOO_MANY = "Too many requests. Wait a minute and try again."
+    TOO_LARGE = "This is too much data."
+    INVALID = "Some of this data is not valid."
+    UNAVAILABLE = "The database does not answer. Try again in a minute."
+    LOCAL_ONLY = "{name} must point to a database on this computer"
+    MISSING = "{name} is not set"
+    PUBLISHABLE_KEY = "SUPABASE_KEY must be the publishable key, because browsers receive it"
+
+
 class ScriptMessage(StrEnum):
     """Output of the command-line scripts."""
 
@@ -129,3 +152,5 @@ class ScriptMessage(StrEnum):
     WARNING = "warning: {text}"
     ERROR = "error: {text}"
     INSTALLED = "installed {names}"
+    SCHEMA_UPDATED = "applied {count} database changes"
+    IMPORTED = "added {count} test cases and bugs"

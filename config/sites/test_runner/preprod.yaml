@@ -1,0 +1,8 @@
+# Our own website, started on this computer.
+label: "Not public: local copy"
+availability: private
+ui_url: http://localhost:8000
+api_url: http://localhost:8000
+features: [bugs, cases]
+suites: [smoke, api, ui, security, accessibility]
+max_workers: 4

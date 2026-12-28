@@ -1,0 +1,69 @@
+"""The database tables. Run with ``uv run python -m scripts.update_database``."""
+
+from typing import Final, LiteralString
+
+from test_runner.server.types.record import NumberRow
+from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+
+# Two updates at the same time wait for each other. The number only has to be our own.
+LOCK: Final = "SELECT pg_advisory_xact_lock(7302028)"
+CREATE_SCHEMA: Final = "CREATE SCHEMA IF NOT EXISTS test_runner"
+CREATE_CHANGES: Final = """
+CREATE TABLE IF NOT EXISTS test_runner.schema_changes (
+    number integer PRIMARY KEY,
+    applied_at timestamptz NOT NULL DEFAULT now()
+)"""
+LAST_CHANGE: Final = """
+SELECT coalesce(max(number), 0) AS number FROM test_runner.schema_changes"""
+SAVE_CHANGE: Final = "INSERT INTO test_runner.schema_changes (number) VALUES (%s)"
+
+# Add new changes at the end. Never edit one that has been applied.
+CHANGES: Final[tuple[tuple[LiteralString, ...], ...]] = (
+    (
+        "CREATE SEQUENCE test_runner.case_number",
+        "CREATE SEQUENCE test_runner.bug_number",
+        """
+        CREATE TABLE test_runner.records (
+            id text PRIMARY KEY CHECK (id ~ '^[A-Z][A-Z0-9-]{0,39}$'),
+            kind text NOT NULL CHECK (kind IN ('case', 'bug')),
+            content jsonb NOT NULL,
+            linked_test text,
+            version integer NOT NULL DEFAULT 1,
+            created_at timestamptz NOT NULL DEFAULT now(),
+            created_by text NOT NULL,
+            updated_at timestamptz NOT NULL DEFAULT now(),
+            updated_by text NOT NULL
+        )""",
+        """
+        CREATE TABLE test_runner.record_versions (
+            record_id text NOT NULL REFERENCES test_runner.records,
+            version integer NOT NULL,
+            content jsonb NOT NULL,
+            author text NOT NULL,
+            saved_at timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (record_id, version)
+        )""",
+        # Without a policy, only the tables' owner can read them.
+        "ALTER TABLE test_runner.schema_changes ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE test_runner.records ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE test_runner.record_versions ENABLE ROW LEVEL SECURITY",
+    ),
+)
+
+
+class Schema:
+    """Creates the tables, and later changes them, one numbered step at a time."""
+
+    def __init__(self, database: PostgresDatabase) -> None:
+        self._database = database
+
+    def update(self) -> int:
+        """Apply the changes that are missing, and return how many there were."""
+        for statement in (LOCK, CREATE_SCHEMA, CREATE_CHANGES):
+            self._database.execute(statement)
+        [last] = self._database.rows(NumberRow, LAST_CHANGE)
+        for number, change in enumerate(CHANGES[last.number :], start=last.number + 1):
+            for statement in change:
+                self._database.execute(statement)
+            self._database.execute(SAVE_CHANGE, [number])
+        return len(CHANGES) - last.number
