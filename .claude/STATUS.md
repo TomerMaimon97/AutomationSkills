@@ -8,6 +8,7 @@
 - API, UI, accessibility and load tests for the Toolshop home, login and account pages, with an Allure report
 - Tests can capture the network traffic of the browser, without queries or data; used in TC-0002
 - Admin tests cannot run on public sites
+- README as a showcase, with animated drawings in `.github/readme`. Its numbers are typed in by hand
 - Test Runner server: test cases and bugs, history, owner login and its protections
 - Test cases and bugs moved from documents into Test Runner
 - One log for the tests and the Test Runner server, without secrets; online from the next deployment

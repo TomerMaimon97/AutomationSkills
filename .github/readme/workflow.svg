@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="t">
+<title id="t">A robot carries a card from test case to automated test, test run and bug</title>
+<style>
+svg{--bg:#f7f3ea;--card:#fffdf9;--text:#1a1614;--soft:#625b55;--line:#d8d1c4;--limb:#1a1614;--accent:#ff6b2c}
+@media (prefers-color-scheme:dark){svg{--bg:#1b1816;--card:#282320;--text:#f0ece5;--soft:#bab3ab;--line:#48413c;--limb:#cfc8be}}
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--text)}
+.soft{fill:var(--soft)}.b{font-weight:700}
+.bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.limb{stroke:var(--limb);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.o{fill:var(--accent)}.ink{fill:#1a1614}.eye{fill:#fffdf9}
+.ground{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.tick{fill:none;stroke:#1a1614;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){
+.eyes{transform-origin:0 -118px;animation:blink 5s infinite}
+.ball{transform-origin:0 -166px;animation:ball 4s ease-in-out infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes ball{50%{transform:scale(1.25)}}
+svg *{animation-delay:-3.5s!important}
+.l1,.l2,.a1{animation:swing .7s ease-in-out infinite alternate}
+.l2{animation-direction:alternate-reverse}
+.l1{transform-origin:-15px -30px}.l2{transform-origin:15px -30px}.a1{transform-origin:-34px -70px}
+.hop{animation:hop .35s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes hop{to{transform:translateY(-4px)}}
+.trip{animation:trip 8s linear infinite}@keyframes trip{0%{transform:translateX(-690px);opacity:0}6%{transform:translateX(-640px);opacity:1}88%{transform:translateX(0);opacity:1}94%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}.t0{animation:k0 8s ease-out infinite}@keyframes k0{0%,11%{transform:scale(0)}15%{transform:scale(1.2)}17%,95%{transform:scale(1)}100%{transform:scale(0)}}.t1{animation:k1 8s ease-out infinite}@keyframes k1{0%,35%{transform:scale(0)}39%{transform:scale(1.2)}41%,95%{transform:scale(1)}100%{transform:scale(0)}}.t2{animation:k2 8s ease-out infinite}@keyframes k2{0%,60%{transform:scale(0)}64%{transform:scale(1.2)}66%,95%{transform:scale(1)}100%{transform:scale(0)}}.t3{animation:k3 8s ease-out infinite}@keyframes k3{0%,85%{transform:scale(0)}89%{transform:scale(1.2)}91%,95%{transform:scale(1)}100%{transform:scale(0)}}}
+</style>
+<rect class="bg" width="800" height="330" rx="20"/>
+<path class="ground" d="M40 302H760"/><rect class="card" x="20" y="30" width="180" height="92" rx="14"/><text class="b" x="110" y="70" font-size="21" text-anchor="middle">Test case</text><text class="soft" x="110" y="98" font-size="18" text-anchor="middle">what to check</text><g transform="translate(110 122)"><g class="t0"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="213" y="30" width="180" height="92" rx="14"/><text class="b" x="303" y="70" font-size="21" text-anchor="middle">Automated test</text><text class="soft" x="303" y="98" font-size="18" text-anchor="middle">same TC ID</text><g transform="translate(303 122)"><g class="t1"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="407" y="30" width="180" height="92" rx="14"/><text class="b" x="497" y="70" font-size="21" text-anchor="middle">Test run</text><text class="soft" x="497" y="98" font-size="18" text-anchor="middle">every result</text><g transform="translate(497 122)"><g class="t2"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="600" y="30" width="180" height="92" rx="14"/><text class="b" x="690" y="70" font-size="21" text-anchor="middle">Bug</text><text class="soft" x="690" y="98" font-size="18" text-anchor="middle">steps to repeat</text><g transform="translate(690 122)"><g class="t3"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><g class="trip"><g transform="translate(690 299) scale(.86)"><g class="hop">
+<path class="limb l1" d="M-15-30V-4H-20"/><path class="limb l2" d="M15-30V-4H20"/>
+<path class="limb a1" d="M-34-70L-52-48"/><path class="limb" d="M34-70L56-62"/><g transform="translate(66 -76) rotate(6)"><rect class="card" x="-15" y="-20" width="34" height="42" rx="5"/><path d="M-8-9H12M-8 0H12M-8 9H4" stroke="#ff6b2c" stroke-width="3.5" stroke-linecap="round"/></g>
+<path class="limb" d="M0-92V-84M0-148V-160"/><circle class="o ball" cy="-166" r="7"/>
+<rect class="o" x="-49" y="-128" width="98" height="20" rx="8"/>
+<rect class="o" x="-42" y="-148" width="84" height="58" rx="18"/>
+<rect class="ink" x="-32" y="-138" width="64" height="38" rx="12"/>
+<g class="eyes"><circle class="eye" cx="-13" cy="-121" r="5.5"/><circle class="eye" cx="13" cy="-121" r="5.5"/></g>
+<path d="M-6-111Q0-106 6-111" fill="none" stroke="#fffdf9" stroke-width="2.5" stroke-linecap="round"/>
+<rect class="o" x="-34" y="-84" width="68" height="56" rx="15"/>
+<g transform="translate(-19 -73) scale(1.1)"><path class="ink" d="M9.5 7.5v17L25.5 16Z" stroke="#1a1614" stroke-width="4.5" stroke-linejoin="round"/><path d="M11 16l3.3 3.3 5.4-6.1" fill="none" stroke="#ff6b2c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g></g></g>
+</svg>

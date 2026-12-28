@@ -1,70 +1,247 @@
-# AutomationSkills
+<p align="center">
+  <img src=".github/readme/banner.svg" width="100%" alt="AutomationSkills: test automation in Python and Playwright, with a home for every test case and bug. A small robot waves while it ticks off UI, API, accessibility and load tests.">
+</p>
 
-[![CI](https://github.com/TomerMaimon97/AutomationSkills/actions/workflows/ci.yml/badge.svg)](https://github.com/TomerMaimon97/AutomationSkills/actions/workflows/ci.yml)
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-ff6b2c?style=flat-square&labelColor=1a1614&logo=python&logoColor=white">
+  <img alt="pytest" src="https://img.shields.io/badge/pytest-9-ff6b2c?style=flat-square&labelColor=1a1614&logo=pytest&logoColor=white">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-browser_tests-ff6b2c?style=flat-square&labelColor=1a1614">
+  <img alt="mypy strict" src="https://img.shields.io/badge/mypy-strict-ff6b2c?style=flat-square&labelColor=1a1614">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-ff6b2c?style=flat-square&labelColor=1a1614"></a>
+</p>
 
-A test automation showcase in Python and Playwright, covering UI, API, accessibility and load testing.
+<p align="center">
+  <b><a href="https://automation-test-runner.vercel.app">Open Tomer Test Runner</a></b>
+  &nbsp;·&nbsp; <a href="tests">Browse the tests</a>
+  &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
+</p>
 
-**Status:** the first API and UI tests run in parallel, with an Allure report. [Test Runner](https://automation-test-runner.vercel.app), our website for test cases, bugs and results, is online; see the [status](.claude/STATUS.md).
+A test automation project that covers a web shop from its API to its checkout page, and records what it finds. The tests are in this repository. The test cases, bugs and results are on **Tomer Test Runner**, a website built here for that purpose.
+
+## At a glance
+
+| 211 | 195 | 61 | 3 |
+|:---:|:---:|:---:|:---:|
+| test cases | of them automated | bugs recorded, with steps to reproduce | sites tested |
+
+The automated cases are 116 UI, 66 API, 9 accessibility, 3 end-to-end tests and 1 load test. Another 195 unit tests check the framework and the website's server.
 
 ## What it tests
 
-- **[Toolshop](https://practicesoftwaretesting.com)**: a demo tool shop with a web UI and a [documented REST API](https://api.practicesoftwaretesting.com/api/documentation). It is the main target because one product covers every kind of test here.
-- **[SauceDemo](https://www.saucedemo.com)**: a widely used practice shop. It shows that the framework is not tied to one site.
+- **[Toolshop](https://practicesoftwaretesting.com)** is the main target: a demo shop with a web UI and a [documented REST API](https://api.practicesoftwaretesting.com/api/documentation).
+- **[SauceDemo](https://www.saucedemo.com)** is a well-known practice shop. It shows that the framework is not tied to one site.
+- **[Tomer Test Runner](https://automation-test-runner.vercel.app)** is our own website, tested with the same framework.
+
+One option chooses the site and another the environment. For the two shops:
 
 | Environment | Toolshop | SauceDemo |
 |---|---|---|
-| `staging` | Stand-in: a hosted version with bugs on purpose | Not available |
-| `preprod` | A private Docker copy, not public | Not available |
+| `staging` | A hosted version with bugs on purpose | Not available |
+| `preprod` | A private Docker copy | Not available |
 | `prod` | The live public site, safe tests only | The live public site, safe tests only |
 
-## Set up
+## What the tests can do
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
+| Kind | What it covers | Example |
+|---|---|---|
+| **UI** | Search, filters, forms, cart and checkout in a real browser | [Home page](tests/ui/toolshop/test_home_page.py) |
+| **API** | Data, roles, limits and refused requests | [Cart](tests/api/toolshop/test_cart_page.py) |
+| **End-to-end** | A new customer registers, buys a product and finds the invoice | [Customer journey](tests/e2e/toolshop/test_register_page.py) |
+| **Mocked traffic** | Answers the real shop rarely gives, such as an empty list | [Category page](tests/ui/toolshop/test_category_page.py) |
+| **Accessibility** | axe-core scans for severe problems | [Product page](tests/accessibility/toolshop/test_product_page.py) |
+| **Security** | Access to other people's data, hostile input, closed pages | [Accounts](tests/api/toolshop/test_account_page.py) |
+| **Load** | Several visitors searching at once, on the private copy | [Products](tests/stress/toolshop/test_products_page.py) |
 
-```bash
-uv sync
-uv run pre-commit install
-uv run pytest tests/unit
-```
+### Control over the network
 
-## Run the tests
+Tests watch and control the browser's traffic through one class, [`BrowserNetwork`](utilities/integrations/playwright_utils/playwright_network.py):
 
-```bash
-uv run python -m playwright install chromium
-uv run pytest tests/api tests/ui -n 2 --alluredir artifacts/allure-results --clean-alluredir
-npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
-```
-
-This tests the live Toolshop. Add `--env staging` for the version with bugs, or `--env preprod` for the [private copy](test_runner/docker/preprod/README.md). Open `artifacts/report/index.html` to see the report. It needs Node.js.
-
-To use the third-party Claude skills as well, run `uv run python -m scripts.install_skills`.
-
-Two kinds of test need more:
-
-- **Load:** `uv run pytest tests/stress --env preprod`. It runs only against the private copy.
-- **Database:** start `docker compose -f test_runner/docker/database/compose.yaml up -d --wait` and set `DATABASE_URL` as in `.env.example`. Without it, the database test is skipped.
-
-## Playwright abilities
-
-Tests control and watch the browser's network through one class, [`BrowserNetwork`](utilities/integrations/playwright_utils/playwright_network.py):
-
-- **Capture traffic:** catch every request to an address during a step, with its method, path and status, and attach the list to the report. Queries, headers and bodies are left out, because reports are public. The [home page search test](tests/ui/toolshop/test_home_page.py) uses it to check that one search sends one successful request.
+- **Capture traffic:** list every request to an address during a step, with its method, path and status, and attach the list to the report. Queries, headers and bodies are left out, because reports are public. The [home page search test](tests/ui/toolshop/test_home_page.py) uses it to check that one search sends one successful request.
 - **Mock answers:** replace the API's answer, or break the connection, to test errors and rare data.
 - **Hold requests:** delay an answer, to test what happens when it arrives late.
 - **Guard live sites:** stop every request that could change something, except the ones a test allows.
 - **Wait for traffic:** wait for a certain request or response, and check what it holds.
 
-## Layout
+## How it is built
+
+<p align="center">
+  <img src=".github/readme/architecture.svg" width="100%" alt="Four layers, from top to bottom. Tests say what to check. Pages know how each page and API works. Integrations wrap Playwright, axe-core and Locust. Sites are Toolshop, SauceDemo and Test Runner.">
+</p>
+
+- **Page Object Model everywhere.** Page objects, API pages, test data and tests are all organised by page.
+- **One way to check.** Every check goes through `Verify`, which waits for the browser and names what it checked.
+- **Tools stay replaceable.** Only [`utilities/integrations`](utilities/integrations) may import Playwright, Locust and the other test tools. Ruff rejects them anywhere else.
+- **Strict types.** mypy runs in strict mode over all Python code.
+
+The result is a test that reads like its test case:
+
+```python
+@pytest.mark.smoke
+@pytest.mark.prod_safe
+@pytest.mark.testcase("TC-0266")
+def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
+    sauce.login.open()
+    sauce.login.sign_in(STANDARD_USER)
+
+    Verify.page(sauce.page).is_at(sauce.inventory.path)
+    Verify.element(sauce.inventory.title, Check.PAGE_TITLE).has_texts([INVENTORY_TITLE])
+    Verify.element(sauce.inventory.product_names.first, Check.PRODUCTS).is_visible()
+```
+
+## Tomer Test Runner
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dashboard-dark.png">
+    <img src=".github/readme/dashboard-light.png" width="100%" alt="The dashboard of Tomer Test Runner, with the number of test cases, automated cases and open bugs, the latest test runs, and the automated share of each site.">
+  </picture>
+</p>
+
+<p align="center"><sub><a href="https://automation-test-runner.vercel.app">The dashboard</a> on 28 December 2026. Failures on staging are expected: that version of Toolshop has bugs on purpose.</sub></p>
+
+- **Test cases and bugs** with search, filters, editing and a full history of changes
+- **Test runs** uploaded after they finish, with the result and error of every test
+- **A dashboard** that shows what is automated on each site and how the latest runs ended
+- **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated
+- **A launcher** where you choose a site, a suite and a browser, watch the launch play, and download an Allure report. It is a demo: the launch is simulated, and the page says so.
+- **A map** of every site and its pages, with their cases and bugs
+- **AI summaries** of runs and failures, with daily limits. They work on a local copy and are not switched on online yet.
+
+Test plans and the launcher are in the code and go online with the next deployment.
+
+The site online is open to everyone for reading. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
+
+## How we manage our tests
+
+<p align="center">
+  <img src=".github/readme/workflow.svg" width="100%" alt="A robot carries a card past four stations: test case, automated test, test run and bug.">
+</p>
+
+1. **Test case.** It is written in Test Runner first, with its steps and the requirement behind it, and gets an ID such as `TC-0266`.
+2. **Automated test.** The test carries the same ID, so each one leads back to its case.
+3. **Test run.** A finished run is uploaded, without secrets, screenshots or traces.
+4. **Bug.** A real defect gets its own record, with steps to reproduce it and the cases it affects.
+
+Git keeps a copy of all cases and bugs in [`starting_data.yaml`](resources/starting_data.yaml). [Unit tests](tests/unit/test_structure.py) fail when a test has no ID or when two tests share one.
+
+## When a test finds a real bug
+
+<p align="center">
+  <img src=".github/readme/bug-chase.svg" width="100%" alt="The robot runs after a small bug with a net.">
+</p>
+
+The test keeps the correct check. [`KnownDefect`](utilities/known_defect.py) marks only that check as failing because of a recorded bug:
+
+```python
+with KnownDefect(Defect.LOGIN_TOTP_COUNT):
+    Verify.response(response).has_status(200)
+```
+
+The report then shows a known defect instead of a new failure. Once the site is fixed, the test fails, which tells us to remove the mark.
+
+## Safe by design
+
+- **Public sites get only safe tests.** A test must be marked as safe, or it is skipped there.
+- **No real orders on public sites.** A guard stops any request that could place one, and fails the test that sent it.
+- **Load and attack-style tests** run only against private copies.
+- **Reports hide secrets**, and every commit is scanned for them.
+
+## Built with Claude Code
+
+The repository includes the [skills](.claude/skills) and [agents](.claude/agents) that help with the work:
+
+| Step | Skill | Agent |
+|---|---|---|
+| Number the requirements | `/analyze-srs` | `srs-analyst` |
+| Plan the tests | `/plan-tests` | `test-planner` |
+| Write the tests | `/write-tests` | `api-test-developer`, `frontend-test-developer`, `performance-tester` |
+| Review them | | `test-reviewer` |
+| Run them | `/run-suite` | |
+| Explain failures | `/triage-failures` | `failure-triager` |
+
+## Technologies
+
+| Purpose | Tools |
+|---|---|
+| Tests | Python 3.12, pytest, Playwright, axe-core, Locust, Allure |
+| Code quality | mypy, Ruff, pre-commit, Gitleaks, uv |
+| Test Runner's server | FastAPI, PostgreSQL, Pydantic, Gemini |
+| Test Runner's website | React, TypeScript, Vite, Astryx, React Flow |
+| Hosting and environments | Vercel, Supabase, Docker |
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+uv sync
+uv run python -m playwright install chromium
+uv run pytest tests/ui --site saucedemo
+```
+
+This runs the browser tests against the live SauceDemo.
+
+<details>
+<summary><b>More commands</b></summary>
+
+<br>
+
+Test the live Toolshop, and build an Allure report. The report needs Node.js, and opens from `artifacts/report/index.html`.
+
+```bash
+uv run pytest tests/api tests/ui -n 2 --alluredir artifacts/allure-results --clean-alluredir
+npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
+```
+
+Add `--env staging` for the version with bugs, or `--env preprod` for the [private copy](test_runner/docker/preprod/README.md).
+
+| Task | Command |
+|---|---|
+| Unit tests | `uv run pytest tests/unit` |
+| Install the commit checks | `uv run pre-commit install` |
+| Run all checks | `uv run pre-commit run --all-files` |
+| Load test, private copy only | `uv run pytest tests/stress --env preprod` |
+| Install the third-party Claude skills | `uv run python -m scripts.install_skills` |
+
+</details>
+
+<details>
+<summary><b>Run Test Runner on your computer</b></summary>
+
+<br>
+
+You need Docker and Node.js. Set `DATABASE_URL` as [`.env.example`](.env.example) shows, then:
+
+```bash
+docker compose -f test_runner/docker/database/compose.yaml up -d --wait
+uv run python -m scripts.update_database
+uv run python -m scripts.import_records
+npm --prefix test_runner/web ci
+npm --prefix test_runner/web run build
+uv run python -m test_runner.server.local
+```
+
+Open <http://localhost:8000>. With the same database running, `uv run pytest tests/unit` also runs the database tests, which are skipped otherwise.
+
+</details>
+
+<details>
+<summary><b>Folders</b></summary>
+
+<br>
 
 | Path | Contents |
 |---|---|
-| `config/` | Sites, environments and suites |
-| `src/` | `pages` (page objects, with load scenarios in `pages/load`), `backend` (API pages) and `shared` (settings and rules) |
-| `utilities/` | Verifications, and `integrations`, the only code that calls outside tools such as Playwright and Allure |
-| `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
-| `test_runner/` | The Test Runner website, its server and its Docker files |
-| `resources/` | Texts, test data, and `starting_data.yaml` with every test case and bug |
-| `.claude/` | Claude Code skills and agents |
+| [`tests/`](tests) | Tests by type, with fixtures in `tests/fixtures/` |
+| [`src/`](src) | `pages` (page objects and load scenarios), `components` (shared widgets), `backend` (API pages) and `shared` (settings and rules) |
+| [`utilities/`](utilities) | Verifications, the log, and `integrations` for outside tools |
+| [`resources/`](resources) | Texts, test data, and `starting_data.yaml` with every test case and bug |
+| [`config/`](config) | Sites, environments and suites |
+| [`test_runner/`](test_runner) | The Test Runner website, its server and its Docker files |
+| [`scripts/`](scripts) | Checks, database updates and uploads |
+| [`.claude/`](.claude) | Claude Code skills and agents, and the [project status](.claude/STATUS.md) |
+
+</details>
 
 ## Licence
 
