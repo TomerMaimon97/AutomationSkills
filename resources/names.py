@@ -5,6 +5,11 @@ from enum import StrEnum
 ENCODING = "utf-8"
 HIDDEN_VALUE = "***"
 SECRET_WORDS = ("password", "secret", "token", "authorization", "cookie", "cvv", "card_number")
+DATACLASS = "dataclass"
+# Page objects, components and API clients are dataclasses with a folder of their own.
+DATACLASS_HOMES = frozenset({"types", "pages", "components", "clients"})
+CODE_FOLDERS = ("resources", "scripts", "src", "tests", "utilities")
+PYTHON_FILES = "*.py"
 
 
 class SiteName(StrEnum):

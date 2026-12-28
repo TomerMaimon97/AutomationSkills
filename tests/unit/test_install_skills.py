@@ -16,7 +16,8 @@ from resources.test_data.skills import (
     STALE_FILE,
     UNREVIEWED_TEXT,
 )
-from scripts.install_skills import Source, install, load_sources
+from scripts.install_skills import install, load_sources
+from scripts.types.source import Source
 
 
 def git(folder: Path, *arguments: str) -> str:

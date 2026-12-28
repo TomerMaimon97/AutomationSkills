@@ -39,6 +39,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
 - Structure data and objects as standard `@dataclass` classes: settings, API models, test data, API clients, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
+- Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API models), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects, components and API clients have their own folders instead. A unit test checks this.
 - No hardcoded strings in code or tests. Messages go in `resources/messages.py`, shared names (options, markers, files, sites) in `resources/names.py`, test data in `resources/test_data/`, longer data in YAML there. Locators are named fields of their page object. Literals are fine only in docstrings, one-off syntax such as Git arguments, and pytest `parametrize` names.
 - Keep the root clean. Everything for the executor, including Docker files, its web packages and deployment settings, goes inside `executor/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.

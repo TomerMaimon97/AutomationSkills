@@ -7,7 +7,7 @@ import pytest
 from resources.messages import PolicyMessage
 from resources.test_data.shop import SHOP, SUPPORTED, UNSUPPORTED, UNSUPPORTED_TEXT
 from src.shared.policy import skip_reason, target_of, too_many_workers
-from src.shared.settings import Availability
+from src.shared.types.environment import Availability
 
 TARGET = target_of(SHOP)
 

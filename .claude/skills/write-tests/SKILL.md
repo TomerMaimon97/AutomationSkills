@@ -16,7 +16,7 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | Code | Place |
 |---|---|
 | Locators and page actions | `src/frontend/pages`, shared widgets in `components` |
-| API calls and response models | `src/backend/clients`, `models` |
+| API calls and response types | `src/backend/clients`, `src/backend/types` |
 | Setup and clean-up | `tests/fixtures` |
 | Reusable checks and report attachments | `utilities/verifications.py`, `utilities/allure_report.py` |
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/` |

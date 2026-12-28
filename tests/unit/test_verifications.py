@@ -1,7 +1,7 @@
 """Tests for the reusable verification methods."""
 
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 
 import pytest
 
@@ -21,26 +21,15 @@ from resources.test_data.products import (
     QUANTITY_CHECK,
     WRONG_FIELD,
     WRONG_PRICE,
-    Product,
 )
+from resources.types.fake_response import FakeResponse
+from resources.types.product import Product
+from utilities.types.soft_verifications import SoftVerifications
 from utilities.verifications import (
-    SoftVerifications,
     verify_each,
     verify_model,
     verify_status,
 )
-
-
-@dataclass(frozen=True, slots=True)
-class FakeResponse:
-    """Stands in for a Playwright API response."""
-
-    status: int
-    url: str = PRODUCTS_URL
-
-    def text(self) -> str:
-        """Return a response body."""
-        return ERROR_BODY
 
 
 def test_status_passes_when_it_matches() -> None:
