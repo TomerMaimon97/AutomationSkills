@@ -3,7 +3,7 @@
 from collections.abc import Set as AbstractSet
 
 from resources.messages import PolicyMessage
-from src.shared.settings import Environment
+from src.shared.types.environment import Environment
 
 
 def target_of(environment: Environment) -> str:

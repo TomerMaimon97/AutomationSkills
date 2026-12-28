@@ -10,9 +10,8 @@ from pathlib import Path
 import allure
 
 from resources.names import ENCODING, HIDDEN_VALUE, SECRET_WORDS, FileName, ReportField
-from src.shared.settings import Environment
-
-type Json = dict[str, Json] | list[Json] | str | int | float | bool | None
+from src.shared.types.environment import Environment
+from utilities.types.json import Json
 
 _SECRET = re.compile("|".join(SECRET_WORDS), re.IGNORECASE)
 

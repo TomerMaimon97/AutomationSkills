@@ -35,7 +35,15 @@ default-groups = ["dev", "test"]
 minversion = "9.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-ra",
+    "--output=artifacts/test-results",
+    "--tracing=retain-on-failure",
+    "--screenshot=only-on-failure",
+]
 xfail_strict = true
 cache_dir = ".cache/pytest"
 markers = [

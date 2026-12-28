@@ -1,6 +1,6 @@
 ---
 name: api-test-developer
-description: Writes API and contract tests, typed clients and response models. Use for work in tests/api, tests/contract or src/backend.
+description: Writes API and contract tests, API pages and response types. Use for work in tests/api, tests/contract or src/backend.
 tools: Read, Grep, Glob, Bash, Write, Edit
 skills:
   - write-tests

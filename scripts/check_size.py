@@ -6,23 +6,15 @@ Ruff limits statements rather than lines, so this check covers line counts.
 import ast
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from resources.messages import ScriptMessage
 from resources.names import ENCODING
+from scripts.types.report import Report
 
 WARN_FILE_LINES = 500
 MAX_FILE_LINES = 700
 MAX_FUNCTION_LINES = 50
-
-
-@dataclass(slots=True)
-class Report:
-    """Problems found in one or more files."""
-
-    errors: list[str] = field(default_factory=list)
-    warnings: list[str] = field(default_factory=list)
 
 
 def check_file(path: Path) -> Report:

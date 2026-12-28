@@ -14,16 +14,16 @@ from resources.test_data.shop import (
     SHOP_API_URL,
     SHOP_FILE,
     UNKNOWN_ENVIRONMENTS,
-    Change,
 )
+from resources.types.change import Change
 from src.shared.settings import (
-    Availability,
     ConfigurationError,
     list_environments,
     list_sites,
     load_environment,
     load_suites,
 )
+from src.shared.types.environment import Availability
 
 
 def write_environment(root: Path, text: str, name: str = SHOP.name) -> None:

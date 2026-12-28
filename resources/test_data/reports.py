@@ -1,7 +1,7 @@
 """Data for testing what reaches the Allure report."""
 
 from resources.names import HIDDEN_VALUE
-from utilities.allure_report import Json
+from utilities.types.json import Json
 
 WITH_SECRETS: Json = {
     "email": "a@example.com",

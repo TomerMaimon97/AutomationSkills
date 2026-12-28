@@ -1,10 +1,10 @@
 """A made-up site for testing settings, rules and reports."""
 
-from dataclasses import dataclass
 from pathlib import Path
 
 from resources.names import EnvironmentName
-from src.shared.settings import Availability, Environment
+from resources.types.change import Change
+from src.shared.types.environment import Availability, Environment
 
 SHOP_FILE = Path(__file__).with_name("shop_prod.yaml")
 SHOP = Environment(
@@ -19,14 +19,6 @@ SHOP_API_URL = "https://api.shop.example"
 SUPPORTED = frozenset({"products"})
 UNSUPPORTED = frozenset({"carts", "totp"})
 UNSUPPORTED_TEXT = "carts, totp"
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Change:
-    """A change to one setting that must be rejected."""
-
-    field: str
-    value: str | int | None
 
 
 INVALID_CHANGES = (

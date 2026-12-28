@@ -6,7 +6,7 @@ argument-hint: "<site>/<area>"
 
 # Plan tests
 
-Turn `documents/srs/<site>/<area>.md` into `documents/plans/tests/<site>/<area>.md`.
+Turn `documents/srs/<site>/<area>.md` into `documents/test_plans/<site>/<area>.md`.
 
 **First, check that the site has the feature.** Read `features` in `config/sites/<site>/*.yaml`. If no environment lists it, look for it in the API spec or on the site. If it is not there, stop and report that. Do not plan tests for something that cannot be tested.
 

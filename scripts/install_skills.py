@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -16,19 +15,11 @@ from pydantic import TypeAdapter
 
 from resources.messages import ScriptMessage
 from resources.names import ENCODING, FileName, Folder
+from scripts.types.source import Source
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / Folder.OUTSOURCED_SKILLS
 SOURCES_FILE = ROOT / Folder.RESOURCES / FileName.OUTSOURCED_SKILLS
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Source:
-    """Skills to copy from one repository at one commit."""
-
-    url: str
-    commit: str
-    paths: tuple[str, ...]
 
 
 def load_sources(path: Path = SOURCES_FILE) -> list[Source]:

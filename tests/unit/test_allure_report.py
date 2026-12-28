@@ -5,7 +5,7 @@ from pathlib import Path
 from resources.names import ENCODING, FileName, ReportField
 from resources.test_data.reports import SECRETS_HIDDEN, WITH_SECRETS
 from resources.test_data.shop import SHOP
-from utilities.allure_report import hide_secrets, write_environment
+from utilities.integrations.allure_report import hide_secrets, write_environment
 
 
 def test_hides_secrets_at_any_depth() -> None:

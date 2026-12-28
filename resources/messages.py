@@ -34,6 +34,10 @@ class OptionHelp(StrEnum):
 class Step(StrEnum):
     """Names of steps in the Allure report."""
 
+    OPEN_PAGE = "Open {path}"
+    SEARCH_SHOP = "Search the shop for {text!r}"
+    SEARCH_API = "Search the API for {text!r}"
+    MOCK = "Mock {url}"
     STATUS = "Verify status is {expected}"
     MODEL = "Verify data matches {model}"
     EACH = "Verify each: {description}"
