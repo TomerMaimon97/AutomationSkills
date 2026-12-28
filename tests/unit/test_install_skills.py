@@ -1,11 +1,22 @@
 """Tests for the installer of outsourced skills."""
 
+import re
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from scripts.install_skills import Source, install
+from resources.names import ENCODING, FileName
+from resources.test_data.skills import (
+    LICENSE_TEXT,
+    REVIEWED_TEXT,
+    SKILL_FILE,
+    SKILL_NAME,
+    SKILL_PATH,
+    STALE_FILE,
+    UNREVIEWED_TEXT,
+)
+from scripts.install_skills import Source, install, load_sources
 
 
 def git(folder: Path, *arguments: str) -> str:
@@ -20,34 +31,46 @@ def git(folder: Path, *arguments: str) -> str:
 def source(tmp_path: Path) -> Source:
     """Create a repository whose first commit is pinned and later changed."""
     repository = tmp_path / "upstream"
-    skill = repository / "skills" / "sample"
+    skill = repository / SKILL_PATH
     skill.mkdir(parents=True)
     git(repository, "init", "-q")
     git(repository, "config", "uploadpack.allowAnySHA1InWant", "true")
-    (skill / "SKILL.md").write_text("reviewed", encoding="utf-8")
-    (repository / "LICENSE").write_text("terms", encoding="utf-8")
+    (skill / SKILL_FILE).write_text(REVIEWED_TEXT, encoding=ENCODING)
+    (repository / FileName.LICENSE).write_text(LICENSE_TEXT, encoding=ENCODING)
     git(repository, "add", "-A")
-    git(repository, "commit", "-qm", "reviewed")
+    git(repository, "commit", "-qm", REVIEWED_TEXT)
     commit = git(repository, "rev-parse", "HEAD")
-    (skill / "SKILL.md").write_text("not reviewed", encoding="utf-8")
-    git(repository, "commit", "-qam", "later change")
-    return Source(repository.as_uri(), commit, ("skills/sample",))
+    (skill / SKILL_FILE).write_text(UNREVIEWED_TEXT, encoding=ENCODING)
+    git(repository, "commit", "-qam", UNREVIEWED_TEXT)
+    return Source(url=repository.as_uri(), commit=commit, paths=(SKILL_PATH,))
 
 
-def test_installs_the_pinned_version_with_its_licence(source: Source, tmp_path: Path) -> None:
-    target = tmp_path / "installed"
-
-    assert install(source, target) == ["sample"]
-
-    assert (target / "sample" / "SKILL.md").read_text(encoding="utf-8") == "reviewed"
-    assert (target / "sample" / "LICENSE").read_text(encoding="utf-8") == "terms"
+@pytest.fixture
+def target(tmp_path: Path) -> Path:
+    """Return the folder to install into."""
+    return tmp_path / "installed"
 
 
-def test_replaces_an_older_copy_completely(source: Source, tmp_path: Path) -> None:
-    stale = tmp_path / "installed" / "sample" / "old.md"
+def test_installs_the_pinned_version_with_its_licence(source: Source, target: Path) -> None:
+    assert install(source, target) == [SKILL_NAME]
+
+    installed = target / SKILL_NAME
+    assert (installed / SKILL_FILE).read_text(encoding=ENCODING) == REVIEWED_TEXT
+    assert (installed / FileName.LICENSE).read_text(encoding=ENCODING) == LICENSE_TEXT
+
+
+def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None:
+    stale = target / SKILL_NAME / STALE_FILE
     stale.parent.mkdir(parents=True)
-    stale.write_text("old", encoding="utf-8")
+    stale.touch()
 
-    install(source, tmp_path / "installed")
+    install(source, target)
 
     assert not stale.exists()
+
+
+def test_every_listed_skill_is_pinned_to_a_full_commit() -> None:
+    sources = load_sources()
+
+    assert sources
+    assert all(re.fullmatch(r"[0-9a-f]{40}", source.commit) for source in sources)

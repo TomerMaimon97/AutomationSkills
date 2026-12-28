@@ -9,6 +9,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from resources.messages import ScriptMessage
+from resources.names import ENCODING
+
 WARN_FILE_LINES = 500
 MAX_FILE_LINES = 700
 MAX_FUNCTION_LINES = 50
@@ -25,20 +28,31 @@ class Report:
 def check_file(path: Path) -> Report:
     """Check one Python file against the length limits."""
     report = Report()
-    source = path.read_text(encoding="utf-8")
+    source = path.read_text(encoding=ENCODING)
     line_count = len(source.splitlines())
     if line_count > MAX_FILE_LINES:
-        report.errors.append(f"{path} has {line_count} lines (max {MAX_FILE_LINES})")
+        report.errors.append(
+            ScriptMessage.FILE_TOO_LONG.format(path=path, lines=line_count, limit=MAX_FILE_LINES)
+        )
     elif line_count > WARN_FILE_LINES:
-        report.warnings.append(f"{path} has {line_count} lines (aim for {WARN_FILE_LINES})")
+        report.warnings.append(
+            ScriptMessage.FILE_GETTING_LONG.format(
+                path=path, lines=line_count, limit=WARN_FILE_LINES
+            )
+        )
     for node in ast.walk(ast.parse(source, filename=str(path))):
         if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             continue
         length = (node.end_lineno or node.lineno) - node.lineno + 1
         if length > MAX_FUNCTION_LINES:
             report.errors.append(
-                f"{path}:{node.lineno} function '{node.name}' has {length} lines "
-                f"(max {MAX_FUNCTION_LINES})"
+                ScriptMessage.FUNCTION_TOO_LONG.format(
+                    path=path,
+                    line=node.lineno,
+                    name=node.name,
+                    lines=length,
+                    limit=MAX_FUNCTION_LINES,
+                )
             )
     return report
 
@@ -48,9 +62,9 @@ def main(arguments: Sequence[str]) -> int:
     reports = [check_file(Path(argument)) for argument in arguments]
     for report in reports:
         for warning in report.warnings:
-            print(f"warning: {warning}")
+            print(ScriptMessage.WARNING.format(text=warning))
         for error in report.errors:
-            print(f"error: {error}")
+            print(ScriptMessage.ERROR.format(text=error))
     return 1 if any(report.errors for report in reports) else 0
 
 

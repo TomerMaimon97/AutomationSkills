@@ -1,9 +1,28 @@
 """Tests for the reusable verification methods."""
 
-from dataclasses import dataclass
+import re
+from dataclasses import asdict, dataclass
 
 import pytest
 
+from resources.messages import Failure
+from resources.test_data.products import (
+    ERROR_BODY,
+    HAMMER,
+    NAME_CHECK,
+    OTHER_ERROR,
+    PLIERS,
+    PRICE_CHECK,
+    PRICE_LIMIT,
+    PRICE_RULE,
+    PRICES,
+    PRICES_OVER_LIMIT,
+    PRODUCTS_URL,
+    QUANTITY_CHECK,
+    WRONG_FIELD,
+    WRONG_PRICE,
+    Product,
+)
 from utilities.verifications import (
     SoftVerifications,
     verify_each,
@@ -12,24 +31,16 @@ from utilities.verifications import (
 )
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class FakeResponse:
     """Stands in for a Playwright API response."""
 
     status: int
-    url: str = "https://api.shop.example/products"
+    url: str = PRODUCTS_URL
 
     def text(self) -> str:
         """Return a response body."""
-        return '{"message": "Something broke"}'
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Product:
-    """A minimal product."""
-
-    name: str
-    price: float
+        return ERROR_BODY
 
 
 def test_status_passes_when_it_matches() -> None:
@@ -37,45 +48,58 @@ def test_status_passes_when_it_matches() -> None:
 
 
 def test_status_failure_shows_the_url_and_body() -> None:
-    with pytest.raises(AssertionError, match=r"expected 200, got 500.*products.*Something broke"):
+    message = Failure.STATUS.format(expected=200, actual=500, url=PRODUCTS_URL, body=ERROR_BODY)
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
         verify_status(FakeResponse(500), 200)
 
 
 def test_model_returns_the_typed_object() -> None:
-    assert verify_model(Product, {"name": "Pliers", "price": 14.15}).price == 14.15
+    assert verify_model(Product, asdict(PLIERS)) == PLIERS
 
 
 def test_model_failure_names_the_wrong_field() -> None:
-    with pytest.raises(AssertionError, match="price"):
-        verify_model(Product, {"name": "Pliers", "price": "free"})
+    with pytest.raises(AssertionError, match=WRONG_FIELD):
+        verify_model(Product, WRONG_PRICE)
 
 
 def test_each_reports_only_the_items_that_fail() -> None:
-    with pytest.raises(AssertionError, match=r"2 of 3 failed: price is at most 20.*34.*50"):
-        verify_each([10, 34, 50], lambda price: price <= 20, "price is at most 20")
+    message = Failure.EACH.format(
+        failed=2, total=3, description=PRICE_RULE, items=PRICES_OVER_LIMIT
+    )
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        verify_each(PRICES, lambda price: price <= PRICE_LIMIT, PRICE_RULE)
 
 
 def test_each_fails_on_an_empty_list() -> None:
-    with pytest.raises(AssertionError, match="nothing to verify"):
-        verify_each([], lambda _: True, "anything")
+    message = Failure.EMPTY.format(description=PRICE_RULE)
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        verify_each([], lambda _: True, PRICE_RULE)
 
 
 def test_soft_verifications_report_every_failure_together() -> None:
     def check_product() -> None:
         with SoftVerifications() as soft:
-            soft.equal("Pliers", "Hammer", "title")
-            soft.equal(1, 1, "quantity")
-            soft.equal(10, 12, "price")
+            soft.equal(PLIERS.name, HAMMER.name, NAME_CHECK)
+            soft.equal(1, 1, QUANTITY_CHECK)
+            soft.equal(PLIERS.price, HAMMER.price, PRICE_CHECK)
 
-    with pytest.raises(AssertionError, match=r"(?s)2 verifications failed.*title.*price"):
+    with pytest.raises(AssertionError) as caught:
         check_product()
+
+    message = str(caught.value)
+    assert NAME_CHECK in message
+    assert PRICE_CHECK in message
+    assert QUANTITY_CHECK not in message
 
 
 def test_soft_verifications_do_not_hide_another_error() -> None:
     def fail_midway() -> None:
         with SoftVerifications() as soft:
-            soft.equal(1, 2, "count")
-            raise ValueError("real cause")
+            soft.equal(1, 2, QUANTITY_CHECK)
+            raise ValueError(OTHER_ERROR)
 
-    with pytest.raises(ValueError, match="real cause"):
+    with pytest.raises(ValueError, match=OTHER_ERROR):
         fail_midway()

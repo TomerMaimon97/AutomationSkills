@@ -49,7 +49,7 @@ markers = [
 strict = true
 cache_dir = ".cache/mypy"
 python_version = "3.12"
-files = ["src", "utilities", "tests", "scripts"]
+files = ["src", "resources", "utilities", "tests", "scripts"]
 mypy_path = ["."]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
@@ -63,7 +63,7 @@ src = ["."]
 
 [tool.ruff.lint]
 select = [
-    "A", "ANN", "ARG", "B", "C4", "C90", "D", "E", "ERA", "F", "I", "N", "PIE",
+    "A", "ANN", "ARG", "B", "C4", "C90", "D", "E", "EM", "ERA", "F", "I", "N", "PIE",
     "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TID251", "UP", "W",
 ]
 ignore = [

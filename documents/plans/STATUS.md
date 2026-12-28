@@ -41,6 +41,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
 - **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
+- **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 
 ## Open points
 

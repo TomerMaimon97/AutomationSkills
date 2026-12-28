@@ -27,7 +27,7 @@ uv run pre-commit install
 uv run pytest tests/unit
 ```
 
-To use the third-party Claude skills as well, run `uv run python scripts/install_skills.py`.
+To use the third-party Claude skills as well, run `uv run python -m scripts.install_skills`.
 
 ## Layout
 

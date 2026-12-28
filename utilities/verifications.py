@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Protocol, Self
 import allure
 from pydantic import TypeAdapter, ValidationError
 
+from resources.messages import Failure, Step
+
 if TYPE_CHECKING:
     from _typeshed import DataclassInstance
 
@@ -35,34 +37,38 @@ class Response(Protocol):
 
 def verify_status(response: Response, expected: int) -> None:
     """Verify the HTTP status, and show the body when it is wrong."""
-    with allure.step(f"Verify status is {expected}"):
+    with allure.step(Step.STATUS.format(expected=expected)):
         if response.status != expected:
             body = response.text()[:_BODY_LIMIT]
             raise AssertionError(
-                f"expected {expected}, got {response.status} from {response.url}: {body}"
+                Failure.STATUS.format(
+                    expected=expected, actual=response.status, url=response.url, body=body
+                )
             )
 
 
 def verify_model[Model: DataclassInstance](model: type[Model], data: object) -> Model:
     """Verify that data fits a dataclass, and return it as one."""
-    with allure.step(f"Verify data matches {model.__name__}"):
+    with allure.step(Step.MODEL.format(model=model.__name__)):
         try:
             return TypeAdapter(model).validate_python(data)
         except ValidationError as error:
-            raise AssertionError(f"data does not match {model.__name__}: {error}") from error
+            raise AssertionError(Failure.MODEL.format(model=model.__name__, error=error)) from error
 
 
 def verify_each[Item](
     items: Sequence[Item], condition: Callable[[Item], bool], description: str
 ) -> None:
     """Verify a condition for every item. An empty list fails, as it proves nothing."""
-    with allure.step(f"Verify each: {description}"):
+    with allure.step(Step.EACH.format(description=description)):
         if not items:
-            raise AssertionError(f"nothing to verify: {description}")
+            raise AssertionError(Failure.EMPTY.format(description=description))
         failed = [item for item in items if not condition(item)]
         if failed:
             raise AssertionError(
-                f"{len(failed)} of {len(items)} failed: {description}. Failing: {failed}"
+                Failure.EACH.format(
+                    failed=len(failed), total=len(items), description=description, items=failed
+                )
             )
 
 
@@ -80,9 +86,11 @@ class SoftVerifications:
 
     def equal(self, actual: object, expected: object, description: str) -> None:
         """Record a failure if the values differ, and carry on."""
-        with allure.step(f"Verify {description} is {expected!r}"):
+        with allure.step(Step.EQUAL.format(description=description, expected=expected)):
             if actual != expected:
-                self._failures.append(f"{description}: expected {expected!r}, got {actual!r}")
+                self._failures.append(
+                    Failure.EQUAL.format(description=description, expected=expected, actual=actual)
+                )
 
     def __enter__(self) -> Self:
         return self
@@ -94,5 +102,9 @@ class SoftVerifications:
         traceback: TracebackType | None,
     ) -> None:
         if exception is None and self._failures:
-            details = "\n".join(f"- {failure}" for failure in self._failures)
-            raise AssertionError(f"{len(self._failures)} verifications failed:\n{details}")
+            details = "\n".join(
+                Failure.SOFT_ITEM.format(failure=failure) for failure in self._failures
+            )
+            raise AssertionError(
+                Failure.SOFT_SUMMARY.format(count=len(self._failures), details=details)
+            )

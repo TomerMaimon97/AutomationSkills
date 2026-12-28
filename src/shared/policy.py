@@ -2,7 +2,13 @@
 
 from collections.abc import Set as AbstractSet
 
+from resources.messages import PolicyMessage
 from src.shared.settings import Environment
+
+
+def target_of(environment: Environment) -> str:
+    """Return the short name of an environment, such as ``toolshop/prod``."""
+    return PolicyMessage.TARGET.format(site=environment.site, name=environment.name)
 
 
 def skip_reason(
@@ -15,14 +21,14 @@ def skip_reason(
         required_features: Features the test needs the site to have.
         prod_safe: Whether the test is marked as safe for a live public site.
     """
-    target = f"{environment.site}/{environment.name}"
+    target = target_of(environment)
     if not environment.runnable:
-        return f"{target} is not available"
+        return PolicyMessage.NOT_AVAILABLE.format(target=target)
     if environment.prod_safe_only and not prod_safe:
-        return f"{target} only runs tests marked prod_safe"
+        return PolicyMessage.PROD_SAFE_ONLY.format(target=target)
     missing = sorted(required_features - environment.features)
     if missing:
-        return f"{target} does not support: {', '.join(missing)}"
+        return PolicyMessage.MISSING_FEATURES.format(target=target, features=", ".join(missing))
     return None
 
 
@@ -30,7 +36,6 @@ def too_many_workers(environment: Environment, workers: int | None) -> str | Non
     """Explain why this many parallel workers is too many, or return ``None``."""
     if workers is None or workers <= environment.max_workers:
         return None
-    return (
-        f"{environment.site}/{environment.name} allows at most "
-        f"{environment.max_workers} parallel workers, not {workers}"
+    return PolicyMessage.TOO_MANY_WORKERS.format(
+        target=target_of(environment), limit=environment.max_workers, workers=workers
     )

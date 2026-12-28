@@ -1,0 +1,63 @@
+"""Text shown to people. Fill the placeholders with ``.format(...)``."""
+
+from enum import StrEnum
+
+
+class PolicyMessage(StrEnum):
+    """Why a test or run is not allowed."""
+
+    TARGET = "{site}/{name}"
+    NOT_AVAILABLE = "{target} is not available"
+    PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
+    MISSING_FEATURES = "{target} does not support: {features}"
+    TOO_MANY_WORKERS = "{target} allows at most {limit} parallel workers, not {workers}"
+
+
+class ConfigMessage(StrEnum):
+    """What is wrong with the configuration."""
+
+    UI_URL_REQUIRED = "ui_url is required unless the environment is unavailable"
+    NOT_YAML = "{path} is not valid YAML: {error}"
+    UNKNOWN_ENVIRONMENT = "Unknown environment: {site}/{name}"
+    NOT_A_MAPPING = "{path} must contain a mapping"
+    INVALID = "{path} is invalid: {error}"
+
+
+class OptionHelp(StrEnum):
+    """Pytest command-line text."""
+
+    SITE = "Site under test (default: {default})"
+    ENVIRONMENT = "staging, preprod or prod (default: {default})"
+    HEADER = "target: {site}/{name} ({label})"
+
+
+class Step(StrEnum):
+    """Names of steps in the Allure report."""
+
+    STATUS = "Verify status is {expected}"
+    MODEL = "Verify data matches {model}"
+    EACH = "Verify each: {description}"
+    EQUAL = "Verify {description} is {expected!r}"
+
+
+class Failure(StrEnum):
+    """Why a verification failed."""
+
+    STATUS = "expected {expected}, got {actual} from {url}: {body}"
+    MODEL = "data does not match {model}: {error}"
+    EMPTY = "nothing to verify: {description}"
+    EACH = "{failed} of {total} failed: {description}. Failing: {items}"
+    EQUAL = "{description}: expected {expected!r}, got {actual!r}"
+    SOFT_ITEM = "- {failure}"
+    SOFT_SUMMARY = "{count} verifications failed:\n{details}"
+
+
+class ScriptMessage(StrEnum):
+    """Output of the command-line scripts."""
+
+    FILE_TOO_LONG = "{path} has {lines} lines (max {limit})"
+    FILE_GETTING_LONG = "{path} has {lines} lines (aim for {limit})"
+    FUNCTION_TOO_LONG = "{path}:{line} function '{name}' has {lines} lines (max {limit})"
+    WARNING = "warning: {text}"
+    ERROR = "error: {text}"
+    INSTALLED = "installed {names}"
