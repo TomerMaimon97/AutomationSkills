@@ -22,6 +22,7 @@ from resources.types.toolshop.invoices_page import Guest, Order
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account, Address, TotpAccount
 from src.backend.pages.toolshop.cart_page import CartPage
+from src.backend.pages.toolshop.categories_page import CategoriesPage
 from src.backend.pages.toolshop.favorites_page import FavoritesPage
 from src.backend.pages.toolshop.invoices_page import InvoicesPage as InvoicesApiPage
 from src.backend.pages.toolshop.messages_page import MessagesPage
@@ -45,6 +46,7 @@ from src.pages.toolshop.product_page import ProductPage
 from src.pages.toolshop.register_page import RegisterPage
 from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
+from tests.fixtures.product_catalog import ProductCatalog
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
@@ -56,6 +58,18 @@ from utilities.verifications.verify import Verify
 def products_page(api: ApiClient) -> ProductsPage:
     """Return the API's products page."""
     return ProductsPage(api)
+
+
+@pytest.fixture
+def product_catalog(products_page: ProductsPage) -> ProductCatalog:
+    """Read whole product lists, through all of their pages."""
+    return ProductCatalog(products_page)
+
+
+@pytest.fixture
+def categories_page(api: ApiClient) -> CategoriesPage:
+    """Return the API's categories page."""
+    return CategoriesPage(api)
 
 
 @pytest.fixture

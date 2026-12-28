@@ -5,7 +5,8 @@ availability: stand_in
 ui_url: https://with-bugs.practicesoftwaretesting.com
 api_url: https://api-with-bugs.practicesoftwaretesting.com
 # Checked on 2026-12-28: carts, totp, postcode_lookup, product_specs and
-# sales_stream return 404 on this version.
+# sales_stream return 404 on this version. It lacks current_catalog: its products are older,
+# without some categories and with other brand names.
 features:
   - brands
   - categories

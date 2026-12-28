@@ -1,0 +1,107 @@
+"""API tests of the product list behind the Toolshop home page: sorting, paging and filters."""
+
+import pytest
+
+from resources.messages import Check
+from resources.names import Defect
+from resources.test_data.toolshop.home_page import FILTER_COMBINATIONS, STARTING_FILTER
+from resources.types.toolshop.products_page import FilterCombination, FilterKind, ProductSort
+from src.backend.types.toolshop.products_page import ProductListing
+from tests.fixtures.product_catalog import ProductCatalog
+from utilities.known_defect import KnownDefect
+from utilities.verifications.verify import Verify
+
+
+def verify_order(listing: ProductListing, sort: ProductSort) -> None:
+    """Verify that all pages together are in order."""
+    values = listing.values(sort)
+    # Equal values would be in order however the shop sorts.
+    Verify.value(values[0], Check.SORTED_VALUES).differs_from(values[-1])
+    Verify.value(values, Check.SORTED_VALUES).equals(sorted(values, reverse=sort.is_descending))
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0200")
+@pytest.mark.requirement("HOME-11", "HOME-19")
+@pytest.mark.parametrize(
+    "sort",
+    [
+        ProductSort.NAME_UP,
+        ProductSort.NAME_DOWN,
+        ProductSort.PRICE_UP,
+        ProductSort.PRICE_DOWN,
+    ],
+)
+def test_sorting_orders_the_whole_list(product_catalog: ProductCatalog, sort: ProductSort) -> None:
+    listing = product_catalog.read(STARTING_FILTER, sort=sort)
+
+    verify_order(listing, sort)
+    Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0201")
+@pytest.mark.requirement("HOME-12")
+@pytest.mark.parametrize("sort", [ProductSort.CO2_UP, ProductSort.CO2_DOWN])
+def test_sorting_by_co2_rating_orders_the_whole_list(
+    product_catalog: ProductCatalog, sort: ProductSort
+) -> None:
+    # Repeated products are left out on purpose: many share a rating, and prod repeats them.
+    verify_order(product_catalog.read(STARTING_FILTER, sort=sort), sort)
+
+
+@pytest.mark.private_only
+@pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0202")
+@pytest.mark.requirement("HOME-19")
+def test_unsorted_pages_show_every_product_once(product_catalog: ProductCatalog) -> None:
+    listing = product_catalog.read(STARTING_FILTER)
+
+    Verify.items(listing.products).all_match(
+        lambda product: product.matches(STARTING_FILTER), Check.IN_PRICE_RANGE
+    )
+    with KnownDefect(Defect.HOME_UNSORTED_PAGES):
+        Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("products", "categories", "brands")
+@pytest.mark.testcase("TC-0203")
+@pytest.mark.requirement("HOME-13", "HOME-15", "HOME-16", "HOME-17")
+@pytest.mark.parametrize(
+    "kind",
+    [FilterKind.CATEGORIES, FilterKind.BRAND, FilterKind.PRICES, FilterKind.ECO_FRIENDLY],
+)
+def test_filter_returns_exactly_the_matching_products(
+    product_catalog: ProductCatalog, kind: FilterKind
+) -> None:
+    full = product_catalog.read_all()
+    filters = product_catalog.choose(kind, full)
+    expected = product_catalog.expect(filters, full)
+
+    listing = product_catalog.read(filters, sort=ProductSort.NAME_UP)
+
+    Verify.value(listing.labels, Check.PRODUCT_IDS).equals(expected.labels)
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("products", "categories", "brands", "current_catalog")
+@pytest.mark.testcase("TC-0204")
+@pytest.mark.requirement("HOME-18")
+@pytest.mark.parametrize(
+    "combination",
+    FILTER_COMBINATIONS,
+    ids=[combination.name for combination in FILTER_COMBINATIONS],
+)
+def test_filters_of_different_kinds_apply_together(
+    product_catalog: ProductCatalog, combination: FilterCombination
+) -> None:
+    full = product_catalog.read_all()
+    filters = product_catalog.combine(combination, full)
+    expected = product_catalog.expect(filters, full)
+
+    listing = product_catalog.read(filters, sort=ProductSort.NAME_UP)
+
+    Verify.value(listing.labels, Check.PRODUCT_IDS).equals(expected.labels)

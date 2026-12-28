@@ -85,6 +85,8 @@ class Defect(StrEnum):
     LOGIN_SIGN_OUT = "LOGIN-DEFECT-01"
     LOGIN_CONFIRMATION = "LOGIN-DEFECT-02"
     LOGIN_TOTP_COUNT = "LOGIN-DEFECT-04"
+    HOME_UNSORTED_PAGES = "HOME-DEFECT-02"
+    CATEGORY_UNSORTED_PAGES = "CATEGORY-DEFECT-02"
     CART_LOCATION = "CART-DEFECT-03"
     CHECKOUT_REPEATED_ORDER = "CHECKOUT-DEFECT-01"
     SAUCE_EMPTY_CART = "SAUCECHECKOUT-DEFECT-01"
@@ -162,6 +164,8 @@ class ApiPath(StrEnum):
 
     PRODUCTS = "/products"
     PRODUCT_SEARCH = "/products/search"
+    RELATED_PRODUCTS = "/products/{product_id}/related"
+    CATEGORY_TREE = "/categories/tree"
     REGISTER = "/users/register"
     LOGIN = "/users/login"
     LOGOUT = "/users/logout"

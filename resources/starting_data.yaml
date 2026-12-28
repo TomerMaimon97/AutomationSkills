@@ -2712,9 +2712,9 @@ cases:
       every case has a match; a category or brand from the lists may have no products.
 
       Filter combinations (TC-0204): every filter must remove something, or the test proves nothing. With
-      the starting data, Hammer and Wrench, ForgeFlex Tools, 10 to 30 does this, and so does Safety Gear
-      and Hammer, 10 to 40, eco-friendly. Check in the test that leaving out any one filter gives more
-      products.'
+      the starting data, Hammer and Wrench, ForgeFlex Tools, 10 to 30 does this, and so do Safety Gear,
+      Tool Belts and Hammer, 20 to 88, eco-friendly. Check in the test that leaving out any one filter
+      gives more products.'
     steps:
     - action: Filters of different kinds apply together
       expected: 'Two cases: categories, brand and price; categories, price and eco. Each returns exactly
