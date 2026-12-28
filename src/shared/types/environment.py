@@ -3,10 +3,12 @@
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, ConfigDict, Field, HttpUrl, with_config
 
 from resources.messages import ConfigMessage
+from resources.names import LOCAL_HOSTS
 
 
 class Availability(StrEnum):
@@ -47,6 +49,10 @@ class Environment:
     def __post_init__(self) -> None:
         if self.runnable and self.ui_url is None:
             raise ValueError(ConfigMessage.UI_URL_REQUIRED)
+        if self.availability is Availability.PRIVATE:
+            for url in (self.ui_url, self.api_url):
+                if url is not None and urlsplit(url).hostname not in LOCAL_HOSTS:
+                    raise ValueError(ConfigMessage.PRIVATE_IS_LOCAL.format(url=url))
 
     @property
     def runnable(self) -> bool:

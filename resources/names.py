@@ -3,6 +3,7 @@
 from enum import StrEnum
 
 ENCODING = "utf-8"
+LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 HIDDEN_VALUE = "***"
 TEST_ID_ATTRIBUTE = "data-test"
 SECRET_WORDS = ("password", "secret", "token", "authorization", "cookie", "cvv", "card_number")

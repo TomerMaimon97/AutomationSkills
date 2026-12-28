@@ -39,6 +39,16 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - [x] Allure 3 builds a single-file report
 - [x] The same tests pass on GitHub against the private Toolshop
 - [ ] Independent review of the tests
+- [x] Search tests cover edge, negative, failure and security cases
+- [x] Code keeps attack-style tests off public sites, and accepts only a local address as private
+
+## Release gates still to build
+
+Details are in the plan under "Release gates".
+
+- [ ] Phase 6: dependency and static security scans in CI; tests for access, pairing codes and hostile uploads
+- [ ] Phase 7: access and hostile-report tests against the website
+- [ ] Phase 8: image scan, security headers, `/security-review`, smoke test after release and a tried rollback
 
 ## Changes from the plan
 
@@ -56,6 +66,8 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
 - **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Allure is there now; each other tool is added in the phase that first uses it.
 - **Work happens directly on `main`** from phase 3 on, at the owner's request, instead of one branch and pull request per phase.
+- **Every test plan covers a fixed list of case kinds**, including edge cases and security, at the owner's request. Phase 3 therefore has more than three tests, so later pages have a full example to copy.
+- **New `intrusive` marker and `security` suite.** `prod_safe` protected only prod, so nothing kept attack-style tests off the public staging site.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 
 ## Open points

@@ -16,7 +16,7 @@ def skip_reason(
     required_features: AbstractSet[str],
     *,
     prod_safe: bool,
-    intrusive: bool = False,
+    intrusive: bool,
 ) -> str | None:
     """Explain why a test must not run here, or return ``None`` if it may.
 

@@ -26,9 +26,11 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/<site>/<page>_page.py` |
 | What is expected | The test itself, using values from `resources` |
 
-6. Add `@pytest.mark.requirement("<ID>")`, plus `smoke`, `prod_safe` and `requires_feature` as the plan says.
+6. Add `@pytest.mark.requirement("<ID>")`, plus `smoke`, `prod_safe`, `security`, `intrusive` and `requires_feature` as the plan says.
 7. Prove the test can fail: change the expected value, see it fail for the right reason, then restore it.
 8. Run it alone, then with `-n 2`, on an environment the plan allows. Then run `uv run pre-commit run --all-files`.
+
+A security test asserts the safe result, such as "no products" or "403", not only that nothing crashed. For access rules, also check that the refused action changed nothing.
 
 If the site contradicts the requirement, keep the correct assertion and report a product bug. If the requirement looks wrong, report that instead of choosing a side.
 

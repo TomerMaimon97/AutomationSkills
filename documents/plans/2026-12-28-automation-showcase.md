@@ -171,6 +171,17 @@ Each phase is a branch and a pull request.
 
 Phases 1–7 don't need the server.
 
+## Release gates
+
+Security and quality checks for everything we deploy, added in the phase that builds the thing they check.
+
+| When | Checks |
+|---|---|
+| Before each merge | Lint, types, unit tests and the secret scan, already in place. From phase 6: a scan for vulnerable dependencies and a static security scan |
+| Executor tests, phases 6-7 | Signed-out and wrong-user access; reused and expired pairing codes; unknown site, environment and suite names; oversized uploads and archives that escape their folder; hostile reports; cancel, timeout and a lost runner |
+| Before release, phase 8 | Container image scan, security headers, strict cross-origin rules, least-privilege tokens and `/security-review` |
+| After release | Smoke test of the live site, a check that signed-out users cannot start runs, and a rollback that has been tried |
+
 ## Verification
 
 - **Every phase:** `uv run pre-commit run --all-files`, `uv run mypy .`, `uv run pytest tests/unit`, and green CI.

@@ -1,11 +1,19 @@
 """Tests for the rules that decide whether a test may run somewhere."""
 
+import re
 from dataclasses import replace
 
 import pytest
 
-from resources.messages import PolicyMessage
-from resources.test_data.shop import SHOP, SUPPORTED, UNSUPPORTED, UNSUPPORTED_TEXT
+from resources.messages import ConfigMessage, PolicyMessage
+from resources.test_data.shop import (
+    LOCAL_URL,
+    SHOP,
+    SHOP_API_URL,
+    SUPPORTED,
+    UNSUPPORTED,
+    UNSUPPORTED_TEXT,
+)
 from src.shared.policy import skip_reason, target_of, too_many_workers
 from src.shared.types.environment import Availability
 
@@ -17,27 +25,32 @@ def test_target_names_the_site_and_environment() -> None:
 
 
 def test_runs_when_nothing_blocks_it() -> None:
-    assert skip_reason(SHOP, SUPPORTED, prod_safe=False) is None
+    assert skip_reason(SHOP, SUPPORTED, prod_safe=False, intrusive=False) is None
 
 
 def test_skips_and_names_only_the_missing_features() -> None:
-    reason = skip_reason(SHOP, SUPPORTED | UNSUPPORTED, prod_safe=True)
+    reason = skip_reason(SHOP, SUPPORTED | UNSUPPORTED, prod_safe=True, intrusive=False)
     assert reason == PolicyMessage.MISSING_FEATURES.format(target=TARGET, features=UNSUPPORTED_TEXT)
 
 
 def test_unmarked_test_cannot_run_on_prod() -> None:
-    reason = skip_reason(replace(SHOP, prod_safe_only=True), set(), prod_safe=False)
+    reason = skip_reason(
+        replace(SHOP, prod_safe_only=True), set(), prod_safe=False, intrusive=False
+    )
     assert reason == PolicyMessage.PROD_SAFE_ONLY.format(target=TARGET)
 
 
 def test_marked_test_runs_on_prod() -> None:
-    assert skip_reason(replace(SHOP, prod_safe_only=True), set(), prod_safe=True) is None
+    assert (
+        skip_reason(replace(SHOP, prod_safe_only=True), set(), prod_safe=True, intrusive=False)
+        is None
+    )
 
 
 @pytest.mark.parametrize("prod_safe", [True, False])
 def test_unavailable_environment_blocks_everything(prod_safe: bool) -> None:
     environment = replace(SHOP, availability=Availability.UNAVAILABLE)
-    reason = skip_reason(environment, set(), prod_safe=prod_safe)
+    reason = skip_reason(environment, set(), prod_safe=prod_safe, intrusive=False)
     assert reason == PolicyMessage.NOT_AVAILABLE.format(target=TARGET)
 
 
@@ -62,5 +75,15 @@ def test_intrusive_test_never_runs_on_a_public_site(
 
 
 def test_intrusive_test_runs_on_a_private_copy() -> None:
-    environment = replace(SHOP, availability=Availability.PRIVATE)
+    environment = replace(SHOP, availability=Availability.PRIVATE, ui_url=LOCAL_URL)
     assert skip_reason(environment, set(), prod_safe=False, intrusive=True) is None
+
+
+@pytest.mark.parametrize(
+    ("ui_url", "api_url"), [(SHOP_API_URL, LOCAL_URL), (LOCAL_URL, SHOP_API_URL)]
+)
+def test_private_environment_must_have_a_local_address(ui_url: str, api_url: str) -> None:
+    message = ConfigMessage.PRIVATE_IS_LOCAL.format(url=SHOP_API_URL)
+
+    with pytest.raises(ValueError, match=re.escape(message)):
+        replace(SHOP, availability=Availability.PRIVATE, ui_url=ui_url, api_url=api_url)

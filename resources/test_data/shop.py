@@ -15,6 +15,7 @@ SHOP = Environment(
     ui_url="https://shop.example",
     features=frozenset({"products"}),
 )
+LOCAL_URL = "http://localhost:4200"
 SHOP_API_URL = "https://api.shop.example"
 SUPPORTED = frozenset({"products"})
 UNSUPPORTED = frozenset({"carts", "totp"})

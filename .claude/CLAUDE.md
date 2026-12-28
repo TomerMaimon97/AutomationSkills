@@ -57,9 +57,11 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
 - Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
+- Every test plan covers each kind of case in the `plan-tests` skill, including edge cases, failures and security, or says why not.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
 
 ## Safety limits
 
 - Load tests, contract fuzzing and admin changes run only on `preprod`, a private copy. Never on the public sites.
+- Tests that send attack-style input are marked `intrusive`. Code skips them everywhere except on a private copy; never work around that.
 - Toolshop's licence forbids hosting it publicly. Keep its ports bound to `127.0.0.1`.

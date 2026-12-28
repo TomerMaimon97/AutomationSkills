@@ -18,6 +18,7 @@ class ConfigMessage(StrEnum):
     """What is wrong with the configuration."""
 
     UI_URL_REQUIRED = "ui_url is required unless the environment is unavailable"
+    PRIVATE_IS_LOCAL = "a private environment must use a local address, not {url}"
     NOT_YAML = "{path} is not valid YAML: {error}"
     UNKNOWN_ENVIRONMENT = "Unknown environment: {site}/{name}"
     NOT_A_MAPPING = "{path} must contain a mapping"

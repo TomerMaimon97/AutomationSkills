@@ -8,8 +8,8 @@ from utilities.integrations.allure_report import attach_json
 from utilities.types.json import Json
 
 
-def mock_json(page: Page, url: str, data: Json) -> None:
+def mock_json(page: Page, url: str, data: Json, status: int = 200) -> None:
     """Answer matching requests with this data, whatever HTTP method they use."""
     with allure.step(Step.MOCK.format(url=url)):
         attach_json(url, data)
-        page.route(url, lambda route: route.fulfill(json=data))
+        page.route(url, lambda route: route.fulfill(status=status, json=data))

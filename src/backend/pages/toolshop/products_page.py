@@ -15,7 +15,7 @@ class ProductsPage:
 
     request: APIRequestContext
 
-    def search(self, text: str) -> APIResponse:
-        """Search for products by text."""
+    def search(self, text: str, page: int = 1) -> APIResponse:
+        """Search for products by text, and return one page of the results."""
         with allure.step(Step.SEARCH_API.format(text=text)):
-            return self.request.get(ApiPath.PRODUCT_SEARCH, params={"q": text})
+            return self.request.get(ApiPath.PRODUCT_SEARCH, params={"q": text, "page": page})

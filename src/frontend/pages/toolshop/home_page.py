@@ -17,12 +17,14 @@ class HomePage(BasePage):
     search_button: Locator = field(init=False)
     search_caption: Locator = field(init=False)
     product_names: Locator = field(init=False)
+    no_results: Locator = field(init=False)
 
     def __post_init__(self) -> None:
         self.search_box = self.page.get_by_test_id("search-query")
         self.search_button = self.page.get_by_test_id("search-submit")
         self.search_caption = self.page.get_by_test_id("search-caption")
         self.product_names = self.page.get_by_test_id("product-name")
+        self.no_results = self.page.get_by_test_id("no-results")
 
     def search(self, text: str) -> None:
         """Search for products by text."""

@@ -27,3 +27,5 @@ Give every failure one category, backed by evidence.
 ## Output
 
 A table with the columns `Test | Category | Evidence | Action`, then one bug report per product bug: title, environment, steps, expected with its requirement ID, actual, and the request or trace that shows it. End with the counts per category.
+
+Put failed `security` tests first. For a site that belongs to someone else, do not commit or post how to exploit the problem; tell the owner of this repository, who decides how to report it.
