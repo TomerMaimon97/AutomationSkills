@@ -48,6 +48,7 @@ All were found on preprod on 2026-12-28.
 - **LOGIN-DEFECT-01** (LOGIN-08): signing out in the shop only removes the token from the browser and never calls `GET /users/logout`. To reproduce it, sign in, copy `auth-token` from local storage, sign out, then call `GET /users/me` with it: the answer is 200 instead of 401. Calling `GET /users/logout` directly does invalidate the token.
 - **LOGIN-DEFECT-02** (LOGIN-11): after a successful password request, the shop shows the raw text key `page.forgot-password.confirm` instead of a message.
 - **LOGIN-DEFECT-03**: `GET /users/refresh` without a token answers 500 with internal error details instead of 401. The shop triggers it when a guest opens `/account`.
+- **LOGIN-DEFECT-04** (LOGIN-05): a completed sign-in with a TOTP code does not set the failure count back to zero, so a later wrong password can lock the account too early. To reproduce it, register an account and turn on TOTP, then send `POST /users/login` with: a wrong password twice (401 each), the right password (200, `requires_totp`), the returned token with a valid code (200), a wrong password once (401), then the right password. The last answer is 423, "Account locked", instead of 200. The same steps work with only one wrong password at the start. Found by TC-0027.
 
 ## Not covered
 

@@ -78,7 +78,6 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: smoke-report
-          path: |
-            artifacts/report
-            artifacts/test-results
+          # Not artifacts/test-results: traces hold passwords and tokens.
+          path: artifacts/report
           retention-days: 14

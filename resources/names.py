@@ -95,6 +95,13 @@ class ApiPath(StrEnum):
     """Paths of the Toolshop API."""
 
     PRODUCT_SEARCH = "/products/search"
+    REGISTER = "/users/register"
+    LOGIN = "/users/login"
+    LOGOUT = "/users/logout"
+    ME = "/users/me"
+    FORGOT = "/users/forgot-password"
+    TOTP_SETUP = "/totp/setup"
+    TOTP_VERIFY = "/totp/verify"
 
 
 class UrlPattern(StrEnum):

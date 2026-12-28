@@ -15,13 +15,11 @@ Requirements: [login.md](../../srs/toolshop/login.md)
 | TC-0021 | `test_api_logout_invalidates_the_token` | LOGIN-08 | Security | API | staging, preprod | no | no | After `GET /users/logout` gets 200, `GET /users/me` with the same token gets 401 |
 | TC-0022 | `test_expired_session_is_renewed_without_signing_in` | LOGIN-10 | State | Network | all | yes | no | With an expired token stored and a mocked renewal, `/account/invoices` opens, its data request carries the new token and the login page is not shown |
 | TC-0023 | `test_password_request_shows_a_readable_confirmation` | LOGIN-11 | Happy path | Network | all | yes | no | After a mocked success, a confirmation is shown that is neither empty nor the text key `page.forgot-password.confirm`. **Expected to fail because of LOGIN-DEFECT-02:** the key is shown |
-| TC-0024 | `test_password_alone_does_not_open_an_account_with_totp` | LOGIN-15 | Security | API | preprod | no | no | Sign-in gets 200 with `requires_totp` true, and `GET /users/me` with the returned token gets 401 |
+| TC-0024 | `test_password_alone_does_not_open_an_account_with_totp` | LOGIN-15 | Security | API | preprod | no | no | Sign-in gets 200 with `requires_totp` true, and `GET /users/me` with the returned token gets 401. With a code, the same token completes the sign-in |
 | TC-0025 | `test_valid_totp_code_completes_the_sign_in` | LOGIN-15, LOGIN-16 | Happy path | UI | preprod | no | no | After the password, the page asks for a code and stores no token. After the current code, My account opens |
 | TC-0026 | `test_wrong_totp_code_is_refused` | LOGIN-17 | Negative, Security | UI | preprod | no | no | The page says "Invalid TOTP", stays `/auth/login` and stores no token |
-| TC-0027 | `test_totp_sign_in_resets_the_failure_count` | LOGIN-05 | State, Edge | API | preprod | no | no | Two wrong passwords, a full sign-in with a code, one wrong password: the right password then gets 200, not 423. May fail, see below |
+| TC-0027 | `test_totp_sign_in_resets_the_failure_count` | LOGIN-05 | State, Edge | API | preprod | no | no | Two wrong passwords, a full sign-in with a code, one wrong password: the right password then gets 200. **Expected to fail because of LOGIN-DEFECT-04:** it gets 423 |
 | TC-0028 | `test_sign_in_works_with_the_keyboard_only` | LOGIN-01 | Accessibility | UI | staging, preprod | no | no | From the email field, Tab reaches the password field and Enter submits; My account opens without the mouse |
-
-TC-0027 comes from reading the private copy's code: only a sign-in without TOTP resets the count. This has not been confirmed by running it. If the test fails with 423, record a new defect; do not change the test.
 
 ## Test data
 

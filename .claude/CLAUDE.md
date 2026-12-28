@@ -55,7 +55,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - No raw `assert` and no Playwright `expect`, in any test including unit tests; Ruff rejects both. Use `ElementVerifier` for page elements, which waits and retries, and otherwise `ValueVerifier`, `ItemsVerifier`, `ResponseVerifier` or `SoftVerifications`, and add a method there when one is missing. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
 - `utilities/` holds helpers any test can use, such as verifications. Connections to outside tools go in `utilities/integrations/`, one module per tool, added when a test first needs it. Tests and load scenarios stay in `tests/`.
 - Attach data to reports only through `utilities/integrations/allure_report.py`, which hides secrets.
-- Reports are public. `ResponseVerifier` hides secrets in its messages, but `ElementVerifier`, `ValueVerifier` and `ItemsVerifier` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names.
+- Reports are public. `ResponseVerifier` hides secrets in its messages, but `ElementVerifier`, `ValueVerifier` and `ItemsVerifier` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names. Playwright traces hold passwords and tokens too, so never upload or publish them.
 - Use role or test-id locators and the auto-waiting `ElementVerifier`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
