@@ -38,6 +38,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 ## Code rules
 
+- Work object-oriented. Behaviour belongs to a class with one clear responsibility, and is shared through base classes or composition, not loose functions that pass data around. Pytest tests and fixtures stay plain functions.
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
 - Structure data and objects as standard `@dataclass` classes: settings, API data, test data, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
 - Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API data), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects and components have their own folders instead. A unit test checks this.

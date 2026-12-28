@@ -10,7 +10,7 @@ The home page holds the product list and its search. This is a small first set a
 |---|---|---|---|---|---|
 | HOME-01 | A search returns only products whose name contains the search text, in upper or lower case. | `GET /products/search?q=pliers` | High | Partly | Q1 |
 | HOME-02 | After a search, the shop shows the text that was searched for and only the matching products. | Shop home page | High | Ready | |
-| HOME-03 | The shop lists exactly the products that the search API returns. | Shop home page and its search request | High | Ready | |
+| HOME-03 | The shop lists exactly the products that the search API returns, in the same order. | Shop home page and its search request | High | Ready | |
 | HOME-04 | A search that matches nothing succeeds and returns an empty list with a total of 0. | `GET /products/search?q=zzqxnomatch` | Medium | Ready | |
 | HOME-05 | When nothing matches, the shop says that no products were found. | Shop home page | Medium | Ready | |
 | HOME-06 | A results page after the last one is empty and reports the same total. | `GET /products/search?q=pliers&page=99` | Low | Ready | |
@@ -30,6 +30,10 @@ None found.
 - **Q3**: what should an empty search return? The live API returns nothing, while the buggy version returns every product.
 - **Q4**: should accents matter? On the live API, `é` returns products that contain `e`. On the private copy, it returns nothing.
 - **Q5**: how long may the search text be? No limit is documented, and 3,000 characters were accepted.
+
+## Known defects
+
+- **DEFECT-01** (HOME-02, found on preprod on 2026-12-28): if the first product list arrives after the search results, it replaces them. The page then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first `/products` response until the results are shown. `HomePage.open()` waits for the first list, so the current tests do not trigger it.
 
 ## Not covered
 

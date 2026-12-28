@@ -26,6 +26,14 @@ class HomePage(BasePage):
         self.product_names = self.page.get_by_test_id("product-name")
         self.no_results = self.page.get_by_test_id("no-results")
 
+    def open(self) -> None:
+        """Open the shop and wait for its first product list.
+
+        A list that arrives after a search would replace the results (see DEFECT-01).
+        """
+        BasePage.open(self)
+        self.product_names.first.wait_for()
+
     def search(self, text: str) -> None:
         """Search for products by text."""
         with allure.step(Step.SEARCH_SHOP.format(text=text)):
