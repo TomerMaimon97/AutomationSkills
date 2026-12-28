@@ -7,7 +7,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
-| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS in progress |
+| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is going through planning, writing and review |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
 | 7. Executor website | Not started |
