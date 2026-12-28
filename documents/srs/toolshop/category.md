@@ -37,7 +37,7 @@ None that block a requirement. The documentation lists a 404 answer for `/catego
 ## Known defects
 
 - **CATEGORY-DEFECT-01** (CATEGORY-08, found on preprod on 2026-12-28): the page number is carried over to the next category. To reproduce it, open `/category/hand-tools`, go to page 3, then choose Power Tools in the menu. The shop asks for page 3 and says that no products were found, although there are 8.
-- **CATEGORY-DEFECT-02** (CATEGORY-07, found on preprod on 2026-12-28): without sorting, products repeat and others never appear. To reproduce it, go through the three pages of `/category/hand-tools`. Only 20 of the 25 products appear, and Sledgehammer is on pages 1 and 2. It resembles DEFECT-02 on the home page.
+- **CATEGORY-DEFECT-02** (CATEGORY-07, found on preprod on 2026-12-28): without sorting, products repeat and others never appear. To reproduce it, go through the three pages of `/category/hand-tools`. Only 20 of the 25 products appear, and Sledgehammer is on pages 1 and 2. It resembles HOME-DEFECT-02 on the home page.
 - **CATEGORY-DEFECT-03** (CATEGORY-09, found on preprod on 2026-12-28): old choices stay on screen without being applied. To reproduce it, sort Hand Tools by price from high to low, tick a brand, then choose Power Tools in the menu. The sorting and the tick remain, but the list is unsorted and shows both brands.
 - **CATEGORY-DEFECT-04** (CATEGORY-11, found on preprod on 2026-12-28): prices lose their last zero. `/category/power-tools` shows $46.5 for Cordless Drill 12V, while the home page shows $46.50.
 

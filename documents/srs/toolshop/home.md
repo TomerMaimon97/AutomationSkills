@@ -57,9 +57,9 @@ The home page holds the product list, its search, sorting, filters and paging. H
 
 ## Known defects
 
-- **DEFECT-01** (HOME-02, found on preprod on 2026-12-28): if the first product list arrives after the search results, it replaces them. The page then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first `/products` response until the results are shown. `HomePage.open()` waits for the first list, so the current tests do not trigger it.
-- **DEFECT-02** (HOME-19, found on preprod on 2026-12-28): without sorting, some products appear twice and others never. To reproduce it, open the home page and go through all pages without choosing a sorting. The list has 45 products but only 37 different ones appear; Washers is on pages 1 and 5. With a sorting chosen, all 45 appear.
-- **DEFECT-03** (HOME-23, found on preprod on 2026-12-28): a late response to an earlier filter replaces the newer list. To reproduce it, tick Drill, hold back that `/products` response, tick the eco-friendly filter, then release the response. Two drills appear although neither is eco-friendly. It also happened once without any delay, when both boxes were ticked quickly. The cause looks the same as in DEFECT-01.
+- **HOME-DEFECT-01** (HOME-02, found on preprod on 2026-12-28): if the first product list arrives after the search results, it replaces them. The page then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first `/products` response until the results are shown. `HomePage.open()` waits for the first list, so the current tests do not trigger it.
+- **HOME-DEFECT-02** (HOME-19, found on preprod on 2026-12-28): without sorting, some products appear twice and others never. To reproduce it, open the home page and go through all pages without choosing a sorting. The list has 45 products but only 37 different ones appear; Washers is on pages 1 and 5. With a sorting chosen, all 45 appear.
+- **HOME-DEFECT-03** (HOME-23, found on preprod on 2026-12-28): a late response to an earlier filter replaces the newer list. To reproduce it, tick Drill, hold back that `/products` response, tick the eco-friendly filter, then release the response. Two drills appear although neither is eco-friendly. It also happened once without any delay, when both boxes were ticked quickly. The cause looks the same as in HOME-DEFECT-01.
 
 ## Not covered
 

@@ -25,7 +25,8 @@ Use these sections, in this order:
 2. `## Requirements`: a table with the columns `ID | Requirement | Source | Priority | State | Questions`. Priority is High if a failure loses money, exposes data or stops the main journey, Medium if it blocks a secondary task, and Low otherwise.
 3. `## Contradictions`: the statements that conflict and which IDs they block.
 4. `## Questions`: numbered `Q1`, `Q2`, starting with those that make a requirement `Blocked`, each with the IDs it affects.
-5. `## Not covered`: topics the source leaves out that a tester would expect. Check for limits, error behaviour, who may do or see what, personal data, and behaviour when slow or offline.
+5. `## Known defects`: behaviour that breaks a requirement, with an ID such as `CART-DEFECT-01`, the requirement it breaks, where and when it was found, and the steps to reproduce it. Leave the section out if there are none.
+6. `## Not covered`: topics the source leaves out that a tester would expect. Check for limits, error behaviour, who may do or see what, personal data, and behaviour when slow or offline.
 
 Test ideas and test data belong in the test plan, not here.
 

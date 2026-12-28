@@ -29,7 +29,7 @@ class HomePage(BasePage):
     def open(self) -> None:
         """Open the shop and wait for its first product list.
 
-        A list that arrives after a search would replace the results (see DEFECT-01).
+        A list that arrives after a search would replace the results (see HOME-DEFECT-01).
         """
         BasePage.open(self)
         self.product_names.first.wait_for()

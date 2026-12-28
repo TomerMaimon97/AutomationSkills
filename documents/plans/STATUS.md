@@ -76,7 +76,7 @@ Details are in the plan under "Release gates".
 ## Open points
 
 - Phase 5: add the Locust command to `run-suite`.
-- Phase 5: add a network test for DEFECT-01 in `documents/srs/toolshop/home.md`.
+- Phase 5: add a network test for HOME-DEFECT-01 in `documents/srs/toolshop/home.md`.
 - Phase 5: put the axe and Locust setup in `utilities/integrations/`.
 - Phase 5: decide how Locust scenarios carry a test case ID, since they are not pytest tests.
 - Phase 7: confirm Tuskr's price on its own page before showing it, and recheck the other prices.

@@ -35,4 +35,4 @@ Requirements: [home.md](../../srs/toolshop/home.md)
 - Security, rate limits: no limit is documented, and testing for one would load the site.
 - Failure, slow responses: planned for phase 5 with the loading state.
 - Accessibility, compatibility and performance: planned for phase 5 with the rest of the home page.
-- DEFECT-01, a late first product list: needs its own network test, in phase 5.
+- HOME-DEFECT-01, a late first product list: needs its own network test, in phase 5.
