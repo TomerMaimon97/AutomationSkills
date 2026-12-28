@@ -50,6 +50,7 @@ class Step(StrEnum):
     READ_ACCOUNT = "Read the signed-in account"
     LOG_OUT = "Sign out"
     FORGOT = "Request a new password"
+    USE_SESSION = "Continue with a session that already exists"
     SET_UP_TOTP = "Set up TOTP"
     VERIFY_TOTP = "Turn on TOTP with a first code"
     MOCK = "Mock {url}"
@@ -66,6 +67,7 @@ class Step(StrEnum):
     TEXTS = "Verify {description} are {texts!r}"
     VISIBLE = "Verify {description} is visible"
     COUNT = "Verify number of {description} is {count}"
+    FOCUSED = "Verify {description} has the keyboard focus"
 
 
 class Attachment(StrEnum):
@@ -97,6 +99,16 @@ class Check(StrEnum):
     EXPIRES_IN = "session length in seconds"
     EMAIL = "email"
     REQUIRES_TOTP = "whether a TOTP code is required"
+    PATH = "path"
+    PAGE_TITLE = "page title"
+    ACCOUNT_MENU = "account menu"
+    EMAIL_FIELD = "email field"
+    PASSWORD_FIELD = "password field"  # noqa: S105 - a label, not a password
+    CODE_FIELD = "TOTP code field"
+    SESSION_STORED = "whether the browser stores a token"
+    SESSION_SENT = "whether the request carries the expected token"
+    CONFIRMATION = "confirmation message"
+    READABLE = "is a sentence, not the key of a text"
     PINNED = "commit is a full hash"
     ONE_TESTCASE = "test has one valid test case ID"
     PLANNED_CASES = "automated cases that no test plan has"
@@ -104,6 +116,7 @@ class Check(StrEnum):
     ANSWER = "answer"
     HEADERS = "response headers"
     PROTECTED_TABLES = "tables with row-level security"
+    UNDOCUMENTED_DEFECTS = "defects that no requirements file describes"
     REPEATED_TESTCASES = "test case IDs used more than once"
 
 
@@ -115,6 +128,8 @@ class Failure(StrEnum):
     LOAD = "Locust ended without a result: {output}"
     MODEL = "data does not match {model}: {problems}"
     FIELD = "{field}: {problem}"
+    BAD_BASE32 = "the TOTP secret is not valid Base32"
+    HIDDEN_INPUT = "could not enter a secret text: {reason}"
     NO_ANSWER = "{method} {path} got no answer: {reason}"
     EMPTY = "nothing to verify: {description}"
     EACH = "{failed} of {total} failed: {description}. Failing: {items}"
@@ -122,6 +137,8 @@ class Failure(StrEnum):
     DIFFERENT = "{description}: expected anything except {unwanted!r}"
     INCLUDED = "expected {item!r} in {items!r}"
     EXCLUDED = "did not expect {item!r} in {items!r}"
+    KNOWN_DEFECT = "{defect}: {failure}"
+    DEFECT_GONE = "{defect} no longer happens: remove KnownDefect, and update documents/srs"
     SOFT_ITEM = "- {failure}"
     SOFT_SUMMARY = "{count} verifications failed:\n{details}"
 

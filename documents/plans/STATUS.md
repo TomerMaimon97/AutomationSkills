@@ -1,14 +1,14 @@
 # Status
 
-Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 6, slice 1.** Phases 4 and 5 are paused, not done.
+Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phases: 5 (tests) and 6, slice 1 (Test Runner), side by side.**
 
 | Phase | State |
 |---|---|
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
-| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is planned and its API tests are written and reviewed, except TC-0027, which waits for a decision on known defects; its browser tests are paused while Test Runner is started |
-| 5. Full test coverage | Not started |
+| 4. Agents, skills and SRS | Done. Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements for all 15 pages; Login went through planning, writing and review |
+| 5. Full test coverage | Started: the Toolshop cart and checkout come first |
 | 6. Test Runner, in slices | Slice 1, test cases and bugs, in progress: the server is built, the website is next |
 | 7. Finish the website | Not started |
 | 8. Deployment | Not started |
@@ -41,6 +41,14 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 6, s
 - [x] Independent review of the tests; both findings fixed, and a real shop defect recorded
 - [x] Search tests cover edge, negative, failure and security cases
 - [x] Code keeps attack-style tests off public sites, and accepts only a local address as private
+
+## Phase 4 checklist
+
+- [x] Seven agents and five skills
+- [x] Numbered requirements for 11 Toolshop pages and 4 SauceDemo pages, with known defects
+- [x] Login taken through our agents: a plan, 16 API and UI tests, two of them with mocked traffic, and two independent reviews
+- [x] All review findings fixed, including passwords and tokens that could reach a report
+- [x] Three Login tests report known defects of the shop: LOGIN-DEFECT-01, 02 and 04
 
 ## Phase 6, slice 1 checklist: test cases and bugs
 
@@ -92,6 +100,7 @@ Details are in the plan under "Release gates".
 - **Test Runner starts before phases 4 and 5 are finished**, at the owner's request, and phases 6 and 7 are built in slices, server and website together, so each slice is usable.
 - **Test Runner has a bug tracker**, at the owner's request, in the first slice. Bugs and test cases share one storage class and one table.
 - **Archiving and undoing are ordinary updates**, and the content of a record is stored as one JSON value, checked on the way in and out. This leaves fewer addresses to attack and less code.
+- **Tests that hit a real bug of a site are marked as known defects**, at the owner's request. They keep checking the correct behaviour, are reported as expected failures with the defect's ID, and fail once the bug is gone.
 
 ## Open points
 

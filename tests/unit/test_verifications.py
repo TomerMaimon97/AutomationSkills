@@ -24,10 +24,16 @@ from resources.test_data.products import (
     WRONG_PRICE,
 )
 from resources.test_data.reports import PRIVATE_BODY, PRIVATE_DATA, PRIVATE_VALUE
+from resources.types.fake_browser import FakeRequest
 from resources.types.fake_response import FakeResponse
 from resources.types.product import Product
 from utilities.types.soft_verifications import SoftVerifications
-from utilities.verifications import ItemsVerifier, ResponseVerifier, ValueVerifier
+from utilities.verifications import (
+    ItemsVerifier,
+    RequestVerifier,
+    ResponseVerifier,
+    ValueVerifier,
+)
 
 
 def test_status_passes_when_it_matches() -> None:
@@ -115,6 +121,18 @@ def test_excludes_rejects_a_present_item() -> None:
     ItemsVerifier([1, 2]).excludes(3)
     with pytest.raises(AssertionError, match=re.escape(message)):
         ItemsVerifier([1, 2]).excludes(2)
+
+
+def test_token_failure_hides_both_tokens() -> None:
+    request = FakeRequest(headers={"authorization": f"Bearer {PRIVATE_VALUE}"})
+
+    RequestVerifier(request).carries_token(PRIVATE_VALUE)
+    with pytest.raises(AssertionError) as caught:
+        RequestVerifier(request).carries_token(OTHER_ERROR)
+
+    # Pytest prints the arguments of the function that failed.
+    for printed in (str(caught.value), str(caught.traceback[-1].frame.f_locals)):
+        ItemsVerifier(printed).excludes(PRIVATE_VALUE).excludes(OTHER_ERROR)
 
 
 def test_soft_verifications_report_every_failure_together() -> None:

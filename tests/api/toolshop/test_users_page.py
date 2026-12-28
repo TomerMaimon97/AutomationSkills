@@ -3,6 +3,7 @@
 import pytest
 
 from resources.messages import Check
+from resources.names import Defect
 from resources.test_data.toolshop.users_page import (
     LOCKED,
     SESSION_RANGE,
@@ -19,6 +20,7 @@ from src.backend.types.toolshop.users_page import (
     SignInError,
     TotpChallenge,
 )
+from utilities.known_defect import KnownDefect
 from utilities.totp import TotpGenerator
 from utilities.verifications import ItemsVerifier, ResponseVerifier, ValueVerifier
 
@@ -117,3 +119,25 @@ def test_password_alone_does_not_open_an_account_with_totp(
     code = TotpGenerator(totp_account.secret).code()
     completed = users_page.log_in_with_code(challenge.access_token, code)
     ResponseVerifier(completed).has_status(200).fits(AccessToken)
+
+
+@pytest.mark.requires_feature("users", "totp")
+@pytest.mark.testcase("TC-0027")
+@pytest.mark.requirement("LOGIN-05")
+def test_totp_sign_in_resets_the_failure_count(
+    users_page: UsersPage, totp_account: TotpAccount
+) -> None:
+    account = totp_account.account
+    wrong = AccountFactory().with_wrong_password(account)
+    for _ in range(2):
+        ResponseVerifier(users_page.log_in(wrong)).has_status(401)
+
+    challenge = ResponseVerifier(users_page.log_in(account)).has_status(200).fits(TotpChallenge)
+    code = TotpGenerator(totp_account.secret).code()
+    completed = users_page.log_in_with_code(challenge.access_token, code)
+    ResponseVerifier(completed).has_status(200).fits(AccessToken)
+    ResponseVerifier(users_page.log_in(wrong)).has_status(401)
+
+    signed_in = users_page.log_in(account)
+    with KnownDefect(Defect.LOGIN_TOTP_COUNT):
+        ResponseVerifier(signed_in).has_status(200)

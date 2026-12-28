@@ -13,7 +13,8 @@ from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
 from utilities.integrations.allure_utils.allure_report import AllureReport
-from utilities.integrations.playwright_utils.playwright_browser import Element
+from utilities.integrations.playwright_utils.playwright_browser import BrowserPage, Element
+from utilities.types.request import Request
 from utilities.types.response import Response
 
 if TYPE_CHECKING:
@@ -140,6 +141,47 @@ class ElementVerifier:
         """Verify how many elements match."""
         with AllureReport.step(Step.COUNT.format(description=self._description, count=count)):
             self._element.should_have_count(count, self._description)
+        return self
+
+    def is_focused(self) -> Self:
+        """Verify that the keyboard focus is on the element."""
+        with AllureReport.step(Step.FOCUSED.format(description=self._description)):
+            self._element.should_be_focused(self._description)
+        return self
+
+
+class PageVerifier:
+    """Verifies where a browser tab is, and waits for it to get there.
+
+    Example:
+        PageVerifier(account_page.page).is_at(LoginPage.path)
+    """
+
+    def __init__(self, page: BrowserPage) -> None:
+        self._page = page
+
+    def is_at(self, path: str) -> Self:
+        """Verify that the tab shows this path of the site under test."""
+        with AllureReport.step(Step.EQUAL.format(description=Check.PATH, expected=path)):
+            self._page.should_be_at(path, Check.PATH)
+        return self
+
+
+class RequestVerifier:
+    """Verifies one request that the browser sent. Failures never show its headers.
+
+    Example:
+        RequestVerifier(request.value).carries_token(token)
+    """
+
+    def __init__(self, request: Request) -> None:
+        self._request = request
+
+    def carries_token(self, token: str) -> Self:
+        """Verify that the request is signed in with this token."""
+        # Compared here: pytest prints the arguments of the function that fails.
+        is_sent = self._request.headers.get("authorization") == f"Bearer {token}"
+        ValueVerifier(is_sent, Check.SESSION_SENT).equals(expected=True)
         return self
 
 

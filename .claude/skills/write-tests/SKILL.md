@@ -32,6 +32,6 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 
 A security test asserts the safe result, such as "no products" or "403", not only that nothing crashed. For access rules, also check that the refused action changed nothing.
 
-If the site contradicts the requirement, keep the correct assertion and report a product bug. If the requirement looks wrong, report that instead of choosing a side.
+If the site contradicts the requirement, keep the correct check and report a product bug. Add the bug to Known defects in the requirements file and to `Defect` in `resources/names.py`, then wrap only the failing check in `KnownDefect`. Do every other step and check outside it, so that it hides nothing else. If the requirement looks wrong, report that instead of choosing a side.
 
 Finish by listing the tests added, their IDs, and the exact commands run with their results.

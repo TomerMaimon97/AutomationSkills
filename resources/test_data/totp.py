@@ -4,6 +4,7 @@ from base64 import b32encode
 
 RFC_KEY = b32encode(b"12345678901234567890").decode()
 RFC_DIGITS = 8
+BROKEN_KEY = "not-base32!"
 # Seconds since 1970, and the code at that time.
 RFC_CODES = (
     (59, "94287082"),

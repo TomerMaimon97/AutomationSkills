@@ -46,7 +46,7 @@ Requirements: [login.md](../../srs/toolshop/login.md)
 - Security, renewing the token given before the TOTP code: no requirement says what should happen.
 - Security, another user's data: belongs to the account pages.
 - Security, limits across many accounts or from one address: not covered by the requirements.
-- State, double submit and two users at once: no requirement describes them.
+- State, double submit, two users at once and the back button after signing out: no requirement describes them.
 - Failure, server errors and slow answers during sign-in: the requirements do not say what the page shows.
 - Accessibility, axe checks: planned for phase 5, when the tool is added.
 - Compatibility and performance: planned for phase 5.

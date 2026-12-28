@@ -25,3 +25,11 @@ PRIVATE_BODY = '{"access_token": "made-up-token"}'
 # Nothing listens on port 1, so every connection to it is refused.
 CLOSED_ADDRESS = "http://127.0.0.1:1"
 CONNECTION_PROBLEM = "ECONNREFUSED"
+FILL_PROBLEM = "Locator.fill: Error: Element is not an <input>"
+# Playwright's error for a field it cannot fill, copied from a real one.
+FILL_ERROR = FILL_PROBLEM + '\nCall log:\n  - fill("{text}")\n  - attempting fill action'
+PAGE_PROBLEM = "Actual value: /auth/login"
+# Playwright's error for a page that is not as expected, shortened.
+PAGE_ERROR = f"{PAGE_PROBLEM}\n\nAria snapshot:\n- textbox:\n  - text: {PRIVATE_VALUE}"
+# The same with a heading that we do not know, as a later Playwright may have.
+RENAMED_PAGE_ERROR = PAGE_ERROR.replace("Aria snapshot", "Page")

@@ -1,6 +1,7 @@
 """Playwright integration: requests to an API."""
 
 from collections.abc import Mapping
+from typing import NoReturn
 
 from playwright.sync_api import APIRequestContext, Error
 
@@ -50,4 +51,9 @@ class ApiClient:
         except Error as error:
             # Playwright lists the headers, with the token, after the first line.
             reason = error.message.partition("\n")[0]
+        return self._fail(method, path, reason)
+
+    @staticmethod
+    def _fail(method: str, path: str, reason: str) -> NoReturn:
+        """Raise apart from the request: pytest prints the arguments of the failing function."""
         raise ConnectionError(Failure.NO_ANSWER.format(method=method, path=path, reason=reason))

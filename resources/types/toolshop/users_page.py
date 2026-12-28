@@ -29,6 +29,11 @@ class Account:
     password: str = field(repr=False)
     address: Address
 
+    @property
+    def full_name(self) -> str:
+        """The name as the shop shows it."""
+        return f"{self.first_name} {self.last_name}"
+
     def as_json(self) -> Json:
         """Return the account as registration expects it."""
         return {

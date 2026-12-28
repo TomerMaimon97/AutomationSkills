@@ -29,6 +29,8 @@ PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
 PACKAGE_FILE = "__init__.py"
 TESTS_FOLDER = "tests"
+REQUIREMENTS_FILES = "documents/srs/*/*.md"
+DEFECT_ENTRY = r"^- \*\*(\w+-DEFECT-\d{2})\*\*"
 TEST_PREFIX = "test"
 TESTCASE_MARK = r"pytest\.mark\.testcase\('(?P<id>TC-\d{4,})'\)"
 
@@ -63,6 +65,14 @@ class Marker(StrEnum):
     LOAD = "load"
     REQUIRES_FEATURE = "requires_feature"
     TESTCASE = "testcase"
+
+
+class Defect(StrEnum):
+    """Known defects that tests hit. The steps to reproduce them are in ``documents/srs``."""
+
+    LOGIN_SIGN_OUT = "LOGIN-DEFECT-01"
+    LOGIN_CONFIRMATION = "LOGIN-DEFECT-02"
+    LOGIN_TOTP_COUNT = "LOGIN-DEFECT-04"
 
 
 class Option(StrEnum):
@@ -137,6 +147,25 @@ class UrlPattern(StrEnum):
     """Browser requests that tests intercept."""
 
     PRODUCT_SEARCH = "**/products/search*"
+    LOGIN = "**/users/login"
+    REFRESH = "**/users/refresh"
+    ME = "**/users/me"
+    FORGOT = "**/users/forgot-password"
+    # The page /account/invoices ends the same way, so this names the API too.
+    INVOICES = "{api}/invoices*"
+
+
+class Key(StrEnum):
+    """Keyboard keys, as Playwright names them."""
+
+    TAB = "Tab"
+    ENTER = "Enter"
+
+
+class StorageKey(StrEnum):
+    """Names that the shop uses in the browser's local storage."""
+
+    SESSION = "auth-token"
 
 
 class ReportField(StrEnum):

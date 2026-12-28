@@ -34,3 +34,5 @@ def test_a_lost_connection_does_not_show_the_token(
     ItemsVerifier(str(caught.value)).excludes(PRIVATE_VALUE)
     # Otherwise the original error, with the token, is printed as well.
     ValueVerifier(caught.value.__context__).equals(None)
+    # Pytest prints the arguments of the function that failed.
+    ItemsVerifier(str(caught.traceback[-1].frame.f_locals)).excludes(PRIVATE_VALUE)
