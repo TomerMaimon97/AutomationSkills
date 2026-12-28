@@ -2,7 +2,7 @@
 
 import pytest
 
-from automation.shared.policy import skip_reason
+from automation.shared.policy import skip_reason, too_many_workers
 from automation.shared.settings import ConfigurationError, Environment, load_environment
 
 ENVIRONMENT = pytest.StashKey[Environment]()
@@ -21,6 +21,9 @@ def pytest_configure(config: pytest.Config) -> None:
         environment = load_environment(config.getoption("--site"), config.getoption("--env"))
     except ConfigurationError as error:
         raise pytest.UsageError(str(error)) from error
+    problem = too_many_workers(environment, config.getoption("numprocesses", None))
+    if problem is not None:
+        raise pytest.UsageError(problem)
     config.stash[ENVIRONMENT] = environment
 
 

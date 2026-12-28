@@ -2,12 +2,15 @@
 
 import pytest
 
-from automation.shared.policy import skip_reason
+from automation.shared.policy import skip_reason, too_many_workers
 from automation.shared.settings import Availability, Environment
 
 
 def make_environment(
-    *, availability: Availability = Availability.EXISTS, prod_safe_only: bool = False
+    *,
+    availability: Availability = Availability.EXISTS,
+    prod_safe_only: bool = False,
+    max_workers: int = 1,
 ) -> Environment:
     """Build an environment that supports products only."""
     return Environment(
@@ -18,6 +21,7 @@ def make_environment(
         ui_url="https://shop.example",
         features=frozenset({"products"}),
         prod_safe_only=prod_safe_only,
+        max_workers=max_workers,
     )
 
 
@@ -43,3 +47,14 @@ def test_marked_test_runs_on_prod() -> None:
 def test_unavailable_environment_blocks_everything(prod_safe: bool) -> None:
     environment = make_environment(availability=Availability.UNAVAILABLE)
     assert skip_reason(environment, set(), prod_safe=prod_safe) == "shop/prod is not available"
+
+
+@pytest.mark.parametrize("workers", [None, 0, 1, 2])
+def test_allows_workers_up_to_the_limit(workers: int | None) -> None:
+    assert too_many_workers(make_environment(max_workers=2), workers) is None
+
+
+def test_rejects_more_workers_than_the_site_allows() -> None:
+    assert too_many_workers(make_environment(max_workers=2), 8) == (
+        "shop/prod allows at most 2 parallel workers, not 8"
+    )

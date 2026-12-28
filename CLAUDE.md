@@ -21,6 +21,19 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
 
+## Skills and agents
+
+| Step | Skill | Agent |
+|---|---|---|
+| Number the requirements | `/analyze-srs` | `srs-analyst` |
+| Plan the tests | `/plan-tests` | `test-planner` |
+| Write the tests | `/write-tests` | `api-test-developer`, `frontend-test-developer`, `performance-tester` |
+| Review them | none | `test-reviewer` |
+| Run them | `/run-suite` | none |
+| Explain failures | `/triage-failures` | `failure-triager` |
+
+For the executor website: `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
+
 ## Code rules
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
@@ -34,7 +47,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
-- Mark a test `prod_safe` only if it leaves shared data unchanged. Mark it `requires_feature` when an environment may lack the feature.
+- Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
 
 ## Safety limits
