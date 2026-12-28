@@ -1,10 +1,11 @@
-"""Starts the server on this computer: ``uv run python -m test_runner.server.local``.
+"""Starts the server on this computer: ``uv run python -m test_runner.server.local [port]``.
 
 Anyone who can open it is the owner, so it accepts only a local database and only
 requests to this computer's own name. The online server never imports this file.
 """
 
 import os
+import sys
 from pathlib import Path
 from typing import Final
 
@@ -15,6 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from resources.messages import ServerMessage
 from resources.names import LOCAL_HOSTS, EnvironmentVariable, ServerPath
 from test_runner.server.app import create_app
+from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.types.services import LocalToken, Services, SignIn
 from test_runner.server.website import BUILT_SITE, Website
 from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
@@ -23,6 +25,8 @@ from utilities.integrations.postgres_utils.postgres_database import PostgresData
 HOST: Final = "127.0.0.1"
 PORT: Final = 8000
 OWNER: Final = "local-owner"
+# Here the server also sends the website's files, and parallel tests share one address.
+MOST_REQUESTS: Final = 20_000
 
 
 class LocalServer:
@@ -43,7 +47,7 @@ class LocalServer:
 
     def app(self) -> FastAPI:
         """Return the server."""
-        app = create_app(self._services)
+        app = create_app(self._services, RequestLimiter(MOST_REQUESTS))
 
         @app.post(ServerPath.LOCAL_SIGN_IN)
         def sign_in() -> LocalToken:
@@ -56,4 +60,5 @@ class LocalServer:
 
 if __name__ == "__main__":
     address = os.environ.get(EnvironmentVariable.DATABASE_URL, "")
-    uvicorn.run(LocalServer(address).app(), host=HOST, port=PORT)
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
+    uvicorn.run(LocalServer(address).app(), host=HOST, port=port)

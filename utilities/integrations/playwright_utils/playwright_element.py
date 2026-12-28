@@ -43,6 +43,10 @@ class Element:
         """Replace the text of a field, and keep it out of the error if that fails."""
         PrivateErrors.enter(self._locator.fill, text)
 
+    def check(self) -> None:
+        """Tick a checkbox."""
+        self._locator.check()
+
     def click(self) -> None:
         """Click the element once it is ready."""
         self._locator.click()
@@ -63,6 +67,10 @@ class Element:
     def should_have_texts(self, texts: Sequence[str], description: str) -> None:
         """Fail unless the elements come to have exactly these texts, in order."""
         PrivateErrors.verify(lambda: expect(self._locator, description).to_have_text(texts))
+
+    def should_have_value(self, value: str, description: str) -> None:
+        """Fail unless the field comes to hold exactly this text."""
+        PrivateErrors.verify(lambda: expect(self._locator, description).to_have_value(value))
 
     def should_be_visible(self, description: str) -> None:
         """Fail unless exactly one element matches and comes into view."""

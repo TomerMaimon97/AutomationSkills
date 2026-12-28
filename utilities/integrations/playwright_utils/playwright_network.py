@@ -24,6 +24,10 @@ class BrowserNetwork:
             self._report.attach_json(url, data)
             self._page.route(url, lambda route: route.fulfill(status=status, json=data))
 
+    def stop_mocking(self, url: str) -> None:
+        """Let matching requests reach the site again."""
+        self._page.unroute(url)
+
     def expect_response(self, url: str) -> AbstractContextManager[AwaitedResponse]:
         """Wait for a matching response to whatever happens inside the ``with`` block."""
         return self._page.expect_response(url)

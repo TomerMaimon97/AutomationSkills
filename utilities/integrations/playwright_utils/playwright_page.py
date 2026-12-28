@@ -1,11 +1,13 @@
 """Playwright integration: a browser tab."""
 
 from re import Pattern
+from urllib.parse import urlsplit
 
 from playwright.sync_api import Page, expect
 
 from utilities.integrations.playwright_utils.playwright_element import Element
 from utilities.integrations.playwright_utils.playwright_errors import PrivateErrors
+from utilities.types.role import Role
 
 
 class BrowserPage:
@@ -17,6 +19,21 @@ class BrowserPage:
     def open(self, path: str) -> None:
         """Go to a path of the site under test."""
         self._page.goto(path)
+
+    def reload(self) -> None:
+        """Load the open page again."""
+        self._page.reload()
+
+    @property
+    def path(self) -> str:
+        """The path that the tab shows right now."""
+        return urlsplit(self._page.url).path
+
+    def by_role(
+        self, role: Role, name: str | None = None, *, exact: bool = False, level: int | None = None
+    ) -> Element:
+        """Find elements by their role, and by the name that a screen reader reads out."""
+        return Element(self._page.get_by_role(role, name=name, exact=exact, level=level))
 
     def by_test_id(self, test_id: str | Pattern[str]) -> Element:
         """Find elements by their test ID."""

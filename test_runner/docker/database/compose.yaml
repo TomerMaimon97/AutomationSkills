@@ -1,21 +1,32 @@
-# The project's own database, for local work. `down --volumes` empties it.
+# Databases for local work.
 name: automation-database
 
+x-postgres: &postgres
+  image: postgres:18-alpine
+  environment:
+    POSTGRES_DB: automation
+    POSTGRES_USER: automation
+    POSTGRES_PASSWORD: local-only
+  healthcheck:
+    test: [CMD, pg_isready, -U, automation]
+    interval: 2s
+    timeout: 5s
+    retries: 30
+
 services:
+  # The project's own data. `down --volumes` empties it.
   database:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_DB: automation
-      POSTGRES_USER: automation
-      POSTGRES_PASSWORD: local-only
+    <<: *postgres
     volumes: [data:/var/lib/postgresql]
     ports:
       - 127.0.0.1:5432:5432
-    healthcheck:
-      test: [CMD, pg_isready, -U, automation]
-      interval: 2s
-      timeout: 5s
-      retries: 30
+
+  # For tests of the website, which leave their data behind. It starts empty every time.
+  throwaway:
+    <<: *postgres
+    tmpfs: [/var/lib/postgresql]
+    ports:
+      - 127.0.0.1:5433:5432
 
 volumes:
   data:

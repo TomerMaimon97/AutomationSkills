@@ -65,10 +65,87 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
-      - run: docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull
+      - run: docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull database
       - run: uv run python -m scripts.update_database
       - run: uv run pytest tests/unit --env preprod -n 2
       - run: uv run python -m scripts.import_records
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://automation:local-only@127.0.0.1:5433/automation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: test_runner/web/package-lock.json
+      - run: uv sync --locked
+      - run: npm ci
+        working-directory: test_runner/web
+      - name: Check that the generated files are current
+        run: |
+          mkdir -p .cache
+          uv run python -m scripts.export_api .cache/openapi.json
+          npm --prefix test_runner/web run types
+          npm --prefix test_runner/web run theme
+          git diff --exit-code
+      - run: npm run build
+        working-directory: test_runner/web
+      - name: Start a copy of the site and install the browser
+        run: |
+          uv run python -m playwright install --with-deps chromium &
+          docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull throwaway
+          uv run python -m scripts.update_database
+          uv run python -m scripts.import_records
+          nohup uv run python -m test_runner.server.local 8001 > .cache/server.log 2>&1 &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8001/api/health
+          wait %1
+      - run: uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 4
+      - if: failure()
+        run: cat .cache/server.log
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Scan the Python packages for known vulnerabilities
+        run: |
+          uv export --locked --all-groups --no-hashes --no-emit-project --quiet -o requirements.txt
+          uvx pip-audit@2.10.1 --requirement requirements.txt --no-deps --disable-pip
+      # Only what reaches visitors. The build tools never see anyone else's input.
+      - name: Scan the website's packages
+        run: npm audit --omit=dev
+        working-directory: test_runner/web
+
+  code-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   smoke:
     runs-on: ubuntu-latest

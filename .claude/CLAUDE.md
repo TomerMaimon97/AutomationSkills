@@ -25,6 +25,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
 - Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`
 - Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
+- Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 
 ## Test cases and bugs

@@ -598,6 +598,10 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-01: Anyone can read the list and each case without signing in.
+
+      CASES-02: The list can be searched by ID and title, and filtered by site, page, level, tag, status
+      and automation.'
     environments:
     - preprod
     tags:
@@ -616,6 +620,8 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-03: The search and filters are part of the address, so a reload or a shared link
+      shows the same list.'
     environments:
     - preprod
     tags:
@@ -631,6 +637,7 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
     environments:
     - preprod
     tags:
@@ -648,6 +655,10 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-05: The owner can edit a case. The earlier content stays in its history, with
+      the author and time.
+
+      CASES-06: The owner can bring back an earlier version, which is saved as a new version.'
     environments:
     - preprod
     tags:
@@ -666,6 +677,8 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-07: A change based on an old version is refused with an explanation, and the newer
+      content stays.'
     environments:
     - preprod
     tags:
@@ -682,6 +695,7 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-08: A signed-out visitor sees no controls for changing anything.'
     environments:
     - preprod
     tags:
@@ -698,6 +712,7 @@ cases:
     site: test_runner
     page: cases
     level: api
+    description: 'CASES-09: The server refuses changes from anyone but the owner.'
     environments:
     - preprod
     tags:
@@ -714,6 +729,7 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-10: Markup in a case is shown as text and never runs.'
     environments:
     - preprod
     tags:
@@ -730,6 +746,7 @@ cases:
     site: test_runner
     page: cases
     level: ui
+    description: 'CASES-11: When the list cannot be loaded, the page says so and offers to try again.'
     environments:
     - preprod
     tags:
@@ -746,6 +763,8 @@ cases:
     site: test_runner
     page: cases
     level: accessibility
+    description: 'CASES-14: The pages have no serious or critical WCAG 2.2 A or AA problem that axe can
+      find.'
     environments:
     - preprod
     tags:
@@ -762,6 +781,9 @@ cases:
     site: test_runner
     page: bugs
     level: ui
+    description: 'BUGS-03: The owner can report a bug and name the test cases that it affects.
+
+      BUGS-04: The page of a test case lists the bugs that name it.'
     environments:
     - preprod
     tags:
@@ -780,6 +802,9 @@ cases:
     site: test_runner
     page: bugs
     level: ui
+    description: 'BUGS-01: Anyone can read the list and each bug without signing in.
+
+      BUGS-02: The list can be searched by ID and title, and filtered by site, page, severity and status.'
     environments:
     - preprod
     tags:
@@ -796,6 +821,7 @@ cases:
     site: test_runner
     page: bugs
     level: ui
+    description: 'BUGS-05: The owner can archive a bug, which removes it from the normal list.'
     environments:
     - preprod
     tags:
@@ -811,6 +837,7 @@ cases:
     site: test_runner
     page: bugs
     level: api
+    description: 'BUGS-06: The server refuses changes from anyone but the owner.'
     environments:
     - preprod
     tags:
@@ -827,6 +854,8 @@ cases:
     site: test_runner
     page: bugs
     level: accessibility
+    description: 'BUGS-07: The pages have no serious or critical WCAG 2.2 A or AA problem that axe can
+      find.'
     environments:
     - preprod
     tags:

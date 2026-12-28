@@ -33,6 +33,12 @@ class ElementVerifier:
             self._element.should_have_texts(texts, self._description)
         return self
 
+    def has_value(self, value: str) -> Self:
+        """Verify the text in a field."""
+        with AllureReport.step(Step.VALUE.format(description=self._description, value=value)):
+            self._element.should_have_value(value, self._description)
+        return self
+
     def is_visible(self) -> Self:
         """Verify that exactly one element matches and can be seen."""
         with AllureReport.step(Step.VISIBLE.format(description=self._description)):

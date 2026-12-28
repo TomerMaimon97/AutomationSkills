@@ -176,6 +176,7 @@ class UrlPattern(StrEnum):
     REFRESH = "**/users/refresh"
     ME = "**/users/me"
     FORGOT = "**/users/forgot-password"
+    CASES = "**/api/cases?*"
     # The page /account/invoices ends the same way, so this names the API too.
     INVOICES = "{api}/invoices*"
 
