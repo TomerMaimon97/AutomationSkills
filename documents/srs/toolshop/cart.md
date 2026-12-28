@@ -22,10 +22,11 @@ This file covers the cart API resource and the price calculations. What the shop
 | CART-12 | The subtotal is the sum of quantity times unit price over all lines, using the discounted unit price where there is one. | Seen: `POST /invoices/guest`, cart step | High | Ready | |
 | CART-13 | A cart with at least one rental and at least one non-rental product gets 15% off the subtotal. | Seen: `GET /carts/{id}`, field `additional_discount_percentage` | High | Ready | |
 | CART-14 | The 15% discount disappears when the cart no longer holds both kinds of product. | Seen: rental removed, then `GET /carts/{id}` | High | Ready | |
-| CART-15 | A cart in which every product is eco-friendly gets 5% off the subtotal, and one other product removes this discount. | Seen: `POST /invoices/guest`, cart step | High | Ready | |
+| CART-15 | A cart in which more than half of the items, counted by quantity, are eco-friendly gets 5% off. It is taken after the 15% discount of CART-13, when both apply. | Seen: `POST /invoices/guest`, cart step; the order code of the private copy | High | Ready | |
 | CART-16 | A cart created with a location gets the discount rate of that location on each unit price. | Seen: `POST /carts` with `lat` and `lng` | High | Partly | Q3, Q4 |
 | CART-17 | A location-discounted unit price is rounded to whole cents before it is multiplied by the quantity. | Seen: 48.41 less 20% is 38.73, and three cost 116.19 | High | Ready | |
 | CART-18 | When a location discount and the 15% discount both apply, the 15% is taken from the already reduced subtotal. | Seen: subtotal 344.20, total 292.57 | High | Ready | |
+| CART-19 | *Inferred:* creating a cart with a location that is not a pair of numbers is refused with status 422. Bad input is the caller's mistake, so a server error is never the right answer. | `POST /carts` with text as `lat` and `lng`; the API documentation lists 422 | Medium | Ready | |
 
 ## Contradictions
 

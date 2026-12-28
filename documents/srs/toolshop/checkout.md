@@ -26,6 +26,9 @@ The page has four steps: cart, sign-in or guest, billing address, and payment. Q
 | CHECKOUT-16 | A completed order shows its invoice number and empties the cart. | Confirmation, `POST /invoices/guest` and `POST /invoices` | High | Ready | |
 | CHECKOUT-17 | *Inferred:* one cart produces at most one order, however often the shopper confirms. A second order charges the shopper twice. | Payment step | High | Partly | Q8 |
 | CHECKOUT-18 | *Inferred:* an order is created only with payment details that passed the payment check. Otherwise the check protects nothing. | `POST /payment/check`, then `POST /invoices/guest` | High | Blocked | Q2 |
+| CHECKOUT-19 | *Inferred:* after the payment details were approved, choosing another payment method needs a new approval before the page sends the order. The page has its own check, and an approval of other details says nothing about the new ones. | Payment step | High | Ready | |
+| CHECKOUT-20 | *Inferred:* the invoice page never shows a full card number or a CVV. Anyone who sees the page could pay with them, and card industry rules forbid keeping the CVV. | Invoice page of a card order | High | Ready | |
+| CHECKOUT-21 | *Inferred:* no checkout step has a serious or critical accessibility problem under WCAG 2.2, levels A and AA, and every control works with the keyboard. People who use a keyboard or a screen reader must be able to order. | Checkout page | High | Ready | |
 
 ## Contradictions
 
@@ -62,6 +65,8 @@ All were seen on the private copy on 2026-12-28. They are likely defects until t
 - **CHECKOUT-DEFECT-08**: the invoice page of a card order shows the full card number and CVV.
 - **CHECKOUT-DEFECT-09** (CHECKOUT-02): enter 1.5 as a quantity. The line total becomes $18.02 for a $12.01 product, while the cart total does not change.
 - **CHECKOUT-DEFECT-10**: the button that removes a product has no accessible name and is a link without a target, so keyboard and screen-reader users may not be able to use it. Found by reading the page's markup, not by testing with a screen reader.
+- **CHECKOUT-DEFECT-11** (CHECKOUT-21): on the sign-in step, the "Sign in" and "Continue as Guest" tabs are not inside a proper tab list, so a screen reader may announce them wrongly. axe rules: `aria-required-children`, `aria-required-parent` and `listitem`.
+- **CHECKOUT-DEFECT-12** (CHECKOUT-21): while the cart holds a product, the accessible name of the cart link in the header does not contain the text it shows. axe rule: `label-content-name-mismatch`. The language button in the header has the same problem, recorded as HOME-DEFECT-04.
 
 ## Not covered
 

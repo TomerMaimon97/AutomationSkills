@@ -13,7 +13,7 @@ Checkout has three pages: customer details, an overview and a confirmation.
 | CHECKOUT-03 | The total on the overview is the item total plus the tax shown. | `/checkout-step-two.html` | High | Partly | Q3 |
 | CHECKOUT-04 | Finishing the order shows a thank-you message and empties the cart. | `/checkout-complete.html` | High | Ready | |
 | CHECKOUT-05 | Cancelling on the details page or the overview keeps the cart. | `/checkout-step-one.html`, `/checkout-step-two.html` | Medium | Ready | |
-| CHECKOUT-06 | An order can be finished with an empty cart, for a total of $0.00. | `/cart.html` to `/checkout-complete.html` | Medium | Blocked | Q1 |
+| CHECKOUT-06 | *Inferred:* an order cannot be finished with an empty cart, because there is nothing to buy. | `/cart.html` to `/checkout-complete.html`; the shop breaks it, see SAUCECHECKOUT-DEFECT-01 | Medium | Partly | Q1 |
 
 ## Contradictions
 
@@ -21,9 +21,15 @@ None found.
 
 ## Questions
 
-- **Q1** (CHECKOUT-06): should checkout be refused when the cart is empty? The shop accepts it and confirms an order for nothing, which looks like a defect.
+- **Q1** (CHECKOUT-06): at which step should an empty cart be stopped, and with what message?
 - **Q2** (CHECKOUT-01): should a field that holds only spaces count as empty? The shop accepts it.
 - **Q3** (CHECKOUT-03): what is the tax rate and how is it rounded? $3.20 on $39.98 fits 8%, but no rate is stated.
+
+## Known defects
+
+The prefix differs from the page's requirement IDs, because Toolshop already uses `CHECKOUT-DEFECT`.
+
+- **SAUCECHECKOUT-DEFECT-01** (CHECKOUT-06, found on prod on 2026-12-28): an order can be finished with an empty cart. To reproduce it, sign in as `standard_user`, open the empty cart, press Checkout, fill in the three details, press Continue and then Finish. The overview shows a total of $0.00 and the shop thanks the user for the order.
 
 ## Not covered
 
