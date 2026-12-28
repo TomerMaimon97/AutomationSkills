@@ -34,9 +34,7 @@ def verify_can_sign_in(toolshop_api: ToolshopApi, account: Account) -> None:
 
 @pytest.mark.smoke
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0151")
-@pytest.mark.requirement("REGISTER-02", "REGISTER-03")
 def test_new_account_can_sign_in_and_its_password_is_not_returned(
     toolshop_api: ToolshopApi,
 ) -> None:
@@ -48,9 +46,7 @@ def test_new_account_can_sign_in_and_its_password_is_not_returned(
     verify_can_sign_in(toolshop_api, account)
 
 
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0153")
-@pytest.mark.requirement("REGISTER-05", "REGISTER-06")
 @pytest.mark.parametrize("in_upper_case", [False, True], ids=["same email", "in upper case"])
 def test_registered_email_is_refused(
     toolshop_api: ToolshopApi, account: Account, in_upper_case: bool
@@ -66,9 +62,7 @@ def test_registered_email_is_refused(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0155")
-@pytest.mark.requirement("REGISTER-07", "REGISTER-08")
 @pytest.mark.parametrize("broken", BROKEN_PASSWORDS, ids=[case.name for case in BROKEN_PASSWORDS])
 def test_password_that_breaks_a_rule_is_refused(
     toolshop_api: ToolshopApi, broken: BrokenPassword
@@ -82,9 +76,7 @@ def test_password_that_breaks_a_rule_is_refused(
     Verify.response(toolshop_api.users.register(valid)).has_status(201)
 
 
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0156")
-@pytest.mark.requirement("REGISTER-07", "REGISTER-15")
 @pytest.mark.parametrize(("field", "length"), ACCEPTED_LENGTHS)
 def test_values_at_their_limits_are_accepted(
     toolshop_api: ToolshopApi, field: AccountField, length: int
@@ -96,9 +88,7 @@ def test_values_at_their_limits_are_accepted(
     verify_can_sign_in(toolshop_api, account)
 
 
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0157")
-@pytest.mark.requirement("REGISTER-15")
 @pytest.mark.parametrize(("field", "limit"), NAME_LIMITS)
 def test_name_over_its_limit_is_refused(
     toolshop_api: ToolshopApi, field: AccountField, limit: int
@@ -112,9 +102,7 @@ def test_name_over_its_limit_is_refused(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0158")
-@pytest.mark.requirement("REGISTER-09")
 def test_leaked_password_is_refused(toolshop_api: ToolshopApi) -> None:
     account = replace(AccountFactory().build(), password=LEAKED_PASSWORD)
 

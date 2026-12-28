@@ -8,12 +8,11 @@ from src.backend.types.record import StoredRecord
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.smoke
-@pytest.mark.private_only
-@pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0041")
-@pytest.mark.requirement("BUGS-03", "BUGS-04")
 @pytest.mark.usefixtures("owner_tab")
 def test_a_reported_bug_appears_on_its_case(
     runner_site: TestRunnerPages, stored_case: StoredRecord

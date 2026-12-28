@@ -17,9 +17,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "cart", "checkout")
 @pytest.mark.testcase("TC-0274")
-@pytest.mark.requirement("CHECKOUT-01")
 @pytest.mark.parametrize(
     ("customer", "reason"),
     [

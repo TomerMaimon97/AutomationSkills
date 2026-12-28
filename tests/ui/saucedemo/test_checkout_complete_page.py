@@ -11,9 +11,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("cart", "checkout")
 @pytest.mark.testcase("TC-0275")
-@pytest.mark.requirement("CHECKOUT-06")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_empty_cart_cannot_be_ordered(sauce: SauceDemoPages) -> None:
     # A failure before KnownDefect may mean that the shop now stops an empty cart earlier.

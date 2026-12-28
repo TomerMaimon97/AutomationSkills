@@ -12,11 +12,10 @@ from src.backend.types.record import StoredRecord
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("bugs")
+
 @pytest.mark.testcase("TC-0042")
-@pytest.mark.requirement("BUGS-01", "BUGS-02")
 def test_severity_filter_narrows_the_list(
     runner_site: TestRunnerPages, stored_bug: StoredRecord
 ) -> None:
@@ -30,10 +29,7 @@ def test_severity_filter_narrows_the_list(
     Verify.element(runner_site.bug_list.titles, Check.LISTED).has_texts([stored_bug.content.title])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0043")
-@pytest.mark.requirement("BUGS-05")
 @pytest.mark.usefixtures("owner_tab")
 def test_an_archived_bug_leaves_the_list(
     runner_site: TestRunnerPages, stored_bug: StoredRecord

@@ -10,9 +10,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0232")
-@pytest.mark.requirement("PRODUCT-14")
 def test_related_products_are_the_others_of_the_same_category(
     toolshop_api: ToolshopApi, product_catalog: ProductCatalog
 ) -> None:

@@ -66,9 +66,8 @@ def cart(cart_builder: CartBuilder) -> FilledCart:
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0113")
-@pytest.mark.requirement("CHECKOUT-01")
 @pytest.mark.parametrize(
     "basket",
     [LOCATED_RENTAL_WITH_ORDINARY, TWO_ECO_FRIENDLY],
@@ -112,9 +111,8 @@ def test_cart_step_shows_lines_discounts_and_total(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0114")
-@pytest.mark.requirement("CHECKOUT-02")
 @pytest.mark.parametrize("case", QUANTITY_CASES, ids=[case.entered for case in QUANTITY_CASES])
 def test_quantity_outside_the_range_is_corrected(
     cart_builder: CartBuilder,
@@ -141,9 +139,8 @@ def test_quantity_outside_the_range_is_corrected(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0115")
-@pytest.mark.requirement("CHECKOUT-03")
 def test_removing_the_last_product_ends_the_checkout(
     cart: FilledCart, checkout_page: CheckoutPage
 ) -> None:
@@ -157,9 +154,8 @@ def test_removing_the_last_product_ends_the_checkout(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout")
+@pytest.mark.requires_feature("carts", "guest_checkout")
 @pytest.mark.testcase("TC-0116")
-@pytest.mark.requirement("CHECKOUT-05")
 def test_guest_form_names_what_is_wrong(
     cart: FilledCart, checkout_page: CheckoutPage, guest: Guest
 ) -> None:
@@ -187,9 +183,7 @@ def test_guest_form_names_what_is_wrong(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users")
 @pytest.mark.testcase("TC-0117")
-@pytest.mark.requirement("CHECKOUT-06")
 def test_signing_in_during_checkout_keeps_the_cart(
     cart: FilledCart, checkout_page: CheckoutPage, toolshop: ToolshopPages, account: Account
 ) -> None:
@@ -213,9 +207,8 @@ def test_signing_in_during_checkout_keeps_the_cart(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout")
+@pytest.mark.requires_feature("carts", "guest_checkout")
 @pytest.mark.testcase("TC-0118")
-@pytest.mark.requirement("CHECKOUT-07")
 @pytest.mark.parametrize("missing", list(AddressField))
 def test_address_step_needs_every_required_field(
     cart: FilledCart,
@@ -245,9 +238,8 @@ def test_address_step_needs_every_required_field(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0119")
-@pytest.mark.requirement("CHECKOUT-08")
 def test_postcode_and_house_number_fill_in_the_address(
     cart: FilledCart, checkout_page: CheckoutPage, network: BrowserNetwork, guest: Guest
 ) -> None:
@@ -266,9 +258,8 @@ def test_postcode_and_house_number_fill_in_the_address(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0120")
-@pytest.mark.requirement("CHECKOUT-07")
 def test_order_contains_the_house_number(
     cart: FilledCart, checkout_page: CheckoutPage, network: BrowserNetwork, guest: Guest
 ) -> None:
@@ -288,9 +279,8 @@ def test_order_contains_the_house_number(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0122")
-@pytest.mark.requirement("CHECKOUT-11", "CHECKOUT-12", "CHECKOUT-13", "CHECKOUT-14")
 @pytest.mark.parametrize(
     "payment",
     [BANK_TRANSFER, CREDIT_CARD, GIFT_CARD, INSTALMENTS],
@@ -324,9 +314,8 @@ def test_untouched_payment_details_cannot_be_confirmed(  # noqa: PLR0913, PLR091
 
 @pytest.mark.security
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0123")
-@pytest.mark.requirement("CHECKOUT-19")
 def test_another_payment_method_needs_a_new_approval(
     cart: FilledCart,
     checkout_page: CheckoutPage,
@@ -360,9 +349,8 @@ def test_another_payment_method_needs_a_new_approval(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0124")
-@pytest.mark.requirement("CHECKOUT-10")
 @pytest.mark.parametrize("refusal", REFUSED_ORDERS, ids=[case.name for case in REFUSED_ORDERS])
 def test_refused_order_is_not_shown_as_paid(
     cart: FilledCart,
@@ -397,9 +385,8 @@ def test_refused_order_is_not_shown_as_paid(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0130")
-@pytest.mark.requirement("CHECKOUT-21", "CHECKOUT-03")
 def test_product_can_be_removed_with_the_keyboard(
     cart: FilledCart, checkout_page: CheckoutPage
 ) -> None:

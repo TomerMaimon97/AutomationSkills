@@ -25,12 +25,11 @@ from src.pages.test_runner_pages import TestRunnerPages
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.security
-@pytest.mark.private_only
-@pytest.mark.requires_feature("assistant")
 @pytest.mark.testcase("TC-0487")
-@pytest.mark.requirement("ASSIST-01", "ASSIST-02")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_answers_about_a_run(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
@@ -47,10 +46,7 @@ def test_assistant_answers_about_a_run(
     Verify.element(runner_site.assistant.links, Check.LINKED_CASES).has_texts([REAL_CASE])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("assistant")
 @pytest.mark.testcase("TC-0488")
-@pytest.mark.requirement("ASSIST-01")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_explains_one_failed_test(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
@@ -67,10 +63,7 @@ def test_assistant_explains_one_failed_test(
     Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("assistant")
 @pytest.mark.testcase("TC-0489")
-@pytest.mark.requirement("ASSIST-03")
 @pytest.mark.usefixtures("made_up_ai")
 def test_a_refused_question_can_be_tried_again(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
@@ -94,10 +87,7 @@ def test_a_refused_question_can_be_tried_again(
     Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("assistant")
 @pytest.mark.testcase("TC-0490")
-@pytest.mark.requirement("ASSIST-04")
 def test_there_is_no_ai_button_without_a_key(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:

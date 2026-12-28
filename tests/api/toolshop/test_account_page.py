@@ -53,9 +53,7 @@ def verify_understood(response: Response) -> None:
 
 @pytest.mark.security
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users", "favorites", "invoices", "messages")
 @pytest.mark.testcase("TC-0162")
-@pytest.mark.requirement("ACCOUNT-01")
 @pytest.mark.parametrize("session", [None, VALID_SESSION], ids=["no token", "made-up token"])
 def test_account_data_needs_a_valid_token(
     toolshop_api: ToolshopApi, session: MockedSession | None
@@ -69,9 +67,7 @@ def test_account_data_needs_a_valid_token(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0165")
-@pytest.mark.requirement("ACCOUNT-04")
 def test_customer_reads_only_their_own_profile(
     toolshop_api: ToolshopApi, customer: SignedInCustomer, other_customer: SignedInCustomer
 ) -> None:
@@ -87,9 +83,7 @@ def test_customer_reads_only_their_own_profile(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0166")
-@pytest.mark.requirement("ACCOUNT-04")
 @pytest.mark.parametrize("is_whole", [True, False], ids=["PUT", "PATCH"])
 def test_customer_changes_only_their_own_profile(
     toolshop_api: ToolshopApi,
@@ -119,9 +113,7 @@ def test_customer_changes_only_their_own_profile(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0168")
-@pytest.mark.requirement("ACCOUNT-06")
 @pytest.mark.parametrize("case", REFUSED_CHANGES, ids=[case.name for case in REFUSED_CHANGES])
 def test_new_password_that_breaks_a_rule_is_refused(
     toolshop_api: ToolshopApi, customer: SignedInCustomer, case: RefusedChange
@@ -138,9 +130,7 @@ def test_new_password_that_breaks_a_rule_is_refused(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "favorites", "products")
 @pytest.mark.testcase("TC-0172")
-@pytest.mark.requirement("ACCOUNT-11")
 def test_customer_reads_only_their_own_favourites(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -165,9 +155,7 @@ def test_customer_reads_only_their_own_favourites(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "favorites", "products")
 @pytest.mark.testcase("TC-0173")
-@pytest.mark.requirement("ACCOUNT-11")
 def test_customer_cannot_remove_another_customers_favourite(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -186,9 +174,7 @@ def test_customer_cannot_remove_another_customers_favourite(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0174")
-@pytest.mark.requirement("ACCOUNT-12")
 def test_customer_finds_only_their_own_invoices(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -213,9 +199,7 @@ def test_customer_finds_only_their_own_invoices(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0175")
-@pytest.mark.requirement("ACCOUNT-13")
 def test_customer_reads_only_their_own_messages(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -239,9 +223,7 @@ def test_customer_reads_only_their_own_messages(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0176")
-@pytest.mark.requirement("ACCOUNT-14")
 def test_customer_cannot_reply_to_another_customers_message(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -264,9 +246,7 @@ def test_customer_cannot_reply_to_another_customers_message(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0177")
-@pytest.mark.requirement("ACCOUNT-15")
 def test_customer_cannot_change_another_customers_message_status(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -290,9 +270,7 @@ def test_customer_cannot_change_another_customers_message_status(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0191")
-@pytest.mark.requirement("ACCOUNT-16")
 @pytest.mark.parametrize("is_whole", [True, False], ids=["PUT", "PATCH"])
 def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR0917 - fixtures
     toolshop_api: ToolshopApi,
@@ -327,9 +305,7 @@ def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0192")
-@pytest.mark.requirement("ACCOUNT-17")
 def test_customer_cannot_change_another_customers_order_status(
     toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
@@ -355,9 +331,7 @@ def test_customer_cannot_change_another_customers_order_status(
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("users", "totp")
 @pytest.mark.testcase("TC-0193")
-@pytest.mark.requirement("ACCOUNT-18")
 @pytest.mark.parametrize("field", PROTECTED_FIELDS, ids=[field.name for field in PROTECTED_FIELDS])
 def test_protected_account_fields_do_not_change_the_sign_in(
     toolshop_api: ToolshopApi, customer: SignedInCustomer, field: ProtectedField
@@ -376,9 +350,7 @@ def test_protected_account_fields_do_not_change_the_sign_in(
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0194")
-@pytest.mark.requirement("ACCOUNT-18")
 def test_customer_cannot_become_an_administrator(
     toolshop_api: ToolshopApi, customer: SignedInCustomer
 ) -> None:

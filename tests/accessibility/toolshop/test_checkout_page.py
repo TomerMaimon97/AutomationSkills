@@ -16,9 +16,8 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
+@pytest.mark.requires_feature("carts", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0129")
-@pytest.mark.requirement("CHECKOUT-21")
 def test_checkout_has_no_new_severe_accessibility_problems(
     cart_builder: CartBuilder,
     checkout_page: CheckoutPage,

@@ -11,9 +11,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.load
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0030")
-@pytest.mark.requirement("HOME-27")
 def test_search_answers_every_request_of_five_visitors(load_runner: LoadRunner) -> None:
     result = load_runner.run(Path(Scenario.TOOLSHOP_PRODUCTS), users=5, seconds=20)
 

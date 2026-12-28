@@ -14,9 +14,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users", "invoices")
 @pytest.mark.testcase("TC-0022")
-@pytest.mark.requirement("LOGIN-10")
 def test_expired_session_is_renewed_without_signing_in(
     network: BrowserNetwork, environment: Environment, toolshop: ToolshopPages
 ) -> None:

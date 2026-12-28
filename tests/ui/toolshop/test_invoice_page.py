@@ -33,9 +33,7 @@ def card_invoice(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0128")
-@pytest.mark.requirement("CHECKOUT-20")
 def test_invoice_hides_the_card_details(
     toolshop: ToolshopPages, session: AccessToken, card_invoice: Invoice
 ) -> None:

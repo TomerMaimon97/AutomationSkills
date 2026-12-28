@@ -21,9 +21,7 @@ from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 
 
-@pytest.mark.requires_feature("messages")
 @pytest.mark.testcase("TC-0181")
-@pytest.mark.requirement("CONTACT-05", "CONTACT-14")
 @pytest.mark.parametrize("email", BAD_EMAILS, ids=["badly formed", "empty"])
 def test_guest_message_with_a_bad_email_is_refused(
     toolshop_api: ToolshopApi, guest: Guest, email: str
@@ -37,9 +35,7 @@ def test_guest_message_with_a_bad_email_is_refused(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("messages")
 @pytest.mark.testcase("TC-0182")
-@pytest.mark.requirement("CONTACT-14")
 def test_guest_message_without_the_email_field_is_refused(
     toolshop_api: ToolshopApi, guest: Guest
 ) -> None:
@@ -57,9 +53,7 @@ def test_guest_message_without_the_email_field_is_refused(
         Verify.response(refused).has_status(422)
 
 
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0183")
-@pytest.mark.requirement("CONTACT-08")
 def test_message_length_limit_is_250(toolshop_api: ToolshopApi, customer: SignedInCustomer) -> None:
     longest = ContactMessageFactory().build(LONGEST_TEXT)
     too_long = ContactMessageFactory().build(LONGEST_TEXT + 1)
@@ -74,9 +68,7 @@ def test_message_length_limit_is_250(toolshop_api: ToolshopApi, customer: Signed
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0186")
-@pytest.mark.requirement("CONTACT-10", "CONTACT-11")
 @pytest.mark.parametrize("case", REFUSED_FILES, ids=[case.name for case in REFUSED_FILES])
 def test_api_refuses_a_wrong_file(
     toolshop_api: ToolshopApi, customer: SignedInCustomer, message: Message, case: RefusedFile
@@ -89,9 +81,7 @@ def test_api_refuses_a_wrong_file(
 
 @pytest.mark.security
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "messages")
 @pytest.mark.testcase("TC-0188")
-@pytest.mark.requirement("CONTACT-13")
 @pytest.mark.parametrize("is_guest", [True, False], ids=["guest", "another customer"])
 def test_only_the_sender_can_attach_a_file(
     toolshop_api: ToolshopApi,

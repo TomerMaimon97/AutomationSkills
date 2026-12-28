@@ -12,9 +12,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0019")
-@pytest.mark.requirement("LOGIN-07")
 @pytest.mark.usefixtures("signed_in")
 def test_account_needs_a_new_sign_in_after_signing_out(toolshop: ToolshopPages) -> None:
     toolshop.account.open()
@@ -28,9 +26,7 @@ def test_account_needs_a_new_sign_in_after_signing_out(toolshop: ToolshopPages) 
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0020")
-@pytest.mark.requirement("LOGIN-08")
 @pytest.mark.usefixtures("signed_in")
 def test_signing_out_in_the_shop_invalidates_the_token(
     toolshop: ToolshopPages, session: AccessToken, toolshop_api: ToolshopApi

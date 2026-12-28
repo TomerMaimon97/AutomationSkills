@@ -20,7 +20,6 @@ from utilities.verifications.verify import Verify
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts", "guest_checkout")
 @pytest.mark.testcase("TC-0121")
-@pytest.mark.requirement("CHECKOUT-11", "CHECKOUT-12", "CHECKOUT-13", "CHECKOUT-14", "CHECKOUT-15")
 @pytest.mark.parametrize("case", PAYMENT_CASES, ids=[case.name for case in PAYMENT_CASES])
 def test_payment_check_accepts_only_valid_details(
     toolshop_api: ToolshopApi, case: PaymentCase
@@ -32,9 +31,7 @@ def test_payment_check_accepts_only_valid_details(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0125")
-@pytest.mark.requirement("CHECKOUT-17")
 def test_one_cart_makes_one_order(
     cart_builder: CartBuilder, toolshop_api: ToolshopApi, billing_address: Address, guest: Guest
 ) -> None:

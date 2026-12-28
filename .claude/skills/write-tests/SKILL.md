@@ -28,7 +28,7 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/<site>/<page>_page.py` |
 | What is expected | The test itself, using values from `resources` |
 
-6. Add `@pytest.mark.testcase("<TC ID>")` with the ID from Test Runner, `@pytest.mark.requirement("<ID>")`, plus `smoke`, `prod_safe`, `security`, `intrusive` and `requires_feature` as the case says.
+6. Add `@pytest.mark.testcase("<TC ID>")` with the ID from Test Runner, plus only the marks it needs: `smoke`, `prod_safe`, `security`, `intrusive` or `private_only` as the case says, and `requires_feature` for a feature that an environment where it may run lacks. Requirement IDs stay on the case.
 7. Prove the test can fail: change the expected value, see it fail for the right reason, then restore it.
 8. Run it alone, then with `-n 2`, on an environment the case allows. Then run `uv run pre-commit run --all-files`.
 

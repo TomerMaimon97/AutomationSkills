@@ -40,10 +40,9 @@ def customer_with_house_number(toolshop_api: ToolshopApi) -> SignedInCustomer:
 
 
 @pytest.mark.smoke
-@pytest.mark.requires_feature("users", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0163")
-@pytest.mark.requirement("ACCOUNT-02")
 def test_changed_phone_number_is_kept(toolshop: ToolshopPages, account: Account) -> None:
     toolshop.profile.open()
     Verify.element(toolshop.profile.phone, Check.PHONE).has_value(account.phone)
@@ -58,9 +57,7 @@ def test_changed_phone_number_is_kept(toolshop: ToolshopPages, account: Account)
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "current_frontend")
 @pytest.mark.testcase("TC-0164")
-@pytest.mark.requirement("ACCOUNT-03")
 def test_saving_the_profile_keeps_the_other_details(
     toolshop_api: ToolshopApi, toolshop: ToolshopPages, customer_with_house_number: SignedInCustomer
 ) -> None:
@@ -89,10 +86,9 @@ def test_saving_the_profile_keeps_the_other_details(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0167")
-@pytest.mark.requirement("ACCOUNT-05")
 def test_wrong_current_password_is_refused(
     toolshop_api: ToolshopApi, toolshop: ToolshopPages, network: BrowserNetwork, account: Account
 ) -> None:
@@ -112,10 +108,9 @@ def test_wrong_current_password_is_refused(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0169")
-@pytest.mark.requirement("ACCOUNT-07", "ACCOUNT-08")
 def test_only_the_new_password_signs_in_after_a_change(
     toolshop_api: ToolshopApi, toolshop: ToolshopPages, network: BrowserNetwork, account: Account
 ) -> None:

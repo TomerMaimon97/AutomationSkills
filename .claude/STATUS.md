@@ -42,6 +42,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Anyone may use the AI button, within a limit per visitor and one for the whole site.
 - Each site has one manager for its pages and one for its API, so a test needs one import and one fixture instead of one per page. The Toolshop checkout stays outside, because its own fixture stops real orders on public sites.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
+- Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
 - Results arrive by upload first. Starting runs from the website comes later.
 
 ## Open points

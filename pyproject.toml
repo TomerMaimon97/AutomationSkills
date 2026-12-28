@@ -63,7 +63,6 @@ markers = [
     "load: sends many requests at once, so it runs only where the environment allows it",
     "requires_feature(*names): skip when the environment lacks any of these features",
     "testcase(id): ID of the test case that this test automates",
-    "requirement(*ids): SRS requirement IDs that this test covers",
 ]
 
 [tool.mypy]

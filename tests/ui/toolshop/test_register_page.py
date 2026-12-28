@@ -32,9 +32,8 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0150")
-@pytest.mark.requirement("REGISTER-01")
 def test_registering_opens_the_login_page(
     toolshop_api: ToolshopApi,
     toolshop: ToolshopPages,
@@ -54,9 +53,8 @@ def test_registering_opens_the_login_page(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0152")
-@pytest.mark.requirement("REGISTER-04")
 def test_empty_form_names_every_field(
     toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment
 ) -> None:
@@ -72,9 +70,8 @@ def test_empty_form_names_every_field(
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
 
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0154")
-@pytest.mark.requirement("REGISTER-05")
 def test_shop_says_that_the_email_is_taken(
     toolshop: ToolshopPages, network: BrowserNetwork, account: Account, new_account: Account
 ) -> None:
@@ -91,9 +88,8 @@ def test_shop_says_that_the_email_is_taken(
     Verify.page(toolshop.page).is_at(toolshop.register.path)
 
 
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0159")
-@pytest.mark.requirement("REGISTER-10")
 @pytest.mark.parametrize(
     ("broken", "wrong_text", "defect"),
     PASSWORDS_REFUSED_BY_FORM,
@@ -129,9 +125,8 @@ def test_form_states_the_password_rule_that_was_broken(  # noqa: PLR0913, PLR091
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0160")
-@pytest.mark.requirement("REGISTER-14")
 @pytest.mark.parametrize("wrong", WRONG_DETAILS, ids=[wrong.field for wrong in WRONG_DETAILS])
 def test_form_names_a_badly_formed_detail(
     toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment, wrong: WrongDetail
@@ -151,9 +146,8 @@ def test_form_names_a_badly_formed_detail(
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
 
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0189")
-@pytest.mark.requirement("REGISTER-17")
 def test_registration_keeps_every_detail(
     toolshop_api: ToolshopApi, toolshop: ToolshopPages, new_account: Account
 ) -> None:
@@ -193,9 +187,8 @@ def test_registration_keeps_every_detail(
         Verify.value(own.address.house_number, Check.HOUSE_NUMBER).equals(HOUSE_NUMBER)
 
 
-@pytest.mark.requires_feature("users", "postcode_lookup", "current_frontend")
+@pytest.mark.requires_feature("postcode_lookup", "current_frontend")
 @pytest.mark.testcase("TC-0190")
-@pytest.mark.requirement("REGISTER-18")
 def test_form_says_that_the_server_failed(toolshop: ToolshopPages, network: BrowserNetwork) -> None:
     account = AccountFactory().build()
     network.mock_json(UrlPattern.REGISTER, SERVER_ERROR, status=500)

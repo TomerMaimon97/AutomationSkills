@@ -26,9 +26,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0015")
-@pytest.mark.requirement("LOGIN-02")
 def test_wrong_password_and_unknown_email_get_the_same_answer(
     toolshop_api: ToolshopApi, account: Account
 ) -> None:
@@ -42,9 +40,7 @@ def test_wrong_password_and_unknown_email_get_the_same_answer(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0016")
-@pytest.mark.requirement("LOGIN-04", "LOGIN-06")
 def test_locked_account_refuses_the_right_password(
     toolshop_api: ToolshopApi, account: Account
 ) -> None:
@@ -64,9 +60,7 @@ def test_locked_account_refuses_the_right_password(
     Verify.value(still_locked.error, Check.ERROR).equals(LOCKED)
 
 
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0017")
-@pytest.mark.requirement("LOGIN-05")
 def test_successful_sign_in_resets_the_failure_count(
     toolshop_api: ToolshopApi, account: Account
 ) -> None:
@@ -78,9 +72,7 @@ def test_successful_sign_in_resets_the_failure_count(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0018")
-@pytest.mark.requirement("LOGIN-09")
 def test_access_token_is_issued_for_300_seconds(
     toolshop_api: ToolshopApi, account: Account
 ) -> None:
@@ -92,9 +84,7 @@ def test_access_token_is_issued_for_300_seconds(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0021")
-@pytest.mark.requirement("LOGIN-08")
 def test_api_logout_invalidates_the_token(toolshop_api: ToolshopApi, account: Account) -> None:
     session = Verify.response(toolshop_api.users.log_in(account)).has_status(200).fits(AccessToken)
     before = (
@@ -110,9 +100,8 @@ def test_api_logout_invalidates_the_token(toolshop_api: ToolshopApi, account: Ac
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "totp")
+@pytest.mark.requires_feature("totp")
 @pytest.mark.testcase("TC-0024")
-@pytest.mark.requirement("LOGIN-15")
 def test_password_alone_does_not_open_an_account_with_totp(
     toolshop_api: ToolshopApi, totp_account: TotpAccount
 ) -> None:
@@ -129,9 +118,8 @@ def test_password_alone_does_not_open_an_account_with_totp(
     Verify.response(completed).has_status(200).fits(AccessToken)
 
 
-@pytest.mark.requires_feature("users", "totp")
+@pytest.mark.requires_feature("totp")
 @pytest.mark.testcase("TC-0027")
-@pytest.mark.requirement("LOGIN-05")
 def test_totp_sign_in_resets_the_failure_count(
     toolshop_api: ToolshopApi, totp_account: TotpAccount
 ) -> None:

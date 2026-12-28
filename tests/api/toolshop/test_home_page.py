@@ -21,9 +21,7 @@ def verify_order(listing: ProductListing, sort: ProductSort) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0200")
-@pytest.mark.requirement("HOME-11", "HOME-19")
 @pytest.mark.parametrize(
     "sort",
     [
@@ -41,9 +39,7 @@ def test_sorting_orders_the_whole_list(product_catalog: ProductCatalog, sort: Pr
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0201")
-@pytest.mark.requirement("HOME-12")
 @pytest.mark.parametrize("sort", [ProductSort.CO2_UP, ProductSort.CO2_DOWN])
 def test_sorting_by_co2_rating_orders_the_whole_list(
     product_catalog: ProductCatalog, sort: ProductSort
@@ -53,9 +49,7 @@ def test_sorting_by_co2_rating_orders_the_whole_list(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0202")
-@pytest.mark.requirement("HOME-19")
 def test_unsorted_pages_show_every_product_once(product_catalog: ProductCatalog) -> None:
     listing = product_catalog.read(STARTING_FILTER)
 
@@ -67,9 +61,7 @@ def test_unsorted_pages_show_every_product_once(product_catalog: ProductCatalog)
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "categories", "brands")
 @pytest.mark.testcase("TC-0203")
-@pytest.mark.requirement("HOME-13", "HOME-15", "HOME-16", "HOME-17")
 @pytest.mark.parametrize(
     "kind",
     [FilterKind.CATEGORIES, FilterKind.BRAND, FilterKind.PRICES, FilterKind.ECO_FRIENDLY],
@@ -87,9 +79,8 @@ def test_filter_returns_exactly_the_matching_products(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "categories", "brands", "current_catalog")
+@pytest.mark.requires_feature("current_catalog")
 @pytest.mark.testcase("TC-0204")
-@pytest.mark.requirement("HOME-18")
 @pytest.mark.parametrize(
     "combination",
     FILTER_COMBINATIONS,

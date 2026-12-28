@@ -24,9 +24,7 @@ def hand_tools(toolshop_api: ToolshopApi) -> frozenset[str | int]:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "categories", "brands")
 @pytest.mark.testcase("TC-0214")
-@pytest.mark.requirement("CATEGORY-01", "CATEGORY-04", "CATEGORY-05")
 @pytest.mark.parametrize(
     "kind",
     [FilterKind.NONE, FilterKind.CATEGORIES, FilterKind.BRAND, FilterKind.ECO_FRIENDLY],
@@ -46,9 +44,7 @@ def test_category_returns_exactly_its_products(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("products", "categories")
 @pytest.mark.testcase("TC-0215")
-@pytest.mark.requirement("CATEGORY-07")
 def test_unsorted_pages_of_a_category_show_every_product_once(
     product_catalog: ProductCatalog, hand_tools: frozenset[str | int]
 ) -> None:

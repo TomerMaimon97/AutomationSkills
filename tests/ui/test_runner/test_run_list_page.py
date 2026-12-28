@@ -15,11 +15,10 @@ from src.backend.types.test_runner.runs_page import StoredRun
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("runs")
+
 @pytest.mark.testcase("TC-0419")
-@pytest.mark.requirement("RUNS-08")
 def test_run_filters_are_kept_in_the_address(
     runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:

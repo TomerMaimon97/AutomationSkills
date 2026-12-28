@@ -17,12 +17,11 @@ from src.backend.types.test_runner.runs_page import StoredRun
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.smoke
-@pytest.mark.private_only
-@pytest.mark.requires_feature("runs")
 @pytest.mark.testcase("TC-0413")
-@pytest.mark.requirement("RUNS-01", "RUNS-02")
 def test_a_run_shows_its_failures_first(
     runner_site: TestRunnerPages, stored_run: StoredRun, stored_case: StoredRecord
 ) -> None:
@@ -34,10 +33,7 @@ def test_a_run_shows_its_failures_first(
     Verify.element(runner_site.run.bugs, Check.LINKED_BUGS).has_texts([KNOWN_BUG])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("runs")
 @pytest.mark.testcase("TC-0425")
-@pytest.mark.requirement("RUNS-03")
 def test_a_case_shows_its_latest_results(
     runner_site: TestRunnerPages, stored_run: StoredRun, stored_case: StoredRecord
 ) -> None:
@@ -54,9 +50,7 @@ def test_a_case_shows_its_latest_results(
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("runs")
 @pytest.mark.testcase("TC-0432")
-@pytest.mark.requirement("RUNS-06")
 def test_markup_in_an_error_is_shown_as_text(
     runner_api: TestRunnerApi, owner: OwnerToken, runner_site: TestRunnerPages
 ) -> None:

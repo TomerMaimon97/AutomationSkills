@@ -21,9 +21,7 @@ def verify_cart_holds(sauce: SauceDemoPages, *products: Product) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "cart")
 @pytest.mark.testcase("TC-0272")
-@pytest.mark.requirement("CART-01", "CART-02", "CART-03", "CART-04")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_cart_keeps_exactly_the_chosen_products(sauce: SauceDemoPages) -> None:
     first, second = sauce.inventory.products()[:2]

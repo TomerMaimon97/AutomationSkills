@@ -11,11 +11,10 @@ from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("assistant")
+
 @pytest.mark.testcase("TC-0491")
-@pytest.mark.requirement("ASSIST-05")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_works_for_everyone(
     network: BrowserNetwork,

@@ -12,9 +12,8 @@ from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 
 
-@pytest.mark.requires_feature("users", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0161")
-@pytest.mark.requirement("REGISTER-16")
 @pytest.mark.parametrize(
     ("rule", "defect"), SCANNED_RULES, ids=[rule or "every rule" for rule, _ in SCANNED_RULES]
 )

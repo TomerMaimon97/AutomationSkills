@@ -14,12 +14,11 @@ from src.backend.types.record import OwnerToken, StoredList, StoredRecord
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.smoke
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0033")
-@pytest.mark.requirement("CASES-04")
 @pytest.mark.usefixtures("owner_tab")
 def test_owner_creates_a_case(runner_site: TestRunnerPages, runner_api: TestRunnerApi) -> None:
     title = CaseFactory().title()
@@ -31,10 +30,7 @@ def test_owner_creates_a_case(runner_site: TestRunnerPages, runner_api: TestRunn
     Verify.value(answer.fits(StoredRecord).content.title, Check.TITLE).equals(title)
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0034")
-@pytest.mark.requirement("CASES-05", "CASES-06")
 @pytest.mark.usefixtures("owner_tab")
 def test_an_edit_can_be_undone(runner_site: TestRunnerPages, stored_case: StoredRecord) -> None:
     new_title = CaseFactory().title()
@@ -49,10 +45,7 @@ def test_an_edit_can_be_undone(runner_site: TestRunnerPages, stored_case: Stored
     Verify.element(runner_site.case.versions, Check.HISTORY).has_count(3)
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0035")
-@pytest.mark.requirement("CASES-07")
 @pytest.mark.usefixtures("owner_tab")
 def test_a_conflicting_edit_is_refused(
     runner_site: TestRunnerPages,
@@ -77,10 +70,7 @@ def test_a_conflicting_edit_is_refused(
     Verify.value(kept.content.title, Check.TITLE).equals(other.title)
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0334")
-@pytest.mark.requirement("CASES-04")
 @pytest.mark.usefixtures("owner_tab")
 def test_a_wrong_value_is_refused(runner_site: TestRunnerPages, runner_api: TestRunnerApi) -> None:
     title = CaseFactory().title()
@@ -93,10 +83,7 @@ def test_a_wrong_value_is_refused(runner_site: TestRunnerPages, runner_api: Test
     Verify.value(found.total, Check.TOTAL).equals(0)
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0335")
-@pytest.mark.requirement("CASES-04")
 @pytest.mark.usefixtures("owner_tab")
 def test_saving_twice_creates_one_case(
     runner_site: TestRunnerPages, runner_api: TestRunnerApi

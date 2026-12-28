@@ -9,12 +9,11 @@ from src.backend.types.record import OwnerToken, StoredRecord
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.security
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0036")
-@pytest.mark.requirement("CASES-08")
 def test_visitors_see_no_controls_for_changes(
     runner_api: TestRunnerApi,
     owner: OwnerToken,
@@ -42,10 +41,7 @@ def test_visitors_see_no_controls_for_changes(
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0038")
-@pytest.mark.requirement("CASES-10")
 def test_markup_in_a_case_is_shown_as_text(
     runner_api: TestRunnerApi, owner: OwnerToken, runner_site: TestRunnerPages
 ) -> None:

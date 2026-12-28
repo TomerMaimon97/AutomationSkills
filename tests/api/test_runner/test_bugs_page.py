@@ -12,9 +12,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0044")
-@pytest.mark.requirement("BUGS-06")
 def test_only_the_owner_can_change_bugs(runner_api: TestRunnerApi) -> None:
     new = BugFactory().build()
 

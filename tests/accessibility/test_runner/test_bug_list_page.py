@@ -8,11 +8,10 @@ from src.pages.test_runner_pages import TestRunnerPages
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("bugs")
+
 @pytest.mark.testcase("TC-0045")
-@pytest.mark.requirement("BUGS-07")
 @pytest.mark.usefixtures("owner_tab")
 def test_bugs_pages_have_no_severe_accessibility_problems(
     runner_site: TestRunnerPages, stored_bug: StoredRecord, axe_scanner: AxeScanner

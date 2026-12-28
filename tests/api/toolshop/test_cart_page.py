@@ -58,7 +58,6 @@ def verify_amounts(response: Response, expected: OrderAmounts) -> None:
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0100")
-@pytest.mark.requirement("CART-01")
 def test_new_cart_is_empty(cart_builder: CartBuilder) -> None:
     first, second = cart_builder.empty(), cart_builder.empty()
 
@@ -68,9 +67,8 @@ def test_new_cart_is_empty(cart_builder: CartBuilder) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0101")
-@pytest.mark.requirement("CART-02")
 def test_adding_a_product_again_raises_its_quantity(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder
 ) -> None:
@@ -86,9 +84,8 @@ def test_adding_a_product_again_raises_its_quantity(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0102")
-@pytest.mark.requirement("CART-03")
 @pytest.mark.parametrize("quantity", [1, 99])
 def test_changing_a_quantity_replaces_it(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder, quantity: int
@@ -105,9 +102,8 @@ def test_changing_a_quantity_replaces_it(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0103")
-@pytest.mark.requirement("CART-04")
 @pytest.mark.parametrize("quantity", INVALID_QUANTITIES)
 def test_invalid_quantity_is_refused(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder, quantity: Json
@@ -123,9 +119,8 @@ def test_invalid_quantity_is_refused(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0104")
-@pytest.mark.requirement("CART-07")
 def test_unknown_product_is_refused(toolshop_api: ToolshopApi, cart_builder: CartBuilder) -> None:
     (product,) = cart_builder.products(ProductKind.ORDINARY)
     cart = cart_builder.fill_with(CartEntry(product=product, quantity=2))
@@ -138,9 +133,8 @@ def test_unknown_product_is_refused(toolshop_api: ToolshopApi, cart_builder: Car
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0105")
-@pytest.mark.requirement("CART-08")
 def test_removing_a_product_leaves_the_others(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder
 ) -> None:
@@ -155,9 +149,8 @@ def test_removing_a_product_leaves_the_others(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0106")
-@pytest.mark.requirement("CART-11")
 def test_deleted_cart_cannot_be_used(toolshop_api: ToolshopApi, cart_builder: CartBuilder) -> None:
     (product,) = cart_builder.products(ProductKind.ORDINARY)
     cart = cart_builder.fill_with(CartEntry(product=product, quantity=1))
@@ -170,9 +163,8 @@ def test_deleted_cart_cannot_be_used(toolshop_api: ToolshopApi, cart_builder: Ca
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0107")
-@pytest.mark.requirement("CART-13")
 @pytest.mark.parametrize(
     ("basket", "percentage"),
     [(RENTAL_WITH_ORDINARY, RENTAL_PERCENTAGE), (RENTALS_ONLY, None), (ORDINARY_ONLY, None)],
@@ -189,9 +181,8 @@ def test_only_a_mixed_cart_gets_the_rental_discount(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0108")
-@pytest.mark.requirement("CART-14")
 @pytest.mark.parametrize("removed", [0, 1], ids=["rental removed", "other product removed"])
 def test_rental_discount_ends_when_the_mix_ends(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder, removed: int
@@ -211,9 +202,7 @@ def test_rental_discount_ends_when_the_mix_ends(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0109")
-@pytest.mark.requirement("CART-12", "CART-13", "CART-15")
 @pytest.mark.parametrize("basket", ORDER_BASKETS, ids=[basket.name for basket in ORDER_BASKETS])
 def test_order_total_follows_the_discounts(
     cart_builder: CartBuilder,
@@ -231,9 +220,8 @@ def test_order_total_follows_the_discounts(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("carts", "products")
+@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0110")
-@pytest.mark.requirement("CART-16", "CART-17")
 def test_location_discount_applies_to_each_unit_price(cart_builder: CartBuilder) -> None:
     # Without rounding, most prices would give the same answer and prove nothing about it.
     discount = cart_builder.location_discount(AMSTERDAM)
@@ -259,9 +247,7 @@ def test_location_discount_applies_to_each_unit_price(cart_builder: CartBuilder)
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0111")
-@pytest.mark.requirement("CART-19")
 def test_location_that_is_not_a_number_is_refused(
     toolshop_api: ToolshopApi, cart_builder: CartBuilder
 ) -> None:
@@ -276,9 +262,7 @@ def test_location_that_is_not_a_number_is_refused(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0112")
-@pytest.mark.requirement("CART-12", "CART-16", "CART-17", "CART-18")
 @pytest.mark.parametrize("basket", LOCATED_BASKETS, ids=[basket.name for basket in LOCATED_BASKETS])
 def test_order_total_with_a_location_discount(
     cart_builder: CartBuilder,

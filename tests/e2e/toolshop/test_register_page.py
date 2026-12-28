@@ -18,9 +18,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0332")
-@pytest.mark.requirement("REGISTER-01", "CHECKOUT-13", "CHECKOUT-16")
 def test_new_customer_can_register_and_buy_a_product(
     cart_builder: CartBuilder,
     new_account: Account,

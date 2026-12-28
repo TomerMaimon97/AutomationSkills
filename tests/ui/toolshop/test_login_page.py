@@ -15,9 +15,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0013")
-@pytest.mark.requirement("LOGIN-01")
 def test_signing_in_opens_my_account(toolshop: ToolshopPages, account: Account) -> None:
     toolshop.login.open()
     toolshop.login.sign_in(account)
@@ -29,9 +27,7 @@ def test_signing_in_opens_my_account(toolshop: ToolshopPages, account: Account) 
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0014")
-@pytest.mark.requirement("LOGIN-03")
 def test_failed_sign_in_shows_an_error(network: BrowserNetwork, toolshop: ToolshopPages) -> None:
     toolshop.login.open()
     with network.expect_response(UrlPattern.LOGIN) as answer:
@@ -42,9 +38,8 @@ def test_failed_sign_in_shows_an_error(network: BrowserNetwork, toolshop: Toolsh
     Verify.page(toolshop.page).is_at(toolshop.login.path)
 
 
-@pytest.mark.requires_feature("users", "totp")
+@pytest.mark.requires_feature("totp")
 @pytest.mark.testcase("TC-0025")
-@pytest.mark.requirement("LOGIN-15", "LOGIN-16")
 def test_valid_totp_code_completes_the_sign_in(
     toolshop: ToolshopPages, totp_account: TotpAccount
 ) -> None:
@@ -62,9 +57,8 @@ def test_valid_totp_code_completes_the_sign_in(
 
 
 @pytest.mark.security
-@pytest.mark.requires_feature("users", "totp")
+@pytest.mark.requires_feature("totp")
 @pytest.mark.testcase("TC-0026")
-@pytest.mark.requirement("LOGIN-17")
 def test_wrong_totp_code_is_refused(toolshop: ToolshopPages, totp_account: TotpAccount) -> None:
     toolshop.login.open()
     toolshop.login.sign_in(totp_account.account)
@@ -75,9 +69,7 @@ def test_wrong_totp_code_is_refused(toolshop: ToolshopPages, totp_account: TotpA
     Verify.value(toolshop.login.has_session, Check.SESSION_STORED).equals(expected=False)
 
 
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0028")
-@pytest.mark.requirement("LOGIN-01")
 def test_sign_in_works_with_the_keyboard_only(toolshop: ToolshopPages, account: Account) -> None:
     toolshop.login.open()
     toolshop.login.email.fill(account.email)

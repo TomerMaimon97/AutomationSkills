@@ -11,9 +11,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "categories")
 @pytest.mark.testcase("TC-0029")
-@pytest.mark.requirement("HOME-26")
 def test_home_page_has_no_new_severe_accessibility_problems(
     toolshop: ToolshopPages, axe_scanner: AxeScanner
 ) -> None:

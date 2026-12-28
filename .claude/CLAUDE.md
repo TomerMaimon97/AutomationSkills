@@ -85,8 +85,9 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - Use role or test-id locators and the auto-waiting `Verify.element`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
-- Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
-- Every test of a site has one `@pytest.mark.testcase("TC-0001")` ID, unique in the project and never reused. Test Runner gives out the IDs: create the case there first, then export. Unit tests check this, and that the starting data has the case; unit tests themselves have no ID.
+- Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Use `requires_feature` only for features that an environment where the test may run lacks, such as `carts` on staging.
+- Every test of a site has one `@pytest.mark.testcase("TC-0001")` ID, unique in the project and never reused. Test Runner gives out the IDs: create the case there first, then export. Unit tests check this, and that the starting data has the case; unit tests themselves have no ID. Requirement IDs belong on the case, not on the test.
+- Use as few marks as possible: only those that select tests, protect a site or do work. A file of Test Runner tests sets `pytestmark = pytest.mark.private_only` once. Never set `prod_safe` for a whole file.
 - The cases of a page cover each kind of case in the `plan-tests` skill, including edge cases, failures and security, or says why not.
 - When a test hits a real bug of the site, keep the correct check and wrap only that check in `KnownDefect` from `utilities/known_defect.py`. The bug first needs a record in Test Runner with steps to reproduce it, and an entry in `Defect`. The test fails when the bug is gone.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.

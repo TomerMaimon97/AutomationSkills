@@ -21,12 +21,11 @@ from src.pages.test_runner_pages import TestRunnerPages
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.smoke
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0031")
-@pytest.mark.requirement("CASES-01", "CASES-02")
 def test_search_and_filters_narrow_the_list(
     runner_site: TestRunnerPages, stored_case: StoredRecord
 ) -> None:
@@ -48,10 +47,7 @@ def test_search_and_filters_narrow_the_list(
     )
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0333")
-@pytest.mark.requirement("CASES-02")
 def test_search_keeps_every_typed_letter(
     runner_site: TestRunnerPages, stored_case: StoredRecord
 ) -> None:
@@ -63,10 +59,7 @@ def test_search_keeps_every_typed_letter(
     Verify.element(runner_site.case_list.titles, Check.LISTED).has_texts([title])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0032")
-@pytest.mark.requirement("CASES-03")
 def test_filters_survive_a_reload(runner_site: TestRunnerPages, stored_case: StoredRecord) -> None:
     title = stored_case.content.title
     runner_site.case_list.open()
@@ -79,10 +72,7 @@ def test_filters_survive_a_reload(runner_site: TestRunnerPages, stored_case: Sto
     Verify.element(runner_site.case_list.titles, Check.LISTED).has_texts([title])
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0039")
-@pytest.mark.requirement("CASES-11")
 def test_list_recovers_from_a_server_error(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_case: StoredRecord
 ) -> None:

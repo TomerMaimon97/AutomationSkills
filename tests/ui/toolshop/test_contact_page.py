@@ -39,9 +39,8 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0178")
-@pytest.mark.requirement("CONTACT-01")
 def test_guest_can_send_a_message(
     toolshop: ToolshopPages, network: BrowserNetwork, guest: Guest
 ) -> None:
@@ -66,10 +65,9 @@ def test_guest_can_send_a_message(
     Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
-@pytest.mark.requires_feature("users", "messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0179")
-@pytest.mark.requirement("CONTACT-02", "CONTACT-03")
 def test_signed_in_customer_finds_the_sent_message(
     toolshop: ToolshopPages, customer: SignedInCustomer
 ) -> None:
@@ -95,9 +93,8 @@ def test_signed_in_customer_finds_the_sent_message(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0180")
-@pytest.mark.requirement("CONTACT-04", "CONTACT-05")
 @pytest.mark.parametrize("is_empty", [True, False], ids=["empty form", "badly formed email"])
 def test_form_names_the_fields_to_correct(
     toolshop: ToolshopPages,
@@ -121,9 +118,8 @@ def test_form_names_the_fields_to_correct(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0564")
-@pytest.mark.requirement("CONTACT-06")
 def test_form_needs_a_message_of_50_characters(
     toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment, guest: Guest
 ) -> None:
@@ -154,9 +150,8 @@ def test_form_needs_a_message_of_50_characters(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0565")
-@pytest.mark.requirement("CONTACT-01", "CONTACT-06")
 def test_corrected_message_is_sent_with_one_click(
     toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment, guest: Guest
 ) -> None:
@@ -180,9 +175,8 @@ def test_corrected_message_is_sent_with_one_click(
     Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0184")
-@pytest.mark.requirement("CONTACT-09")
 def test_message_can_be_sent_with_an_empty_text_file(
     toolshop: ToolshopPages, network: BrowserNetwork, guest: Guest
 ) -> None:
@@ -207,9 +201,8 @@ def test_message_can_be_sent_with_an_empty_text_file(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0185")
-@pytest.mark.requirement("CONTACT-10", "CONTACT-11")
 @pytest.mark.parametrize(
     "case", FILES_REFUSED_BY_SHOP, ids=[case.name for case in FILES_REFUSED_BY_SHOP]
 )
@@ -234,10 +227,8 @@ def test_shop_refuses_a_wrong_file_before_sending(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("users", "messages", "current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0187")
-@pytest.mark.requirement("CONTACT-12")
 def test_refused_attachment_leaves_no_message(
     toolshop: ToolshopPages, toolshop_api: ToolshopApi, customer: SignedInCustomer
 ) -> None:

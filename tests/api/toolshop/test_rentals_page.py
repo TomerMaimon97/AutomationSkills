@@ -9,9 +9,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0235")
-@pytest.mark.requirement("RENTALS-01")
 def test_rental_filter_separates_rentals_from_products_for_sale(
     product_catalog: ProductCatalog,
 ) -> None:

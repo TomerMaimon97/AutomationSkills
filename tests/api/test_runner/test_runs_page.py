@@ -10,12 +10,12 @@ from src.backend.types.record import OwnerToken
 from src.backend.types.test_runner.runs_page import StoredRun, StoredRuns
 from utilities.verifications.verify import Verify
 
+pytestmark = pytest.mark.private_only
+
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("runs")
 @pytest.mark.testcase("TC-0438")
-@pytest.mark.requirement("RUNS-04")
 def test_only_the_owner_can_add_a_run(runner_api: TestRunnerApi) -> None:
     new = RunFactory().build()
 
@@ -26,10 +26,7 @@ def test_only_the_owner_can_add_a_run(runner_api: TestRunnerApi) -> None:
     Verify.items([run.started_at for run in found.items]).excludes(new.started_at)
 
 
-@pytest.mark.private_only
-@pytest.mark.requires_feature("runs")
 @pytest.mark.testcase("TC-0443")
-@pytest.mark.requirement("RUNS-05")
 def test_the_same_run_is_refused_the_second_time(
     runner_api: TestRunnerApi, owner: OwnerToken
 ) -> None:

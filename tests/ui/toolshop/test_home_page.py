@@ -24,9 +24,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0002")
-@pytest.mark.requirement("HOME-02")
 def test_search_shows_only_matching_products(toolshop: ToolshopPages) -> None:
     toolshop.home.open()
     toolshop.home.search(SEARCH_TEXT)
@@ -39,9 +37,7 @@ def test_search_shows_only_matching_products(toolshop: ToolshopPages) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0008")
-@pytest.mark.requirement("HOME-05")
 def test_shop_says_when_nothing_matches(network: BrowserNetwork, toolshop: ToolshopPages) -> None:
     toolshop.home.open()
     with network.expect_response(UrlPattern.PRODUCT_SEARCH) as answer:
@@ -55,9 +51,7 @@ def test_shop_says_when_nothing_matches(network: BrowserNetwork, toolshop: Tools
 
 @pytest.mark.security
 @pytest.mark.intrusive
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0012")
-@pytest.mark.requirement("HOME-09")
 def test_markup_in_the_search_text_is_shown_as_text(toolshop: ToolshopPages) -> None:
     toolshop.home.open()
     toolshop.home.search(MARKUP)
@@ -68,9 +62,7 @@ def test_markup_in_the_search_text_is_shown_as_text(toolshop: ToolshopPages) -> 
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0003")
-@pytest.mark.requirement("HOME-03")
 def test_shop_lists_what_the_search_api_returns(
     network: BrowserNetwork, toolshop: ToolshopPages
 ) -> None:
@@ -83,9 +75,7 @@ def test_shop_lists_what_the_search_api_returns(
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0009")
-@pytest.mark.requirement("HOME-07")
 def test_search_works_again_after_a_server_error(
     network: BrowserNetwork, toolshop: ToolshopPages
 ) -> None:
@@ -103,9 +93,7 @@ def test_search_works_again_after_a_server_error(
 
 @pytest.mark.security
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0010")
-@pytest.mark.requirement("HOME-08")
 def test_markup_in_a_product_name_is_shown_as_text(
     network: BrowserNetwork, toolshop: ToolshopPages
 ) -> None:

@@ -20,10 +20,9 @@ from utilities.integrations.playwright_utils.playwright_network import BrowserNe
 from utilities.verifications.verify import Verify
 
 
-@pytest.mark.requires_feature("users", "favorites", "products", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0170")
-@pytest.mark.requirement("ACCOUNT-09")
 def test_favourite_can_be_added_and_removed(
     cart_builder: CartBuilder,
     toolshop: ToolshopPages,
@@ -53,10 +52,9 @@ def test_favourite_can_be_added_and_removed(
     Verify.element(names, Check.FAVORITES).has_count(0)
 
 
-@pytest.mark.requires_feature("users", "favorites", "products", "current_frontend")
+@pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0171")
-@pytest.mark.requirement("ACCOUNT-10")
 def test_same_favourite_is_not_added_twice(
     toolshop_api: ToolshopApi, toolshop: ToolshopPages, session: AccessToken, favorite: Favorite
 ) -> None:

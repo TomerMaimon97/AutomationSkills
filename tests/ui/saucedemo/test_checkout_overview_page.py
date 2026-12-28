@@ -11,9 +11,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "cart", "checkout")
 @pytest.mark.testcase("TC-0273")
-@pytest.mark.requirement("CHECKOUT-02", "CHECKOUT-03", "CHECKOUT-04")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_order_adds_up_and_empties_the_cart(sauce: SauceDemoPages) -> None:
     products = sauce.inventory.products()[:2]

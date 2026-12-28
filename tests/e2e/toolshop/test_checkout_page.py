@@ -23,9 +23,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.smoke
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "guest_checkout", "postcode_lookup")
 @pytest.mark.testcase("TC-0126")
-@pytest.mark.requirement("CHECKOUT-04", "CHECKOUT-15", "CHECKOUT-16")
 def test_guest_can_buy_a_product(
     cart_builder: CartBuilder,
     toolshop_api: ToolshopApi,
@@ -65,9 +63,7 @@ def test_guest_can_buy_a_product(
 
 
 @pytest.mark.private_only
-@pytest.mark.requires_feature("carts", "products", "users", "invoices", "postcode_lookup")
 @pytest.mark.testcase("TC-0127")
-@pytest.mark.requirement("CHECKOUT-06", "CHECKOUT-11", "CHECKOUT-16")
 def test_signed_in_purchase_appears_in_the_account(
     cart_builder: CartBuilder,
     checkout_page: CheckoutPage,

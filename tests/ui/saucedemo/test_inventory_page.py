@@ -9,9 +9,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0270")
-@pytest.mark.requirement("INVENTORY-01", "INVENTORY-02", "INVENTORY-03")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_products_can_be_sorted(sauce: SauceDemoPages) -> None:
     shop = sauce.inventory
@@ -42,9 +40,7 @@ def test_products_can_be_sorted(sauce: SauceDemoPages) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("products", "cart")
 @pytest.mark.testcase("TC-0271")
-@pytest.mark.requirement("INVENTORY-04", "INVENTORY-05")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_cart_number_follows_added_and_removed_products(sauce: SauceDemoPages) -> None:
     shop = sauce.inventory

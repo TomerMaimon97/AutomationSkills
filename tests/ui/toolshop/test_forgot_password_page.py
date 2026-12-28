@@ -13,9 +13,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0023")
-@pytest.mark.requirement("LOGIN-11")
 def test_password_request_shows_a_readable_confirmation(
     network: BrowserNetwork, toolshop: ToolshopPages
 ) -> None:

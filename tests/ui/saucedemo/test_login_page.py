@@ -26,9 +26,7 @@ from utilities.verifications.verify import Verify
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("login", "products")
 @pytest.mark.testcase("TC-0266")
-@pytest.mark.requirement("LOGIN-01")
 def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
     sauce.login.open()
     sauce.login.sign_in(STANDARD_USER)
@@ -39,9 +37,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
 
 
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("login")
 @pytest.mark.testcase("TC-0267")
-@pytest.mark.requirement("LOGIN-02", "LOGIN-03", "LOGIN-04")
 @pytest.mark.parametrize(
     ("user", "reason"),
     [
@@ -61,9 +57,7 @@ def test_refused_sign_in_shows_the_reason(sauce: SauceDemoPages, user: User, rea
 
 @pytest.mark.security
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("login", "products", "cart", "checkout")
 @pytest.mark.testcase("TC-0268")
-@pytest.mark.requirement("LOGIN-05")
 @pytest.mark.parametrize(
     "choose",
     [
@@ -88,9 +82,7 @@ def test_shop_pages_need_a_sign_in(
 
 @pytest.mark.security
 @pytest.mark.prod_safe
-@pytest.mark.requires_feature("login", "products")
 @pytest.mark.testcase("TC-0269")
-@pytest.mark.requirement("LOGIN-06")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_logging_out_closes_the_shop(sauce: SauceDemoPages) -> None:
     sauce.inventory.log_out()
