@@ -5,7 +5,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 | Phase | State |
 |---|---|
 | 1. Foundation | Ready to merge, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
-| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | In progress, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
+| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Ready to merge, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Not started |
 | 4. Agents, skills and SRS | Agents and skills in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
 | 5. Full test coverage | Not started |
@@ -28,7 +28,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 - [x] Schemathesis reads the OpenAPI 3.2 spec directly: all 88 operations, no conversion needed
 - [x] A private Toolshop runs in Docker with starting data, on `127.0.0.1` only
 - [x] A browser on the host can use it: shop, search and API calls work
-- [ ] A browser in a container can use it
+- [x] A browser in a container can use it, sharing the gateway container's network
 
 ## Changes from the plan
 
