@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from resources.messages import Check
-from resources.names import Defect, Key, UrlPattern
+from resources.names import ApiPath, Defect, Key, UrlPattern
 from resources.test_data.toolshop.home_page import (
     MOCKED_LATE_LIST,
     MOCKED_MARKUP,
@@ -30,6 +30,7 @@ from src.backend.types.toolshop.categories_page import MainCategory
 from src.backend.types.toolshop.products_page import ListedPage
 from src.components.money import Money
 from src.pages.toolshop_pages import ToolshopPages
+from src.shared.types.environment import Environment
 from tests.fixtures.product_catalog import ProductCatalog
 from tests.fixtures.shown_list import ShownList
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
@@ -40,10 +41,17 @@ from utilities.verifications.verify import Verify
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0002")
-def test_search_shows_only_matching_products(toolshop: ToolshopPages) -> None:
+def test_search_shows_only_matching_products(
+    network: BrowserNetwork, toolshop: ToolshopPages, environment: Environment
+) -> None:
     toolshop.home.open()
-    toolshop.home.search(SEARCH_TEXT)
+    with network.capture(environment.api_url or "") as traffic:
+        toolshop.home.search(SEARCH_TEXT)
+        Verify.element(toolshop.home.search_results, Check.SEARCH_RESULTS).is_visible()
 
+    # Shops differ in the method they search with, so only the number and the answers count.
+    answers = [exchange.status for exchange in traffic if exchange.path == ApiPath.PRODUCT_SEARCH]
+    Verify.value(answers, Check.SEARCH_ANSWERS).equals([200])
     Verify.element(toolshop.home.search_caption, Check.SEARCH_CAPTION).contains_text(SEARCH_TEXT)
     known_product = toolshop.home.product_names.filter(has_text=KNOWN_PRODUCT)
     Verify.element(known_product, Check.KNOWN_PRODUCT).is_visible()

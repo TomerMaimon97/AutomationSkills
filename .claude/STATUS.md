@@ -6,6 +6,7 @@
 
 - Foundation, private Toolshop in Docker, and our agents and skills
 - API, UI, accessibility and load tests for the Toolshop home, login and account pages, with an Allure report
+- Tests can capture the network traffic of the browser, without queries or data; used in TC-0002
 - Admin tests cannot run on public sites
 - Test Runner server: test cases and bugs, history, owner login and its protections
 - Test cases and bugs moved from documents into Test Runner

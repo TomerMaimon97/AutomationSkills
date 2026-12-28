@@ -2,8 +2,10 @@
 
 from collections.abc import Collection, Iterator
 from contextlib import AbstractContextManager, contextmanager, suppress
+from dataclasses import asdict
+from urllib.parse import urlsplit
 
-from playwright.sync_api import Page, Request, Route
+from playwright.sync_api import Page, Request, Response, Route
 
 from resources.messages import Step
 from resources.names import READING_METHODS, UrlPattern
@@ -15,6 +17,7 @@ from utilities.integrations.playwright_utils.playwright_held_request import Held
 from utilities.types.json import Json
 from utilities.types.request import AllowedChange, AwaitedRequest
 from utilities.types.response import AwaitedResponse
+from utilities.types.traffic import Exchange
 
 
 class BrowserNetwork:
@@ -109,6 +112,38 @@ class BrowserNetwork:
 
         self._page.on("request", record)
         return sent
+
+    @contextmanager
+    def capture(self, site_url: str) -> Iterator[list[Exchange]]:
+        """Catch the traffic between the page and an address during the ``with`` block.
+
+        The list grows with each answer or broken connection, and is attached to the report.
+        Wait inside the block for what the traffic causes, or late answers are missed.
+        """
+        traffic: list[Exchange] = []
+
+        def catch(request: Request, status: int | None) -> None:
+            if request.url.startswith(site_url):
+                path = urlsplit(request.url.removeprefix(site_url)).path
+                traffic.append(Exchange(method=request.method, path=path, status=status))
+
+        def answered(response: Response) -> None:
+            catch(response.request, response.status)
+
+        def failed(request: Request) -> None:
+            catch(request, None)
+
+        with self._report.step(Step.CAPTURE.format(url=site_url)):
+            self._page.on("response", answered)
+            self._page.on("requestfailed", failed)
+            try:
+                yield traffic
+            finally:
+                self._page.remove_listener("response", answered)
+                self._page.remove_listener("requestfailed", failed)
+                self._report.attach_json(
+                    Step.CAPTURE.format(url=site_url), [asdict(exchange) for exchange in traffic]
+                )
 
     def expect_response(self, url: str) -> AbstractContextManager[AwaitedResponse]:
         """Wait for a matching response to whatever happens inside the ``with`` block."""

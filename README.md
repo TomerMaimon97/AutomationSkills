@@ -44,6 +44,16 @@ Two kinds of test need more:
 - **Load:** `uv run pytest tests/stress --env preprod`. It runs only against the private copy.
 - **Database:** start `docker compose -f test_runner/docker/database/compose.yaml up -d --wait` and set `DATABASE_URL` as in `.env.example`. Without it, the database test is skipped.
 
+## Playwright abilities
+
+Tests control and watch the browser's network through one class, [`BrowserNetwork`](utilities/integrations/playwright_utils/playwright_network.py):
+
+- **Capture traffic:** catch every request to an address during a step, with its method, path and status, and attach the list to the report. Queries, headers and bodies are left out, because reports are public. The [home page search test](tests/ui/toolshop/test_home_page.py) uses it to check that one search sends one successful request.
+- **Mock answers:** replace the API's answer, or break the connection, to test errors and rare data.
+- **Hold requests:** delay an answer, to test what happens when it arrives late.
+- **Guard live sites:** stop every request that could change something, except the ones a test allows.
+- **Wait for traffic:** wait for a certain request or response, and check what it holds.
+
 ## Layout
 
 | Path | Contents |
