@@ -1,0 +1,108 @@
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useParams } from "react-router";
+
+import type { Run, RunResult } from "../api/client";
+import { useLoaded } from "../api/useLoaded";
+import { Problem } from "../components/Problem";
+import { Counts, Result } from "../components/Result";
+import { words } from "../kinds/kind";
+import { duration, moment, runTime, target, testTitle, version } from "../kinds/runs";
+
+/** One run. The server sends its failures first. */
+export function RunPage() {
+  const { id = "" } = useParams();
+  const { data: run, error, reload } = useLoaded<Run>(`/api/runs/${encodeURIComponent(id)}`);
+  const back = <Link href="/runs">All test runs</Link>;
+  if (error) {
+    return (
+      <VStack gap={4} hAlign="start">
+        {back}
+        <Problem
+          title="This run could not be loaded"
+          error={error}
+          action={{ label: "Try again", onClick: reload }}
+        />
+      </VStack>
+    );
+  }
+  if (!run) return <Skeleton height={320} />;
+  return (
+    <VStack gap={6}>
+      <VStack gap={2} hAlign="start">
+        {back}
+        <Heading level={1}>{target(run)}</Heading>
+        <Counts run={run} />
+      </VStack>
+      <MetadataList columns="multi">
+        <MetadataListItem label="Started">{moment(run.started_at)}</MetadataListItem>
+        <MetadataListItem label="Time">{runTime(run)}</MetadataListItem>
+        <MetadataListItem label="Version">
+          <Text type={run.commit ? "code" : "body"}>{version(run.commit)}</Text>
+        </MetadataListItem>
+      </MetadataList>
+      <VStack gap={2}>
+        <Heading level={2}>Results</Heading>
+        <ul className="results">
+          {run.results.map((result) => (
+            <li key={`${result.test} ${result.parameters}`}>
+              <TestResult result={result} />
+            </li>
+          ))}
+        </ul>
+      </VStack>
+    </VStack>
+  );
+}
+
+function TestResult({ result }: { result: RunResult }) {
+  const { status, case_id, bug_id, message, parameters } = result;
+  const steps = result.steps ?? [];
+  return (
+    <VStack gap={2}>
+      <HStack gap={3} wrap="wrap" vAlign="center">
+        <Result status={status} />
+        <Text as="h3" weight="medium">
+          {testTitle(result.test)}
+        </Text>
+        {case_id && (
+          <Link type="code" href={`/cases/${case_id}`}>
+            {case_id}
+          </Link>
+        )}
+        {bug_id && (
+          <Link type="code" href={`/bugs/${bug_id}`}>
+            {bug_id}
+          </Link>
+        )}
+        <Text color="secondary" hasTabularNumbers>
+          {duration(result.duration_ms)}
+        </Text>
+        {parameters && (
+          <Text type="code" color="secondary">
+            {parameters}
+          </Text>
+        )}
+      </HStack>
+      {message && <pre className="error">{message}</pre>}
+      {status !== "passed" && steps.length > 0 && (
+        <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<Text>Steps</Text>}>
+          <ol className="steps">
+            {steps.map((step, index) => (
+              <li key={index}>
+                {step.name}
+                {step.status !== "passed" && `: ${words(step.status).toLowerCase()}`}
+              </li>
+            ))}
+          </ol>
+        </Collapsible>
+      )}
+    </VStack>
+  );
+}

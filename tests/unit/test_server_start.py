@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from resources.messages import Check, ServerMessage
-from resources.names import ENCODING, INDEX_PAGE, EnvironmentVariable, ServerPath
+from resources.names import ENCODING, INDEX_PAGE, OPTIONAL_SETTINGS, EnvironmentVariable, ServerPath
 from resources.test_data.server import (
     LOCAL_DATABASES,
     OTHER_DATABASES,
@@ -94,7 +94,7 @@ def test_online_server_has_no_local_sign_in() -> None:
     )
 
 
-@pytest.mark.parametrize("name", list(EnvironmentVariable))
+@pytest.mark.parametrize("name", sorted(set(EnvironmentVariable) - OPTIONAL_SETTINGS))
 def test_online_server_does_not_start_with_a_missing_setting(name: str) -> None:
     settings = {key: value for key, value in SETTINGS.items() if key != name}
     with pytest.raises(ValueError, match=re.escape(ServerMessage.MISSING.format(name=name))):

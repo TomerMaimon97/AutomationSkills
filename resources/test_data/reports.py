@@ -19,6 +19,18 @@ SECRETS_HIDDEN: Json = {
     "totp": HIDDEN_VALUE,
     "qrCodeUrl": HIDDEN_VALUE,
 }
+TEXTS_WITH_SECRETS = (
+    ('{"password": "a b", "id": 1}', f'{{"password": {HIDDEN_VALUE}, "id": 1}}'),
+    ("{'access_token': 'x'}", f"{{'access_token': {HIDDEN_VALUE}}}"),
+    ("token=x&page=2", f"token={HIDDEN_VALUE}&page=2"),
+    ("postgresql://me:x@host/app", f"postgresql://{HIDDEN_VALUE}@host/app"),
+    ("sent Bearer x", f"sent {HIDDEN_VALUE}"),
+    ("the password field is empty", "the password field is empty"),
+    (
+        "expected 200, got 401 from http://a:80/users",
+        "expected 200, got 401 from http://a:80/users",
+    ),
+)
 PRIVATE_VALUE = "made-up-token"
 PRIVATE_DATA = {"access_token": PRIVATE_VALUE}
 PRIVATE_BODY = '{"access_token": "made-up-token"}'

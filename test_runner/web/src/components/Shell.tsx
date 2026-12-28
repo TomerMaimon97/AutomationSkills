@@ -25,6 +25,11 @@ export function Shell() {
                 isSelected={pathname.startsWith("/cases")}
               />
               <TopNavItem label="Bugs" href="/bugs" isSelected={pathname.startsWith("/bugs")} />
+              <TopNavItem
+                label="Test runs"
+                href="/runs"
+                isSelected={pathname.startsWith("/runs")}
+              />
             </>
           }
           endContent={

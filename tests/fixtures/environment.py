@@ -8,6 +8,7 @@ from resources.messages import OptionHelp
 from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
 from src.shared.policy import RunPolicy
 from src.shared.settings import ConfigurationError, Settings
+from src.shared.source_version import SourceVersion
 from src.shared.types.environment import Environment
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.locust_utils.locust_runner import LoadRunner
@@ -99,4 +100,6 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     results = session.config.getoption(Option.ALLURE_RESULTS, None)
     is_worker = hasattr(session.config, Option.WORKER_INPUT)
     if results and not is_worker:
-        AllureReport().write_environment(Path(results), session.config.stash[ENVIRONMENT])
+        AllureReport().write_environment(
+            Path(results), session.config.stash[ENVIRONMENT], SourceVersion().current()
+        )

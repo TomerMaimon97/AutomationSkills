@@ -28,6 +28,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
 - Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
+- Upload a run: run tests with the same `--alluredir`, then `uv run python -m scripts.upload_run`, which sends it to the local site. `RunReader` leaves out secrets, local folders, traces and screenshots; keep it that way. For the site online, give its address, and set `UPLOAD_TOKEN`.
 
 ## Test cases and bugs
 
@@ -100,7 +101,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 Each protection has a test or a release check. Nothing is released while one fails.
 
 - **Login:** Google and GitHub only. The server checks each token's signature, issuer, audience and expiry, and accepts only ES256 and RS256. Tokens travel in a header, never a cookie.
-- **Writing:** one owner, matched by user ID. Without a configured owner, nobody can write.
+- **Writing:** one owner, matched by user ID. Without a configured owner, nobody can write. The upload token can add runs and nothing else.
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
 - **Leaks:** errors never show queries, addresses or tokens. API documentation pages are off. Browser keys cannot reach the tables.

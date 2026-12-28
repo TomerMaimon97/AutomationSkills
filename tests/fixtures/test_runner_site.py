@@ -4,16 +4,21 @@ import pytest
 
 from resources.test_data.test_runner.bugs_page import BugFactory
 from resources.test_data.test_runner.cases_page import CaseFactory
+from resources.test_data.test_runner.runs_page import RunFactory
 from src.backend.pages.test_runner.bugs_page import BugsPage
 from src.backend.pages.test_runner.cases_page import CasesPage
+from src.backend.pages.test_runner.runs_page import RunsPage
 from src.backend.pages.test_runner.sign_in_page import SignInPage as SignInApi
 from src.backend.types.record import OwnerToken, StoredRecord
+from src.backend.types.test_runner.runs_page import StoredRun
 from src.pages.test_runner.bug_form_page import BugFormPage
 from src.pages.test_runner.bug_list_page import BugListPage
 from src.pages.test_runner.bug_page import BugPage
 from src.pages.test_runner.case_form_page import CaseFormPage
 from src.pages.test_runner.case_list_page import CaseListPage
 from src.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.run_list_page import RunListPage
+from src.pages.test_runner.run_page import RunPage
 from src.pages.test_runner.sign_in_page import SignInPage
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
@@ -93,3 +98,28 @@ def bug_page(browser_page: BrowserPage) -> BugPage:
 def bug_form_page(browser_page: BrowserPage) -> BugFormPage:
     """Return the form of a bug, not opened yet."""
     return BugFormPage(browser_page)
+
+
+@pytest.fixture
+def runs_page(api: ApiClient) -> RunsPage:
+    """Return the API's page of test runs."""
+    return RunsPage(api)
+
+
+@pytest.fixture
+def stored_run(runs_page: RunsPage, owner: OwnerToken, stored_case: StoredRecord) -> StoredRun:
+    """Store a run whose failed test belongs to the test's own case."""
+    answer = runs_page.add(RunFactory().build(stored_case.id), owner.token)
+    return Verify.response(answer).has_status(201).fits(StoredRun)
+
+
+@pytest.fixture
+def run_list_page(browser_page: BrowserPage) -> RunListPage:
+    """Return the list of test runs, not opened yet."""
+    return RunListPage(browser_page)
+
+
+@pytest.fixture
+def run_page(browser_page: BrowserPage) -> RunPage:
+    """Return the page of a test run, not opened yet."""
+    return RunPage(browser_page)

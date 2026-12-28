@@ -20,6 +20,20 @@ class AllureReport:
 
     _secret = re.compile("|".join(SECRET_WORDS), re.IGNORECASE)
 
+    # A secret-looking name and its value, a login token, and a password in an address.
+    _secret_in_text = re.compile(
+        r"""(?P<name>[\w-]*(?:"""
+        + "|".join(word.strip("^$") for word in SECRET_WORDS)
+        + r""")[\w-]*["']*\s*[:=]\s*)(?:"[^"]*"|'[^']*'|(?:Bearer\s+)?[^\s,;&}]+)"""
+        r"""|Bearer\s+\S+|eyJ[\w-]+\.[\w-]+\.[\w-]*|(?<=://)[^\s/@]+:[^\s/@]+(?=@)""",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def hide_secrets_in_text(cls, text: str) -> str:
+        """Return a text without the values that follow secret-looking names."""
+        return cls._secret_in_text.sub(lambda found: (found["name"] or "") + HIDDEN_VALUE, text)
+
     @classmethod
     def hide_secrets(cls, data: Json) -> Json:
         """Return a copy with the values of secret-looking keys replaced."""
@@ -45,14 +59,17 @@ class AllureReport:
             attachment_type=allure.attachment_type.JSON,
         )
 
-    def write_environment(self, results: Path, environment: Environment) -> None:
-        """Record which site and environment a report belongs to."""
+    def write_environment(
+        self, results: Path, environment: Environment, commit: str | None = None
+    ) -> None:
+        """Record which site, environment and version of our code a report belongs to."""
         details = {
             ReportField.SITE: environment.site,
             ReportField.ENVIRONMENT: environment.name,
             ReportField.STATUS: environment.label,
             ReportField.UI: environment.ui_url,
             ReportField.API: environment.api_url,
+            ReportField.COMMIT: commit,
         }
         results.mkdir(parents=True, exist_ok=True)
         (results / FileName.ALLURE_ENVIRONMENT).write_text(

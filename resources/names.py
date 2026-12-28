@@ -102,6 +102,11 @@ class EnvironmentVariable(StrEnum):
     SUPABASE_URL = "SUPABASE_URL"
     SUPABASE_KEY = "SUPABASE_KEY"
     OWNER_ID = "OWNER_ID"
+    UPLOAD_TOKEN = "UPLOAD_TOKEN"  # noqa: S105 - the name, not the value
+
+
+# The server works without these, and leaves out what needs them.
+OPTIONAL_SETTINGS = frozenset({EnvironmentVariable.UPLOAD_TOKEN})
 
 
 class Folder(StrEnum):
@@ -167,6 +172,9 @@ class ServerPath(StrEnum):
     BUGS = "/api/bugs"
     BUG = "/api/bugs/{record_id}"
     BUG_HISTORY = "/api/bugs/{record_id}/history"
+    CASE_RESULTS = "/api/cases/{record_id}/results"
+    RUNS = "/api/runs"
+    RUN = "/api/runs/{run_id}"
 
 
 class UrlPattern(StrEnum):
@@ -201,5 +209,6 @@ class ReportField(StrEnum):
     SITE = "Site"
     ENVIRONMENT = "Environment"
     STATUS = "Status"
+    COMMIT = "Commit"
     UI = "UI"
     API = "API"

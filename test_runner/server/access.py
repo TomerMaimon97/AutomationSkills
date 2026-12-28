@@ -1,5 +1,6 @@
 """What routes ask for: a database connection, and proof of who is asking."""
 
+import secrets
 from collections.abc import Iterator
 from typing import Annotated, Final
 
@@ -51,6 +52,16 @@ def require_owner(owner: Annotated[bool, Depends(is_owner)]) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, ServerMessage.OWNER_ONLY)
 
 
+def require_uploader(shared: SharedServices, credentials: Credentials) -> None:
+    """Refuse everyone except the owner and programs with the upload token."""
+    if shared.upload_token and credentials is not None:
+        sent, expected = credentials.credentials.encode(), shared.upload_token.encode()
+        # Takes equally long for every wrong token, so the time gives nothing away.
+        if secrets.compare_digest(sent, expected):
+            return
+    require_owner(is_owner(shared, signed_in_user(shared, credentials)))
+
+
 def database(shared: SharedServices) -> Iterator[PostgresDatabase]:
     """Open a connection for one request, and save its changes when it succeeds."""
     with shared.connect() as connection:
@@ -66,4 +77,5 @@ def allow_caching(response: Response, credentials: Credentials) -> None:
 # "function" saves the changes before the answer is sent, so a failure is reported.
 Database = Annotated[PostgresDatabase, Depends(database, scope="function")]
 OwnerOnly = Depends(require_owner)
+UploaderOnly = Depends(require_uploader)
 Cached = Depends(allow_caching)

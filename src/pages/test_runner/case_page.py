@@ -13,7 +13,9 @@ class CasePage(RecordPage):
 
     path: ClassVar[str] = "/cases"
     bugs: Element = field(init=False)
+    runs: Element = field(init=False)
 
     def __post_init__(self) -> None:
         RecordPage.__post_init__(self)
         self.bugs = self.page.by_css("a[href^='/bugs/']")
+        self.runs = self.page.by_css("a[href^='/runs/']")

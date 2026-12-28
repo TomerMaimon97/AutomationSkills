@@ -4107,6 +4107,137 @@ cases:
     - action: Double-click Save on a new case
       expected: Exactly one case with this title is stored
     automation_plan: planned
+  TC-0413:
+    title: A run shows its failures first
+    site: test_runner
+    page: runs
+    level: ui
+    description: 'RUNS-01: Anyone can read the list of runs and each run without signing in.
+
+      RUNS-02: A run shows its failures first, each with its error, and links to the test case and the
+      known bug.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - RUNS-01
+    - RUNS-02
+    steps:
+    - action: Signed out, open a run with a passed test, a failed test and a known bug
+      expected: The failed test is first with its error, then the known bug, then the passed test, with
+        links to the case and the bug
+    status: ready
+    automation_plan: planned
+  TC-0419:
+    title: Run filters are kept in the address
+    site: test_runner
+    page: runs
+    level: ui
+    description: 'RUNS-08: The list can be filtered by site and environment, and the filters are part
+      of the address.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - RUNS-08
+    steps:
+    - action: Filter the list by the run's environment and then by another, and reload
+      expected: The run is listed only under its own environment, and the reload keeps the filter
+    status: ready
+    automation_plan: planned
+  TC-0425:
+    title: A test case shows its latest results
+    site: test_runner
+    page: runs
+    level: ui
+    description: 'RUNS-03: The page of a test case shows its latest results.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - RUNS-03
+    steps:
+    - action: Open a test case after a run with its test
+      expected: The result is listed with a link to the run
+    status: ready
+    automation_plan: planned
+  TC-0432:
+    title: Markup in an error is shown as text
+    site: test_runner
+    page: runs
+    level: ui
+    description: 'RUNS-06: Markup in an error is shown as text and never runs.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - RUNS-06
+    steps:
+    - action: Open a run whose error holds markup with a script
+      expected: The markup is shown as text and does not run
+    status: ready
+    automation_plan: planned
+  TC-0438:
+    title: Only the owner can add a run
+    site: test_runner
+    page: runs
+    level: api
+    description: 'RUNS-04: Only the owner, or a program with the upload token, can add a run.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - negative
+    - intrusive
+    requirements:
+    - RUNS-04
+    steps:
+    - action: Add a run without a token and with a made-up token
+      expected: Both get 401, and the run is not listed
+    status: ready
+    automation_plan: planned
+  TC-0443:
+    title: The same run is refused the second time
+    site: test_runner
+    page: runs
+    level: api
+    description: 'RUNS-05: The same run cannot be stored twice.'
+    environments:
+    - preprod
+    tags:
+    - negative
+    - state
+    requirements:
+    - RUNS-05
+    steps:
+    - action: Send the same run twice
+      expected: The second answer is 409, and one run is stored
+    status: ready
+    automation_plan: planned
+  TC-0449:
+    title: Run pages have no severe accessibility problems
+    site: test_runner
+    page: runs
+    level: accessibility
+    description: 'RUNS-07: The pages have no serious or critical WCAG 2.2 A or AA problem that axe can
+      find.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - RUNS-07
+    steps:
+    - action: Scan the list of runs and the page of a run with failures
+      expected: No serious or critical problem is found
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message

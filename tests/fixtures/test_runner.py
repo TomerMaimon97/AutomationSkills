@@ -4,7 +4,7 @@ from contextlib import nullcontext
 
 import pytest
 
-from resources.test_data.server import AUDIENCE, ISSUER, OWNER
+from resources.test_data.server import AUDIENCE, EMPTY_TABLES, ISSUER, OWNER, UPLOAD_TOKEN
 from test_runner.server.app import create_app
 from test_runner.server.storage.schema import Schema
 from test_runner.server.types.services import Services
@@ -21,8 +21,10 @@ def issuer() -> JwtIssuer:
 
 @pytest.fixture
 def tables(database: PostgresDatabase) -> PostgresDatabase:
-    """Return the database with the current tables."""
+    """Return the database with the current tables, which look empty to this test only."""
     Schema(database).update()
+    for statement in EMPTY_TABLES:
+        database.execute(statement)
     return database
 
 
@@ -30,6 +32,9 @@ def tables(database: PostgresDatabase) -> PostgresDatabase:
 def server(tables: PostgresDatabase, issuer: JwtIssuer) -> ServerClient:
     """Start a server inside the test. Its changes disappear with the test."""
     services = Services(
-        connect=lambda: nullcontext(tables), verifier=issuer.verifier(), owner_id=OWNER
+        connect=lambda: nullcontext(tables),
+        verifier=issuer.verifier(),
+        owner_id=OWNER,
+        upload_token=UPLOAD_TOKEN,
     )
     return ServerClient(create_app(services))

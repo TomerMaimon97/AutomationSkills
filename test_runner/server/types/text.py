@@ -20,6 +20,7 @@ _Clean = AfterValidator(_check_characters)
 Title = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200), _Clean
 ]
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500), _Clean]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000), _Clean]
 SearchText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100), _Clean]
 # Lower-case names, such as a page or a tag.

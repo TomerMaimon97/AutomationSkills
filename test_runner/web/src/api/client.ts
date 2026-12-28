@@ -6,6 +6,12 @@ export type CaseContent = Schemas["CaseContent"];
 export type BugContent = Schemas["BugContent"];
 export type CaseStep = Schemas["CaseStep"];
 export type SignIn = Schemas["SignIn"];
+export type ResultStatus = Schemas["ResultStatus"];
+export type RunSummary = Schemas["RunSummary"];
+export type RunList = Schemas["RunList"];
+export type Run = Schemas["Run"];
+export type RunResult = Schemas["RunResult"];
+export type CaseResult = Schemas["CaseResult"];
 
 export type Content = CaseContent | BugContent;
 

@@ -140,6 +140,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{record_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Case Results
+         * @description Return the latest results of one test case.
+         */
+        get: operations["read_case_results_api_cases__record_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -189,6 +209,50 @@ export interface paths {
          * @description Return what the signed-in user may do.
          */
         get: operations["read_visitor_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Runs
+         * @description Return one page of the runs that match.
+         */
+        get: operations["find_runs_api_runs_get"];
+        put?: never;
+        /**
+         * Add Run
+         * @description Save a finished run.
+         */
+        post: operations["add_run_api_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Run
+         * @description Return one run with its results.
+         */
+        get: operations["read_run_api_runs__run_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -353,6 +417,21 @@ export interface components {
             title: string;
         };
         /**
+         * CaseResult
+         * @description How the test of one case ended in one run.
+         */
+        CaseResult: {
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            run: components["schemas"]["RunSummary"];
+            status: components["schemas"]["ResultStatus"];
+        };
+        /**
          * CaseStatus
          * @description Whether a case is complete.
          * @enum {string}
@@ -510,6 +589,21 @@ export interface components {
             version: number;
         };
         /**
+         * ResultStatus
+         * @description How a test ended. The order is the order on the page.
+         * @enum {string}
+         */
+        ResultStatus: "failed" | "broken" | "known_defect" | "skipped" | "passed";
+        /**
+         * ResultStep
+         * @description One step of a test.
+         */
+        ResultStep: {
+            /** Name */
+            name: string;
+            status: components["schemas"]["ResultStatus"];
+        };
+        /**
          * Revision
          * @description What a record held after one change.
          */
@@ -538,6 +632,129 @@ export interface components {
             saved_at: string;
             /** Version */
             version: number;
+        };
+        /**
+         * Run
+         * @description A stored run with its results, failures first.
+         */
+        Run: {
+            /** Commit */
+            commit: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            environment: components["schemas"]["EnvironmentName"];
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Id */
+            id: number;
+            /** Results */
+            results: components["schemas"]["RunResult"][];
+            site: components["schemas"]["SiteName"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+        };
+        /**
+         * RunContent
+         * @description A finished run, as it is sent.
+         */
+        RunContent: {
+            /**
+             * Commit
+             * @default
+             */
+            commit: string;
+            environment: components["schemas"]["EnvironmentName"];
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Results */
+            results: components["schemas"]["RunResult"][];
+            site: components["schemas"]["SiteName"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+        };
+        /**
+         * RunList
+         * @description One page of the list of runs, newest first.
+         */
+        RunList: {
+            /** Items */
+            items: components["schemas"]["RunSummary"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * RunResult
+         * @description How one test ended, and why.
+         */
+        RunResult: {
+            /** Bug Id */
+            bug_id?: string | null;
+            /** Case Id */
+            case_id?: string | null;
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /**
+             * Parameters
+             * @default
+             */
+            parameters: string;
+            status: components["schemas"]["ResultStatus"];
+            /**
+             * Steps
+             * @default []
+             */
+            steps: components["schemas"]["ResultStep"][];
+            /** Test */
+            test: string;
+        };
+        /**
+         * RunSummary
+         * @description A stored run, with the number of results of each status.
+         */
+        RunSummary: {
+            /** Commit */
+            commit: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            environment: components["schemas"]["EnvironmentName"];
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Id */
+            id: number;
+            site: components["schemas"]["SiteName"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
         };
         /**
          * Severity
@@ -939,6 +1156,37 @@ export interface operations {
             };
         };
     };
+    read_case_results_api_cases__record_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_health_api_health_get: {
         parameters: {
             query?: never;
@@ -995,6 +1243,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Visitor"];
+                };
+            };
+        };
+    };
+    find_runs_api_runs_get: {
+        parameters: {
+            query?: {
+                site?: components["schemas"]["SiteName"] | null;
+                environment?: components["schemas"]["EnvironmentName"] | null;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_run_api_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunContent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Run"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_run_api_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Run"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

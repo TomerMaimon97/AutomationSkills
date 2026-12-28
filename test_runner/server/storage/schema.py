@@ -48,6 +48,30 @@ CHANGES: Final[tuple[tuple[LiteralString, ...], ...]] = (
         "ALTER TABLE test_runner.records ENABLE ROW LEVEL SECURITY",
         "ALTER TABLE test_runner.record_versions ENABLE ROW LEVEL SECURITY",
     ),
+    (
+        """
+        CREATE TABLE test_runner.runs (
+            id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+            site text NOT NULL,
+            environment text NOT NULL,
+            commit text NOT NULL,
+            started_at timestamptz NOT NULL,
+            finished_at timestamptz NOT NULL,
+            counts jsonb NOT NULL,
+            UNIQUE (site, environment, started_at)
+        )""",
+        """
+        CREATE TABLE test_runner.run_results (
+            run_id integer NOT NULL REFERENCES test_runner.runs,
+            position integer NOT NULL,
+            content jsonb NOT NULL,
+            case_id text GENERATED ALWAYS AS (content->>'case_id') STORED,
+            PRIMARY KEY (run_id, position)
+        )""",
+        "CREATE INDEX run_results_case ON test_runner.run_results (case_id)",
+        "ALTER TABLE test_runner.runs ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE test_runner.run_results ENABLE ROW LEVEL SECURITY",
+    ),
 )
 
 

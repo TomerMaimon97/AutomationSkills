@@ -7,6 +7,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from resources.messages import ServerMessage
+from resources.names import ServerPath
 from test_runner.server.request_limiter import RequestLimiter
 
 HEADERS: Final = {
@@ -22,6 +23,8 @@ class RequestGuard:
     """Refuses too many or too large requests before any other code sees them."""
 
     most_bytes = 200_000
+    # A test run holds the results of many tests.
+    most_run_bytes = 1_000_000
 
     def __init__(self, app: ASGIApp, limiter: RequestLimiter, address_header: str = "") -> None:
         self._app = app
@@ -45,7 +48,8 @@ class RequestGuard:
             refusal = JSONResponse({"detail": ServerMessage.TOO_MANY}, 429, {"Retry-After": "60"})
             await refusal(scope, receive, send_protected)
             return
-        body = await self._read(receive)
+        adds_run = (scope["method"], scope["path"]) == ("POST", ServerPath.RUNS)
+        body = await self._read(receive, self.most_run_bytes if adds_run else self.most_bytes)
         if body is None:
             refusal = JSONResponse({"detail": ServerMessage.TOO_LARGE}, 413)
             await refusal(scope, receive, send_protected)
@@ -58,13 +62,13 @@ class RequestGuard:
         client = scope.get("client")
         return client[0] if client else ""
 
-    async def _read(self, receive: Receive) -> bytes | None:
+    async def _read(self, receive: Receive, most_bytes: int) -> bytes | None:
         """Return the whole body, or nothing once it is too large."""
         body = bytearray()
         while True:
             message = await receive()
             body += message.get("body", b"")
-            if len(body) > self.most_bytes:
+            if len(body) > most_bytes:
                 return None
             if not message.get("more_body", False):
                 return bytes(body)

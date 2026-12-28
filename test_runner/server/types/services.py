@@ -27,6 +27,8 @@ class Services:
     connect: Callable[[], AbstractContextManager[PostgresDatabase]] = field(repr=False)
     verifier: JwtVerifier | None = None
     owner_id: str = ""
+    # Lets a program add test runs, and nothing else. Without one, only the owner can.
+    upload_token: str = field(default="", repr=False)
     sign_in: SignIn = field(default_factory=SignIn)
     # The header in which a trusted proxy puts the visitor's address.
     address_header: str = ""

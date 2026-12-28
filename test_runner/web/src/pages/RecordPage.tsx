@@ -11,14 +11,22 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import { useParams } from "react-router";
 
-import type { BugContent, CaseStep, Content, RecordList, Revision, StoredRecord } from "../api/client";
+import type {
+  BugContent,
+  CaseResult,
+  CaseStep,
+  Content,
+  RecordList,
+  Revision,
+  StoredRecord,
+} from "../api/client";
 import { useSession } from "../api/session";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
+import { Result } from "../components/Result";
 import { automation, FieldValue, label, read } from "../components/Value";
 import { words, type Field, type Kind } from "../kinds/kind";
-
-const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+import { moment, target } from "../kinds/runs";
 
 /** Everything about one record. */
 export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
@@ -101,6 +109,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
       ))}
       <Steps steps={(read(content, "steps") as CaseStep[] | undefined) ?? []} />
       {kind.path === "cases" && <RelatedBugs id={record.id} />}
+      {kind.path === "cases" && <LatestResults id={record.id} />}
       <History
         revisions={history.data ?? []}
         current={record.version}
@@ -181,6 +190,27 @@ function RelatedBugs({ id }: { id: string }) {
   );
 }
 
+function LatestResults({ id }: { id: string }) {
+  const { data } = useLoaded<CaseResult[]>(`/api/cases/${encodeURIComponent(id)}/results`);
+  if (!data || data.length === 0) return null;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Latest results</Heading>
+      <VStack as="ul" gap={2}>
+        {data.map(({ run, status }, index) => (
+          <li key={index}>
+            <HStack gap={3} wrap="wrap">
+              <Result status={status} />
+              <Link href={`/runs/${run.id}`}>{moment(run.started_at)}</Link>
+              <Text color="secondary">{target(run)}</Text>
+            </HStack>
+          </li>
+        ))}
+      </VStack>
+    </VStack>
+  );
+}
+
 function History<C extends Content>(props: {
   revisions: Revision<C>[];
   current: number;
@@ -196,7 +226,7 @@ function History<C extends Content>(props: {
             <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={3} align="center">
               <Text hasTabularNumbers>Version {revision.version}</Text>
               <Text color="secondary">
-                {words(revision.author)}, {DATE.format(new Date(revision.saved_at))}
+                {words(revision.author)}, {moment(revision.saved_at)}
               </Text>
               <Text>{revision.content.title}</Text>
               {onRestore && revision.version !== current ? (

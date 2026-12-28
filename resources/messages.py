@@ -73,6 +73,9 @@ class Step(StrEnum):
     LOOK_UP_POSTCODE = "Look up an address by postcode"
     SIGN_IN_HERE = "Sign in as the owner of the local site"
     FIND_RECORD = "Search the list for {text!r}"
+    CHOOSE_ENVIRONMENT = "Show only the environment {option}"
+    LIST_RUNS = "List the newest runs through the API"
+    ADD_RUN = "Add a finished run through the API"
     CHOOSE_FILTER = "Set the filter {name} to {option}"
     SAVE_RECORD = "Fill in the form and save it"
     CREATE_RECORD = "Create a record through the API"
@@ -149,7 +152,10 @@ class Check(StrEnum):
     TITLE = "title"
     DESCRIPTION = "description"
     VERSION = "version"
-    LINKED_BUGS = "bugs on the page of the case"
+    LINKED_CASES = "test cases that the run links to"
+    FILTER = "chosen filter"
+    ADDRESS = "address of the page"
+    LINKED_BUGS = "linked bugs"
     ACCOUNT_MENU = "account menu"
     EMAIL_FIELD = "email field"
     PASSWORD_FIELD = "password field"  # noqa: S105 - a label, not a password
@@ -227,6 +233,8 @@ class ServerMessage(StrEnum):
     UNAVAILABLE = "The database does not answer. Try again in a minute."
     LOCAL_ONLY = "{name} must point to a database on this computer"
     MISSING = "{name} is not set"
+    RUN_EXISTS = "This run is stored already."
+    TOO_SHORT = "{name} must have at least {least} characters"
     PUBLISHABLE_KEY = "SUPABASE_KEY must be the publishable key, because browsers receive it"
 
 
@@ -242,3 +250,7 @@ class ScriptMessage(StrEnum):
     SCHEMA_UPDATED = "applied {count} database changes"
     IMPORTED = "added {count} test cases and bugs"
     EXPORTED = "wrote {count} test cases and bugs"
+    NO_RESULTS = "there are no test results in {folder}; run the tests with --alluredir first"
+    UPLOADED = "stored run {id}: {address}/runs/{id}"
+    NOT_UPLOADED = "the run was not stored ({status}): {detail}"
+    UNSAFE_ADDRESS = "{address} must start with https://, or be on this computer"
