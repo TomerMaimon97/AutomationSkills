@@ -79,6 +79,8 @@ class Defect(StrEnum):
     LOGIN_SIGN_OUT = "LOGIN-DEFECT-01"
     LOGIN_CONFIRMATION = "LOGIN-DEFECT-02"
     LOGIN_TOTP_COUNT = "LOGIN-DEFECT-04"
+    CART_LOCATION = "CART-DEFECT-03"
+    CHECKOUT_REPEATED_ORDER = "CHECKOUT-DEFECT-01"
 
 
 class Option(StrEnum):
@@ -132,6 +134,7 @@ class Scenario(StrEnum):
 class ApiPath(StrEnum):
     """Paths of the Toolshop API."""
 
+    PRODUCTS = "/products"
     PRODUCT_SEARCH = "/products/search"
     REGISTER = "/users/register"
     LOGIN = "/users/login"
@@ -140,6 +143,14 @@ class ApiPath(StrEnum):
     FORGOT = "/users/forgot-password"
     TOTP_SETUP = "/totp/setup"
     TOTP_VERIFY = "/totp/verify"
+    CARTS = "/carts"
+    CART = "/carts/{cart_id}"
+    CART_QUANTITY = "/carts/{cart_id}/product/quantity"
+    CART_PRODUCT = "/carts/{cart_id}/product/{product_id}"
+    INVOICES = "/invoices"
+    GUEST_INVOICES = "/invoices/guest"
+    PAYMENT_CHECK = "/payment/check"
+    POSTCODE_LOOKUP = "/postcode-lookup"
 
 
 class ServerPath(StrEnum):

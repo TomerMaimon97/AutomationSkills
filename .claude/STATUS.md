@@ -13,7 +13,8 @@
 ## Track A: tests
 
 - [x] Cases planned for all 15 pages of Toolshop and SauceDemo
-- [ ] Cart and checkout tests, with two purchases from start to finish, reviewed
+- [x] Cart and checkout API tests, reviewed: 15 cases, two of them reporting known defects
+- [ ] Checkout browser tests, with two purchases from start to finish, reviewed
 - [ ] Register, account and contact tests, reviewed
 - [ ] Home, category, product and rentals tests, reviewed
 - [ ] Admin and SauceDemo tests, reviewed

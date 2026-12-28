@@ -1,5 +1,6 @@
 """Verifies single values."""
 
+from decimal import Decimal
 from typing import Self
 
 from resources.messages import Check, Failure, Step
@@ -24,6 +25,20 @@ class ValueVerifier(BaseVerifier):
             passed=self._actual == expected,
             failure=Failure.EQUAL.format(
                 description=self._description, expected=expected, actual=self._actual
+            ),
+        )
+        return self
+
+    def is_near(self, expected: Decimal, tolerance: Decimal) -> Self:
+        """Verify that a decimal number is less than the tolerance away from the expected one."""
+        self._require(
+            Step.NEAR.format(description=self._description, expected=expected, tolerance=tolerance),
+            passed=isinstance(self._actual, Decimal) and abs(self._actual - expected) < tolerance,
+            failure=Failure.NEAR.format(
+                description=self._description,
+                expected=expected,
+                tolerance=tolerance,
+                actual=self._actual,
             ),
         )
         return self

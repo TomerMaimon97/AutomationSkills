@@ -2,16 +2,29 @@
 
 import pytest
 
+from resources.test_data.toolshop.invoices_page import (
+    COUNTRY,
+    HOUSE_NUMBER,
+    POSTCODE,
+    GuestFactory,
+)
 from resources.test_data.toolshop.users_page import AccountFactory
-from resources.types.toolshop.users_page import Account, TotpAccount
+from resources.types.toolshop.invoices_page import Guest
+from resources.types.toolshop.users_page import Account, Address, TotpAccount
+from src.backend.pages.toolshop.cart_page import CartPage
+from src.backend.pages.toolshop.invoices_page import InvoicesPage as InvoicesApiPage
+from src.backend.pages.toolshop.payment_page import PaymentPage
+from src.backend.pages.toolshop.postcode_lookup_page import PostcodeLookupPage
 from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.pages.toolshop.users_page import UsersPage
+from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
 from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
 from src.frontend.pages.toolshop.account_page import AccountPage
 from src.frontend.pages.toolshop.forgot_password_page import ForgotPasswordPage
 from src.frontend.pages.toolshop.home_page import HomePage
 from src.frontend.pages.toolshop.invoices_page import InvoicesPage
 from src.frontend.pages.toolshop.login_page import LoginPage
+from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.totp import TotpGenerator
@@ -22,6 +35,49 @@ from utilities.verifications.verify import Verify
 def products_page(api: ApiClient) -> ProductsPage:
     """Return the API's products page."""
     return ProductsPage(api)
+
+
+@pytest.fixture
+def cart_page(api: ApiClient) -> CartPage:
+    """Return the API's cart page."""
+    return CartPage(api)
+
+
+@pytest.fixture(scope="session")
+def cart_builder(api: ApiClient) -> CartBuilder:
+    """Make carts with products of a chosen kind. It is shared, so products are listed once."""
+    return CartBuilder(ProductsPage(api), CartPage(api))
+
+
+@pytest.fixture
+def payment_page(api: ApiClient) -> PaymentPage:
+    """Return the API's payment page."""
+    return PaymentPage(api)
+
+
+@pytest.fixture
+def postcode_lookup_page(api: ApiClient) -> PostcodeLookupPage:
+    """Return the API's postcode lookup page."""
+    return PostcodeLookupPage(api)
+
+
+@pytest.fixture
+def invoices_api_page(api: ApiClient) -> InvoicesApiPage:
+    """Return the API's invoices page. The browser's page is ``invoices_page``."""
+    return InvoicesApiPage(api)
+
+
+@pytest.fixture
+def guest() -> Guest:
+    """Return a guest whom only this test uses."""
+    return GuestFactory().build()
+
+
+@pytest.fixture
+def billing_address(postcode_lookup_page: PostcodeLookupPage) -> Address:
+    """Return an address that the shop accepts for an order."""
+    response = postcode_lookup_page.find(COUNTRY, POSTCODE, HOUSE_NUMBER)
+    return Verify.response(response).has_status(200).fits(FoundAddress).as_address()
 
 
 @pytest.fixture

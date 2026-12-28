@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Self
 
 from pydantic import TypeAdapter, ValidationError
@@ -33,6 +34,32 @@ class ResponseVerifier:
                 raise AssertionError(
                     Failure.STATUS.format(
                         expected=expected,
+                        actual=self._response.status,
+                        url=self._response.url,
+                        body=self._safe_body(),
+                    )
+                )
+        return self
+
+    def is_successful(self) -> Self:
+        """Verify that the status is any success, where the exact code is not settled."""
+        with AllureReport.step(Step.SUCCESSFUL):
+            if self._response.status not in range(200, 300):
+                raise AssertionError(
+                    Failure.NOT_SUCCESSFUL.format(
+                        actual=self._response.status,
+                        url=self._response.url,
+                        body=self._safe_body(),
+                    )
+                )
+        return self
+
+    def has_no_server_error(self) -> Self:
+        """Verify that the server did not crash, where both a success and a refusal are fine."""
+        with AllureReport.step(Step.NO_SERVER_ERROR):
+            if self._response.status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+                raise AssertionError(
+                    Failure.SERVER_ERROR.format(
                         actual=self._response.status,
                         url=self._response.url,
                         body=self._safe_body(),

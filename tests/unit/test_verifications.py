@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import asdict
+from decimal import Decimal
 
 import pytest
 
@@ -39,6 +40,32 @@ def test_status_failure_shows_the_url_and_body() -> None:
 
     with pytest.raises(AssertionError, match=re.escape(message)):
         Verify.response(FakeResponse(500)).has_status(200)
+
+
+@pytest.mark.parametrize("status", [200, 201, 299])
+def test_any_success_status_is_successful(status: int) -> None:
+    Verify.response(FakeResponse(status)).is_successful()
+
+
+@pytest.mark.parametrize("status", [199, 300, 422, 500])
+def test_no_other_status_is_successful(status: int) -> None:
+    message = Failure.NOT_SUCCESSFUL.format(actual=status, url=PRODUCTS_URL, body=ERROR_BODY)
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.response(FakeResponse(status)).is_successful()
+
+
+@pytest.mark.parametrize("status", [201, 422, 499])
+def test_success_and_refusal_are_no_server_error(status: int) -> None:
+    Verify.response(FakeResponse(status)).has_no_server_error()
+
+
+@pytest.mark.parametrize("status", [500, 503])
+def test_server_error_is_reported(status: int) -> None:
+    message = Failure.SERVER_ERROR.format(actual=status, url=PRODUCTS_URL, body=ERROR_BODY)
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.response(FakeResponse(status)).has_no_server_error()
 
 
 def test_model_returns_the_typed_object() -> None:
@@ -91,6 +118,22 @@ def test_equals_shows_both_values() -> None:
     Verify.value(1, PRICE_CHECK).equals(1)
     with pytest.raises(AssertionError, match=re.escape(message)):
         Verify.value(1, PRICE_CHECK).equals(2)
+
+
+@pytest.mark.parametrize("difference", ["-0.004", "0", "0.004"])
+def test_near_accepts_less_than_the_tolerance(difference: str) -> None:
+    Verify.value(1 + Decimal(difference), PRICE_CHECK).is_near(Decimal(1), Decimal("0.005"))
+
+
+@pytest.mark.parametrize("difference", ["-0.005", "0.005", "1"])
+def test_near_rejects_the_tolerance_and_more(difference: str) -> None:
+    actual, tolerance = 1 + Decimal(difference), Decimal("0.005")
+    message = Failure.NEAR.format(
+        description=PRICE_CHECK, tolerance=tolerance, expected=Decimal(1), actual=actual
+    )
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.value(actual, PRICE_CHECK).is_near(Decimal(1), tolerance)
 
 
 def test_differs_from_rejects_the_unwanted_value() -> None:

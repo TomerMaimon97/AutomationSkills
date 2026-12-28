@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from resources.messages import Step
 from resources.names import ApiPath
+from resources.types.toolshop.products_page import ProductKind
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.types.response import Response
@@ -14,6 +15,11 @@ class ProductsPage:
     """Calls that read products. Tests decide what to check in the responses."""
 
     api: ApiClient
+
+    def list_kind(self, kind: ProductKind) -> Response:
+        """Return the first page of products of one kind. Ordinary ones are not filtered."""
+        with AllureReport.step(Step.LIST_PRODUCTS.format(kind=kind)):
+            return self.api.get(ApiPath.PRODUCTS, kind.filters)
 
     def search(self, text: str, page: int = 1) -> Response:
         """Search for products by text, and return one page of the results."""

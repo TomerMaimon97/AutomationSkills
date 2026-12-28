@@ -1,5 +1,9 @@
-"""Test data for the invoices page."""
+"""Test data for the invoices page, and for orders."""
 
+import secrets
+from decimal import Decimal
+
+from resources.types.toolshop.invoices_page import Guest
 from utilities.types.json import Json
 
 INVOICES_TITLE = "Invoices"
@@ -12,3 +16,27 @@ NO_INVOICES: Json = {
     "total": 0,
     "data": [],
 }
+
+# The API does not round amounts, so each must be less than this from the exact one.
+HALF_A_CENT = Decimal("0.005")
+
+# The postcode lookup makes up a street and city for this, which orders then accept.
+COUNTRY = "NL"
+POSTCODE = "1234AB"
+HOUSE_NUMBER = "1"
+
+
+class GuestFactory:
+    """Makes guests with an email address that nobody else uses."""
+
+    _first_name = "Test"
+    _last_name = "Guest"
+    _email = "guest-{unique}@example.com"
+
+    def build(self) -> Guest:
+        """Return a new guest."""
+        return Guest(
+            email=self._email.format(unique=secrets.token_hex(8)),
+            first_name=self._first_name,
+            last_name=self._last_name,
+        )

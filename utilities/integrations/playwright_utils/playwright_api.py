@@ -29,6 +29,18 @@ class ApiClient:
         """Send data as JSON, signed in when a token is given."""
         return self._send("POST", path, data=data, token=token)
 
+    def put(self, path: str, data: Json = None, token: str | None = None) -> Response:
+        """Replace something, signed in when a token is given."""
+        return self._send("PUT", path, data=data, token=token)
+
+    def patch(self, path: str, data: Json = None, token: str | None = None) -> Response:
+        """Change parts of something, signed in when a token is given."""
+        return self._send("PATCH", path, data=data, token=token)
+
+    def delete(self, path: str, token: str | None = None) -> Response:
+        """Delete something, signed in when a token is given."""
+        return self._send("DELETE", path, token=token)
+
     def _send(
         self,
         method: str,
@@ -39,7 +51,10 @@ class ApiClient:
         token: str | None = None,
     ) -> Response:
         """Send a request, and keep its headers out of the error if there is no answer."""
-        headers = {"Authorization": f"Bearer {token}"} if token else None
+        # Without this the shop answers wrong input with a redirect instead of the errors.
+        headers = {"Accept": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         try:
             return self._request.fetch(
                 path,
