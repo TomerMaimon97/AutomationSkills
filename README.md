@@ -12,7 +12,7 @@
 
 <p align="center">
   <b><a href="https://automation-test-runner.vercel.app">Open Tomer Test Runner</a></b>
-  &nbsp;·&nbsp; <a href="tests">Browse the tests</a>
+  &nbsp;·&nbsp; <a href="#run-the-tests">Run the tests</a>
   &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
 </p>
 
@@ -24,7 +24,7 @@ A test automation project that covers a web shop from its API to its checkout pa
 |:---:|:---:|:---:|:---:|
 | test cases | of them automated | bugs recorded, with steps to reproduce | sites tested |
 
-The automated cases are 110 UI, 66 API, 9 accessibility, 3 end-to-end tests and 1 load test. Another 193 unit tests check the framework and the website's server.
+The automated cases are 110 UI, 66 API, 9 accessibility, 3 end-to-end tests and 1 load test. Another 204 unit tests check the framework and the website's server.
 
 ## What it tests
 
@@ -61,6 +61,114 @@ Tests watch and control the browser's traffic through one class, [`BrowserNetwor
 - **Hold requests:** delay an answer, to test what happens when it arrives late.
 - **Guard live sites:** stop every request that could change something, except the ones a test allows.
 - **Wait for traffic:** wait for a certain request or response, and check what it holds.
+
+## Run the tests
+
+Install the project once, as in the [quick start](#quick-start). Every command tests the live Toolshop unless it names another site or environment. On live sites, tests that are not marked as safe are skipped.
+
+**UI tests**
+
+```bash
+uv run pytest tests/ui                              # Toolshop
+uv run pytest tests/ui --site saucedemo             # SauceDemo
+uv run pytest tests/ui --headed --slowmo 500        # watch the browser, half a second per action
+```
+
+**API tests**
+
+```bash
+uv run pytest tests/api
+uv run pytest tests/api --env staging               # the version with bugs on purpose
+```
+
+**Tests with mocked traffic**
+
+```bash
+uv run pytest tests/ui/toolshop/test_category_page.py
+```
+
+**Accessibility tests**
+
+```bash
+uv run pytest tests/accessibility
+```
+
+**Security tests**
+
+```bash
+uv run pytest --suite security
+uv run pytest --suite security --env preprod        # with the attack-style tests
+```
+
+**Smoke tests**, a small set that proves the main paths work
+
+```bash
+uv run pytest --suite smoke
+```
+
+**One test case**, by its ID in Test Runner
+
+```bash
+uv run pytest --testcase TC-0266 --site saucedemo
+```
+
+**Unit tests** of the framework and the server
+
+```bash
+uv run pytest tests/unit
+```
+
+End-to-end and load tests need the private copy of Toolshop, which runs in Docker:
+
+```bash
+docker compose -f test_runner/docker/preprod/compose.yaml up -d --wait
+```
+
+**End-to-end tests**
+
+```bash
+uv run pytest tests/e2e --env preprod
+```
+
+**Load tests**
+
+```bash
+uv run pytest --suite load --env preprod            # 5 visitors for 20 seconds
+uv run pytest --suite load --env preprod --users 20 --spawn-rate 5 --run-time 60
+```
+
+### Flags
+
+Add these to any command that they fit.
+
+| Flag | What it changes | Example |
+|---|---|---|
+| `--site` | Site: `toolshop` (default), `saucedemo` or `test_runner` | `--site saucedemo` |
+| `--env` | Environment: `prod` (default), `staging` or `preprod` | `--env staging` |
+| `--suite` | Runs a set from [`suites.yaml`](config/suites.yaml) instead of a folder | `--suite smoke` |
+| `--testcase` | Runs the test of one case. Can be repeated | `--testcase TC-0002` |
+| `--retries` | Repeats a failed test, at most 3 times. Off by default, because it can hide unstable tests | `--retries 1` |
+| `--users` | Load: visitors at the same time, at most 50 | `--users 20` |
+| `--spawn-rate` | Load: visitors who arrive per second. All at once by default | `--spawn-rate 5` |
+| `--run-time` | Load: length in seconds, at most 300 | `--run-time 60` |
+
+The usual load and its limits are in [`preprod.yaml`](config/sites/toolshop/preprod.yaml).
+
+These come with pytest and Playwright:
+
+| Flag | What it does | Example |
+|---|---|---|
+| `-n` | Runs tests in parallel, at most 2 at a time on live sites | `-n 2` |
+| `-k` | Runs tests with this word in their name | `-k search` |
+| `-m` | Runs tests with this mark | `-m "security and not intrusive"` |
+| `--headed` | Shows the browser | `--headed` |
+| `--slowmo` | Slows each action down, in milliseconds | `--slowmo 500` |
+| `--browser` | Chooses the browser. The tests are maintained for Chromium; install others with `playwright install` | `--browser firefox` |
+| `--device` | Imitates a phone or tablet | `--device "iPhone 13"` |
+| `--video` | Records the browser | `--video on` |
+| `--tracing` | Records every step for Playwright's viewer | `--tracing on` |
+
+Videos and traces are saved in `artifacts/test-results`. They can show passwords and tokens, so do not share them.
 
 ## How it is built
 
@@ -179,28 +287,24 @@ uv run python -m playwright install chromium
 uv run pytest tests/ui --site saucedemo
 ```
 
-This runs the browser tests against the live SauceDemo.
+This runs the browser tests against the live SauceDemo. For every other kind of test, see [Run the tests](#run-the-tests).
 
 <details>
-<summary><b>More commands</b></summary>
+<summary><b>Reports and checks</b></summary>
 
 <br>
 
-Test the live Toolshop, and build an Allure report. The report needs Node.js, and opens from `artifacts/report/index.html`.
+Build an Allure report of a run. It needs Node.js, and opens from `artifacts/report/index.html`.
 
 ```bash
 uv run pytest tests/api tests/ui -n 2 --alluredir artifacts/allure-results --clean-alluredir
 npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
 ```
 
-Add `--env staging` for the version with bugs, or `--env preprod` for the [private copy](test_runner/docker/preprod/README.md).
-
 | Task | Command |
 |---|---|
-| Unit tests | `uv run pytest tests/unit` |
 | Install the commit checks | `uv run pre-commit install` |
 | Run all checks | `uv run pre-commit run --all-files` |
-| Load test, private copy only | `uv run pytest tests/stress --env preprod` |
 | Install the third-party Claude skills | `uv run python -m src.scripts.install_skills` |
 
 </details>

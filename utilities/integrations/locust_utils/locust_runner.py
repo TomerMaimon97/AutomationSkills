@@ -11,6 +11,7 @@ from pydantic import TypeAdapter
 from resources.messages import Attachment, Failure, PolicyMessage, Step
 from src.shared.policy import RunPolicy
 from src.shared.types.environment import Environment
+from src.shared.types.load import LoadPlan
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.types.load import LoadEntry, LoadResult
 
@@ -22,22 +23,24 @@ class LoadRunner:
 
     grace_seconds = 40
 
-    def __init__(self, environment: Environment) -> None:
+    def __init__(self, environment: Environment, plan: LoadPlan | None) -> None:
         self._environment = environment
+        self._plan = plan
         self._report = AllureReport()
 
-    def run(self, scenario: Path, *, users: int, seconds: int) -> LoadResult:
+    def run(self, scenario: Path) -> LoadResult:
         """Run a scenario and return what it measured.
 
         Raises:
             PermissionError: If the environment does not allow load tests.
             RuntimeError: If Locust ends without a result.
         """
-        if not self._environment.allows_load:
+        plan = self._plan
+        if plan is None or not self._environment.allows_load:
             target = RunPolicy(self._environment).target
             raise PermissionError(PolicyMessage.NO_LOAD.format(target=target))
         with (
-            self._report.step(Step.LOAD.format(users=users, seconds=seconds)),
+            self._report.step(Step.LOAD.format(users=plan.users, seconds=plan.seconds)),
             tempfile.TemporaryDirectory() as folder,
         ):
             output = Path(folder) / "result"
@@ -46,14 +49,14 @@ class LoadRunner:
                     *(sys.executable, "-m", "locust", "--headless", "--only-summary"),
                     *("--locustfile", str(scenario)),
                     *("--host", self._host()),
-                    *("--users", str(users), "--spawn-rate", str(users)),
-                    *("--run-time", f"{seconds}s"),
+                    *("--users", str(plan.users), "--spawn-rate", str(plan.spawn_rate)),
+                    *("--run-time", f"{plan.seconds}s"),
                     *("--json-file", str(output)),
                 ],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
-                timeout=seconds + self.grace_seconds,
+                timeout=plan.seconds + self.grace_seconds,
                 check=False,
             )
             # Locust exits with an error when a request failed, but still writes its result.

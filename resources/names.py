@@ -85,6 +85,7 @@ class Marker(StrEnum):
     LOAD = "load"
     REQUIRES_FEATURE = "requires_feature"
     TESTCASE = "testcase"
+    RETRIES = "flaky"
 
 
 class Defect(StrEnum):
@@ -139,6 +140,12 @@ class Option(StrEnum):
     GROUP = "automation"
     SITE = "--site"
     ENVIRONMENT = "--env"
+    SUITE = "--suite"
+    TEST_CASE = "--testcase"
+    RETRIES = "--retries"
+    USERS = "--users"
+    SPAWN_RATE = "--spawn-rate"
+    RUN_TIME = "--run-time"
     WORKERS = "numprocesses"
     ALLURE_RESULTS = "allure_report_dir"
     WORKER_INPUT = "workerinput"

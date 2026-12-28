@@ -4,16 +4,20 @@ from pathlib import Path
 
 import pytest
 
-from resources.messages import OptionHelp
+from resources.messages import OptionHelp, SelectionMessage
 from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
+from src.scripts.case_scanner import CaseScanner
 from src.shared.policy import RunPolicy
+from src.shared.run_selection import RunSelection
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.source_version import SourceVersion
 from src.shared.types.environment import Availability, Environment
+from src.shared.types.load import LoadPlan
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.locust_utils.locust_runner import LoadRunner
 
 ENVIRONMENT = pytest.StashKey[Environment]()
+LOAD_PLAN = pytest.StashKey[LoadPlan | None]()
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -26,6 +30,32 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=environment,
         help=OptionHelp.ENVIRONMENT.format(default=environment),
     )
+    group.addoption(Option.SUITE, help=OptionHelp.SUITE)
+    group.addoption(Option.TEST_CASE, action="append", default=[], help=OptionHelp.TEST_CASE)
+    group.addoption(Option.RETRIES, type=int, default=0, help=OptionHelp.RETRIES)
+    group.addoption(Option.USERS, type=int, help=OptionHelp.USERS)
+    group.addoption(Option.SPAWN_RATE, type=int, help=OptionHelp.SPAWN_RATE)
+    group.addoption(Option.RUN_TIME, type=int, help=OptionHelp.RUN_TIME)
+
+
+def choose_tests(config: pytest.Config, environment: Environment) -> None:
+    """Point pytest at the tests of the chosen suite or test cases.
+
+    Parallel workers read the command again, so each of them does the same.
+    """
+    selection = RunSelection(environment, config.rootpath)
+    config.option.reruns = selection.retries(config.getoption(Option.RETRIES))
+    name, case_ids = config.getoption(Option.SUITE), config.getoption(Option.TEST_CASE)
+    has_paths = config.args_source is pytest.Config.ArgsSource.ARGS
+    if [has_paths, bool(name), bool(case_ids)].count(True) > 1:
+        raise ValueError(SelectionMessage.ONE_CHOICE)
+    if name:
+        suite = selection.suite(name, Settings().suites())
+        config.args = [str(config.rootpath / path) for path in suite.paths]
+        config.option.markexpr = selection.markers(suite, config.option.markexpr)
+    elif case_ids:
+        tests = selection.test_cases(case_ids, CaseScanner().tests())
+        config.args = [str(config.rootpath / test) for test in tests]
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -34,7 +64,13 @@ def pytest_configure(config: pytest.Config) -> None:
         environment = Settings().environment(
             config.getoption(Option.SITE), config.getoption(Option.ENVIRONMENT)
         )
-    except ConfigurationError as error:
+        config.stash[LOAD_PLAN] = RunPolicy(environment).load_plan(
+            users=config.getoption(Option.USERS),
+            spawn_rate=config.getoption(Option.SPAWN_RATE),
+            seconds=config.getoption(Option.RUN_TIME),
+        )
+        choose_tests(config, environment)
+    except (ConfigurationError, ValueError) as error:
         raise pytest.UsageError(str(error)) from error
     problem = RunPolicy(environment).too_many_workers(config.getoption(Option.WORKERS, None))
     if problem is not None:
@@ -71,6 +107,10 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             load=load,
             private_only=private_only,
         )
+        if load:
+            # The result of a load test comes from one run, so it is never repeated.
+            # Parallel workers can only be sent plain text, not the enum itself.
+            item.add_marker(getattr(pytest.mark, Marker.RETRIES.value)(reruns=0))
         if reason is not None:
             item.add_marker(pytest.mark.skip(reason=reason))
 
@@ -96,9 +136,9 @@ def on_private_copy(environment: Environment) -> bool:
 
 
 @pytest.fixture
-def load_runner(environment: Environment) -> LoadRunner:
-    """Run load scenarios against the chosen environment."""
-    return LoadRunner(environment)
+def load_runner(environment: Environment, pytestconfig: pytest.Config) -> LoadRunner:
+    """Run load scenarios against the chosen environment, with the chosen load."""
+    return LoadRunner(environment, pytestconfig.stash[LOAD_PLAN])
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:

@@ -30,6 +30,7 @@ test = [
     "pytest>=9.0",
     "pytest-playwright>=0.10.0",
     "pytest-playwright-axe>=4.14.1",
+    "pytest-rerunfailures>=16.7",
     "pytest-xdist>=3.9",
 ]
 

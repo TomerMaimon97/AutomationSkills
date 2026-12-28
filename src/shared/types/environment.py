@@ -9,6 +9,7 @@ from pydantic import AfterValidator, ConfigDict, Field, HttpUrl, with_config
 
 from resources.messages import ConfigMessage
 from resources.names import LOCAL_HOSTS
+from src.shared.types.load import LoadLimits
 
 
 class Availability(StrEnum):
@@ -44,7 +45,7 @@ class Environment:
     suites: frozenset[str] = frozenset()
     max_workers: Annotated[int, Field(ge=1, le=16)] = 1
     prod_safe_only: bool = False
-    allows_load: bool = False
+    load: LoadLimits | None = None
 
     def __post_init__(self) -> None:
         if self.runnable and self.ui_url is None:
@@ -60,3 +61,8 @@ class Environment:
     def runnable(self) -> bool:
         """Whether tests may target this environment at all."""
         return self.availability is not Availability.UNAVAILABLE
+
+    @property
+    def allows_load(self) -> bool:
+        """Whether load tests may run here."""
+        return self.load is not None

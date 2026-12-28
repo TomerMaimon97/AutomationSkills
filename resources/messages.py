@@ -16,6 +16,18 @@ class PolicyMessage(StrEnum):
     LOAD_IS_LOCAL = "load tests run only against this computer, not {url}"
     MISSING_FEATURES = "{target} does not support: {features}"
     TOO_MANY_WORKERS = "{target} allows at most {limit} parallel workers, not {workers}"
+    LOAD_LIMIT = "{option} must be from 1 to {limit} on {target}, not {value}"
+
+
+class SelectionMessage(StrEnum):
+    """Why tests cannot be chosen this way."""
+
+    NO_SUITE = "{site}/{environment} has no suite {name}. It has: {offered}"
+    NO_FOLDER = "The suite {name} has no tests yet: {path} does not exist"
+    NO_TEST = "No test automates {id}"
+    OTHER_SITE = "{id} tests another site. Add --site {site}"
+    ONE_CHOICE = "Choose tests by only one of: folders or files, --suite, --testcase"
+    RETRIES = "--retries must be from 0 to {limit}, not {count}"
 
 
 class ConfigMessage(StrEnum):
@@ -23,7 +35,7 @@ class ConfigMessage(StrEnum):
 
     UI_URL_REQUIRED = "ui_url is required unless the environment is unavailable"
     PRIVATE_IS_LOCAL = "a private environment must use a local address, not {url}"
-    LOAD_IS_PRIVATE = "allows_load is only for a private environment"
+    LOAD_IS_PRIVATE = "load is only for a private environment"
     NOT_YAML = "{path} is not valid YAML: {error}"
     UNKNOWN_ENVIRONMENT = "Unknown environment: {site}/{name}"
     NOT_A_MAPPING = "{path} must contain a mapping"
@@ -35,6 +47,12 @@ class OptionHelp(StrEnum):
 
     SITE = "Site under test (default: {default})"
     ENVIRONMENT = "staging, preprod or prod (default: {default})"
+    SUITE = "Run a suite of config/suites.yaml, such as smoke, instead of naming folders"
+    TEST_CASE = "Run the test of this test case, such as TC-0002. Can be repeated"
+    RETRIES = "Repeat a failed test up to this many times, at most 3 (default: 0)"
+    USERS = "Load test: visitors at the same time"
+    SPAWN_RATE = "Load test: visitors who arrive per second (default: all at once)"
+    RUN_TIME = "Load test: length in seconds"
     HEADER = "target: {site}/{name} ({label})"
 
 

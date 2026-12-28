@@ -576,12 +576,12 @@ cases:
         It fails on staging, whose images lack text and whose contrast is too low
     automation_plan: planned
   TC-0030:
-    title: Search answers every request of five visitors
+    title: Search answers every request of all visitors
     site: toolshop
     page: home
     level: load
-    description: 'HOME-27: Inferred: the search API answers every request without an error while five
-      visitors search at the same time. No limit on the response time has been agreed.'
+    description: 'HOME-27: Inferred: the search API answers every request without an error while visitors
+      search at the same time, five by default. No limit on the response time has been agreed.'
     environments:
     - preprod
     tags:
@@ -589,9 +589,9 @@ cases:
     requirements:
     - HOME-27
     steps:
-    - action: Search answers every request of five visitors
-      expected: Five visitors search for 20 seconds and no request fails. Response times are reported
-        without a verdict
+    - action: Search answers every request of all visitors
+      expected: Visitors search, by default five for 20 seconds, and no request fails. Response times
+        are reported without a verdict
     automation_plan: planned
   TC-0031:
     title: Search and filters narrow the list

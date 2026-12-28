@@ -3,8 +3,9 @@
 from collections.abc import Set as AbstractSet
 
 from resources.messages import PolicyMessage
-from resources.names import Marker
+from resources.names import Marker, Option
 from src.shared.types.environment import Availability, Environment
+from src.shared.types.load import LoadPlan
 
 
 class RunPolicy:
@@ -59,3 +60,35 @@ class RunPolicy:
         return PolicyMessage.TOO_MANY_WORKERS.format(
             target=self.target, limit=limit, workers=workers
         )
+
+    def load_plan(
+        self, *, users: int | None = None, spawn_rate: int | None = None, seconds: int | None = None
+    ) -> LoadPlan | None:
+        """Return the load to send, or ``None`` where load tests do not run.
+
+        Raises:
+            ValueError: If the environment does not allow this load.
+        """
+        limits = self._environment.load
+        if limits is None:
+            if (users, spawn_rate, seconds) == (None, None, None):
+                return None
+            raise ValueError(PolicyMessage.NO_LOAD.format(target=self.target))
+        users = limits.users if users is None else users
+        plan = LoadPlan(
+            users=users,
+            spawn_rate=users if spawn_rate is None else spawn_rate,
+            seconds=limits.seconds if seconds is None else seconds,
+        )
+        for option, value, limit in (
+            (Option.USERS, plan.users, limits.max_users),
+            (Option.SPAWN_RATE, plan.spawn_rate, limits.max_users),
+            (Option.RUN_TIME, plan.seconds, limits.max_seconds),
+        ):
+            if not 1 <= value <= limit:
+                raise ValueError(
+                    PolicyMessage.LOAD_LIMIT.format(
+                        option=option, limit=limit, target=self.target, value=value
+                    )
+                )
+        return plan

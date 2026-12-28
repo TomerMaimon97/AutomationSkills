@@ -22,8 +22,9 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
+- Choose tests: `--suite smoke`, as in `config/suites.yaml`, or `--testcase TC-0002`, instead of folders. `--retries 1` repeats a failed test; use it only when asked, because it can hide unstable tests.
 - Show the log while tests run: `uv run pytest --log-cli-level=INFO`. For a failed test pytest shows it anyway.
-- Load test, preprod only: `uv run pytest tests/stress --env preprod`
+- Load test, preprod only: `uv run pytest --suite load --env preprod`. Change it with `--users`, `--spawn-rate` and `--run-time`; the usual load and the limits are in `config/sites/toolshop/preprod.yaml`.
 - Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m src.scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
 - Test Runner on this computer: with the same database, `uv run python -m src.scripts.import_records`, then `uv run python -m test_runner.server.local`. The AI button appears only with `OPENROUTER_KEY`: `uv run --env-file .env python -m test_runner.server.local`.
 - Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m src.scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
