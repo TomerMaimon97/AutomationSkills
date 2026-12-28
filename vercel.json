@@ -13,7 +13,7 @@
       "functions": {
         "**/*.py": {
           "maxDuration": 60,
-          "excludeFiles": "{.claude,.github,.vscode,config,scripts,src,tests,resources/test_data,test_runner/docker,test_runner/web}/**"
+          "excludeFiles": "{.claude,.github,.vscode,config,src,tests,resources/test_data,test_runner/docker,test_runner/web}/**"
         }
       }
     }

@@ -201,7 +201,7 @@ Add `--env staging` for the version with bugs, or `--env preprod` for the [priva
 | Install the commit checks | `uv run pre-commit install` |
 | Run all checks | `uv run pre-commit run --all-files` |
 | Load test, private copy only | `uv run pytest tests/stress --env preprod` |
-| Install the third-party Claude skills | `uv run python -m scripts.install_skills` |
+| Install the third-party Claude skills | `uv run python -m src.scripts.install_skills` |
 
 </details>
 
@@ -214,8 +214,8 @@ You need Docker and Node.js. Set `DATABASE_URL` as [`.env.example`](.env.example
 
 ```bash
 docker compose -f test_runner/docker/database/compose.yaml up -d --wait
-uv run python -m scripts.update_database
-uv run python -m scripts.import_records
+uv run python -m src.scripts.update_database
+uv run python -m src.scripts.import_records
 npm --prefix test_runner/web ci
 npm --prefix test_runner/web run build
 uv run python -m test_runner.server.local
@@ -238,7 +238,7 @@ Open <http://localhost:8000>. With the same database running, `uv run pytest tes
 | [`resources/`](resources) | Texts, test data, and `starting_data.yaml` with every test case and bug |
 | [`config/`](config) | Sites, environments and suites |
 | [`test_runner/`](test_runner) | The Test Runner website, its server and its Docker files |
-| [`scripts/`](scripts) | Checks, database updates and uploads |
+| [`src/scripts/`](src/scripts) | Checks, database updates and uploads |
 | [`.claude/`](.claude) | Claude Code skills and agents, and the [project status](.claude/STATUS.md) |
 
 </details>

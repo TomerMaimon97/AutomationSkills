@@ -10,7 +10,7 @@ from pathlib import Path
 
 from resources.messages import ScriptMessage
 from resources.names import ENCODING
-from scripts.types.report import Report
+from src.scripts.types.report import Report
 
 
 class SizeChecker:

@@ -15,9 +15,9 @@ from pydantic import TypeAdapter
 
 from resources.messages import ScriptMessage
 from resources.names import ENCODING, FileName, Folder
-from scripts.types.source import Source
+from src.scripts.types.source import Source
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / Folder.OUTSOURCED_SKILLS
 SOURCES_FILE = ROOT / Folder.RESOURCES / FileName.OUTSOURCED_SKILLS
 

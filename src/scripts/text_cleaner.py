@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Final
 
-from scripts.case_scanner import ROOT
+from src.scripts.case_scanner import ROOT
 from utilities.secret_hider import SecretHider
 
 COLOURS: Final = re.compile(r"\x1b\[[0-9;]*m")

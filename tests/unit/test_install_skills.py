@@ -17,8 +17,8 @@ from resources.test_data.skills import (
     STALE_FILE,
     UNREVIEWED_TEXT,
 )
-from scripts.install_skills import SkillInstaller
-from scripts.types.source import Source
+from src.scripts.install_skills import SkillInstaller
+from src.scripts.types.source import Source
 from utilities.verifications.verify import Verify
 
 

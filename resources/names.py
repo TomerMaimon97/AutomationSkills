@@ -43,7 +43,7 @@ VERIFICATION_MANAGER = "utilities.verifications.verify"
 SITE_PAGE = r"src\.(backend\.)?pages\.(saucedemo|test_runner|toolshop)\.\w+"
 # Its fixture stops real orders on public sites, so no manager may offer it.
 GUARDED_PAGE = "src.pages.toolshop.checkout_page"
-CODE_FOLDERS = ("resources", "scripts", "src", "test_runner", "tests", "utilities")
+CODE_FOLDERS = ("resources", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
 PACKAGE_FILE = "__init__.py"

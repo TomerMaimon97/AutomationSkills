@@ -22,7 +22,7 @@ repos:
     hooks:
       - id: check-size
         name: file and function length
-        entry: uv run --frozen python -m scripts.check_size
+        entry: uv run --frozen python -m src.scripts.check_size
         language: system
         types: [python]
       - id: mypy

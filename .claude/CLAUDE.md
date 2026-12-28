@@ -18,19 +18,19 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 
 ## Commands
 
-- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python -m scripts.install_skills`
+- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python -m src.scripts.install_skills`
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
 - Show the log while tests run: `uv run pytest --log-cli-level=INFO`. For a failed test pytest shows it anyway.
 - Load test, preprod only: `uv run pytest tests/stress --env preprod`
-- Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
-- Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`. The AI button appears only with `OPENROUTER_KEY`: `uv run --env-file .env python -m test_runner.server.local`.
-- Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
-- Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy, and start the throwaway one without `OPENROUTER_KEY`: tests make up the AI's answers and never ask a real one.
+- Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m src.scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
+- Test Runner on this computer: with the same database, `uv run python -m src.scripts.import_records`, then `uv run python -m test_runner.server.local`. The AI button appears only with `OPENROUTER_KEY`: `uv run --env-file .env python -m test_runner.server.local`.
+- Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m src.scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
+- Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `src.scripts.update_database`, `src.scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy, and start the throwaway one without `OPENROUTER_KEY`: tests make up the AI's answers and never ask a real one.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
-- Upload a run: run tests with the same `--alluredir`, then `uv run python -m scripts.upload_run`, which sends it to the local site. `RunReader` leaves out secrets, local folders, traces and screenshots; keep it that way. For the site online, give its address, and set `UPLOAD_TOKEN`.
-- Online: https://automation-test-runner.vercel.app, the Vercel project `automation-test-runner`. A push does not deploy it. From a clean copy of `main`: `vercel link --yes --project automation-test-runner`, then `vercel deploy --prod`. Undo with `vercel rollback <previous address>`. Apply table changes first, with `scripts.update_database` as the user `postgres`.
+- Upload a run: run tests with the same `--alluredir`, then `uv run python -m src.scripts.upload_run`, which sends it to the local site. `RunReader` leaves out secrets, local folders, traces and screenshots; keep it that way. For the site online, give its address, and set `UPLOAD_TOKEN`.
+- Online: https://automation-test-runner.vercel.app, the Vercel project `automation-test-runner`. A push does not deploy it. From a clean copy of `main`: `vercel link --yes --project automation-test-runner`, then `vercel deploy --prod`. Undo with `vercel rollback <previous address>`. Apply table changes first, with `src.scripts.update_database` as the user `postgres`.
 
 ## Test cases and bugs
 
@@ -46,7 +46,7 @@ curl -s -X POST http://localhost:8000/api/cases -H "Authorization: Bearer $TOKEN
 ```
 
 4. To change one, `PUT` `{"version": <current version>, "content": {...}}` to `/api/cases/<ID>`. Archive with `"archived": true`; nothing is deleted.
-5. Run `uv run python -m scripts.export_records`, and commit the file with the work.
+5. Run `uv run python -m src.scripts.export_records`, and commit the file with the work.
 
 ## Skills and agents
 
@@ -59,7 +59,7 @@ curl -s -X POST http://localhost:8000/api/cases -H "Authorization: Bearer $TOKEN
 | Run them | `/run-suite` | none |
 | Explain failures | `/triage-failures` | `failure-triager` |
 
-These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python -m scripts.install_skills`; their commands start with `/outsource:`. For the Test Runner website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
+These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python -m src.scripts.install_skills`; their commands start with `/outsource:`. For the Test Runner website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
 
 ## Code rules
 
@@ -67,7 +67,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - One class per file, named after it. Only `types/` and `resources/` group small data types and enums by subject, and an exception may stay with the class that raises it. When tests need several classes of one kind, add a manager that constructs them, as `Verify` does. Unit tests check this.
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
 - Structure data and objects as standard `@dataclass` classes: settings, API data, test data, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `Verify.response`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
-- Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API data), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects and components have their own folders instead. A unit test checks this.
+- Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API data), `utilities/types`, `src/scripts/types`, `resources/types` (test data). Page objects and components have their own folders instead. A unit test checks this.
 - No hardcoded strings in code or tests. Messages go in `resources/messages.py`, shared names (options, markers, files, sites) in `resources/names.py`, test data in `resources/test_data/`, longer data in YAML there. Locators are named fields of their page object. Literals are fine only in docstrings, one-off syntax such as Git arguments, and pytest `parametrize` names.
 - Keep the root clean. Everything for Test Runner, including Docker files, its web packages and deployment settings, goes inside `test_runner/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.

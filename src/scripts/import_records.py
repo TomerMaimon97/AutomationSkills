@@ -10,8 +10,8 @@ from collections.abc import Mapping
 
 from resources.messages import ScriptMessage, ServerMessage
 from resources.names import EnvironmentVariable
-from scripts.case_scanner import CaseScanner
-from scripts.starting_data import StartingData
+from src.scripts.case_scanner import CaseScanner
+from src.scripts.starting_data import StartingData
 from test_runner.server.storage.records import RecordStore
 from test_runner.server.types.bugs_page import BugContent
 from test_runner.server.types.cases_page import CaseContent

@@ -69,7 +69,7 @@ markers = [
 strict = true
 cache_dir = ".cache/mypy"
 python_version = "3.12"
-files = ["src", "resources", "utilities", "tests", "scripts", "test_runner"]
+files = ["src", "resources", "utilities", "tests", "test_runner"]
 mypy_path = ["."]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
@@ -109,6 +109,6 @@ convention = "google"
     "D103",    # Test names say what they check.
     "PLR2004", # Expected values are clearer inline.
 ]
-"scripts/**" = ["T20"] # Command-line scripts print.
+"src/scripts/**" = ["T20"] # Command-line scripts print.
 "utilities/logger.py" = ["TID251"] # The only place that may use logging itself.
 "utilities/integrations/**" = ["TID251"] # The only place that may call outside tools.

@@ -1,4 +1,4 @@
-"""The database tables. Run with ``uv run python -m scripts.update_database``."""
+"""The database tables. Run with ``uv run python -m src.scripts.update_database``."""
 
 from typing import Final, LiteralString
 

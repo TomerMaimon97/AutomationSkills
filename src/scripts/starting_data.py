@@ -7,7 +7,7 @@ import yaml
 from pydantic import TypeAdapter
 
 from resources.names import ENCODING, FileName, Folder
-from scripts.case_scanner import ROOT
+from src.scripts.case_scanner import ROOT
 from test_runner.server.types.starting_records import StartingRecords
 
 LINE_LENGTH: Final = 100

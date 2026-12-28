@@ -10,8 +10,8 @@ from pydantic import TypeAdapter
 
 from resources.messages import ScriptMessage
 from resources.names import ENCODING, TESTS_FOLDER, FileName, Folder, ReportField
-from scripts.text_cleaner import TextCleaner
-from scripts.types.allure_result import AllureResult
+from src.scripts.text_cleaner import TextCleaner
+from src.scripts.types.allure_result import AllureResult
 from test_runner.server.types.runs_page import ResultStatus, ResultStep, RunContent, RunResult
 
 RESULT_FILES: Final = "*-result.json"

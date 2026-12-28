@@ -65,9 +65,9 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
       - run: docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull database
-      - run: uv run python -m scripts.update_database
+      - run: uv run python -m src.scripts.update_database
       - run: uv run pytest tests/unit --env preprod -n 2
-      - run: uv run python -m scripts.import_records
+      - run: uv run python -m src.scripts.import_records
 
   website:
     runs-on: ubuntu-latest
@@ -90,7 +90,7 @@ jobs:
       - name: Check that the generated files are current
         run: |
           mkdir -p .cache
-          uv run python -m scripts.export_api .cache/openapi.json
+          uv run python -m src.scripts.export_api .cache/openapi.json
           npm --prefix test_runner/web run types
           npm --prefix test_runner/web run theme
           git diff --exit-code
@@ -100,8 +100,8 @@ jobs:
         run: |
           uv run python -m playwright install --with-deps chromium &
           docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull throwaway
-          uv run python -m scripts.update_database
-          uv run python -m scripts.import_records
+          uv run python -m src.scripts.update_database
+          uv run python -m src.scripts.import_records
           nohup uv run python -m test_runner.server.local 8001 > .cache/server.log 2>&1 &
           curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8001/api/health
           wait %1

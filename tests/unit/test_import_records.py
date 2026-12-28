@@ -19,10 +19,10 @@ from resources.test_data.starting_data import (
     SECOND_CASE,
     UNKNOWN_FIELD,
 )
-from scripts.case_scanner import CaseScanner
-from scripts.export_records import RecordExporter
-from scripts.import_records import RecordImporter
-from scripts.starting_data import StartingData
+from src.scripts.case_scanner import CaseScanner
+from src.scripts.export_records import RecordExporter
+from src.scripts.import_records import RecordImporter
+from src.scripts.starting_data import StartingData
 from test_runner.server.storage.records import PAGE_SIZE, RecordStore
 from test_runner.server.types.bugs_page import BugContent
 from test_runner.server.types.cases_page import CaseContent

@@ -11,7 +11,7 @@ from resources.test_data.source_code import (
     MODULE_LINE,
     SAMPLE_FILE,
 )
-from scripts.check_size import SizeChecker
+from src.scripts.check_size import SizeChecker
 from utilities.verifications.verify import Verify
 
 CHECKER = SizeChecker()

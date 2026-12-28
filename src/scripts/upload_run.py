@@ -1,6 +1,6 @@
 """Send the results of the last test run to Test Runner.
 
-``uv run python -m scripts.upload_run [address] [folder]``. Without an address it goes to
+``uv run python -m src.scripts.upload_run [address] [folder]``. Without an address it goes to
 the local site. Any other needs UPLOAD_TOKEN.
 """
 
@@ -16,8 +16,8 @@ from pydantic import TypeAdapter
 
 from resources.messages import ScriptMessage, ServerMessage
 from resources.names import LOCAL_HOSTS, EnvironmentVariable, ServerPath
-from scripts.case_scanner import CaseScanner
-from scripts.run_reader import RunReader
+from src.scripts.case_scanner import CaseScanner
+from src.scripts.run_reader import RunReader
 from test_runner.server.types.runs_page import RunContent
 
 # Not "localhost", for which Windows first tries another address for two seconds.

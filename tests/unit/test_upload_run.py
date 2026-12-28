@@ -3,7 +3,7 @@
 import pytest
 
 from resources.test_data.runs import PLAIN_ADDRESSES, SAFE_ADDRESSES
-from scripts.upload_run import RunUploader
+from src.scripts.upload_run import RunUploader
 from utilities.verifications.verify import Verify
 
 

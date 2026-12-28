@@ -17,7 +17,7 @@ from resources.test_data.runs import (
     START,
     TEST,
 )
-from scripts.run_reader import RunReader
+from src.scripts.run_reader import RunReader
 from test_runner.server.types.runs_page import ResultStatus, RunContent, RunResult
 from utilities.types.json import Json
 from utilities.verifications.verify import Verify

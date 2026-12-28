@@ -15,7 +15,7 @@ from resources.names import (
     Marker,
 )
 
-ROOT: Final = Path(__file__).resolve().parents[1]
+ROOT: Final = Path(__file__).resolve().parents[2]
 
 
 class CaseScanner:

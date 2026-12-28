@@ -26,7 +26,7 @@ from resources.names import (
     Folder,
     SiteName,
 )
-from scripts.case_scanner import CaseScanner
+from src.scripts.case_scanner import CaseScanner
 from utilities.verifications.verify import Verify
 
 ROOT = Path(__file__).resolve().parents[2]
