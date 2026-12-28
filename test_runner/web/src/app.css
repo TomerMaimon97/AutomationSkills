@@ -74,3 +74,113 @@ body {
   inset-inline-end: var(--spacing-4);
   z-index: 1;
 }
+
+/* The dashboard: four figures under one rule, then the runs beside the coverage. */
+.site-switch {
+  margin-block-end: var(--spacing-5);
+  max-width: 100%;
+  overflow-x: auto;
+  /* The chosen site stands out from the track in both modes. */
+  --color-background-surface: light-dark(oklch(99.5% 0.005 85), oklch(42% 0.008 60));
+}
+
+.figures {
+  border-block: 1px solid var(--color-border);
+  display: grid;
+  gap: var(--spacing-5) var(--spacing-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  margin: 0;
+  padding-block: var(--spacing-5);
+}
+
+.figures dd {
+  margin: 0;
+}
+
+.figures .figure {
+  font-family: var(--font-family-heading);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+/* A link sets its text inside a span of its own. */
+.figures .figure a span {
+  font: inherit;
+}
+
+.dashboard {
+  display: grid;
+  gap: var(--spacing-8) var(--spacing-10);
+}
+
+@media (min-width: 60rem) {
+  .dashboard {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.run {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.coverage {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-4);
+  grid-template-columns: minmax(0, 1fr) 7rem;
+}
+
+.coverage > :nth-child(even) {
+  text-align: end;
+}
+
+@media (min-width: 60rem) {
+  .coverage {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 7rem 6.5rem;
+  }
+
+  .coverage > .bar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.bar {
+  background: var(--color-background-muted);
+  border-radius: 2px;
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.bar > span {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.bar > [data-status="automated"] {
+  background: var(--color-text-primary);
+}
+
+.bar > [data-status="passed"] {
+  background: light-dark(#00702c, #198754);
+}
+
+.bar > [data-status="known_defect"] {
+  background: light-dark(#e58e00, #cf8f22);
+}
+
+.bar > [data-status="skipped"] {
+  background: var(--color-border-control);
+}
+
+.bar > [data-status="failed"],
+.bar > [data-status="broken"] {
+  background: light-dark(#b80f2e, #dd4258);
+}

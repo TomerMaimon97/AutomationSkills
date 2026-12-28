@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router";
 
 import type { Content, StoredRecord } from "../api/client";
 import { useSession } from "../api/session";
+import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { RecordForm } from "../components/RecordForm";
@@ -12,14 +13,15 @@ import type { Kind } from "../kinds/kind";
 
 export function NewPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { api } = useSession();
+  const { site, onSite } = useSite();
   const navigate = useNavigate();
   return (
     <VStack gap={5}>
       <Heading level={1}>{kind.create}</Heading>
       <RecordForm
         kind={kind}
-        initial={kind.empty}
-        cancelHref={`/${kind.path}`}
+        initial={site ? { ...kind.empty, site } : kind.empty}
+        cancelHref={onSite(`/${kind.path}`)}
         onSave={async (content) => {
           const record = await api.post<StoredRecord<C>>(`/api/${kind.path}`, content);
           await navigate(`/${kind.path}/${record.id}`);

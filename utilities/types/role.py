@@ -12,6 +12,7 @@ type Role = Literal[
     "link",
     "listitem",
     "option",
+    "radio",
     "searchbox",
     "textbox",
 ]

@@ -63,7 +63,6 @@ export const cases: Kind<CaseContent> = {
     { name: "automation", label: "Automation", width: 136 },
   ],
   filters: [
-    { name: "site", label: "Site", options: SITES },
     { name: "level", label: "Level", options: LEVELS },
     { name: "automation", label: "Automation", options: options("automated", "not_automated") },
     { name: "status", label: "Status", options: STATUSES },

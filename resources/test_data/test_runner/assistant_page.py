@@ -12,6 +12,8 @@ WITHOUT_AI: Json = {**SIGN_IN_WITH_AI, "has_assistant": False}
 LIMIT_REACHED: Json = {"detail": ServerMessage.ASKED_ENOUGH.value}
 QUESTION_TEXT = "Which test fails most?"
 SUMMARISE = "Summarise this run"
+ATTENTION = "What needs attention first?"
+ATTENTION_ON_SITE = f"{ATTENTION} Only about SauceDemo."
 WHY = "Why did this fail?"
 # The place of the failed test in a made-up run, which shows its failures first.
 FAILED_RESULT = 1

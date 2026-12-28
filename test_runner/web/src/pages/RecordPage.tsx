@@ -21,6 +21,7 @@ import type {
   StoredRecord,
 } from "../api/client";
 import { useSession } from "../api/session";
+import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Result } from "../components/Result";
@@ -32,6 +33,7 @@ import { moment, target } from "../kinds/runs";
 export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { id = "" } = useParams();
   const { api, canEdit } = useSession();
+  const { onSite } = useSite();
   const address = `/api/${kind.path}/${encodeURIComponent(id)}`;
   const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
   const history = useLoaded<Revision<C>[]>(`${address}/history`);
@@ -51,7 +53,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     }
   };
 
-  const back = <Link href={`/${kind.path}`}>{`All ${kind.many.toLowerCase()}`}</Link>;
+  const back = <Link href={onSite(`/${kind.path}`)}>{`All ${kind.many.toLowerCase()}`}</Link>;
   if (error) {
     return (
       <VStack gap={4} hAlign="start">

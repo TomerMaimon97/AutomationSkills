@@ -180,6 +180,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Dashboard
+         * @description Return the numbers of every page of the tested sites.
+         */
+        get: operations["read_dashboard_api_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -532,6 +552,21 @@ export interface components {
         LocalToken: {
             /** Token */
             token: string;
+        };
+        /**
+         * PageSummary
+         * @description What is known about one page of a tested site, without anything archived.
+         */
+        PageSummary: {
+            /** Automated */
+            automated: number;
+            /** Cases */
+            cases: number;
+            /** Open Bugs */
+            open_bugs: number;
+            /** Page */
+            page: string;
+            site: components["schemas"]["SiteName"];
         };
         /**
          * Plan
@@ -1280,6 +1315,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_dashboard_api_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageSummary"][];
                 };
             };
         };

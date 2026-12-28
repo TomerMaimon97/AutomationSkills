@@ -10,7 +10,14 @@ from fastapi.responses import JSONResponse
 from resources.messages import ServerMessage
 from test_runner.server.request_guard import RequestGuard
 from test_runner.server.request_limiter import RequestLimiter
-from test_runner.server.routes import assistant, bugs_page, cases_page, runs_page, site
+from test_runner.server.routes import (
+    assistant,
+    bugs_page,
+    cases_page,
+    dashboard_page,
+    runs_page,
+    site,
+)
 from test_runner.server.storage.question_counter import TooManyQuestionsError
 from test_runner.server.storage.records import RecordConflictError, RecordNotFoundError
 from test_runner.server.types.services import Services
@@ -66,6 +73,6 @@ def create_app(services: Services, limiter: RequestLimiter | None = None) -> Fas
     app.add_exception_handler(ConnectionError, _unavailable)
     app.add_exception_handler(TooManyQuestionsError, _asked_enough)
     app.add_exception_handler(AnswerError, _no_answer)
-    for page in (site, cases_page, bugs_page, runs_page, assistant):
+    for page in (site, dashboard_page, cases_page, bugs_page, runs_page, assistant):
         app.include_router(page.router)
     return app

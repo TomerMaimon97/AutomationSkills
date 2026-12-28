@@ -20,6 +20,10 @@ export function useFilters() {
       setParams(withFilter(new URLSearchParams(window.location.search), name, value), {
         replace: true,
       }),
-    clear: () => setParams({}),
+    // The site is chosen for every page, and not in the list.
+    clear: () => {
+      const site = params.get("site");
+      setParams(site ? { site } : {});
+    },
   };
 }

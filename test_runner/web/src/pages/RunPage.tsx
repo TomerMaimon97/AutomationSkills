@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useParams } from "react-router";
 
 import type { Run, RunResult } from "../api/client";
+import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { useAsk } from "../components/Assistant";
 import { Problem } from "../components/Problem";
@@ -21,7 +22,8 @@ import { duration, moment, runTime, target, testTitle, version } from "../kinds/
 export function RunPage() {
   const { id = "" } = useParams();
   const { data: run, error, reload } = useLoaded<Run>(`/api/runs/${encodeURIComponent(id)}`);
-  const back = <Link href="/runs">All test runs</Link>;
+  const { onSite } = useSite();
+  const back = <Link href={onSite("/runs")}>All test runs</Link>;
   if (error) {
     return (
       <VStack gap={4} hAlign="start">

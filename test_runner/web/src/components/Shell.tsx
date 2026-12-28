@@ -6,50 +6,70 @@ import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { useSession } from "../api/session";
+import { SiteProvider, useSite } from "../api/site";
 import { AssistantProvider } from "./Assistant";
+import { ColorModeButton } from "./ColorModeButton";
+import { SiteSwitch } from "./SiteSwitch";
+
+const PAGES = [
+  { path: "/cases", label: "Test cases" },
+  { path: "/bugs", label: "Bugs" },
+  { path: "/runs", label: "Test runs" },
+];
 
 export function Shell() {
+  return (
+    <SiteProvider>
+      <AssistantProvider>
+        <Frame />
+      </AssistantProvider>
+    </SiteProvider>
+  );
+}
+
+function Frame() {
   const { pathname } = useLocation();
   const { isSignedIn, signOut } = useSession();
+  const { onSite } = useSite();
   return (
-    <AssistantProvider>
     <AppShell
       height="auto"
       variant="surface"
       topNav={
         <TopNav
-          heading={<TopNavHeading heading="Test Runner" headingHref="/" />}
+          heading={<TopNavHeading heading="Test Runner" headingHref={onSite("/")} />}
           startContent={
             <>
-              <TopNavItem
-                label="Test cases"
-                href="/cases"
-                isSelected={pathname.startsWith("/cases")}
-              />
-              <TopNavItem label="Bugs" href="/bugs" isSelected={pathname.startsWith("/bugs")} />
-              <TopNavItem
-                label="Test runs"
-                href="/runs"
-                isSelected={pathname.startsWith("/runs")}
-              />
+              <TopNavItem label="Dashboard" href={onSite("/")} isSelected={pathname === "/"} />
+              {PAGES.map(({ path, label }) => (
+                <TopNavItem
+                  key={path}
+                  label={label}
+                  href={onSite(path)}
+                  isSelected={pathname.startsWith(path)}
+                />
+              ))}
             </>
           }
           endContent={
-            isSignedIn ? (
-              <Button label="Sign out" variant="ghost" clickAction={signOut} />
-            ) : (
-              <Button label="Sign in" variant="ghost" href="/sign-in" />
-            )
+            <>
+              <ColorModeButton />
+              {isSignedIn ? (
+                <Button label="Sign out" variant="ghost" clickAction={signOut} />
+              ) : (
+                <Button label="Sign in" variant="ghost" href="/sign-in" />
+              )}
+            </>
           }
         />
       }
     >
       <div className="page">
+        <SiteSwitch />
         <Suspense fallback={<Skeleton height={320} />}>
           <Outlet />
         </Suspense>
       </div>
     </AppShell>
-    </AssistantProvider>
   );
 }

@@ -220,6 +220,7 @@ class ServerPath(StrEnum):
     SIGN_IN = "/api/sign-in"
     LOCAL_SIGN_IN = "/api/local-sign-in"
     ME = "/api/me"
+    DASHBOARD = "/api/dashboard"
     CASES = "/api/cases"
     CASE = "/api/cases/{record_id}"
     CASE_HISTORY = "/api/cases/{record_id}/history"
@@ -244,6 +245,7 @@ class UrlPattern(StrEnum):
     CHANGE_PASSWORD = "**/users/change-password"  # noqa: S105 - a path, not a password
     PROFILE_PAGE = "**/account/profile"
     CASES = "**/api/cases?*"
+    DASHBOARD = "**/api/dashboard"
     SIGN_IN = "**/api/sign-in"
     ASSISTANT = "**/api/assistant"
     # The page /account/invoices ends the same way, so this names the API too.

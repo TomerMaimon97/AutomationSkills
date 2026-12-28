@@ -6,7 +6,6 @@ import { options, SITES, words } from "./kind";
 export const STATUSES: ResultStatus[] = ["failed", "broken", "known_defect", "skipped", "passed"];
 
 export const RUN_FILTERS = [
-  { name: "site", label: "Site", options: SITES },
   { name: "environment", label: "Environment", options: options("staging", "preprod", "prod") },
 ];
 

@@ -50,7 +50,6 @@ export const bugs: Kind<BugContent> = {
     { name: "test_cases", label: "Test cases", width: 128 },
   ],
   filters: [
-    { name: "site", label: "Site", options: SITES },
     { name: "severity", label: "Severity", options: SEVERITIES },
     { name: "status", label: "Status", options: STATUSES },
   ],

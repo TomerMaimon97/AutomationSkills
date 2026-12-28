@@ -32,6 +32,7 @@
 - [x] 4. Runs: upload the results of a finished run, and show them
 - [x] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
 - [ ] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
+- [x] 7. Dashboard as the home page, a switch between the tested sites, dark colours, and AI questions about the chosen site
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -43,6 +44,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Each site has one manager for its pages and one for its API, so a test needs one import and one fixture instead of one per page. The Toolshop checkout stays outside, because its own fixture stops real orders on public sites.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
+- The site is chosen once, for the dashboard and every list, and is part of the address. Colours follow the computer until the visitor chooses.
 - Results arrive by upload first. Starting runs from the website comes later.
 
 ## Open points

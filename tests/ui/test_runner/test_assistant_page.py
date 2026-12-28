@@ -11,6 +11,8 @@ from resources.names import UrlPattern
 from resources.test_data.test_runner.assistant_page import (
     ANSWER,
     ANSWER_TEXT,
+    ATTENTION,
+    ATTENTION_ON_SITE,
     FAILED_RESULT,
     LIMIT_REACHED,
     QUESTION_TEXT,
@@ -19,6 +21,7 @@ from resources.test_data.test_runner.assistant_page import (
     WHY,
     WITHOUT_AI,
 )
+from resources.test_data.test_runner.dashboard_page import ONE_SITE
 from resources.test_data.test_runner.runs_page import FAILED_TITLE, TITLES
 from src.backend.types.test_runner.runs_page import StoredRun
 from src.pages.test_runner_pages import TestRunnerPages
@@ -96,3 +99,19 @@ def test_there_is_no_ai_button_without_a_key(
 
     Verify.element(runner_site.run.tests, Check.LISTED).has_texts(TITLES)
     Verify.element(runner_site.assistant.any_button, Check.AI_BUTTON).has_count(0)
+
+
+@pytest.mark.testcase("TC-0570")
+@pytest.mark.usefixtures("made_up_ai")
+def test_assistant_answers_about_the_chosen_site(
+    network: BrowserNetwork, runner_site: TestRunnerPages
+) -> None:
+    network.mock_json(UrlPattern.ASSISTANT, ANSWER)
+    runner_site.dashboard.open()
+    runner_site.dashboard.choose_site(ONE_SITE)
+    runner_site.assistant.button.click()
+    with network.expect_request(UrlPattern.ASSISTANT) as request:
+        runner_site.assistant.ask(ATTENTION)
+
+    Verify.request(request.value).sends({"topic": "question", "text": ATTENTION_ON_SITE})
+    Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])

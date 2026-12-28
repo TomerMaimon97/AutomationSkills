@@ -35,7 +35,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     const value = params.get(name);
     return value ? [{ name, value }] : [];
   });
-  const isFiltered = [...params.keys()].some((name) => name !== "page");
+  const isFiltered = [...params.keys()].some((name) => name !== "page" && name !== "site");
 
   return (
     <VStack gap={5}>

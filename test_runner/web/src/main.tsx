@@ -1,8 +1,7 @@
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { Theme } from "@astryxdesign/core/theme";
 import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes } from "react-router";
 
 import "./app.css";
 import { SessionProvider } from "./api/session";
@@ -10,11 +9,14 @@ import { RouterLink } from "./components/RouterLink";
 import { Shell } from "./components/Shell";
 import { bugs } from "./kinds/bugs";
 import { cases } from "./kinds/cases";
-import { ListPage } from "./pages/ListPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { furrowTheme } from "./theme/furrow.js";
+import { ColorModeProvider } from "./theme/ColorMode";
 
-// Most visits read a list, so the other pages load when they are opened.
+// Most visits start at the dashboard, so the other pages load when they are opened.
+const ListPage = lazy(() =>
+  import("./pages/ListPage").then((page) => ({ default: page.ListPage })),
+);
 const forms = () => import("./pages/FormPages");
 const NewPage = lazy(() => forms().then((page) => ({ default: page.NewPage })));
 const EditPage = lazy(() => forms().then((page) => ({ default: page.EditPage })));
@@ -37,13 +39,13 @@ if (!root) throw new Error("The page has no root element");
 
 createRoot(root).render(
   <StrictMode>
-    <Theme theme={furrowTheme} mode="light">
+    <ColorModeProvider>
       <BrowserRouter>
         <LinkProvider component={RouterLink}>
           <SessionProvider>
             <Routes>
               <Route element={<Shell />}>
-                <Route index element={<Navigate to="/cases" replace />} />
+                <Route index element={<DashboardPage />} />
                 {/* The key starts a page afresh when the kind changes. */}
                 <Route path="cases" element={<ListPage key="cases" kind={cases} />} />
                 <Route path="cases/new" element={<NewPage key="cases" kind={cases} />} />
@@ -62,6 +64,6 @@ createRoot(root).render(
           </SessionProvider>
         </LinkProvider>
       </BrowserRouter>
-    </Theme>
+    </ColorModeProvider>
   </StrictMode>,
 );

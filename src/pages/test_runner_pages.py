@@ -10,6 +10,7 @@ from src.pages.test_runner.bug_page import BugPage
 from src.pages.test_runner.case_form_page import CaseFormPage
 from src.pages.test_runner.case_list_page import CaseListPage
 from src.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.dashboard_page import DashboardPage
 from src.pages.test_runner.run_list_page import RunListPage
 from src.pages.test_runner.run_page import RunPage
 from src.pages.test_runner.sign_in_page import SignInPage
@@ -24,6 +25,7 @@ class TestRunnerPages:
     __test__: ClassVar[bool] = False
     page: BrowserPage
     sign_in: SignInPage = field(init=False)
+    dashboard: DashboardPage = field(init=False)
     case_list: CaseListPage = field(init=False)
     case: CasePage = field(init=False)
     case_form: CaseFormPage = field(init=False)
@@ -36,6 +38,7 @@ class TestRunnerPages:
 
     def __post_init__(self) -> None:
         self.sign_in = SignInPage(self.page)
+        self.dashboard = DashboardPage(self.page)
         self.case_list = CaseListPage(self.page)
         self.case = CasePage(self.page)
         self.case_form = CaseFormPage(self.page)

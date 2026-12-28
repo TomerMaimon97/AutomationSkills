@@ -2894,6 +2894,7 @@ cases:
       WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop.'
     environments:
     - preprod
+    - prod
     tags:
     - accessibility
     requirements:
@@ -3294,9 +3295,9 @@ cases:
       need one in stock that is no rental; TC-0232 and TC-0233 one whose category has several products.
 
       Double click (TC-0230): start in a new session. Hold the first POST /carts until the second one
-      arrives, then release both, so that the result does not depend on speed. If the defect is fixed,
-      no second request comes, so wait for a limited time only. Read the cart after the header has stopped
-      at its final count: wait for as many POST /carts/{id} answers as there were clicks.'
+      arrives, then release both, so that the result does not depend on speed. A repaired shop may ignore
+      the second click, so wait for a second request for a limited time only. Read the cart after the
+      header has stopped at its final count: wait until every addition that the page sent is confirmed.'
     steps:
     - action: Header count matches the cart after a double click
       expected: 'After a double click on the first addition, the header count equals the quantity in the
@@ -4425,6 +4426,107 @@ cases:
         BUG-0008: nothing is sent'
     status: ready
     automation_plan: planned
+  TC-0566:
+    title: The dashboard adds up the chosen site
+    site: test_runner
+    page: dashboard
+    level: ui
+    description: 'DASH-01: The dashboard shows the number of test cases, the automated share and the open
+      bugs of all sites, or of the chosen one.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - DASH-01
+    test_data: Made-up numbers of two sites
+    steps:
+    - action: Open the dashboard
+      expected: The figures cover all sites
+    - action: Choose SauceDemo
+      expected: The figures cover only SauceDemo, and its pages are listed
+    status: ready
+    automation_plan: planned
+  TC-0567:
+    title: The chosen site is kept between pages
+    site: test_runner
+    page: dashboard
+    level: ui
+    description: 'DASH-02: One switch chooses the site for the dashboard and every list. The choice is
+      part of the address and is kept between pages.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - DASH-02
+    steps:
+    - action: Choose SauceDemo on the dashboard and open the test cases
+      expected: Only cases of SauceDemo are searched, and a case of Toolshop is not found
+    - action: Choose All sites
+      expected: The case of Toolshop is found
+    status: ready
+    automation_plan: planned
+  TC-0568:
+    title: The chosen colours survive a reload
+    site: test_runner
+    page: dashboard
+    level: ui
+    description: 'DASH-03: The website follows the light or dark colours of the computer. A button changes
+      them, and the choice is remembered.'
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - DASH-03
+    steps:
+    - action: Choose dark colours
+      expected: The website is dark
+    - action: Reload the page
+      expected: It is still dark
+    status: ready
+    automation_plan: planned
+  TC-0569:
+    title: The dashboard has no severe accessibility problems
+    site: test_runner
+    page: dashboard
+    level: accessibility
+    description: 'DASH-04: The dashboard has no severe accessibility problems, in light or dark colours.'
+    environments:
+    - preprod
+    tags:
+    - accessibility
+    requirements:
+    - DASH-04
+    steps:
+    - action: Scan the dashboard in light colours
+      expected: No severe problems
+    - action: Scan it in dark colours
+      expected: No severe problems
+    status: ready
+    automation_plan: planned
+  TC-0570:
+    title: The assistant answers about the chosen site
+    site: test_runner
+    page: assistant
+    level: ui
+    description: 'ASSIST-06: On the dashboard and the lists, the ready-made questions are about the chosen
+      site.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ASSIST-06
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Choose SauceDemo on the dashboard and ask what needs attention first
+      expected: The question names SauceDemo, and the answer is shown
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message
@@ -4630,6 +4732,7 @@ bugs:
       were found, although there are 8.
     environments:
     - preprod
+    - prod
     requirements:
     - CATEGORY-08
     test_cases:
@@ -4656,6 +4759,7 @@ bugs:
       remain, but the list is unsorted and shows both brands.
     environments:
     - preprod
+    - prod
     requirements:
     - CATEGORY-09
     test_cases:
@@ -4668,6 +4772,7 @@ bugs:
       while the home page shows $46.50.
     environments:
     - preprod
+    - prod
     requirements:
     - CATEGORY-11
     test_cases:
@@ -4875,6 +4980,7 @@ bugs:
       do not trigger it.'
     environments:
     - preprod
+    - prod
     requirements:
     - HOME-02
     test_cases:
@@ -4902,6 +5008,7 @@ bugs:
       boxes were ticked quickly. The cause looks the same as in HOME-DEFECT-01.
     environments:
     - preprod
+    - prod
     requirements:
     - HOME-23
     test_cases:
@@ -5015,6 +5122,7 @@ bugs:
       shows 2, also after a reload, but the cart that the shop keeps holds 1.
     environments:
     - preprod
+    - prod
     requirements:
     - PRODUCT-12
     test_cases:

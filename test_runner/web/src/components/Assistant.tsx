@@ -10,7 +10,10 @@ import { useLocation } from "react-router";
 
 import type { AssistantAnswer, AssistantQuestion } from "../api/client";
 import { useSession } from "../api/session";
+import { useSite } from "../api/site";
+import { SITES } from "../kinds/kind";
 import { Problem } from "./Problem";
+import { label as nameOf } from "./Value";
 
 const LONGEST_QUESTION = 500;
 
@@ -35,6 +38,11 @@ const ABOUT_A_RUN: ReadyQuestion[] = [
 const ABOUT_A_FAILURE: ReadyQuestion[] = [
   { topic: "failure_cause", label: "Why did this fail?" },
   { topic: "failure_known", label: "Is this a known bug?" },
+];
+
+const ABOUT_THE_SITE: ReadyQuestion[] = [
+  { topic: "question", label: "What needs attention first?" },
+  { topic: "question", label: "Which pages need more tests?" },
 ];
 
 const AskContext = createContext<((failure: Failure) => void) | null>(null);
@@ -93,6 +101,7 @@ function subject(pathname: string, failure: Failure | null): Omit<AssistantQuest
 
 function Conversation({ pathname, failure }: { pathname: string; failure: Failure | null }) {
   const { api } = useSession();
+  const { site } = useSite();
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<{ label: string; question: AssistantQuestion } | null>(null);
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
@@ -101,7 +110,16 @@ function Conversation({ pathname, failure }: { pathname: string; failure: Failur
   useEffect(() => () => request.current?.abort(), []);
 
   const about = subject(pathname, failure);
-  const ready = failure ? ABOUT_A_FAILURE : about.run_id ? ABOUT_A_RUN : [];
+  const ready = failure
+    ? ABOUT_A_FAILURE
+    : about.run_id
+      ? ABOUT_A_RUN
+      : about.record_id
+        ? []
+        : ABOUT_THE_SITE;
+  // The server's own topics have their own text. Other questions name the chosen site.
+  const written = (topic: ReadyQuestion["topic"], label: string) =>
+    topic !== "question" ? "" : site ? `${label} Only about ${nameOf(site, SITES)}.` : label;
   const isWaiting = asked !== null && !answer && !error;
 
   const ask = (label: string, question: AssistantQuestion) => {
@@ -133,11 +151,11 @@ function Conversation({ pathname, failure }: { pathname: string; failure: Failur
         <HStack gap={2} wrap="wrap">
           {ready.map(({ topic, label }) => (
             <Button
-              key={topic}
+              key={label}
               size="sm"
               label={label}
               isDisabled={isWaiting}
-              onClick={() => ask(label, { ...about, topic })}
+              onClick={() => ask(label, { ...about, topic, text: written(topic, label) })}
             />
           ))}
         </HStack>

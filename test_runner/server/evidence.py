@@ -8,6 +8,7 @@ from typing import Final, LiteralString
 from pydantic import TypeAdapter
 
 from resources.messages import ServerMessage
+from test_runner.server.storage.dashboard import DashboardStore
 from test_runner.server.storage.records import RecordNotFoundError
 from test_runner.server.storage.runs import RunStore
 from test_runner.server.types.assistant import AssistantQuestion, TextRow, Topic
@@ -144,6 +145,11 @@ class EvidenceCollector:
             ],
             "records_in_question": self._rows(RECORDS, [records]),
             "open_bugs": self._rows(OPEN_BUGS),
+            "cases_and_bugs_per_page": [
+                {"site": page.site, "page": page.page, "test_cases": page.cases,
+                 "automated": page.automated, "open_bugs": page.open_bugs}
+                for page in DashboardStore(self._database).pages()
+            ],
         }  # fmt: skip
 
     def _bugs(self, results: list[RunResult]) -> Json:
