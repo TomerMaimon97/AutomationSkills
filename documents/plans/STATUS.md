@@ -4,7 +4,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 
 | Phase | State |
 |---|---|
-| 1. Foundation | In progress, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
+| 1. Foundation | Ready to merge, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Not started |
 | 3. Thin slice: one API, UI and network test with Allure | Not started |
 | 4. Agents, skills and SRS | Not started |
@@ -20,8 +20,8 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 - [x] Guards: unavailable environments, missing features and `prod_safe`
 - [x] Strict typing, lint and length checks
 - [x] Project guidelines and VS Code settings
-- [ ] All pre-commit hooks pass
-- [ ] CI is green on GitHub
+- [x] All pre-commit hooks pass
+- [x] CI is green on GitHub (Linux and Windows)
 
 ## Changes from the plan
 
