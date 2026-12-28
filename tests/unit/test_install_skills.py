@@ -16,7 +16,7 @@ from resources.test_data.skills import (
     STALE_FILE,
     UNREVIEWED_TEXT,
 )
-from scripts.install_skills import install, load_sources
+from scripts.install_skills import SkillInstaller
 from scripts.types.source import Source
 
 
@@ -53,7 +53,7 @@ def target(tmp_path: Path) -> Path:
 
 
 def test_installs_the_pinned_version_with_its_licence(source: Source, target: Path) -> None:
-    assert install(source, target) == [SKILL_NAME]
+    assert SkillInstaller(target).install(source) == [SKILL_NAME]
 
     installed = target / SKILL_NAME
     assert (installed / SKILL_FILE).read_text(encoding=ENCODING) == REVIEWED_TEXT
@@ -65,13 +65,13 @@ def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None
     stale.parent.mkdir(parents=True)
     stale.touch()
 
-    install(source, target)
+    SkillInstaller(target).install(source)
 
     assert not stale.exists()
 
 
 def test_every_listed_skill_is_pinned_to_a_full_commit() -> None:
-    sources = load_sources()
+    sources = SkillInstaller().sources()
 
     assert sources
     assert all(re.fullmatch(r"[0-9a-f]{40}", source.commit) for source in sources)
