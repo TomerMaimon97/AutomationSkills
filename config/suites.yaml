@@ -1,4 +1,4 @@
-# The only test sets the executor may run. Names are sent over the network; paths never are.
+# The only test sets Test Runner may run. Names are sent over the network; paths never are.
 smoke:
   description: The main paths, in a few minutes
   paths: [tests/api, tests/ui, tests/accessibility]

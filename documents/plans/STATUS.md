@@ -9,8 +9,8 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
 | 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is planned and its API tests are written and reviewed, except TC-0027, which waits for a decision on known defects; its browser tests are next |
 | 5. Full test coverage | Not started |
-| 6. Executor server and runner | Not started |
-| 7. Executor website | Not started |
+| 6. Test Runner server and runner | Not started |
+| 7. Test Runner website | Not started |
 | 8. Deployment | Not started |
 
 ## Phase 1 checklist
@@ -60,7 +60,7 @@ Details are in the plan under "Release gates".
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
 - **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
-- **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
+- **All Test Runner content lives in `test_runner/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
 - **Dataclasses live in `types/` folders**, one per package, at the owner's request. A unit test checks it.
 - **The Page Object Model applies everywhere**, at the owner's request. Every file is named after its page, including API code, tests, test data and requirements. `src/backend` therefore has `pages` instead of clients.
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
@@ -76,6 +76,7 @@ Details are in the plan under "Release gates".
 - **No separate network level**, at the owner's request. Tests that mock or capture browser traffic are in `tests/ui`; tests that call the API directly are in `tests/api`. The `network` suite is gone too.
 - **axe, Locust and the database connection came forward from phase 5 and 6**, at the owner's request, each with one test that proves it works. Broader coverage and the database tables stay in their phases.
 - **Load tests are pytest tests that start Locust in its own process.** They therefore have test case IDs, the same guards and a place in the report. They do not run on GitHub, whose shared machines give meaningless times.
+- **The executor is now called Test Runner everywhere**, at the owner's request, so its folder is `test_runner/`.
 
 ## Open points
 

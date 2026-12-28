@@ -13,8 +13,8 @@ The script holds the exact reviewed commit of each one. To update a skill, revie
 | Command | Source | Licence | Use here |
 |---|---|---|---|
 | `/outsource:ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | MIT | Keeps code small. Its hooks are left out because they read session logs to keep a cost ledger. |
-| `/outsource:hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT | Design direction for the executor website |
-| `/outsource:astryx` | [meta/astryx](https://github.com/meta/astryx) | MIT | Component library for the executor website |
+| `/outsource:hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT | Design direction for the Test Runner website |
+| `/outsource:astryx` | [meta/astryx](https://github.com/meta/astryx) | MIT | Component library for the Test Runner website |
 | `/outsource:hairline-create`, `/outsource:hairline-adopt` | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | MIT | Line illustrations for empty states |
 | `/outsource:unslop` | [heydamir/unslop](https://github.com/heydamir/unslop) | CC BY 4.0 | Final review of the website |
 

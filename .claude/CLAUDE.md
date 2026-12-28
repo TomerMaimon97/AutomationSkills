@@ -22,7 +22,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
 - Load test, preprod only: `uv run pytest tests/stress --env preprod`
-- Database tests: `docker compose -f executor/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run pytest tests/unit`. Without it they are skipped.
+- Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run pytest tests/unit`. Without it they are skipped.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 
 ## Skills and agents
@@ -36,7 +36,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 | Run them | `/run-suite` | none |
 | Explain failures | `/triage-failures` | `failure-triager` |
 
-These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python -m scripts.install_skills`; their commands start with `/outsource:`. For the executor website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
+These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python -m scripts.install_skills`; their commands start with `/outsource:`. For the Test Runner website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
 
 ## Code rules
 
@@ -45,7 +45,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - Structure data and objects as standard `@dataclass` classes: settings, API data, test data, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `ResponseVerifier`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
 - Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API data), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects and components have their own folders instead. A unit test checks this.
 - No hardcoded strings in code or tests. Messages go in `resources/messages.py`, shared names (options, markers, files, sites) in `resources/names.py`, test data in `resources/test_data/`, longer data in YAML there. Locators are named fields of their page object. Literals are fine only in docstrings, one-off syntax such as Git arguments, and pytest `parametrize` names.
-- Keep the root clean. Everything for the executor, including Docker files, its web packages and deployment settings, goes inside `executor/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
+- Keep the root clean. Everything for Test Runner, including Docker files, its web packages and deployment settings, goes inside `test_runner/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
 - Prefer the smallest change that works, but never drop types, tests, security or accessibility to get there.
 - Secrets come only from environment variables. Add each new key to `.env.example`.

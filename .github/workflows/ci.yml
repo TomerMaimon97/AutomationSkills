@@ -65,7 +65,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
-      - run: docker compose -f executor/docker/database/compose.yaml up -d --wait --quiet-pull
+      - run: docker compose -f test_runner/docker/database/compose.yaml up -d --wait --quiet-pull
       - run: uv run pytest tests/unit/test_postgres_database.py
 
   smoke:
@@ -79,7 +79,7 @@ jobs:
       - run: uv sync --locked
       - name: Start the private Toolshop and install the browser
         run: |
-          docker compose -f executor/docker/preprod/compose.yaml up -d --wait --quiet-pull &
+          docker compose -f test_runner/docker/preprod/compose.yaml up -d --wait --quiet-pull &
           uv run python -m playwright install --with-deps chromium
           wait $!
       - run: >-

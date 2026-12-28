@@ -3,9 +3,9 @@
 The `preprod` environment: the only place for load tests, generated requests and admin changes.
 
 ```bash
-docker compose -f executor/docker/preprod/compose.yaml up -d --wait
+docker compose -f test_runner/docker/preprod/compose.yaml up -d --wait
 uv run pytest --env preprod
-docker compose -f executor/docker/preprod/compose.yaml down
+docker compose -f test_runner/docker/preprod/compose.yaml down
 ```
 
 - Shop: <http://localhost:4200>. API: <http://localhost:8091>.

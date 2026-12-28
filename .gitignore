@@ -29,7 +29,7 @@ htmlcov/
 # Test output
 artifacts/
 
-# Node and the executor website
+# Node and the Test Runner website
 node_modules/
 .vite/
 *.tsbuildinfo
@@ -39,7 +39,7 @@ node_modules/
 *.sqlite3
 *.db
 *.log
-executor/data/
+test_runner/data/
 firebase-debug.log
 .firebase/
 

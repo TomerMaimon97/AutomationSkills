@@ -51,7 +51,7 @@ These are the example website's environments. The picker always shows all three 
 
 ```
 config/sites/<site>/*.yaml   one file per environment: URLs, features, allowed suites, parallel limits
-config/suites.yaml           the only suites the executor may run
+config/suites.yaml           the only suites Test Runner may run
 src/
   backend/{pages,types}      API pages and their data types
   frontend/{pages/base,components}
@@ -60,7 +60,7 @@ utilities/                   verifications and helpers any test can use
   integrations/              our classes around outside tools, one folder per tool; nothing else imports them
 tests/{unit,api,contract,ui,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
-executor/{server,runner,web,docker}   everything the executor needs
+test_runner/{server,runner,web,docker}   everything Test Runner needs
 documents/{srs,plans}   resources/   scripts/
 .claude/{skills,agents}   .github/workflows/   CLAUDE.md   pyproject.toml
 ```
@@ -84,7 +84,7 @@ documents/{srs,plans}   resources/   scripts/
 
 Allure 3 builds the reports with history and needs Node, not Java. Each test carries its requirement ID, which also produces an SRS coverage table.
 
-## Executor
+## Test Runner
 
 ```
 Browser ── site + API (server) ◄── server runner   (2 tests max)
@@ -159,7 +159,7 @@ Selected: 2   [Add to suite] [Run]
 
 **Savings message**
 - The home page says Test Runner replaces paid test management tools. A small calculator multiplies team size by the chosen tool's list price.
-- Each price shows its source and the date it was checked, and lives in one YAML file under `executor/`. The page says that some tools have free plans, and that hosting and upkeep are not included.
+- Each price shows its source and the date it was checked, and lives in one YAML file under `test_runner/`. The page says that some tools have free plans, and that hosting and upkeep are not included.
 - Prices found on 2026-12-28, per user per month:
 
 | Tool | Price | Source |
@@ -226,8 +226,8 @@ Each phase is a branch and a pull request.
 3. **Thin slice:** one API, one UI and one network test, in parallel, with Allure.
 4. **Agents and SRS:** our agents and skills, plus an SRS in our own words. Use them to write the remaining tests, which also proves they work.
 5. **Full coverage:** every scope in the table above, plus the SauceDemo smoke tests.
-6. **Executor server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2. Also test case management: tables, API, CI sync, MCP endpoint, and CSV import and export.
-7. **Executor website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it. Includes the test case, suite, run and coverage pages, and the savings message.
+6. **Test Runner server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2. Also test case management: tables, API, CI sync, MCP endpoint, and CSV import and export.
+7. **Test Runner website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it. Includes the test case, suite, run and coverage pages, and the savings message.
 8. **Deployment:** website on Pages, API and server runner in Docker behind the Tunnel, Turnstile, Sentry, Grafana, and a README with screenshots.
 
 Phases 1–7 don't need the server.
@@ -239,7 +239,7 @@ Security and quality checks for everything we deploy, added in the phase that bu
 | When | Checks |
 |---|---|
 | Before each merge | Lint, types, unit tests and the secret scan, already in place. From phase 6: a scan for vulnerable dependencies and a static security scan |
-| Executor tests, phases 6-7 | Signed-out and wrong-user access; reused and expired pairing codes; unknown site, environment and suite names; oversized uploads and archives that escape their folder; hostile reports; cancel, timeout and a lost runner. For test cases: visitors can't edit; expired, revoked and read-only tokens can't write; the sync token can only sync; scripts in case text are shown as text; exported CSV can't run formulas; unknown case IDs are refused |
+| Test Runner tests, phases 6-7 | Signed-out and wrong-user access; reused and expired pairing codes; unknown site, environment and suite names; oversized uploads and archives that escape their folder; hostile reports; cancel, timeout and a lost runner. For test cases: visitors can't edit; expired, revoked and read-only tokens can't write; the sync token can only sync; scripts in case text are shown as text; exported CSV can't run formulas; unknown case IDs are refused |
 | Before release, phase 8 | Container image scan, security headers, strict cross-origin rules, least-privilege tokens and `/security-review` |
 | After release | Smoke test of the live site, a check that signed-out users cannot start runs, and a rollback that has been tried |
 
@@ -249,9 +249,9 @@ Security and quality checks for everything we deploy, added in the phase that bu
 - **Parallel:** the suite passes with `-n 0` and `-n 4`, and three repeat runs on preprod give the same results.
 - **Catches real bugs:** staging fails on at least one confirmed Toolshop bug that prod passes.
 - **Guards:** Locust refuses staging and prod, and an unmarked test can't run on prod.
-- **Executor:** complete one local and one remote run from the browser. Check that remote never exceeds 2 tests, that local shows the PC's own CPU and RAM, and that cancel and a killed runner are both handled.
+- **Test Runner:** complete one local and one remote run from the browser. Check that remote never exceeds 2 tests, that local shows the PC's own CPU and RAM, and that cancel and a killed runner are both handled.
 - **Test cases:** Claude creates a case through MCP and it appears on the website. Adding its ID to a test and merging turns it to "Automated". A mixed suite shows automated and manual results together.
 - **Environment picker:** all three always appear with the right label, and preprod can't be run when no copy is up.
-- **No keys:** a fresh clone with an empty `.env` runs the tests and the executor locally.
+- **No keys:** a fresh clone with an empty `.env` runs the tests and Test Runner locally.
 - **Security:** signed-out users can't start runs, users can't see each other's local results, and a malicious report upload can't run script on the main site. Finish with `/security-review`.
 - **Agents:** give `srs-analyst` a small unseen SRS and take it through to a passing, reviewed test.
