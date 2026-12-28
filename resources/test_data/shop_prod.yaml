@@ -1,0 +1,7 @@
+label: "Exists: live public site"
+availability: exists
+ui_url: https://shop.example
+api_url: https://api.shop.example
+features: [products]
+suites: [smoke]
+max_workers: 2

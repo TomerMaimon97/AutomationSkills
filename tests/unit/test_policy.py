@@ -1,60 +1,51 @@
 """Tests for the rules that decide whether a test may run somewhere."""
 
+from dataclasses import replace
+
 import pytest
 
-from src.shared.policy import skip_reason, too_many_workers
-from src.shared.settings import Availability, Environment
+from resources.messages import PolicyMessage
+from resources.test_data.shop import SHOP, SUPPORTED, UNSUPPORTED, UNSUPPORTED_TEXT
+from src.shared.policy import skip_reason, target_of, too_many_workers
+from src.shared.settings import Availability
+
+TARGET = target_of(SHOP)
 
 
-def make_environment(
-    *,
-    availability: Availability = Availability.EXISTS,
-    prod_safe_only: bool = False,
-    max_workers: int = 1,
-) -> Environment:
-    """Build an environment that supports products only."""
-    return Environment(
-        site="shop",
-        name="prod",
-        label="Shop",
-        availability=availability,
-        ui_url="https://shop.example",
-        features=frozenset({"products"}),
-        prod_safe_only=prod_safe_only,
-        max_workers=max_workers,
-    )
+def test_target_names_the_site_and_environment() -> None:
+    assert TARGET.split("/") == [SHOP.site, SHOP.name]
 
 
 def test_runs_when_nothing_blocks_it() -> None:
-    assert skip_reason(make_environment(), {"products"}, prod_safe=False) is None
+    assert skip_reason(SHOP, SUPPORTED, prod_safe=False) is None
 
 
-def test_skips_and_names_the_missing_features() -> None:
-    reason = skip_reason(make_environment(), {"products", "totp", "carts"}, prod_safe=True)
-    assert reason == "shop/prod does not support: carts, totp"
+def test_skips_and_names_only_the_missing_features() -> None:
+    reason = skip_reason(SHOP, SUPPORTED | UNSUPPORTED, prod_safe=True)
+    assert reason == PolicyMessage.MISSING_FEATURES.format(target=TARGET, features=UNSUPPORTED_TEXT)
 
 
 def test_unmarked_test_cannot_run_on_prod() -> None:
-    reason = skip_reason(make_environment(prod_safe_only=True), set(), prod_safe=False)
-    assert reason == "shop/prod only runs tests marked prod_safe"
+    reason = skip_reason(replace(SHOP, prod_safe_only=True), set(), prod_safe=False)
+    assert reason == PolicyMessage.PROD_SAFE_ONLY.format(target=TARGET)
 
 
 def test_marked_test_runs_on_prod() -> None:
-    assert skip_reason(make_environment(prod_safe_only=True), set(), prod_safe=True) is None
+    assert skip_reason(replace(SHOP, prod_safe_only=True), set(), prod_safe=True) is None
 
 
 @pytest.mark.parametrize("prod_safe", [True, False])
 def test_unavailable_environment_blocks_everything(prod_safe: bool) -> None:
-    environment = make_environment(availability=Availability.UNAVAILABLE)
-    assert skip_reason(environment, set(), prod_safe=prod_safe) == "shop/prod is not available"
+    environment = replace(SHOP, availability=Availability.UNAVAILABLE)
+    reason = skip_reason(environment, set(), prod_safe=prod_safe)
+    assert reason == PolicyMessage.NOT_AVAILABLE.format(target=TARGET)
 
 
 @pytest.mark.parametrize("workers", [None, 0, 1, 2])
 def test_allows_workers_up_to_the_limit(workers: int | None) -> None:
-    assert too_many_workers(make_environment(max_workers=2), workers) is None
+    assert too_many_workers(replace(SHOP, max_workers=2), workers) is None
 
 
 def test_rejects_more_workers_than_the_site_allows() -> None:
-    assert too_many_workers(make_environment(max_workers=2), 8) == (
-        "shop/prod allows at most 2 parallel workers, not 8"
-    )
+    reason = too_many_workers(replace(SHOP, max_workers=2), 8)
+    assert reason == PolicyMessage.TOO_MANY_WORKERS.format(target=TARGET, limit=2, workers=8)

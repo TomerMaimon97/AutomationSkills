@@ -19,7 +19,8 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | API calls and response models | `src/backend/clients`, `models` |
 | Setup and clean-up | `tests/fixtures` |
 | Reusable checks and report attachments | `utilities/verifications.py`, `utilities/allure_report.py` |
-| Expected results | The test itself |
+| Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/` |
+| What is expected | The test itself, using values from `resources` |
 
 5. Add `@pytest.mark.requirement("<ID>")`, plus `smoke`, `prod_safe` and `requires_feature` as the plan says.
 6. Prove the test can fail: change the expected value, see it fail for the right reason, then restore it.

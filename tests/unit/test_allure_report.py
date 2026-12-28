@@ -2,39 +2,24 @@
 
 from pathlib import Path
 
-from src.shared.settings import Availability, Environment
-from utilities.allure_report import Json, hide_secrets, write_environment
+from resources.names import ENCODING, FileName, ReportField
+from resources.test_data.reports import SECRETS_HIDDEN, WITH_SECRETS
+from resources.test_data.shop import SHOP
+from utilities.allure_report import hide_secrets, write_environment
 
 
 def test_hides_secrets_at_any_depth() -> None:
-    data: Json = {
-        "email": "a@example.com",
-        "Password": "p",
-        "headers": [{"Authorization": "Bearer x"}, {"accept": "json"}],
-        "access_token": "t",
-    }
-
-    assert hide_secrets(data) == {
-        "email": "a@example.com",
-        "Password": "***",
-        "headers": [{"Authorization": "***"}, {"accept": "json"}],
-        "access_token": "***",
-    }
+    assert hide_secrets(WITH_SECRETS) == SECRETS_HIDDEN
 
 
 def test_writes_the_target_into_the_report(tmp_path: Path) -> None:
-    environment = Environment(
-        site="shop",
-        name="prod",
-        label="Exists: live public site",
-        availability=Availability.EXISTS,
-        ui_url="https://shop.example",
-    )
+    write_environment(tmp_path, SHOP)
 
-    write_environment(tmp_path / "results", environment)
-
-    text = (tmp_path / "results" / "environment.properties").read_text(encoding="utf-8")
-    assert "Site=shop\n" in text
-    assert "Environment=prod\n" in text
-    assert "UI=https://shop.example\n" in text
-    assert "API" not in text
+    text = (tmp_path / FileName.ALLURE_ENVIRONMENT).read_text(encoding=ENCODING)
+    fields = dict(line.split("=", maxsplit=1) for line in text.splitlines())
+    assert fields == {
+        ReportField.SITE: SHOP.site,
+        ReportField.ENVIRONMENT: SHOP.name,
+        ReportField.STATUS: SHOP.label,
+        ReportField.UI: SHOP.ui_url,
+    }

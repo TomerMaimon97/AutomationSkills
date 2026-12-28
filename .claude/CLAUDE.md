@@ -17,7 +17,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 
 ## Commands
 
-- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python scripts/install_skills.py`
+- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python -m scripts.install_skills`
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
@@ -33,12 +33,13 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 | Run them | `/run-suite` | none |
 | Explain failures | `/triage-failures` | `failure-triager` |
 
-These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python scripts/install_skills.py`; their commands start with `/outsource:`. For the executor website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
+These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python -m scripts.install_skills`; their commands start with `/outsource:`. For the executor website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
 
 ## Code rules
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
 - Structure data and objects as standard `@dataclass` classes: settings, API models, test data, API clients, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
+- No hardcoded strings in code or tests. Messages go in `resources/messages.py`, shared names (options, markers, files, sites) in `resources/names.py`, test data in `resources/test_data/`, longer data in YAML there. Locators are named fields of their page object. Literals are fine only in docstrings, one-off syntax such as Git arguments, and pytest `parametrize` names.
 - Keep the root clean. Everything for the executor, including Docker files, its web packages and deployment settings, goes inside `executor/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
 - Prefer the smallest change that works, but never drop types, tests, security or accessibility to get there.

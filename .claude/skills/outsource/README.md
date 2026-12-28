@@ -5,7 +5,7 @@ Other people's skills. Git ignores the copies in `skills/`; this list and the ma
 Install or restore them with:
 
 ```bash
-uv run python scripts/install_skills.py
+uv run python -m scripts.install_skills
 ```
 
 The script holds the exact reviewed commit of each one. To update a skill, review the newer version first, then change its commit there. Restart Claude Code afterwards.
