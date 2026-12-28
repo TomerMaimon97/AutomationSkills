@@ -56,8 +56,8 @@ src/automation/
   shared/                    settings, network, accessibility, reporting, test data
 tests/{unit,api,contract,ui,network,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
-executor/{server,runner,web}
-documents/{srs,plans}   resources/   docker/   scripts/
+executor/{server,runner,web,docker}   everything the executor needs
+documents/{srs,plans}   resources/   scripts/
 .claude/{skills,agents}   .github/workflows/   CLAUDE.md   pyproject.toml
 ```
 

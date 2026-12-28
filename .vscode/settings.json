@@ -8,6 +8,16 @@
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true
   },
+  "markdownlint.config": {
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD031": false,
+    "MD032": false,
+    "MD034": false,
+    "MD036": false,
+    "MD040": false,
+    "MD060": false
+  },
   "files.eol": "\n",
   "files.exclude": {
     "**/__pycache__": true,

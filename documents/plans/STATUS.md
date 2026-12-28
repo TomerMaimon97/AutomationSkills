@@ -40,6 +40,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
 - **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
+- **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean.
 
 ## Open points
 
