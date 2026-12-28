@@ -8,14 +8,19 @@ from resources.test_data.toolshop.checkout_page import (
     LAST_NAME_MISSING,
 )
 from resources.types.toolshop.contact_page import ContactMessage, RefusedFile
+from utilities.types.json import Json
 from utilities.types.upload import Upload
 
 LONGEST_TEXT = 250
+# TC-0564. Only the form has this limit.
+SHORTEST_TEXT = 50
+TEXT_TOO_SHORT = f"Message must be minimal {SHORTEST_TEXT} characters"
 # An empty text is a wrong email too. TC-0181
 BAD_EMAILS = ("abc", "")
 BAD_EMAIL = "valid email address"
 
 MESSAGE_SENT = "Thanks for your message! We will contact you shortly."
+MOCKED_MESSAGE: Json = {"id": "mocked"}
 GREETING = "Hello {name},"
 # The list of messages shows only the start of a text.
 SHOWN_START = 20

@@ -2,8 +2,17 @@
 
 from string import ascii_lowercase, ascii_uppercase, digits
 
+from resources.names import Defect
+from resources.test_data.toolshop.checkout_page import (
+    EMAIL_INVALID,
+    EMAIL_MISSING,
+    FIRST_NAME_MISSING,
+    LAST_NAME_MISSING,
+)
 from resources.test_data.toolshop.users_page import SYMBOLS, PasswordFactory
+from resources.types.toolshop.register_page import RegisterField, WrongDetail
 from resources.types.toolshop.users_page import AccountField, BrokenPassword
+from utilities.types.accessibility import Violation
 
 EMAIL_TAKEN = "A customer with this email address already exists."
 
@@ -46,4 +55,67 @@ BROKEN_PASSWORDS = (
         password=PasswordFactory().build(without=SYMBOLS),
         rule="at least one symbol",
     ),
+)
+
+# TC-0159. The words that the form should use, those it uses instead, and that defect. A
+# third wording fails the test, because someone must judge whether it is a repair.
+PASSWORDS_REFUSED_BY_FORM = (
+    (
+        BrokenPassword(
+            name="6 characters",
+            password=PasswordFactory().build(6),
+            rule=str(SHORTEST_PASSWORD),
+        ),
+        "6 characters",
+        Defect.REGISTER_SHORTEST_LENGTH,
+    ),
+    (
+        BrokenPassword(
+            name="no symbol",
+            password=PasswordFactory().build(without=SYMBOLS),
+            rule="symbol",
+        ),
+        "invalid characters",
+        Defect.REGISTER_MISSING_SYMBOL,
+    ),
+)
+
+# TC-0152. The date and the password name other rules too.
+MISSING_DETAILS = {
+    RegisterField.FIRST_NAME: FIRST_NAME_MISSING,
+    RegisterField.LAST_NAME: LAST_NAME_MISSING,
+    RegisterField.BIRTH_DATE: "Date of Birth is required",
+    RegisterField.COUNTRY: "Country is required",
+    RegisterField.POSTCODE: "Postcode is required",
+    RegisterField.HOUSE_NUMBER: "House number is required",
+    RegisterField.STREET: "Street is required",
+    RegisterField.CITY: "City is required",
+    RegisterField.STATE: "State is required",
+    RegisterField.PHONE: "Phone is required",
+    RegisterField.EMAIL: EMAIL_MISSING,
+    RegisterField.PASSWORD: "Password is required",
+}
+
+# TC-0160
+WRONG_DETAILS = (
+    WrongDetail(field=RegisterField.EMAIL, text="abc", message=EMAIL_INVALID),
+    WrongDetail(field=RegisterField.PHONE, text="abc", message="Only numbers are allowed."),
+)
+
+# TC-0161. Rules that a known defect breaks. The last case is every rule together.
+SCANNED_RULES = (
+    ("button-name", Defect.REGISTER_UNNAMED_BUTTON),
+    ("list", Defect.REGISTER_NESTED_LIST),
+    (None, None),
+)
+# Reviewed defects of the shop. Each one needs its ID here and in the requirements.
+KNOWN_VIOLATIONS = frozenset(
+    {
+        # HOME-DEFECT-04
+        Violation(rule="label-content-name-mismatch", element="#language"),
+        # REGISTER-DEFECT-03
+        Violation(rule="button-name", element=".btn-outline-secondary"),
+        # REGISTER-DEFECT-04
+        Violation(rule="list", element="#passwordHelp > ul"),
+    }
 )

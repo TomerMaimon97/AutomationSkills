@@ -71,7 +71,7 @@ class Account:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BrokenPassword:
-    """A password that breaks one rule, and words with which the API names the rule."""
+    """A password that breaks one rule, and words that name the rule."""
 
     name: str
     password: str = field(repr=False)

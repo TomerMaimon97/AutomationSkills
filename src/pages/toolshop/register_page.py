@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from resources.messages import Step
+from resources.types.toolshop.register_page import RegisterField
 from resources.types.toolshop.users_page import Account
 from src.pages.base.base_page import BasePage
 from utilities.integrations.allure_utils.allure_report import AllureReport
@@ -22,10 +23,14 @@ class RegisterPage(BasePage):
     postcode: Element = field(init=False)
     house_number: Element = field(init=False)
     street: Element = field(init=False)
+    city: Element = field(init=False)
+    state: Element = field(init=False)
     phone: Element = field(init=False)
     email: Element = field(init=False)
     password: Element = field(init=False)
     submit_button: Element = field(init=False)
+    errors: Element = field(init=False)
+    refusal: Element = field(init=False)
 
     def __post_init__(self) -> None:
         self.first_name = self.page.by_test_id("first-name")
@@ -35,10 +40,20 @@ class RegisterPage(BasePage):
         self.postcode = self.page.by_test_id("postal_code")
         self.house_number = self.page.by_test_id("house_number")
         self.street = self.page.by_test_id("street")
+        self.city = self.page.by_test_id("city")
+        self.state = self.page.by_test_id("state")
         self.phone = self.page.by_test_id("phone")
         self.email = self.page.by_test_id("email")
         self.password = self.page.by_test_id("password")
         self.submit_button = self.page.by_test_id("register-submit")
+        # What the form itself finds wrong, one alert for each field.
+        self.errors = self.page.by_test_id("register-form").by_css("[role=alert]")
+        # What the API finds wrong. It has no role.
+        self.refusal = self.page.by_test_id("register-error")
+
+    def error(self, name: RegisterField) -> Element:
+        """What the form itself finds wrong with one field."""
+        return self.page.by_test_id(f"{name}-error")
 
     def fill_in(self, account: Account, house_number: str) -> None:
         """Enter a new account. The shop looks up its street, city and state.
@@ -55,6 +70,11 @@ class RegisterPage(BasePage):
             self.phone.fill(account.phone)
             self.email.fill(account.email)
             self.password.fill_secret(account.password)
+
+    def enter(self, name: RegisterField, text: str) -> None:
+        """Replace the text of one field. The report shows it, so never enter a password."""
+        with AllureReport.step(Step.ENTER_DETAIL.format(text=text, field=name)):
+            self.page.by_test_id(name).fill(text)
 
     def submit(self) -> None:
         """Send the form."""

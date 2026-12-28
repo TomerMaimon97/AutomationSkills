@@ -1592,7 +1592,7 @@ cases:
     requirements:
     - REGISTER-01
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.'
     steps:
     - action: Registering opens the login page
@@ -1680,7 +1680,7 @@ cases:
     requirements:
     - REGISTER-05
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.'
     steps:
     - action: Shop says that the email is taken
@@ -1797,7 +1797,7 @@ cases:
     requirements:
     - REGISTER-10
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.
 
       Tests that send nothing (TC-0152, TC-0159, TC-0160): intercept POST /users/register, so that a broken
@@ -1824,7 +1824,7 @@ cases:
     requirements:
     - REGISTER-14
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.
 
       Tests that send nothing (TC-0152, TC-0159, TC-0160): intercept POST /users/register, so that a broken
@@ -2447,7 +2447,7 @@ cases:
     requirements:
     - REGISTER-17
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.'
     steps:
     - action: Registration keeps every detail
@@ -2469,7 +2469,7 @@ cases:
     requirements:
     - REGISTER-18
     test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
-      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      1234AB and house number 1. The postcode lookup then fills in street, city and state. Wait for its
       answer before going on, or it may replace typed values.
 
       Server failure (TC-0190): answer POST /users/register with status 500 and the body {"message": "Server
@@ -4374,6 +4374,57 @@ cases:
       expected: No serious or critical problem is found, and Escape closes the panel
     status: ready
     automation_plan: planned
+  TC-0564:
+    title: Form refuses a message shorter than 50 characters
+    site: toolshop
+    page: contact
+    level: ui
+    description: 'CONTACT-06: Inferred: the shop does not send a message shorter than 50 characters and
+      states that minimum. The form has this rule, but the API and its documentation do not, so only the
+      form is tested.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    - negative
+    requirements:
+    - CONTACT-06
+    test_data: A guest's made-up message of exactly 49 characters, and one of exactly 50. The answer to
+      the second is mocked, so nothing reaches the shop.
+    steps:
+    - action: Send a message of 49 characters
+      expected: The form names the minimum of 50, shows no thank-you message and sends nothing
+    - action: Send a message of 50 characters
+      expected: The form sends it, with its whole text
+    status: ready
+    automation_plan: planned
+  TC-0565:
+    title: Corrected message is sent with one click
+    site: toolshop
+    page: contact
+    level: ui
+    description: 'CONTACT-01: A guest who corrects a message that the form refused can send it with one
+      click on Send.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    - state
+    requirements:
+    - CONTACT-01
+    - CONTACT-06
+    test_data: A made-up message of 49 characters and one of 50. The answer is mocked, so nothing reaches
+      the shop.
+    steps:
+    - action: Send a message of 49 characters
+      expected: The form names the minimum of 50
+    - action: Correct it to 50 characters and click Send at once
+      expected: 'The error is gone, one message is sent and the thank-you message is shown. Known defect
+        BUG-0008: nothing is sent'
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message
@@ -4524,6 +4575,27 @@ bugs:
       and scan /account/messages with axe.'
     environments:
     - preprod
+  BUG-0008:
+    title: The first click on Send is lost after a refused message is corrected
+    site: toolshop
+    page: contact
+    description: After the form refused a message that is too short, the first click on Send does nothing.
+      The field is only checked when it loses focus, so pressing the mouse button removes the error and
+      moves the button up, away from the mouse. A second click sends the message.
+    environments:
+    - preprod
+    - prod
+    steps_to_reproduce: '1. Open /contact as a guest and fill in the name, email and subject.
+
+      2. Enter 49 characters and click Send. The form names the minimum of 50.
+
+      3. Correct the message to 50 characters and click Send straight away.'
+    expected: The message is sent and the thank-you message is shown.
+    actual: Nothing is sent, and neither an error nor a thank-you message is shown.
+    requirements:
+    - CONTACT-01
+    test_cases:
+    - TC-0565
   CART-DEFECT-01:
     title: Adding a product in two steps passes the limit of 99 (likely defect)
     site: toolshop
@@ -4849,6 +4921,7 @@ bugs:
     - TC-0129
     - TC-0029
     - TC-0234
+    - TC-0161
   HOME-DEFECT-05:
     title: The three category lists contain fieldset elements directly, where only list items are allowed,
       so a screen reader may announce the lists wrongly

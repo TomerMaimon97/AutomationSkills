@@ -19,8 +19,11 @@ from resources.test_data.toolshop.contact_page import (
     GREETING,
     LOG_FILE,
     MESSAGE_SENT,
+    MOCKED_MESSAGE,
     ONLY_TXT,
+    SHORTEST_TEXT,
     SHOWN_START,
+    TEXT_TOO_SHORT,
     ContactMessageFactory,
 )
 from resources.types.toolshop.contact_page import MessageStatus, RefusedFile
@@ -116,6 +119,66 @@ def test_form_names_the_fields_to_correct(
     Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts(expected)
     Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.testcase("TC-0564")
+@pytest.mark.requirement("CONTACT-06")
+def test_form_needs_a_message_of_50_characters(
+    contact_page: ContactPage, network: BrowserNetwork, environment: Environment, guest: Guest
+) -> None:
+    stopped = network.allow_only((), environment)
+    contact_page.open()
+    contact_page.enter_sender(guest)
+    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
+
+    contact_page.send()
+
+    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
+    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
+    Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+
+    # Mocked only now, because a mock would hide that the first message was sent.
+    network.mock_json(UrlPattern.MESSAGES, MOCKED_MESSAGE)
+    accepted = ContactMessageFactory().build(SHORTEST_TEXT)
+    # A new form, because this is about the limit, and TC-0565 about correcting a message.
+    contact_page.open()
+    contact_page.enter_sender(guest)
+    contact_page.enter_message(accepted)
+    with network.expect_request(UrlPattern.MESSAGES) as sent:
+        contact_page.send()
+
+    Verify.request(sent.value).sends(accepted.as_json())
+    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_count(0)
+    Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+
+
+@pytest.mark.prod_safe
+@pytest.mark.requires_feature("messages", "current_frontend")
+@pytest.mark.testcase("TC-0565")
+@pytest.mark.requirement("CONTACT-01", "CONTACT-06")
+def test_corrected_message_is_sent_with_one_click(
+    contact_page: ContactPage, network: BrowserNetwork, environment: Environment, guest: Guest
+) -> None:
+    stopped = network.allow_only((), environment)
+    sent = network.record_changes(environment.api_url or "")
+    network.mock_json(UrlPattern.MESSAGES, MOCKED_MESSAGE)
+    contact_page.open()
+    contact_page.enter_sender(guest)
+    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
+    contact_page.send()
+    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
+
+    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT))
+    contact_page.send()
+
+    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_count(0)
+    Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+    with KnownDefect(Defect.CONTACT_LOST_CLICK):
+        Verify.value(sent, Check.SENT_CHANGES).equals([f"POST {ApiPath.MESSAGES}"])
+    # Counts once the defect is gone and the block above is removed.
+    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
 @pytest.mark.requires_feature("messages", "current_frontend")

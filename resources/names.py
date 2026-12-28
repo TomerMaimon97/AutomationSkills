@@ -106,6 +106,13 @@ class Defect(StrEnum):
     CONTACT_REFUSED_FILE = "CONTACT-DEFECT-01"
     CONTACT_ATTACHMENT = "CONTACT-DEFECT-02"
     CONTACT_MISSING_EMAIL = "CONTACT-DEFECT-04"
+    CONTACT_LOST_CLICK = "BUG-0008"
+    REGISTER_SHORTEST_LENGTH = "REGISTER-DEFECT-01"
+    REGISTER_MISSING_SYMBOL = "REGISTER-DEFECT-02"
+    REGISTER_UNNAMED_BUTTON = "REGISTER-DEFECT-03"
+    REGISTER_NESTED_LIST = "REGISTER-DEFECT-04"
+    REGISTER_HOUSE_NUMBER = "REGISTER-DEFECT-05"
+    REGISTER_SERVER_ERROR = "REGISTER-DEFECT-06"
 
 
 class Option(StrEnum):
@@ -224,6 +231,7 @@ class UrlPattern(StrEnum):
     """Browser requests that tests intercept."""
 
     PRODUCT_SEARCH = "**/products/search*"
+    REGISTER = "**/users/register"
     LOGIN = "**/users/login"
     REFRESH = "**/users/refresh"
     ME = "**/users/me"
