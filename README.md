@@ -45,7 +45,7 @@ To use the third-party Claude skills as well, run `uv run python -m scripts.inst
 |---|---|
 | `config/` | Sites, environments and suites |
 | `src/` | `backend` (API pages), `frontend` (page objects) and `shared` (settings and rules) |
-| `utilities/` | Verifications, and `integrations` with outside tools such as Allure |
+| `utilities/` | Verifications, and `integrations`, the only code that calls outside tools such as Playwright and Allure |
 | `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
 | `documents/` | Requirements and plans |
 | `.claude/` | Claude Code skills and agents |

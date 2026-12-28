@@ -19,3 +19,11 @@ class Response(Protocol):
 
     def text(self) -> str:
         """Response body."""
+
+
+class AwaitedResponse(Protocol):
+    """A response that a test waits for."""
+
+    @property
+    def value(self) -> Response:
+        """The response, once it has arrived."""

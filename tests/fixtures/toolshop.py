@@ -1,38 +1,27 @@
-"""Fixtures for the Toolshop API and pages."""
-
-from collections.abc import Iterator
+"""Fixtures for the Toolshop pages."""
 
 import pytest
-from playwright.sync_api import APIRequestContext, Page, Playwright
 
-from resources.names import TEST_ID_ATTRIBUTE
 from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.users_page import Account, TotpAccount
 from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.pages.toolshop.users_page import UsersPage
 from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
 from src.frontend.pages.toolshop.home_page import HomePage
-from src.shared.types.environment import Environment
+from utilities.integrations.playwright_api import ApiClient
+from utilities.integrations.playwright_browser import BrowserPage
 from utilities.totp import TotpGenerator
 from utilities.verifications import ResponseVerifier
 
 
-@pytest.fixture(scope="session")
-def api(playwright: Playwright, environment: Environment) -> Iterator[APIRequestContext]:
-    """Send API requests to the chosen environment."""
-    context = playwright.request.new_context(base_url=environment.api_url)
-    yield context
-    context.dispose()
-
-
 @pytest.fixture
-def products_page(api: APIRequestContext) -> ProductsPage:
+def products_page(api: ApiClient) -> ProductsPage:
     """Return the API's products page."""
     return ProductsPage(api)
 
 
 @pytest.fixture
-def users_page(api: APIRequestContext) -> UsersPage:
+def users_page(api: ApiClient) -> UsersPage:
     """Return the API's users page."""
     return UsersPage(api)
 
@@ -57,7 +46,6 @@ def totp_account(users_page: UsersPage, account: Account) -> TotpAccount:
 
 
 @pytest.fixture
-def home_page(playwright: Playwright, page: Page) -> HomePage:
+def home_page(browser_page: BrowserPage) -> HomePage:
     """Return the shop's home page, not opened yet."""
-    playwright.selectors.set_test_id_attribute(TEST_ID_ATTRIBUTE)
-    return HomePage(page)
+    return HomePage(browser_page)

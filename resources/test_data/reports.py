@@ -22,8 +22,6 @@ SECRETS_HIDDEN: Json = {
 PRIVATE_VALUE = "made-up-token"
 PRIVATE_DATA = {"access_token": PRIVATE_VALUE}
 PRIVATE_BODY = '{"access_token": "made-up-token"}'
-# Playwright adds the request's headers to its errors.
-CONNECTION_PROBLEM = "socket hang up"
-CONNECTION_ERROR = f"""APIRequestContext.fetch: {CONNECTION_PROBLEM}
-Call log:
-  - Authorization: Bearer {PRIVATE_VALUE}"""
+# Nothing listens on port 1, so every connection to it is refused.
+CLOSED_ADDRESS = "http://127.0.0.1:1"
+CONNECTION_PROBLEM = "ECONNREFUSED"

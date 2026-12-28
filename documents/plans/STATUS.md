@@ -64,7 +64,7 @@ Details are in the plan under "Release gates".
 - **Dataclasses live in `types/` folders**, one per package, at the owner's request. A unit test checks it.
 - **The Page Object Model applies everywhere**, at the owner's request. Every file is named after its page, including API code, tests, test data and requirements. `src/backend` therefore has `pages` instead of clients.
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
-- **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Allure is there now; each other tool is added in the phase that first uses it.
+- **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Nothing else may import a tool: pages, tests and fixtures use our own classes, which hide it. Ruff checks this.
 - **Work happens directly on `main`** from phase 3 on, at the owner's request, instead of one branch and pull request per phase.
 - **Behaviour lives in classes**, at the owner's request: `Settings`, `RunPolicy`, `ResponseVerifier`, `ItemsVerifier`, `AllureReport` and `BrowserNetwork`. Tests, fixtures and pytest hooks stay functions.
 - **Every test plan covers a fixed list of case kinds**, including edge cases and security, at the owner's request. Phase 3 therefore has more than three tests, so later pages have a full example to copy.
@@ -72,7 +72,7 @@ Details are in the plan under "Release gates".
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 - **The website is called Test Runner and also manages test cases**, at the owner's request, to replace paid tools such as Tuskr. Claude edits them through MCP. It is built in phases 6 and 7; the plan has the details.
 - **Every test of a site has a test case ID**, at the owner's request, through the `testcase` marker. A unit test checks that each has one and that none repeats.
-- **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It uses `expect` inside, so it still waits and retries. Ruff rejects `expect` elsewhere.
+- **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It still waits and retries, because `Element` uses `expect` inside.
 - **No separate network level**, at the owner's request. Tests that mock or capture browser traffic are in `tests/ui`; tests that call the API directly are in `tests/api`. The `network` suite is gone too.
 
 ## Open points

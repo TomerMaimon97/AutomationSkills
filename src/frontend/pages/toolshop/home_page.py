@@ -2,29 +2,28 @@
 
 from dataclasses import dataclass, field
 
-import allure
-from playwright.sync_api import Locator
-
 from resources.messages import Step
 from src.frontend.pages.base.base_page import BasePage
+from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.playwright_browser import Element
 
 
 @dataclass(slots=True)
 class HomePage(BasePage):
     """The product list and its search box."""
 
-    search_box: Locator = field(init=False)
-    search_button: Locator = field(init=False)
-    search_caption: Locator = field(init=False)
-    product_names: Locator = field(init=False)
-    no_results: Locator = field(init=False)
+    search_box: Element = field(init=False)
+    search_button: Element = field(init=False)
+    search_caption: Element = field(init=False)
+    product_names: Element = field(init=False)
+    no_results: Element = field(init=False)
 
     def __post_init__(self) -> None:
-        self.search_box = self.page.get_by_test_id("search-query")
-        self.search_button = self.page.get_by_test_id("search-submit")
-        self.search_caption = self.page.get_by_test_id("search-caption")
-        self.product_names = self.page.get_by_test_id("product-name")
-        self.no_results = self.page.get_by_test_id("no-results")
+        self.search_box = self.page.by_test_id("search-query")
+        self.search_button = self.page.by_test_id("search-submit")
+        self.search_caption = self.page.by_test_id("search-caption")
+        self.product_names = self.page.by_test_id("product-name")
+        self.no_results = self.page.by_test_id("no-results")
 
     def open(self) -> None:
         """Open the shop and wait for its first product list.
@@ -36,6 +35,6 @@ class HomePage(BasePage):
 
     def search(self, text: str) -> None:
         """Search for products by text."""
-        with allure.step(Step.SEARCH_SHOP.format(text=text)):
+        with AllureReport.step(Step.SEARCH_SHOP.format(text=text)):
             self.search_box.fill(text)
             self.search_button.click()

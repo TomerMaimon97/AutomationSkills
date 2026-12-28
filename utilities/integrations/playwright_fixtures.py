@@ -1,0 +1,44 @@
+"""Pytest plugin that turns pytest-playwright's fixtures into our own classes."""
+
+from collections.abc import Callable, Iterator
+
+import pytest
+from playwright.sync_api import APIRequestContext, Page, Playwright
+
+from resources.names import TEST_ID_ATTRIBUTE
+from src.shared.types.environment import Environment
+from utilities.integrations.playwright_api import ApiClient
+from utilities.integrations.playwright_browser import BrowserNetwork, BrowserPage
+
+
+@pytest.fixture(scope="session")
+def connect_api(playwright: Playwright) -> Iterator[Callable[[str | None], ApiClient]]:
+    """Return a function that opens a client for the API at an address."""
+    contexts: list[APIRequestContext] = []
+
+    def connect(url: str | None) -> ApiClient:
+        contexts.append(playwright.request.new_context(base_url=url))
+        return ApiClient(contexts[-1])
+
+    yield connect
+    for context in contexts:
+        context.dispose()
+
+
+@pytest.fixture(scope="session")
+def api(connect_api: Callable[[str | None], ApiClient], environment: Environment) -> ApiClient:
+    """Send API requests to the chosen environment."""
+    return connect_api(environment.api_url)
+
+
+@pytest.fixture
+def browser_page(playwright: Playwright, page: Page) -> BrowserPage:
+    """Return the test's browser tab."""
+    playwright.selectors.set_test_id_attribute(TEST_ID_ATTRIBUTE)
+    return BrowserPage(page)
+
+
+@pytest.fixture
+def network(page: Page) -> BrowserNetwork:
+    """Control the network traffic of the test's browser tab."""
+    return BrowserNetwork(page)

@@ -1,7 +1,6 @@
 """UI tests of the Toolshop home page."""
 
 import pytest
-from playwright.sync_api import Page
 
 from resources.messages import Check
 from resources.names import UrlPattern
@@ -19,7 +18,7 @@ from resources.test_data.toolshop.products_page import (
     UNKNOWN_TEXT,
 )
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.network import BrowserNetwork
+from utilities.integrations.playwright_browser import BrowserNetwork
 from utilities.verifications import ElementVerifier, ResponseVerifier
 
 
@@ -43,9 +42,9 @@ def test_search_shows_only_matching_products(home_page: HomePage) -> None:
 @pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0008")
 @pytest.mark.requirement("HOME-05")
-def test_shop_says_when_nothing_matches(page: Page, home_page: HomePage) -> None:
+def test_shop_says_when_nothing_matches(network: BrowserNetwork, home_page: HomePage) -> None:
     home_page.open()
-    with page.expect_response(UrlPattern.PRODUCT_SEARCH) as answer:
+    with network.expect_response(UrlPattern.PRODUCT_SEARCH) as answer:
         home_page.search(UNKNOWN_TEXT)
 
     # The shop shows the same message after a failure, so rule that out first.
@@ -88,11 +87,11 @@ def test_shop_lists_what_the_search_api_returns(
 @pytest.mark.testcase("TC-0009")
 @pytest.mark.requirement("HOME-07")
 def test_search_works_again_after_a_server_error(
-    page: Page, network: BrowserNetwork, home_page: HomePage
+    network: BrowserNetwork, home_page: HomePage
 ) -> None:
     network.mock_json(UrlPattern.PRODUCT_SEARCH, SERVER_ERROR, status=500)
     home_page.open()
-    with page.expect_response(UrlPattern.PRODUCT_SEARCH) as failed:
+    with network.expect_response(UrlPattern.PRODUCT_SEARCH) as failed:
         home_page.search(SEARCH_TEXT)
     ResponseVerifier(failed.value).has_status(500)
 

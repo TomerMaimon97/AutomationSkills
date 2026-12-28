@@ -84,7 +84,8 @@ ignore = [
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
-"playwright.sync_api.expect".msg = "Use ElementVerifier from utilities/verifications.py."
+"allure".msg = "Use AllureReport from utilities/integrations."
+"playwright".msg = "Use our Playwright classes from utilities/integrations."
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -95,3 +96,4 @@ convention = "google"
     "PLR2004", # Expected values are clearer inline.
 ]
 "scripts/**" = ["T20"] # Command-line scripts print.
+"utilities/integrations/**" = ["TID251"] # The only place that may call outside tools.

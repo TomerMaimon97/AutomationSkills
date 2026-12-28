@@ -1,10 +1,11 @@
-"""Allure integration: what gets attached to the report.
+"""Allure integration: the steps and data in the report.
 
 Reports are public, so attach data only through this module.
 """
 
 import json
 import re
+from contextlib import AbstractContextManager
 from pathlib import Path
 
 import allure
@@ -30,6 +31,11 @@ class AllureReport:
         if isinstance(data, list):
             return [cls.hide_secrets(item) for item in data]
         return data
+
+    @staticmethod
+    def step(name: str) -> AbstractContextManager[object]:
+        """Show what happens inside the ``with`` block as one step of the report."""
+        return allure.step(name)
 
     def attach_json(self, name: str, data: Json) -> None:
         """Attach data to the current test, with secrets hidden."""

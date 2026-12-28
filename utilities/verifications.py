@@ -1,7 +1,7 @@
 """Reusable verifications with clear failure messages.
 
-Each one appears as a step in the Allure report. ``ElementVerifier`` is the only
-place that uses Playwright's ``expect``, which waits and retries.
+Each one appears as a step in the Allure report. ``ElementVerifier``
+waits and retries.
 """
 
 import contextlib
@@ -9,12 +9,11 @@ import json
 from collections.abc import Callable, Collection, Sequence
 from typing import TYPE_CHECKING, Self
 
-import allure
-from playwright.sync_api import Locator, expect  # noqa: TID251
 from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
 from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.playwright_browser import Element
 from utilities.types.response import Response
 
 if TYPE_CHECKING:
@@ -35,7 +34,7 @@ class ResponseVerifier:
 
     def has_status(self, expected: int) -> Self:
         """Verify the HTTP status, and show the body when it is wrong."""
-        with allure.step(Step.STATUS.format(expected=expected)):
+        with AllureReport.step(Step.STATUS.format(expected=expected)):
             if self._response.status != expected:
                 raise AssertionError(
                     Failure.STATUS.format(
@@ -49,7 +48,7 @@ class ResponseVerifier:
 
     def fits[Model: DataclassInstance](self, model: type[Model]) -> Model:
         """Verify that the body fits a dataclass, and return it as one."""
-        with allure.step(Step.MODEL.format(model=model.__name__)):
+        with AllureReport.step(Step.MODEL.format(model=model.__name__)):
             try:
                 return TypeAdapter(model).validate_python(self._response.json())
             except ValidationError as error:
@@ -85,7 +84,7 @@ class ValueVerifier:
 
     def equals(self, expected: object) -> Self:
         """Verify that the value is the expected one."""
-        with allure.step(Step.EQUAL.format(description=self._description, expected=expected)):
+        with AllureReport.step(Step.EQUAL.format(description=self._description, expected=expected)):
             if self._actual != expected:
                 raise AssertionError(
                     Failure.EQUAL.format(
@@ -96,7 +95,9 @@ class ValueVerifier:
 
     def differs_from(self, unwanted: object) -> Self:
         """Verify that the value is anything except this one."""
-        with allure.step(Step.DIFFERENT.format(description=self._description, unwanted=unwanted)):
+        with AllureReport.step(
+            Step.DIFFERENT.format(description=self._description, unwanted=unwanted)
+        ):
             if self._actual == unwanted:
                 raise AssertionError(
                     Failure.DIFFERENT.format(description=self._description, unwanted=unwanted)
@@ -111,32 +112,34 @@ class ElementVerifier:
         ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_count(0)
     """
 
-    def __init__(self, locator: Locator, description: str) -> None:
-        self._locator = locator
+    def __init__(self, element: Element, description: str) -> None:
+        self._element = element
         self._description = description
 
     def contains_text(self, text: str) -> Self:
         """Verify that the element's text includes this text."""
-        with allure.step(Step.TEXT_CONTAINED.format(description=self._description, text=text)):
-            expect(self._locator, self._description).to_contain_text(text)
+        with AllureReport.step(
+            Step.TEXT_CONTAINED.format(description=self._description, text=text)
+        ):
+            self._element.should_contain_text(text, self._description)
         return self
 
     def has_texts(self, texts: Sequence[str]) -> Self:
         """Verify the full text of every element, in order."""
-        with allure.step(Step.TEXTS.format(description=self._description, texts=texts)):
-            expect(self._locator, self._description).to_have_text(texts)
+        with AllureReport.step(Step.TEXTS.format(description=self._description, texts=texts)):
+            self._element.should_have_texts(texts, self._description)
         return self
 
     def is_visible(self) -> Self:
         """Verify that exactly one element matches and can be seen."""
-        with allure.step(Step.VISIBLE.format(description=self._description)):
-            expect(self._locator, self._description).to_be_visible()
+        with AllureReport.step(Step.VISIBLE.format(description=self._description)):
+            self._element.should_be_visible(self._description)
         return self
 
     def has_count(self, count: int) -> Self:
         """Verify how many elements match."""
-        with allure.step(Step.COUNT.format(description=self._description, count=count)):
-            expect(self._locator, self._description).to_have_count(count)
+        with AllureReport.step(Step.COUNT.format(description=self._description, count=count)):
+            self._element.should_have_count(count, self._description)
         return self
 
 
@@ -148,21 +151,21 @@ class ItemsVerifier[Item]:
 
     def includes(self, item: Item) -> Self:
         """Verify that an item is present."""
-        with allure.step(Step.INCLUDED.format(item=item)):
+        with AllureReport.step(Step.INCLUDED.format(item=item)):
             if item not in self._items:
                 raise AssertionError(Failure.INCLUDED.format(item=item, items=self._items))
         return self
 
     def excludes(self, item: Item) -> Self:
         """Verify that an item is absent."""
-        with allure.step(Step.EXCLUDED.format(item=item)):
+        with AllureReport.step(Step.EXCLUDED.format(item=item)):
             if item in self._items:
                 raise AssertionError(Failure.EXCLUDED.format(item=item, items=self._items))
         return self
 
     def all_match(self, condition: Callable[[Item], bool], description: str) -> Self:
         """Verify a condition for every item. An empty list fails, as it proves nothing."""
-        with allure.step(Step.EACH.format(description=description)):
+        with AllureReport.step(Step.EACH.format(description=description)):
             if not self._items:
                 raise AssertionError(Failure.EMPTY.format(description=description))
             failed = [item for item in self._items if not condition(item)]

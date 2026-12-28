@@ -4,9 +4,8 @@ from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Self
 
-import allure
-
 from resources.messages import Failure, Step
+from utilities.integrations.allure_report import AllureReport
 
 
 @dataclass(slots=True)
@@ -23,7 +22,7 @@ class SoftVerifications:
 
     def equal(self, actual: object, expected: object, description: str) -> None:
         """Record a failure if the values differ, and carry on."""
-        with allure.step(Step.EQUAL.format(description=description, expected=expected)):
+        with AllureReport.step(Step.EQUAL.format(description=description, expected=expected)):
             if actual != expected:
                 self._failures.append(
                     Failure.EQUAL.format(description=description, expected=expected, actual=actual)
