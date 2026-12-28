@@ -7,7 +7,7 @@ import pytest
 from resources.messages import OptionHelp
 from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
 from src.shared.policy import skip_reason, too_many_workers
-from src.shared.settings import ConfigurationError, load_environment
+from src.shared.settings import ConfigurationError, Settings
 from src.shared.types.environment import Environment
 from utilities.integrations.allure_report import write_environment
 
@@ -29,7 +29,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_configure(config: pytest.Config) -> None:
     """Load the chosen environment, and stop early if it is wrong."""
     try:
-        environment = load_environment(
+        environment = Settings().environment(
             config.getoption(Option.SITE), config.getoption(Option.ENVIRONMENT)
         )
     except ConfigurationError as error:
