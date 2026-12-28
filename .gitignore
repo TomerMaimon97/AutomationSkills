@@ -14,6 +14,9 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+# Dependencies are managed by uv
+Pipfile
+Pipfile.lock
 build/
 dist/
 .mypy_cache/

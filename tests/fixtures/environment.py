@@ -1,9 +1,12 @@
 """Pytest plugin that selects the site and environment under test."""
 
+from pathlib import Path
+
 import pytest
 
-from automation.shared.policy import skip_reason, too_many_workers
-from automation.shared.settings import ConfigurationError, Environment, load_environment
+from src.shared.policy import skip_reason, too_many_workers
+from src.shared.settings import ConfigurationError, Environment, load_environment
+from utilities.allure_report import write_environment
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 
@@ -58,3 +61,11 @@ def environment(pytestconfig: pytest.Config) -> Environment:
 def base_url(environment: Environment) -> str | None:
     """Point Playwright's relative URLs at the chosen environment."""
     return environment.ui_url
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """Record the target in the Allure results, once per run."""
+    results = session.config.getoption("allure_report_dir", None)
+    is_worker = hasattr(session.config, "workerinput")
+    if results and not is_worker:
+        write_environment(Path(results), session.config.stash[ENVIRONMENT])

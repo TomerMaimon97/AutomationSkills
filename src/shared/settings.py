@@ -9,7 +9,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, ValidationError
 from pydantic.functional_validators import AfterValidator, model_validator
 
-CONFIG_ROOT = Path(__file__).resolve().parents[3] / "config"
+CONFIG_ROOT = Path(__file__).resolve().parents[2] / "config"
 ENVIRONMENT_ORDER = ("staging", "preprod", "prod")
 _SAFE_NAME = re.compile(r"[a-z][a-z0-9-]*")
 

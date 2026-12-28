@@ -44,7 +44,8 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 ## Test rules
 
-- Page objects and components in `src/automation/frontend`, API clients and models in `src/automation/backend`. Tests hold the assertions.
+- Page objects and components in `src/frontend`, API clients and models in `src/backend`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
+- `utilities/` holds integrations and helpers any test can use: Allure reporting, verifications and later ones. Attach data to reports only through `utilities/allure_report.py`, which hides secrets.
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.

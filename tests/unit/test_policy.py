@@ -2,8 +2,8 @@
 
 import pytest
 
-from automation.shared.policy import skip_reason, too_many_workers
-from automation.shared.settings import Availability, Environment
+from src.shared.policy import skip_reason, too_many_workers
+from src.shared.settings import Availability, Environment
 
 
 def make_environment(

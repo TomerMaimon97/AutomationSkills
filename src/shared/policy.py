@@ -2,7 +2,7 @@
 
 from collections.abc import Set as AbstractSet
 
-from automation.shared.settings import Environment
+from src.shared.settings import Environment
 
 
 def skip_reason(

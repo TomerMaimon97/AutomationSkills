@@ -32,6 +32,8 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 - **Third-party skills are installed locally and ignored by Git**, at the owner's request. A script restores the reviewed versions.
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
 
+- **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
+
 ## Open points
 
 - Phase 3: keep Toolshop and SauceDemo tests apart, so a run on one site never collects the other's tests.

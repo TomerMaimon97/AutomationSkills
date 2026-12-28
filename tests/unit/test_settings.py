@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from automation.shared.settings import (
+from src.shared.settings import (
     Availability,
     ConfigurationError,
     list_environments,

@@ -34,7 +34,8 @@ To use the third-party Claude skills as well, run `uv run python scripts/install
 | Path | Contents |
 |---|---|
 | `config/` | Sites, environments and suites |
-| `src/automation/` | API clients, page objects and shared code |
+| `src/` | `backend` (API clients), `frontend` (page objects) and `shared` (settings and rules) |
+| `utilities/` | Allure reporting, verifications and other integrations |
 | `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
 | `documents/` | Requirements and plans |
 | `.claude/` | Claude Code skills and agents |
