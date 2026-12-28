@@ -6,14 +6,14 @@ Requirements: [home.md](../../srs/toolshop/home.md)
 |---|---|---|---|---|---|---|---|---|
 | TC-0001 | `test_search_returns_only_matching_products` | HOME-01 | Happy path | API | all | yes | yes | 200, the known product is present and every name contains the text |
 | TC-0002 | `test_search_shows_only_matching_products` | HOME-02 | Happy path | UI | all | yes | yes | The caption shows the text, the known product is visible and every name contains the text |
-| TC-0003 | `test_shop_lists_what_the_search_api_returns` | HOME-03 | Happy path | Network | all | yes | yes | With a mocked response, exactly the mocked products are shown, in the same order |
+| TC-0003 | `test_shop_lists_what_the_search_api_returns` | HOME-03 | Happy path | UI | all | yes | yes | With a mocked response, exactly the mocked products are shown, in the same order |
 | TC-0004 | `test_search_ignores_upper_and_lower_case` | HOME-01 | Edge | API | all | yes | no | Both spellings return the same products, and at least one |
 | TC-0005 | `test_search_for_two_words_matches_the_whole_text` | HOME-01 | Edge | API | all | yes | no | At least one product, and every name contains both words as typed |
 | TC-0006 | `test_search_without_a_match_returns_an_empty_list` | HOME-04 | Negative | API | all | yes | no | 200, total 0, no products |
 | TC-0007 | `test_page_after_the_last_is_empty_and_keeps_the_total` | HOME-06 | Edge | API | all | yes | no | 200, no products, the same total as page 1 |
 | TC-0008 | `test_shop_says_when_nothing_matches` | HOME-05 | Negative | UI | all | yes | no | The search succeeds, the "no products" message is shown and no product is listed |
-| TC-0009 | `test_search_works_again_after_a_server_error` | HOME-07 | Failure, State | Network | all | yes | no | After a mocked 500, the next search shows its products |
-| TC-0010 | `test_markup_in_a_product_name_is_shown_as_text` | HOME-08 | Security | Network | all | yes | no | The mocked name appears exactly as typed, tags included |
+| TC-0009 | `test_search_works_again_after_a_server_error` | HOME-07 | Failure, State | UI | all | yes | no | After a mocked 500, the next search shows its products |
+| TC-0010 | `test_markup_in_a_product_name_is_shown_as_text` | HOME-08 | Security | UI | all | yes | no | The mocked name appears exactly as typed, tags included |
 | TC-0011 | `test_search_treats_hostile_text_as_plain_text` | HOME-10 | Security | API | preprod | no, `intrusive` | no | 200 and no products for each hostile text |
 | TC-0012 | `test_markup_in_the_search_text_is_shown_as_text` | HOME-09 | Security | UI | preprod | no, `intrusive` | no | The caption shows the text exactly as typed, tags included |
 
@@ -35,4 +35,4 @@ Requirements: [home.md](../../srs/toolshop/home.md)
 - Security, rate limits: no limit is documented, and testing for one would load the site.
 - Failure, slow responses: planned for phase 5 with the loading state.
 - Accessibility, compatibility and performance: planned for phase 5 with the rest of the home page.
-- HOME-DEFECT-01, a late first product list: needs its own network test, in phase 5.
+- HOME-DEFECT-01, a late first product list: needs its own UI test with mocked responses, in phase 5.

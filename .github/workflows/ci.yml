@@ -69,7 +69,7 @@ jobs:
           uv run python -m playwright install --with-deps chromium
           wait $!
       - run: >-
-          uv run pytest tests/api tests/ui tests/network -m "smoke or security" --env preprod -n 2
+          uv run pytest tests/api tests/ui -m "smoke or security" --env preprod -n 2
           --alluredir artifacts/allure-results
       - name: Build the Allure report
         if: ${{ !cancelled() }}

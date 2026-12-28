@@ -1,7 +1,7 @@
 # The only test sets the executor may run. Names are sent over the network; paths never are.
 smoke:
   description: The main paths, in a few minutes
-  paths: [tests/api, tests/ui, tests/network]
+  paths: [tests/api, tests/ui]
   markers: smoke
 api:
   description: REST API behaviour, roles and negative cases
@@ -10,14 +10,11 @@ contract:
   description: Generated requests checked against the published API spec
   paths: [tests/contract]
 ui:
-  description: Browser tests of the shop
+  description: Browser tests of the shop, some with mocked or captured traffic
   paths: [tests/ui]
-network:
-  description: Mocked, slowed and captured browser traffic
-  paths: [tests/network]
 security:
   description: Access, injection and data exposure; attack-style tests need the private copy
-  paths: [tests/api, tests/ui, tests/network]
+  paths: [tests/api, tests/ui]
   markers: security
 e2e:
   description: Full journeys across the UI and API

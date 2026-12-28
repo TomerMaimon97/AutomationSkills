@@ -73,11 +73,12 @@ Details are in the plan under "Release gates".
 - **The website is called Test Runner and also manages test cases**, at the owner's request, to replace paid tools such as Tuskr. Claude edits them through MCP. It is built in phases 6 and 7; the plan has the details.
 - **Every test of a site has a test case ID**, at the owner's request, through the `testcase` marker. A unit test checks that each has one and that none repeats.
 - **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It uses `expect` inside, so it still waits and retries. Ruff rejects `expect` elsewhere.
+- **No separate network level**, at the owner's request. Tests that mock or capture browser traffic are in `tests/ui`; tests that call the API directly are in `tests/api`. The `network` suite is gone too.
 
 ## Open points
 
 - Phase 5: add the Locust command to `run-suite`.
-- Phase 5: add a network test for HOME-DEFECT-01 in `documents/srs/toolshop/home.md`.
+- Phase 5: add a UI test with mocked responses for HOME-DEFECT-01 in `documents/srs/toolshop/home.md`.
 - Phase 5: put the axe and Locust setup in `utilities/integrations/`.
 - Phase 5: decide how Locust scenarios carry a test case ID, since they are not pytest tests.
 - Phase 7: confirm Tuskr's price on its own page before showing it, and recheck the other prices.

@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/TomerMaimon97/AutomationSkills/actions/workflows/ci.yml/badge.svg)](https://github.com/TomerMaimon97/AutomationSkills/actions/workflows/ci.yml)
 
-A test automation showcase in Python and Playwright, covering UI, API, network, accessibility and load testing.
+A test automation showcase in Python and Playwright, covering UI, API, accessibility and load testing.
 
-**Status:** the first API, UI and network tests run in parallel, with an Allure report. Full coverage and the website that runs the tests come next; see the [plan](documents/plans/2026-12-28-automation-showcase.md).
+**Status:** the first API and UI tests run in parallel, with an Allure report. Full coverage and the website that runs the tests come next; see the [plan](documents/plans/2026-12-28-automation-showcase.md).
 
 ## What it tests
 
@@ -31,7 +31,7 @@ uv run pytest tests/unit
 
 ```bash
 uv run python -m playwright install chromium
-uv run pytest tests/api tests/ui tests/network -n 2 --alluredir artifacts/allure-results --clean-alluredir
+uv run pytest tests/api tests/ui -n 2 --alluredir artifacts/allure-results --clean-alluredir
 npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
 ```
 

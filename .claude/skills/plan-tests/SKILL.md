@@ -1,6 +1,6 @@
 ---
 name: plan-tests
-description: Use when numbered requirements in documents/srs need a test plan, when deciding whether a check belongs in API, UI, network, end-to-end, accessibility or load tests, or when looking for coverage gaps.
+description: Use when numbered requirements in documents/srs need a test plan, when deciding whether a check belongs in API, UI, end-to-end, accessibility or load tests, or when looking for coverage gaps.
 argument-hint: "<site>/<area>"
 ---
 
@@ -17,7 +17,7 @@ Turn `documents/srs/<site>/<area>.md` into `documents/test_plans/<site>/<area>.m
 | Rules, calculations, roles, validation, error codes | API | `tests/api` |
 | Any valid or invalid request matches the published spec | Contract | `tests/contract` |
 | What a user sees and can do on a page | UI | `tests/ui` |
-| How the page copes with errors, slow or odd responses | Network | `tests/network` |
+| How the page copes with errors, slow or odd responses, using mocked traffic | UI | `tests/ui` |
 | A main journey across the UI and API; keep these few | End-to-end | `tests/e2e` |
 | WCAG checks of a page or state | Accessibility | `tests/accessibility` |
 | Behaviour under many users | Load | `tests/stress` |

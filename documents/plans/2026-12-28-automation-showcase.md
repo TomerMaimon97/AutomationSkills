@@ -58,7 +58,7 @@ src/
   shared/                    settings and rules
 utilities/                   verifications and helpers any test can use
   integrations/              connections to outside tools, one module per tool: Allure, axe, Locust
-tests/{unit,api,contract,ui,network,e2e,accessibility,stress}
+tests/{unit,api,contract,ui,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
 executor/{server,runner,web,docker}   everything the executor needs
 documents/{srs,plans}   resources/   scripts/
@@ -77,8 +77,7 @@ documents/{srs,plans}   resources/   scripts/
 |---|---|
 | API | CRUD, login and roles, negative cases, response models |
 | Contract | Schemathesis against the API spec |
-| UI | Search, filters, cart, login, checkout, admin; Firefox and WebKit for smoke |
-| Network | Mocked responses, simulated errors and slowness, captured traffic, UI-to-API data match |
+| UI | Search, filters, cart, login, checkout, admin; Firefox and WebKit for smoke. Also mocked responses, simulated errors and slowness, captured traffic, UI-to-API data match |
 | E2E | API setup, UI purchase, API check of the invoice |
 | Accessibility | axe-core through `pytest-playwright-axe`, with a reviewed list of known issues |
 | Load | Locust in its own process with pass/fail limits; code refuses any target except preprod |
@@ -135,7 +134,7 @@ Selected: 2   [Add to suite] [Run]
 | Group | Fields |
 |---|---|
 | Identity | ID (given by the server, never reused), title, description |
-| Where | Site, page, level (API, UI, network and so on), environments |
+| Where | Site, page, level (API, UI, end-to-end and so on), environments |
 | Sorting | Tags, priority, requirement IDs |
 | Content | Preconditions, test data, steps, each with an expected result |
 | State | Draft, ready or archived |
