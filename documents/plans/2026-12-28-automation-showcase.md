@@ -50,10 +50,12 @@ These are the example website's environments. The picker always shows all three 
 ```
 config/sites/<site>/*.yaml   one file per environment: URLs, features, allowed suites, parallel limits
 config/suites.yaml           the only suites the executor may run
-src/automation/
+src/
   backend/{clients,types}    typed API clients, dataclass models
   frontend/{pages/base,components}
-  shared/                    settings, network, accessibility, reporting, test data
+  shared/                    settings and rules
+utilities/                   verifications and helpers any test can use
+  integrations/              connections to outside tools, one module per tool: Allure, axe, Locust
 tests/{unit,api,contract,ui,network,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
 executor/{server,runner,web,docker}   everything the executor needs

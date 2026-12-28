@@ -42,12 +42,14 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
 - **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
 - **Dataclasses live in `types/` folders**, one per package, at the owner's request. A unit test checks it.
+- **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Allure is there now; each other tool is added in the phase that first uses it.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 
 ## Open points
 
 - Phase 3: keep Toolshop and SauceDemo tests apart, so a run on one site never collects the other's tests.
 - Phase 5: add the Locust command to `run-suite`.
+- Phase 5: put the axe and Locust setup in `utilities/integrations/`.
 
 ## Ideas for later
 
