@@ -119,6 +119,7 @@ class Check(StrEnum):
     UNDOCUMENTED_DEFECTS = "known defects that the starting data lacks"
     REPEATED_TESTCASES = "test case IDs used more than once"
     CROWDED_FILES = "files with more than one class"
+    MISPLACED_FILES = "files in the tests folder that are not tests or fixtures"
     DIRECT_VERIFIERS = "files that import a verifier without Verify"
 
 

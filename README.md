@@ -49,7 +49,7 @@ Two kinds of test need more:
 | Path | Contents |
 |---|---|
 | `config/` | Sites, environments and suites |
-| `src/` | `backend` (API pages), `frontend` (page objects) and `shared` (settings and rules) |
+| `src/` | `backend` (API pages), `frontend` (page objects), `load` (load scenarios) and `shared` (settings and rules) |
 | `utilities/` | Verifications, and `integrations`, the only code that calls outside tools such as Playwright and Allure |
 | `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
 | `test_runner/` | The Test Runner website, its server and its Docker files |

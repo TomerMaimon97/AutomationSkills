@@ -36,6 +36,7 @@ PACKAGE_FILE = "__init__.py"
 INDEX_PAGE = "index.html"
 TESTS_FOLDER = "tests"
 TEST_PREFIX = "test"
+TEST_FILE = r"test_\w+\.py|conftest\.py"
 TESTCASE_MARK = r"pytest\.mark\.testcase\('(?P<id>TC-\d{4,})'\)"
 
 
@@ -107,6 +108,7 @@ class Folder(StrEnum):
     SITES = "sites"
     RESOURCES = "resources"
     UNIT_TESTS = "unit"
+    FIXTURES = "fixtures"
     OUTSOURCED_SKILLS = ".claude/skills/outsource/skills"
 
 
@@ -119,6 +121,12 @@ class FileName(StrEnum):
     STARTING_DATA = "starting_data.yaml"
     ALLURE_ENVIRONMENT = "environment.properties"
     LICENSE = "LICENSE"
+
+
+class Scenario(StrEnum):
+    """Load scenarios, from the project root. Importing one would load Locust."""
+
+    TOOLSHOP_PRODUCTS = "src/load/pages/toolshop/products_page.py"
 
 
 class ApiPath(StrEnum):

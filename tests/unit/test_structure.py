@@ -16,9 +16,12 @@ from resources.names import (
     PAGE_FILE,
     PYTHON_FILES,
     SHARED_FILE_HOMES,
+    TEST_FILE,
     TESTCASE_MARK,
+    TESTS_FOLDER,
     VERIFICATION_MANAGER,
     VERIFICATIONS,
+    Folder,
     SiteName,
 )
 from scripts.case_scanner import CaseScanner
@@ -108,6 +111,21 @@ def test_every_file_of_a_site_is_named_after_a_page() -> None:
 
     Verify.value(of_sites).differs_from([])
     Verify.value([path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)]).equals([])
+
+
+def test_tests_folder_holds_only_tests() -> None:
+    fixtures = Path(TESTS_FOLDER, Folder.FIXTURES)
+    in_tests = [
+        path
+        for path in code_files()
+        if path.is_relative_to(TESTS_FOLDER) and not path.is_relative_to(fixtures)
+    ]
+
+    Verify.value(in_tests).differs_from([])
+    Verify.value(
+        [path for path in in_tests if not re.fullmatch(TEST_FILE, path.name)],
+        Check.MISPLACED_FILES,
+    ).equals([])
 
 
 def test_every_test_of_a_site_has_one_testcase_id() -> None:
