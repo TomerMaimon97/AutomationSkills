@@ -45,6 +45,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
 - The site is chosen once, for the dashboard and every list, and is part of the address. Colours follow the computer until the visitor chooses.
 - The log uses Python's own `logging`, behind `Logger`, instead of another package.
+- A bug says which part of the site is at fault: the UI, the API, the database or the infrastructure. The first 61 were sorted by their descriptions; the owner corrects them on the site.
 - Results arrive by upload first. Starting runs from the website comes later.
 
 ## Open points
