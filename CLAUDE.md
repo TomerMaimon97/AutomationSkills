@@ -12,6 +12,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Update `STATUS.md` in the same commit as the work, so GitHub always shows real progress.
 - If something forces a change to the plan, record it with the reason under "Changes from the plan". Ask the owner first if it affects scope, cost, security, public behaviour or a choice they made.
 - New ideas that are not in the plan go under "Ideas for later", not into the current phase.
+- Never run `git stash -u` or `git clean` here: both delete the owner's empty or untracked folders. Commit first, then switch branches.
 - Commit and push after each finished piece of work. Never commit secrets; the repository is public.
 
 ## Commands
