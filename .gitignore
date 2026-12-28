@@ -19,9 +19,7 @@ Pipfile
 Pipfile.lock
 build/
 dist/
-.mypy_cache/
-.ruff_cache/
-.pytest_cache/
+.cache/
 .hypothesis/
 .schemathesis/
 .coverage

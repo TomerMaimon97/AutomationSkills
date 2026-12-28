@@ -14,6 +14,6 @@ Read the change, its test plan and its requirements. Look for these, in order:
 2. **Is it safe?** `prod_safe` tests must not change shared data. No load, fuzzing or admin changes outside `preprod`. No secrets.
 3. **Is it isolated?** It makes its own data and passes alone, in any order and in parallel.
 4. **Is it stable?** No sleeps, unscoped text locators, or requests awaited after they were triggered.
-5. **Does it fit?** Right level, existing helpers reused, rules in `CLAUDE.md` met.
+5. **Does it fit?** Right level, existing helpers reused, rules in `.claude/CLAUDE.md` met.
 
 Report each finding with file and line, what goes wrong and the fix, most serious first. Say which checks you ran. If there is nothing to fix, say so.
