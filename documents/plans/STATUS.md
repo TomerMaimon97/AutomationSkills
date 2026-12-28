@@ -72,6 +72,7 @@ Details are in the plan under "Release gates".
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 - **The website is called Test Runner and also manages test cases**, at the owner's request, to replace paid tools such as Tuskr. Claude edits them through MCP. It is built in phases 6 and 7; the plan has the details.
 - **Every test of a site has a test case ID**, at the owner's request, through the `testcase` marker. A unit test checks that each has one and that none repeats.
+- **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It uses `expect` inside, so it still waits and retries. Ruff rejects `expect` elsewhere.
 
 ## Open points
 

@@ -51,12 +51,12 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 ## Test rules
 
 - **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
-- Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, using Playwright's `expect` for page elements and `utilities/verifications.py` for everything else.
-- No raw `assert`, in any test including unit tests; Ruff rejects it. Use `ValueVerifier`, `ItemsVerifier`, `ResponseVerifier` or `SoftVerifications`, and add a method there when one is missing. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
+- Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, always through `utilities/verifications.py`.
+- No raw `assert` and no Playwright `expect`, in any test including unit tests; Ruff rejects both. Use `ElementVerifier` for page elements, which waits and retries, and otherwise `ValueVerifier`, `ItemsVerifier`, `ResponseVerifier` or `SoftVerifications`, and add a method there when one is missing. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
 - `utilities/` holds helpers any test can use, such as verifications. Connections to outside tools go in `utilities/integrations/`, one module per tool, added when a test first needs it. Tests and load scenarios stay in `tests/`.
 - Attach data to reports only through `utilities/integrations/allure_report.py`, which hides secrets.
-- Reports are public. `ResponseVerifier` hides secrets in its messages, but `ValueVerifier` and `ItemsVerifier` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names.
-- Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
+- Reports are public. `ResponseVerifier` hides secrets in its messages, but `ElementVerifier`, `ValueVerifier` and `ItemsVerifier` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names.
+- Use role or test-id locators and the auto-waiting `ElementVerifier`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
 - Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.

@@ -1,8 +1,9 @@
 """UI tests of the Toolshop home page."""
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page
 
+from resources.messages import Check
 from resources.names import UrlPattern
 from resources.test_data.toolshop.home_page import NO_RESULTS
 from resources.test_data.toolshop.products_page import (
@@ -13,7 +14,7 @@ from resources.test_data.toolshop.products_page import (
     UNKNOWN_TEXT,
 )
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.verifications import ResponseVerifier
+from utilities.verifications import ElementVerifier, ResponseVerifier
 
 
 @pytest.mark.smoke
@@ -25,9 +26,11 @@ def test_search_shows_only_matching_products(home_page: HomePage) -> None:
     home_page.open()
     home_page.search(SEARCH_TEXT)
 
-    expect(home_page.search_caption).to_contain_text(SEARCH_TEXT)
-    expect(home_page.product_names.filter(has_text=KNOWN_PRODUCT)).to_be_visible()
-    expect(home_page.product_names.filter(has_not_text=MATCHING_NAME)).to_have_count(0)
+    ElementVerifier(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(SEARCH_TEXT)
+    known_product = home_page.product_names.filter(has_text=KNOWN_PRODUCT)
+    ElementVerifier(known_product, Check.KNOWN_PRODUCT).is_visible()
+    other_products = home_page.product_names.filter(has_not_text=MATCHING_NAME)
+    ElementVerifier(other_products, Check.OTHER_PRODUCTS).has_count(0)
 
 
 @pytest.mark.prod_safe
@@ -41,8 +44,8 @@ def test_shop_says_when_nothing_matches(page: Page, home_page: HomePage) -> None
 
     # The shop shows the same message after a failure, so rule that out first.
     ResponseVerifier(answer.value).has_status(200)
-    expect(home_page.no_results).to_contain_text(NO_RESULTS)
-    expect(home_page.product_names).to_have_count(0)
+    ElementVerifier(home_page.no_results, Check.NO_RESULTS).contains_text(NO_RESULTS)
+    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_count(0)
 
 
 @pytest.mark.security
@@ -55,4 +58,4 @@ def test_markup_in_the_search_text_is_shown_as_text(home_page: HomePage) -> None
     home_page.search(MARKUP)
 
     # Markup that the browser had run would no longer be part of the text.
-    expect(home_page.search_caption).to_contain_text(MARKUP)
+    ElementVerifier(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(MARKUP)

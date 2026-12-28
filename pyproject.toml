@@ -84,6 +84,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
+"playwright.sync_api.expect".msg = "Use ElementVerifier from utilities/verifications.py."
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

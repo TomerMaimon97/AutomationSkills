@@ -47,6 +47,10 @@ class Step(StrEnum):
     DIFFERENT = "Verify {description} is not {unwanted!r}"
     INCLUDED = "Verify {item!r} is included"
     EXCLUDED = "Verify {item!r} is not included"
+    TEXT_CONTAINED = "Verify {description} contains {text!r}"
+    TEXTS = "Verify {description} are {texts!r}"
+    VISIBLE = "Verify {description} is visible"
+    COUNT = "Verify number of {description} is {count}"
 
 
 class Check(StrEnum):
@@ -56,6 +60,11 @@ class Check(StrEnum):
     PRODUCT_IDS = "product IDs"
     PRODUCTS = "products on the page"
     TOTAL = "total number of products"
+    SEARCH_CAPTION = "search caption"
+    PRODUCT_NAMES = "product names"
+    KNOWN_PRODUCT = "known product"
+    OTHER_PRODUCTS = "products that do not match"
+    NO_RESULTS = "no-results message"
     PINNED = "commit is a full hash"
     ONE_TESTCASE = "test has one valid test case ID"
     REPEATED_TESTCASES = "test case IDs used more than once"

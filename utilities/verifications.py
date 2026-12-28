@@ -1,15 +1,16 @@
 """Reusable verifications with clear failure messages.
 
-Each one appears as a step in the Allure report. For page elements, use
-Playwright's ``expect`` instead, because it waits and retries.
+Each one appears as a step in the Allure report. ``ElementVerifier`` is the only
+place that uses Playwright's ``expect``, which waits and retries.
 """
 
 import contextlib
 import json
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from typing import TYPE_CHECKING, Self
 
 import allure
+from playwright.sync_api import Locator, expect  # noqa: TID251
 from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
@@ -100,6 +101,42 @@ class ValueVerifier:
                 raise AssertionError(
                     Failure.DIFFERENT.format(description=self._description, unwanted=unwanted)
                 )
+        return self
+
+
+class ElementVerifier:
+    """Verifies elements of a page, and waits for them to become as expected.
+
+    Example:
+        ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_count(0)
+    """
+
+    def __init__(self, locator: Locator, description: str) -> None:
+        self._locator = locator
+        self._description = description
+
+    def contains_text(self, text: str) -> Self:
+        """Verify that the element's text includes this text."""
+        with allure.step(Step.TEXT_CONTAINED.format(description=self._description, text=text)):
+            expect(self._locator, self._description).to_contain_text(text)
+        return self
+
+    def has_texts(self, texts: Sequence[str]) -> Self:
+        """Verify the full text of every element, in order."""
+        with allure.step(Step.TEXTS.format(description=self._description, texts=texts)):
+            expect(self._locator, self._description).to_have_text(texts)
+        return self
+
+    def is_visible(self) -> Self:
+        """Verify that exactly one element matches and can be seen."""
+        with allure.step(Step.VISIBLE.format(description=self._description)):
+            expect(self._locator, self._description).to_be_visible()
+        return self
+
+    def has_count(self, count: int) -> Self:
+        """Verify how many elements match."""
+        with allure.step(Step.COUNT.format(description=self._description, count=count)):
+            expect(self._locator, self._description).to_have_count(count)
         return self
 
 

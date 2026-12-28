@@ -1,14 +1,15 @@
 """Network tests of the Toolshop home page."""
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page
 
+from resources.messages import Check
 from resources.names import UrlPattern
 from resources.test_data.toolshop.home_page import MOCKED_MARKUP, MOCKED_SEARCH, SERVER_ERROR
 from resources.test_data.toolshop.products_page import SEARCH_TEXT
 from src.frontend.pages.toolshop.home_page import HomePage
 from utilities.network import BrowserNetwork
-from utilities.verifications import ResponseVerifier
+from utilities.verifications import ElementVerifier, ResponseVerifier
 
 
 @pytest.mark.smoke
@@ -24,7 +25,7 @@ def test_shop_lists_what_the_search_api_returns(
     home_page.open()
     home_page.search(SEARCH_TEXT)
 
-    expect(home_page.product_names).to_have_text(MOCKED_SEARCH.names)
+    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
 
 
 @pytest.mark.prod_safe
@@ -43,7 +44,7 @@ def test_search_works_again_after_a_server_error(
     network.mock_json(UrlPattern.PRODUCT_SEARCH, MOCKED_SEARCH.as_json())
     home_page.search(SEARCH_TEXT)
 
-    expect(home_page.product_names).to_have_text(MOCKED_SEARCH.names)
+    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
 
 
 @pytest.mark.security
@@ -60,4 +61,4 @@ def test_markup_in_a_product_name_is_shown_as_text(
     home_page.search(SEARCH_TEXT)
 
     # Markup that the browser had run would no longer be part of the text.
-    expect(home_page.product_names).to_have_text(MOCKED_MARKUP.names)
+    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_MARKUP.names)
