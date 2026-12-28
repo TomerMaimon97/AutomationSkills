@@ -44,6 +44,7 @@ class LocalServer:
             owner_token=secrets.token_urlsafe(),
             writer=OpenRouterClient(ai_key) if ai_key else None,
             visitor_key=ai_key,
+            most_changes=MOST_REQUESTS,
         )
 
     def app(self) -> FastAPI:

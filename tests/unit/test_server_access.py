@@ -1,6 +1,6 @@
 """Tests that Test Runner refuses the wrong people and hostile requests."""
 
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
 
 import pytest
@@ -16,8 +16,10 @@ from resources.test_data.server import (
     INVALID_SEARCHES,
     LOCAL_DATABASES,
     OTHER_DATABASES,
+    OTHER_VISITOR,
     OWNER_TOKEN,
     UPLOAD_TOKEN,
+    VISITOR,
     WRITES,
     unsigned_token,
 )
@@ -30,6 +32,7 @@ from utilities.integrations.postgres_utils.postgres_database import PostgresData
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
 
+ADD_RUN = WRITES[-1]
 READ_CASES = ServerRequest(method="GET", path=ServerPath.CASES)
 
 
@@ -49,9 +52,8 @@ def closed_server() -> ServerClient:
 
 
 @pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
-def test_only_the_owner_can_write(closed_server: ServerClient, request_: ServerRequest) -> None:
+def test_a_wrong_token_is_refused(closed_server: ServerClient, request_: ServerRequest) -> None:
     wrong_tokens = (
-        None,
         "abc",
         OWNER_TOKEN[:-1],
         OWNER_TOKEN + "x",
@@ -66,12 +68,39 @@ def test_only_the_owner_can_write(closed_server: ServerClient, request_: ServerR
 
 
 @pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
-def test_nobody_can_write_when_no_token_is_set(request_: ServerRequest) -> None:
+def test_no_token_works_when_none_is_set(request_: ServerRequest) -> None:
     server = ServerClient(create_app(Services(connect=no_database)))
 
-    for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
-        Verify.response(server.send(replace(request_, headers=headers))).has_status(401)
     Verify.response(server.send(replace(request_, token=OWNER_TOKEN))).has_status(401)
+
+
+def test_nobody_adds_runs_without_a_token(closed_server: ServerClient) -> None:
+    for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
+        Verify.response(closed_server.send(replace(ADD_RUN, headers=headers))).has_status(401)
+
+
+def test_visitors_change_records_up_to_a_daily_limit(tables: PostgresDatabase) -> None:
+    services = Services(
+        connect=lambda: nullcontext(tables),
+        owner_token=OWNER_TOKEN,
+        address_header=ADDRESS_HEADER,
+        most_changes=2,
+    )
+    server = ServerClient(create_app(services))
+    visitor = replace(WRITES[0], headers={ADDRESS_HEADER: VISITOR})
+
+    created = server.send(visitor)
+    Verify.response(created).has_status(201)
+    Verify.value(created.json()["created_by"], Check.ANSWER).equals("visitor")  # type: ignore[index]
+    Verify.response(server.send(visitor)).has_status(201)
+
+    refused = server.send(visitor)
+    Verify.response(refused).has_status(429)
+    Verify.value(refused.json(), Check.ANSWER).equals({"detail": ServerMessage.CHANGED_ENOUGH})
+    # The limit is for one visitor, and not for the owner.
+    other = replace(visitor, headers={ADDRESS_HEADER: OTHER_VISITOR})
+    for allowed in (other, replace(visitor, token=OWNER_TOKEN)):
+        Verify.response(server.send(allowed)).has_status(201)
 
 
 def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None:

@@ -217,7 +217,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
 
 Test plans and the launcher are in the code and go online with the next deployment.
 
-The site online is open to everyone for reading. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
+The site online is open to everyone: you can edit test cases and change the status of bugs without an account. Every version is kept, so any change can be undone. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
 
 ## How we manage our tests
 

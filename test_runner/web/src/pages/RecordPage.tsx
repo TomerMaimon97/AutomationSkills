@@ -1,12 +1,15 @@
+import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Selector } from "@astryxdesign/core/Selector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useState } from "react";
 import { useParams } from "react-router";
 
 import type {
@@ -18,6 +21,7 @@ import type {
   Revision,
   StoredRecord,
 } from "../api/client";
+import { useSession } from "../api/session";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
@@ -27,12 +31,28 @@ import { words, type Field, type Kind } from "../kinds/kind";
 import { moment, target } from "../kinds/runs";
 
 /** Everything about one record. */
-export function RecordPage({ kind }: { kind: Kind }) {
+export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { id = "" } = useParams();
+  const { api } = useSession();
   const { onSite } = useSite();
   const address = `/api/${kind.path}/${encodeURIComponent(id)}`;
-  const { data: record, error, reload } = useLoaded<StoredRecord<Content>>(address);
-  const history = useLoaded<Revision<Content>[]>(`${address}/history`);
+  const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
+  const history = useLoaded<Revision<C>[]>(`${address}/history`);
+  const [refusal, setRefusal] = useState<Error | null>(null);
+
+  const refresh = () => {
+    setRefusal(null);
+    reload();
+    history.reload();
+  };
+  const save = async (content: C) => {
+    try {
+      await api.save("PUT", address, { version: record?.version, content });
+      refresh();
+    } catch (problem) {
+      setRefusal(problem as Error);
+    }
+  };
 
   const back = <Link href={onSite(`/${kind.path}`)}>{`All ${kind.many.toLowerCase()}`}</Link>;
   if (error) {
@@ -52,7 +72,7 @@ export function RecordPage({ kind }: { kind: Kind }) {
   const { content } = record;
   const texts = kind.fields.filter((field) => field.type === "text" && read(content, field.name));
   const facts = kind.fields.filter(
-    (field) => !["text", "steps"].includes(field.type) && field.name !== "title",
+    (field) => !["text", "steps"].includes(field.type) && !["title", "status"].includes(field.name),
   );
   return (
     <VStack gap={6}>
@@ -65,7 +85,29 @@ export function RecordPage({ kind }: { kind: Kind }) {
         <Heading level={1} wordBreak="break-word">
           {content.title}
         </Heading>
+        <HStack gap={2} wrap="wrap" vAlign="end">
+          <Selector
+            label="Status"
+            width={144}
+            options={kind.fields.find((field) => field.name === "status")?.options ?? []}
+            value={String(read(content, "status"))}
+            onChange={(status) => void save({ ...content, status })}
+          />
+          <Button label="Edit" variant="primary" href={`/${kind.path}/${record.id}/edit`} />
+          <Button
+            label={content.archived ? "Bring back" : "Archive"}
+            clickAction={() => save({ ...content, archived: !content.archived })}
+          />
+        </HStack>
       </VStack>
+      {refusal && (
+        <Problem
+          title="Nothing was changed"
+          error={refusal}
+          action={{ label: "Reload", onClick: refresh }}
+        />
+      )}
+
       <Facts fields={facts} record={record} />
       {texts.map((field) => (
         <VStack key={field.name} gap={1}>
@@ -76,7 +118,11 @@ export function RecordPage({ kind }: { kind: Kind }) {
       <Steps steps={(read(content, "steps") as CaseStep[] | undefined) ?? []} />
       {kind.path === "cases" && <RelatedBugs id={record.id} />}
       {kind.path === "cases" && <LatestResults id={record.id} />}
-      <History revisions={history.data ?? []} current={record.version} />
+      <History
+        revisions={history.data ?? []}
+        current={record.version}
+        onRestore={save}
+      />
     </VStack>
   );
 }
@@ -173,8 +219,12 @@ function LatestResults({ id }: { id: string }) {
   );
 }
 
-function History(props: { revisions: Revision<Content>[]; current: number }) {
-  const { revisions, current } = props;
+function History<C extends Content>(props: {
+  revisions: Revision<C>[];
+  current: number;
+  onRestore: (content: C) => Promise<void>;
+}) {
+  const { revisions, current, onRestore } = props;
   return (
     <VStack gap={2}>
       <Heading level={2}>History</Heading>
@@ -187,7 +237,15 @@ function History(props: { revisions: Revision<Content>[]; current: number }) {
                 {words(revision.author)}, {moment(revision.saved_at)}
               </Text>
               <Text>{revision.content.title}</Text>
-              <Text color="secondary">{revision.version === current ? "Current" : ""}</Text>
+              {revision.version !== current ? (
+                <Button
+                  size="sm"
+                  label={`Restore version ${revision.version}`}
+                  clickAction={() => onRestore(revision.content)}
+                />
+              ) : (
+                <Text color="secondary">Current</Text>
+              )}
             </Grid>
           </li>
         ))}

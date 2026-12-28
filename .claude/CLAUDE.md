@@ -106,7 +106,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 Each protection has a test or a release check. Nothing is released while one fails.
 
-- **Writing:** the website only reads, and has no accounts. Online there is no owner, so nobody can change test cases or bugs there, through the website or the API. `UPLOAD_TOKEN` can add runs and nothing else. Tokens travel in a header, never a cookie, and are compared in constant time.
+- **Writing:** there are no accounts. At the owner's request everyone can create, edit, archive and restore test cases and bugs, also online: 100 changes a day per visitor and 500 for all visitors, counted in the database. They are saved as made by a visitor, every version stays in the history, and nothing can be deleted. `UPLOAD_TOKEN` can add runs and nothing else. A wrong token is refused. Tokens travel in a header, never a cookie, and are compared in constant time.
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
 - **Database user:** the server connects as `test_runner_server`, which cannot delete records or change history or tables. Tests run with its rights. A new table needs its grant and policy in `schema.py`.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.

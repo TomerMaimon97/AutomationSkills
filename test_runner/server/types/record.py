@@ -19,6 +19,7 @@ class Author(StrEnum):
     """Who made a change. The site is public, so it never names a person."""
 
     OWNER = "owner"
+    VISITOR = "visitor"
     CLAUDE = "claude"
     IMPORT = "import"
 

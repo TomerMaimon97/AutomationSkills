@@ -92,7 +92,7 @@ def test_online_server_has_no_owner() -> None:
     Verify.response(server.send(LOCAL_SIGN_IN)).has_status(404)
     # The upload token adds runs, and is no owner of the cases and bugs.
     records = [write for write in WRITES if write.path != ServerPath.RUNS]
-    for write, token in product(records, (None, "", UPLOAD_TOKEN)):
+    for write, token in product(records, (UPLOAD_TOKEN, "made-up")):
         Verify.response(server.send(replace(write, token=token))).has_status(401)
 
 

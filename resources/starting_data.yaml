@@ -633,11 +633,11 @@ cases:
       expected: After a reload, the search box holds the same text and the same single case is listed
     automation_plan: planned
   TC-0033:
-    title: Owner creates a case
+    title: A visitor creates a case
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
     environments:
     - preprod
     tags:
@@ -646,20 +646,19 @@ cases:
     requirements:
     - CASES-04
     steps:
-    - action: Owner creates a case
+    - action: A visitor creates a case
       expected: The page of the new case opens with an ID and the title, and the API returns the same
         title
     automation_plan: planned
-    archived: true
   TC-0034:
     title: An edit can be undone
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-05: The owner can edit a case. The earlier content stays in its history, with
+    description: 'CASES-05: A visitor can edit a case. The earlier content stays in its history, with
       the author and time.
 
-      CASES-06: The owner can bring back an earlier version, which is saved as a new version.'
+      CASES-06: A visitor can bring back an earlier version, which is saved as a new version.'
     environments:
     - preprod
     tags:
@@ -673,7 +672,6 @@ cases:
       expected: After an edit the new title is shown. After restoring version 1 the first title is back
         and the history has three versions
     automation_plan: planned
-    archived: true
   TC-0035:
     title: A conflicting edit is refused
     site: test_runner
@@ -692,7 +690,6 @@ cases:
       expected: The case changes through the API while its form is open. Saving shows the conflict message,
         and the API still returns the other change
     automation_plan: planned
-    archived: true
   TC-0036:
     title: Visitors see no controls for changes
     site: test_runner
@@ -712,11 +709,11 @@ cases:
     automation_plan: planned
     archived: true
   TC-0037:
-    title: Only the owner can change cases
+    title: A made-up token cannot change cases
     site: test_runner
     page: cases
     level: api
-    description: 'CASES-09: The server refuses changes from anyone but the owner.'
+    description: 'CASES-09: The server refuses changes with a wrong token.'
     environments:
     - preprod
     tags:
@@ -726,8 +723,8 @@ cases:
     requirements:
     - CASES-09
     steps:
-    - action: Only the owner can change cases
-      expected: Creating without a token gets 401, and with a made-up token gets 401
+    - action: Create one of the cases with a made-up token
+      expected: It gets 401, and nothing is stored
     automation_plan: planned
   TC-0038:
     title: Markup in a case is shown as text
@@ -838,11 +835,11 @@ cases:
       expected: After archiving, a search for the bug finds nothing until archived bugs are shown
     automation_plan: planned
   TC-0044:
-    title: Only the owner can change bugs
+    title: A made-up token cannot change bugs
     site: test_runner
     page: bugs
     level: api
-    description: 'BUGS-06: The server refuses changes from anyone but the owner.'
+    description: 'BUGS-06: The server refuses changes with a wrong token.'
     environments:
     - preprod
     tags:
@@ -852,8 +849,8 @@ cases:
     requirements:
     - BUGS-06
     steps:
-    - action: Only the owner can change bugs
-      expected: Creating without a token gets 401, and with a made-up token gets 401
+    - action: Create one of the bugs with a made-up token
+      expected: It gets 401, and nothing is stored
     automation_plan: planned
   TC-0045:
     title: Bugs pages have no severe accessibility problems
@@ -4120,7 +4117,7 @@ cases:
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
     environments:
     - preprod
     tags:
@@ -4131,13 +4128,12 @@ cases:
     - action: Save a new case whose page name is not valid
       expected: The form names the field, keeps what was typed, and nothing is stored
     automation_plan: planned
-    archived: true
   TC-0335:
     title: Saving twice creates one case
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
     environments:
     - preprod
     tags:
@@ -4149,7 +4145,6 @@ cases:
     - action: Double-click Save on a new case
       expected: Exactly one case with this title is stored
     automation_plan: planned
-    archived: true
   TC-0413:
     title: A run shows its failures first
     site: test_runner

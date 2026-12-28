@@ -17,8 +17,14 @@ def test_bugs_pages_have_no_severe_accessibility_problems(
 ) -> None:
     runner_site.bug_list.open()
     Verify.element(runner_site.bug_list.titles.first, Check.LISTED).is_visible()
+    Verify.element(runner_site.bug_list.create, Check.NEW_LINK).is_visible()
     Verify.value(axe_scanner.severe_violations(), Check.NEW_VIOLATIONS).equals([])
 
     runner_site.bug.open_record(stored_bug.id)
+    Verify.element(runner_site.bug.edit, Check.CHANGE_BUTTONS).is_visible()
     Verify.element(runner_site.bug.versions, Check.HISTORY).has_count(1)
+    Verify.value(axe_scanner.severe_violations(), Check.NEW_VIOLATIONS).equals([])
+
+    runner_site.bug.edit.click()
+    Verify.element(runner_site.bug_form.title, Check.TITLE).has_value(stored_bug.content.title)
     Verify.value(axe_scanner.severe_violations(), Check.NEW_VIOLATIONS).equals([])

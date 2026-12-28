@@ -3,7 +3,7 @@
 import hashlib
 import hmac
 from datetime import UTC, date, datetime
-from typing import Final
+from typing import ClassVar, Final
 
 from resources.messages import ServerMessage
 from test_runner.server.types.record import NumberRow
@@ -31,6 +31,9 @@ class QuestionCounter:
     A visitor is stored as a keyed hash that differs each day, never as an address.
     """
 
+    # Starts the names of the rows, so another counter can share the table.
+    purpose: ClassVar[str] = ""
+    refusal: ClassVar[ServerMessage] = ServerMessage.ASKED_ENOUGH
     most_per_visitor = 10
     most_per_day = 50
 
@@ -48,9 +51,9 @@ class QuestionCounter:
         text = f"{self._day} {visitor}".encode()
         hashed = hmac.new(self._key, text, hashlib.sha256).hexdigest()
         for name, most in ((hashed, self.most_per_visitor), (EVERYONE, self.most_per_day)):
-            parameters = {"day": self._day, "visitor": name, "most": most}
+            parameters = {"day": self._day, "visitor": self.purpose + name, "most": most}
             if not self._database.rows(NumberRow, COUNT, parameters):
-                raise TooManyQuestionsError(ServerMessage.ASKED_ENOUGH)
+                raise TooManyQuestionsError(self.refusal)
 
     def forget(self) -> None:
         """Remove the counts of earlier days."""

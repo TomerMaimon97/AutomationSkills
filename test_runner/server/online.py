@@ -1,4 +1,4 @@
-"""The server as it runs online, where nobody can change test cases or bugs."""
+"""The server as it runs online, where everyone can change test cases and bugs."""
 
 from collections.abc import Mapping
 from typing import Final
@@ -38,7 +38,8 @@ class OnlineServer:
             connect=lambda: PostgresDatabase(database),
             upload_token=upload_token,
             writer=OpenRouterClient(ai_key) if ai_key else None,
-            visitor_key=ai_key,
+            # Without the AI, another secret keeps the hashes impossible to guess back.
+            visitor_key=ai_key or database,
             address_header=ADDRESS_HEADER,
         )
 

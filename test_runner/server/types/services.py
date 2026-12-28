@@ -19,7 +19,7 @@ class SiteSettings:
 class Services:
     """The connections and settings of one server.
 
-    Without an owner's token, nobody can change test cases or bugs.
+    Everyone can change test cases and bugs. Changes with the owner's token are not counted.
     """
 
     connect: Callable[[], AbstractContextManager[PostgresDatabase]] = field(repr=False)
@@ -32,6 +32,8 @@ class Services:
     writer: AnswerWriter | None = None
     # Makes the hashes of visitors' addresses impossible to guess back.
     visitor_key: str = field(default="", repr=False)
+    # How many changes one visitor can make in a day.
+    most_changes: int = 100
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

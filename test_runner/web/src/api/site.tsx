@@ -40,11 +40,11 @@ function keep(site: Site) {
   }
 }
 
-/** The list that a page of one record or run belongs to. */
+/** The list that a page of one record or run belongs to. Forms are left out. */
 function listOf(pathname: string) {
   const page = matchPath("/:list/:id", pathname);
   const list = `/${page?.params.list}`;
-  return LISTS.includes(list) ? list : undefined;
+  return page?.params.id !== "new" && LISTS.includes(list) ? list : undefined;
 }
 
 function address(path: string, site: Site) {
@@ -67,7 +67,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     if (isInAddress) change("site", next || null);
     // One record belongs to one site, so another site shows its list instead.
     else if (list) void navigate(address(list, next));
-    // The launcher starts with this site.
+    // The launcher starts with this site. Leaving a form would lose what was typed.
     else setRemembered(next);
   };
   const onSite = (path: string) => address(path, site);

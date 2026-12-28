@@ -50,10 +50,41 @@ export class ApiError extends Error {
   }
 }
 
-/** Sends requests to our server. Visitors can read, and ask the assistant. */
+const LAST_CHANGE = "last-change";
+
+/** When this tab last saved something. */
+function lastChange(): string | null {
+  try {
+    return sessionStorage.getItem(LAST_CHANGE);
+  } catch {
+    return null; // The browser blocks storage.
+  }
+}
+
+/** Sends requests to our server. Everyone can read, change records and ask the assistant. */
 export class ApiClient {
+  private changed = lastChange();
+
+  /**
+   * The network keeps public answers for half a minute. After a change, a new address makes
+   * sure that this tab reads what it saved.
+   */
   get<T>(path: string, signal?: AbortSignal): Promise<T> {
-    return this.send("GET", path, undefined, signal);
+    const mark = path.includes("?") ? "&" : "?";
+    const fresh = this.changed ? `${path}${mark}changed=${this.changed}` : path;
+    return this.send("GET", fresh, undefined, signal);
+  }
+
+  /** Save a new record, or a new version of one. */
+  async save<T>(method: "POST" | "PUT", path: string, data: unknown): Promise<T> {
+    const answer = await this.send<T>(method, path, data);
+    this.changed = String(Date.now());
+    try {
+      sessionStorage.setItem(LAST_CHANGE, this.changed);
+    } catch {
+      // It then counts until the page is loaded again.
+    }
+    return answer;
   }
 
   post<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {

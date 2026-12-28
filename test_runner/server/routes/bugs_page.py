@@ -5,11 +5,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from resources.names import ServerPath
-from test_runner.server.access import Cached, Database, OwnerOnly
+from test_runner.server.access import Cached, ChangeAuthor, Counted, Database
 from test_runner.server.storage.records import RecordStore
 from test_runner.server.types.bugs_page import BugContent, BugFilter
 from test_runner.server.types.record import (
-    Author,
     Record,
     RecordKind,
     RecordList,
@@ -47,15 +46,15 @@ def read_bug_history(record_id: Identifier, bugs: Bugs) -> list[Revision[BugCont
     return bugs.history(record_id)
 
 
-@router.post(ServerPath.BUGS, status_code=201, dependencies=[OwnerOnly])
-def create_bug(content: BugContent, bugs: Bugs) -> Record[BugContent]:
+@router.post(ServerPath.BUGS, status_code=201, dependencies=[Counted])
+def create_bug(content: BugContent, bugs: Bugs, who: ChangeAuthor) -> Record[BugContent]:
     """Save a new bug, and give it an ID."""
-    return bugs.create(content, Author.OWNER)
+    return bugs.create(content, who)
 
 
-@router.put(ServerPath.BUG, dependencies=[OwnerOnly])
+@router.put(ServerPath.BUG, dependencies=[Counted])
 def update_bug(
-    record_id: Identifier, update: RecordUpdate[BugContent], bugs: Bugs
+    record_id: Identifier, update: RecordUpdate[BugContent], bugs: Bugs, who: ChangeAuthor
 ) -> Record[BugContent]:
     """Replace the content of one bug. This also archives it and undoes changes."""
-    return bugs.update(record_id, update, Author.OWNER)
+    return bugs.update(record_id, update, who)

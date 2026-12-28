@@ -343,7 +343,7 @@ export interface components {
          * @description Who made a change. The site is public, so it never names a person.
          * @enum {string}
          */
-        Author: "owner" | "claude" | "import";
+        Author: "owner" | "visitor" | "claude" | "import";
         /**
          * Automation
          * @description Choices of the automation filter.
