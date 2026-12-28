@@ -4,7 +4,7 @@
 
 A test automation showcase in Python and Playwright, covering UI, API, network, accessibility and load testing.
 
-**Status:** the foundation is in place. The product tests and the website that runs them come next; see the [plan](documents/plans/2026-12-28-automation-showcase.md).
+**Status:** the first API, UI and network tests run in parallel, with an Allure report. Full coverage and the website that runs the tests come next; see the [plan](documents/plans/2026-12-28-automation-showcase.md).
 
 ## What it tests
 
@@ -27,6 +27,16 @@ uv run pre-commit install
 uv run pytest tests/unit
 ```
 
+## Run the tests
+
+```bash
+uv run python -m playwright install chromium
+uv run pytest tests/api tests/ui tests/network -n 2 --alluredir artifacts/allure-results --clean-alluredir
+npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
+```
+
+This tests the live Toolshop. Add `--env staging` for the version with bugs, or `--env preprod` for the [private copy](executor/docker/preprod/README.md). Open `artifacts/report/index.html` to see the report. It needs Node.js.
+
 To use the third-party Claude skills as well, run `uv run python -m scripts.install_skills`.
 
 ## Layout
@@ -34,7 +44,7 @@ To use the third-party Claude skills as well, run `uv run python -m scripts.inst
 | Path | Contents |
 |---|---|
 | `config/` | Sites, environments and suites |
-| `src/` | `backend` (API clients), `frontend` (page objects) and `shared` (settings and rules) |
+| `src/` | `backend` (API pages), `frontend` (page objects) and `shared` (settings and rules) |
 | `utilities/` | Allure reporting, verifications and other integrations |
 | `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
 | `documents/` | Requirements and plans |

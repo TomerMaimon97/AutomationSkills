@@ -21,6 +21,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
+- Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 
 ## Skills and agents
 
@@ -38,8 +39,8 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 ## Code rules
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
-- Structure data and objects as standard `@dataclass` classes: settings, API models, test data, API clients, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
-- Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API models), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects, components and API clients have their own folders instead. A unit test checks this.
+- Structure data and objects as standard `@dataclass` classes: settings, API data, test data, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
+- Dataclasses and other types live in the `types/` folder of their package, one subject per file: `src/shared/types`, `src/backend/types` (API data), `utilities/types`, `scripts/types`, `resources/types` (test data). Page objects and components have their own folders instead. A unit test checks this.
 - No hardcoded strings in code or tests. Messages go in `resources/messages.py`, shared names (options, markers, files, sites) in `resources/names.py`, test data in `resources/test_data/`, longer data in YAML there. Locators are named fields of their page object. Literals are fine only in docstrings, one-off syntax such as Git arguments, and pytest `parametrize` names.
 - Keep the root clean. Everything for the executor, including Docker files, its web packages and deployment settings, goes inside `executor/`. Add a file to the root only when a tool requires it there. Tool caches go in `.cache/`.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
@@ -48,7 +49,8 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 ## Test rules
 
-- Page objects and components in `src/frontend`, API clients and models in `src/backend`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
+- **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
+- Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
 - `utilities/` holds integrations and helpers any test can use: Allure reporting, verifications and later ones. Attach data to reports only through `utilities/allure_report.py`, which hides secrets.
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.

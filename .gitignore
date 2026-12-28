@@ -27,12 +27,6 @@ dist/
 htmlcov/
 
 # Test output
-allure-results/
-allure-report/
-allure-history.jsonl
-test-results/
-playwright-report/
-locust-results/
 artifacts/
 
 # Node and the executor website

@@ -4,12 +4,15 @@ from enum import StrEnum
 
 ENCODING = "utf-8"
 HIDDEN_VALUE = "***"
+TEST_ID_ATTRIBUTE = "data-test"
 SECRET_WORDS = ("password", "secret", "token", "authorization", "cookie", "cvv", "card_number")
 DATACLASS = "dataclass"
-# Page objects, components and API clients are dataclasses with a folder of their own.
-DATACLASS_HOMES = frozenset({"types", "pages", "components", "clients"})
+# Page objects and components are dataclasses with a folder of their own.
+DATACLASS_HOMES = frozenset({"types", "pages", "components"})
 CODE_FOLDERS = ("resources", "scripts", "src", "tests", "utilities")
 PYTHON_FILES = "*.py"
+PAGE_FILE = r"(test_)?\w+_page\.py"
+PACKAGE_FILE = "__init__.py"
 
 
 class SiteName(StrEnum):
@@ -69,6 +72,18 @@ class FileName(StrEnum):
     OUTSOURCED_SKILLS = "outsourced_skills.yaml"
     ALLURE_ENVIRONMENT = "environment.properties"
     LICENSE = "LICENSE"
+
+
+class ApiPath(StrEnum):
+    """Paths of the Toolshop API."""
+
+    PRODUCT_SEARCH = "/products/search"
+
+
+class UrlPattern(StrEnum):
+    """Browser requests that tests intercept."""
+
+    PRODUCT_SEARCH = "**/products/search*"
 
 
 class ReportField(StrEnum):

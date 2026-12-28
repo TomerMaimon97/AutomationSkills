@@ -11,7 +11,13 @@ argument-hint: "<suite> [site] [environment]"
 3. Run, leaving out `-m` when the suite has no markers:
 
 ```bash
-uv run pytest <paths> -m "<markers>" --site <site> --env <environment> -n <workers> --alluredir allure-results --clean-alluredir
+uv run pytest <paths> -m "<markers>" --site <site> --env <environment> -n <workers> --alluredir artifacts/allure-results --clean-alluredir
+```
+
+4. Build the report as one file, `artifacts/report/index.html`:
+
+```bash
+npx --yes allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results
 ```
 
 - `<workers>` is the environment's `max_workers`, or fewer if asked. More is refused, because the sites belong to other people.

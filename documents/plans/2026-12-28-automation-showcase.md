@@ -51,7 +51,7 @@ These are the example website's environments. The picker always shows all three 
 config/sites/<site>/*.yaml   one file per environment: URLs, features, allowed suites, parallel limits
 config/suites.yaml           the only suites the executor may run
 src/automation/
-  backend/{clients,types}    typed API clients, dataclass models
+  backend/{pages,types}      API pages and their data types
   frontend/{pages/base,components}
   shared/                    settings, network, accessibility, reporting, test data
 tests/{unit,api,contract,ui,network,e2e,accessibility,stress}

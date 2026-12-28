@@ -38,6 +38,15 @@ def pytest_configure(config: pytest.Config) -> None:
     if problem is not None:
         raise pytest.UsageError(problem)
     config.stash[ENVIRONMENT] = environment
+    # Set even when --base-url was given, so the target always matches the guards.
+    config.option.base_url = environment.ui_url
+
+
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    """Leave out the folders that hold another site's tests."""
+    site = config.stash[ENVIRONMENT].site
+    is_other_site = collection_path.is_dir() and collection_path.name in set(SiteName) - {site}
+    return True if is_other_site else None
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -67,12 +76,6 @@ def pytest_report_header(config: pytest.Config) -> str:
 def environment(pytestconfig: pytest.Config) -> Environment:
     """Return the environment under test."""
     return pytestconfig.stash[ENVIRONMENT]
-
-
-@pytest.fixture(scope="session")
-def base_url(environment: Environment) -> str | None:
-    """Point Playwright's relative URLs at the chosen environment."""
-    return environment.ui_url
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:

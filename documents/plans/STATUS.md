@@ -6,7 +6,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 |---|---|
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
-| 3. Thin slice: one API, UI and network test with Allure | Not started |
+| 3. Thin slice: one API, UI and network test with Allure | In review |
 | 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
@@ -30,6 +30,16 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - [x] A browser on the host can use it: shop, search and API calls work
 - [x] A browser in a container can use it, sharing the gateway container's network
 
+## Phase 3 checklist
+
+- [x] One API, one UI and one network test, with requirement IDs and a test plan
+- [x] They pass in parallel on preprod, prod and staging
+- [x] Each one fails when the behaviour it checks is broken
+- [x] A run on one site never collects the other site's tests
+- [x] Allure 3 builds a single-file report
+- [ ] The same tests pass on GitHub against the private Toolshop
+- [ ] Independent review of the tests
+
 ## Changes from the plan
 
 - **Our agents and skills come before phase 3**, at the owner's request. They get another trial once real tests exist to copy from.
@@ -42,11 +52,12 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
 - **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
 - **Dataclasses live in `types/` folders**, one per package, at the owner's request. A unit test checks it.
+- **The Page Object Model applies everywhere**, at the owner's request. Every file is named after its page, including API code, tests, test data and requirements. `src/backend` therefore has `pages` instead of clients.
+- **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 
 ## Open points
 
-- Phase 3: keep Toolshop and SauceDemo tests apart, so a run on one site never collects the other's tests.
 - Phase 5: add the Locust command to `run-suite`.
 
 ## Ideas for later

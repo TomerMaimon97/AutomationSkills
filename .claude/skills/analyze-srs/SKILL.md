@@ -11,7 +11,7 @@ Turn a requirements document into `documents/srs/<site>/<area>.md`. Test plans a
 ## Rules
 
 - One testable statement per requirement. Split a source line that makes two claims.
-- IDs are `<AREA>-<NN>`, such as `CART-03`. The area is one short word for the feature, in capitals, and also names the file. Never renumber or reuse an ID. Mark a dropped requirement `Removed`.
+- IDs are `<AREA>-<NN>`, such as `CART-03`. The area is the page the requirement is about, as one short word in capitals, and also names the file, such as `home.md`. A rule that spans pages goes to the page where the user sees its result. Never renumber or reuse an ID. Mark a dropped requirement `Removed`.
 - State is `Ready`, `Partly` (some expected results are open) or `Blocked` (no reliable expected result). When two statements contradict each other, keep both and mark both `Blocked`.
 - An inference must follow from the source, such as "a locked card cannot pay". Give it its own row starting with *Inferred:* and the reason. Anything else that is missing is a question; do not fill it in.
 - When describing how a live site behaves instead of a written source, cite the page or API call where it was seen.

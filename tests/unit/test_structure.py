@@ -1,16 +1,35 @@
 """Tests that the code keeps to the project's structure."""
 
 import ast
+import re
 from pathlib import Path
 
-from resources.names import CODE_FOLDERS, DATACLASS, DATACLASS_HOMES, ENCODING, PYTHON_FILES
+from resources.names import (
+    CODE_FOLDERS,
+    DATACLASS,
+    DATACLASS_HOMES,
+    ENCODING,
+    PACKAGE_FILE,
+    PAGE_FILE,
+    PYTHON_FILES,
+    SiteName,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def code_files() -> list[Path]:
+    """Return every Python file of the project, relative to its root."""
+    return [
+        path.relative_to(ROOT)
+        for folder in CODE_FOLDERS
+        for path in (ROOT / folder).rglob(PYTHON_FILES)
+    ]
+
+
 def defines_dataclass(path: Path) -> bool:
     """Return whether a file defines at least one dataclass."""
-    tree = ast.parse(path.read_text(encoding=ENCODING))
+    tree = ast.parse((ROOT / path).read_text(encoding=ENCODING))
     return any(
         DATACLASS in ast.unparse(decorator)
         for node in ast.walk(tree)
@@ -20,8 +39,18 @@ def defines_dataclass(path: Path) -> bool:
 
 
 def test_dataclasses_live_in_their_own_folders() -> None:
-    files = [path for folder in CODE_FOLDERS for path in (ROOT / folder).rglob(PYTHON_FILES)]
-    with_dataclasses = [path.relative_to(ROOT) for path in files if defines_dataclass(path)]
+    with_dataclasses = [path for path in code_files() if defines_dataclass(path)]
 
     assert with_dataclasses
     assert [path for path in with_dataclasses if DATACLASS_HOMES.isdisjoint(path.parts)] == []
+
+
+def test_every_file_of_a_site_is_named_after_a_page() -> None:
+    of_sites = [
+        path
+        for path in code_files()
+        if path.parent.name in set(SiteName) and path.name != PACKAGE_FILE
+    ]
+
+    assert of_sites
+    assert [path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)] == []

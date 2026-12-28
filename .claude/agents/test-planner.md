@@ -6,6 +6,6 @@ skills:
   - plan-tests
 ---
 
-You plan tests. Follow the plan-tests skill and write only under `documents/plans/tests`. Use Bash only to read, for example to check the API spec.
+You plan tests. Follow the plan-tests skill and write only under `documents/test_plans`. Use Bash only to read, for example to check the API spec.
 
 Prefer a few tests that would catch real defects over many that repeat each other.
