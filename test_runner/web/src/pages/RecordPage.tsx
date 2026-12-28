@@ -1,0 +1,217 @@
+import { Button } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { pixel, proportional, Table } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useState } from "react";
+import { useParams } from "react-router";
+
+import type { BugContent, CaseStep, Content, RecordList, Revision, StoredRecord } from "../api/client";
+import { useSession } from "../api/session";
+import { useLoaded } from "../api/useLoaded";
+import { Problem } from "../components/Problem";
+import { automation, FieldValue, label, read } from "../components/Value";
+import { words, type Field, type Kind } from "../kinds/kind";
+
+const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+/** Everything about one record. */
+export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
+  const { id = "" } = useParams();
+  const { api, canEdit } = useSession();
+  const address = `/api/${kind.path}/${encodeURIComponent(id)}`;
+  const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
+  const history = useLoaded<Revision<C>[]>(`${address}/history`);
+  const [refusal, setRefusal] = useState<Error | null>(null);
+
+  const refresh = () => {
+    setRefusal(null);
+    reload();
+    history.reload();
+  };
+  const save = async (content: C) => {
+    try {
+      await api.put(address, { version: record?.version, content });
+      refresh();
+    } catch (problem) {
+      setRefusal(problem as Error);
+    }
+  };
+
+  const back = <Link href={`/${kind.path}`}>{`All ${kind.many.toLowerCase()}`}</Link>;
+  if (error) {
+    return (
+      <VStack gap={4} hAlign="start">
+        {back}
+        <Problem
+          title={`This ${kind.one} could not be loaded`}
+          error={error}
+          action={{ label: "Try again", onClick: reload }}
+        />
+      </VStack>
+    );
+  }
+  if (!record) return <Skeleton height={320} />;
+
+  const { content } = record;
+  const texts = kind.fields.filter((field) => field.type === "text" && read(content, field.name));
+  const facts = kind.fields.filter(
+    (field) => !["text", "steps"].includes(field.type) && field.name !== "title",
+  );
+  return (
+    <VStack gap={6}>
+      <VStack gap={2} hAlign="start">
+        {back}
+        <Text type="code" color="secondary">
+          {record.id}
+          {content.archived ? ", archived" : ""}
+        </Text>
+        <Heading level={1} wordBreak="break-word">
+          {content.title}
+        </Heading>
+        {canEdit && (
+          <HStack gap={2}>
+            <Button label="Edit" variant="primary" href={`/${kind.path}/${record.id}/edit`} />
+            <Button
+              label={content.archived ? "Bring back" : "Archive"}
+              clickAction={() => save({ ...content, archived: !content.archived })}
+            />
+          </HStack>
+        )}
+      </VStack>
+      {refusal && (
+        <Problem
+          title="Nothing was changed"
+          error={refusal}
+          action={{ label: "Reload", onClick: refresh }}
+        />
+      )}
+
+      <Facts fields={facts} record={record} />
+      {texts.map((field) => (
+        <VStack key={field.name} gap={1}>
+          <Heading level={2}>{field.label}</Heading>
+          <p className="written">{String(read(content, field.name))}</p>
+        </VStack>
+      ))}
+      <Steps steps={(read(content, "steps") as CaseStep[] | undefined) ?? []} />
+      {kind.path === "cases" && <RelatedBugs id={record.id} />}
+      <History
+        revisions={history.data ?? []}
+        current={record.version}
+        onRestore={canEdit ? save : undefined}
+      />
+    </VStack>
+  );
+}
+
+function Facts({ fields, record }: { fields: Field[]; record: StoredRecord<Content> }) {
+  return (
+    <MetadataList columns="multi">
+      {fields.map((field) => (
+        <MetadataListItem key={field.name} label={field.label}>
+          <FieldValue field={field} value={read(record.content, field.name)} />
+        </MetadataListItem>
+      ))}
+      {"level" in record.content && (
+        <MetadataListItem label="Automation">
+          <Text type={record.linked_test ? "code" : "body"} wordBreak="break-all">
+            {record.linked_test ?? label(automation(record))}
+          </Text>
+        </MetadataListItem>
+      )}
+    </MetadataList>
+  );
+}
+
+function Steps({ steps }: { steps: CaseStep[] }) {
+  if (steps.length === 0) return null;
+  const rows = steps.map((step, index) => ({ number: String(index + 1), ...step }));
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Steps</Heading>
+      <div className="register">
+        <Table
+          data={rows}
+          idKey="number"
+          density="compact"
+          verticalAlign="top"
+          columns={[
+            { key: "number", header: "Step", width: pixel(64) },
+            {
+              key: "action",
+              header: "Action",
+              width: proportional(1, { minWidth: 200 }),
+              renderCell: (step) => <p className="written">{step.action}</p>,
+            },
+            {
+              key: "expected",
+              header: "Expected result",
+              width: proportional(1, { minWidth: 200 }),
+              renderCell: (step) => <p className="written">{step.expected}</p>,
+            },
+          ]}
+        />
+      </div>
+    </VStack>
+  );
+}
+
+function RelatedBugs({ id }: { id: string }) {
+  const { data } = useLoaded<RecordList<BugContent>>(
+    `/api/bugs?test_case=${encodeURIComponent(id)}`,
+  );
+  if (!data || data.total === 0) return null;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>Bugs</Heading>
+      {data.items.map((bug) => (
+        <HStack key={bug.id} gap={3} wrap="wrap">
+          <Text type="code">{bug.id}</Text>
+          <Link href={`/bugs/${bug.id}`}>{bug.content.title}</Link>
+          <Text color="secondary">{words(bug.content.status ?? "open")}</Text>
+        </HStack>
+      ))}
+    </VStack>
+  );
+}
+
+function History<C extends Content>(props: {
+  revisions: Revision<C>[];
+  current: number;
+  onRestore?: (content: C) => Promise<void>;
+}) {
+  const { revisions, current, onRestore } = props;
+  return (
+    <VStack gap={2}>
+      <Heading level={2}>History</Heading>
+      <VStack as="ol" gap={2}>
+        {revisions.map((revision) => (
+          <li key={revision.version}>
+            <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={3} align="center">
+              <Text hasTabularNumbers>Version {revision.version}</Text>
+              <Text color="secondary">
+                {words(revision.author)}, {DATE.format(new Date(revision.saved_at))}
+              </Text>
+              <Text>{revision.content.title}</Text>
+              {onRestore && revision.version !== current ? (
+                <Button
+                  size="sm"
+                  label={`Restore version ${revision.version}`}
+                  clickAction={() => onRestore(revision.content)}
+                />
+              ) : (
+                <Text color="secondary">{revision.version === current ? "Current" : ""}</Text>
+              )}
+            </Grid>
+          </li>
+        ))}
+      </VStack>
+    </VStack>
+  );
+}

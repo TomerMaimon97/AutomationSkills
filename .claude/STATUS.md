@@ -25,7 +25,7 @@
 ## Track B: Test Runner
 
 - [x] 1. Test cases and bugs live only in Test Runner, with a copy in `resources/starting_data.yaml`
-- [ ] 2. Website for test cases and bugs: list, detail, editing and history
+- [x] 2. Website for test cases and bugs: list, detail, editing and history
 - [ ] 3. Its browser, API and accessibility tests, reviewed; dependency and code scans on GitHub
 - [ ] 4. Runs: upload the results of a finished run, and show them
 - [ ] 5. AI button that summarises runs and explains failures, for everyone, with daily limits

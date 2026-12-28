@@ -21,6 +21,9 @@ SETTINGS: Final[dict[str, str]] = {
     EnvironmentVariable.OWNER_ID: OWNER,
 }
 
+SITE_TEXT: Final = "<title>Test Runner</title>"
+OUTSIDE_FILE: Final = "outside.txt"
+
 LOCAL_DATABASES: Final = (
     "postgresql://user@localhost/app",
     "postgresql://user@127.0.0.1:5432/app",

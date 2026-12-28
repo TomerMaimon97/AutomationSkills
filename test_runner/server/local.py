@@ -5,6 +5,7 @@ requests to this computer's own name. The online server never imports this file.
 """
 
 import os
+from pathlib import Path
 from typing import Final
 
 import uvicorn
@@ -15,6 +16,7 @@ from resources.messages import ServerMessage
 from resources.names import LOCAL_HOSTS, EnvironmentVariable, ServerPath
 from test_runner.server.app import create_app
 from test_runner.server.types.services import LocalToken, Services, SignIn
+from test_runner.server.website import BUILT_SITE, Website
 from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -26,10 +28,11 @@ OWNER: Final = "local-owner"
 class LocalServer:
     """Builds the server with a sign-in that needs no account."""
 
-    def __init__(self, database: str) -> None:
+    def __init__(self, database: str, site: Path = BUILT_SITE) -> None:
         if not PostgresDatabase.is_local(database):
             name = EnvironmentVariable.DATABASE_URL
             raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
+        self._site = site
         self._issuer = JwtIssuer(HOST, OWNER)
         self._services = Services(
             connect=lambda: PostgresDatabase(database),
@@ -46,6 +49,7 @@ class LocalServer:
         def sign_in() -> LocalToken:
             return LocalToken(token=self._issuer.token(OWNER))
 
+        app.mount("/", Website(self._site))
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=sorted(LOCAL_HOSTS))
         return app
 

@@ -2,16 +2,19 @@
 
 import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from resources.messages import Check, ServerMessage
-from resources.names import EnvironmentVariable, ServerPath
+from resources.names import ENCODING, INDEX_PAGE, EnvironmentVariable, ServerPath
 from resources.test_data.server import (
     LOCAL_DATABASES,
     OTHER_DATABASES,
+    OUTSIDE_FILE,
     OWNER,
     SETTINGS,
+    SITE_TEXT,
 )
 from test_runner.server.local import LocalServer
 from test_runner.server.online import OnlineServer
@@ -48,6 +51,34 @@ def test_local_server_refuses_another_database(url: str) -> None:
     message = ServerMessage.LOCAL_ONLY.format(name=EnvironmentVariable.DATABASE_URL)
     with pytest.raises(ValueError, match=re.escape(message)):
         LocalServer(url)
+
+
+@pytest.mark.parametrize("path", ["/", "/cases", "/bugs/HOME-DEFECT-01/edit"])
+def test_every_page_address_opens_the_site_with_the_online_policy(
+    tmp_path: Path, path: str
+) -> None:
+    (tmp_path / INDEX_PAGE).write_text(SITE_TEXT, encoding=ENCODING)
+    server = ServerClient(LocalServer(LOCAL_DATABASES[0], tmp_path).app())
+    answer = server.send(ServerRequest(method="GET", path=path))
+
+    Verify.response(answer).has_status(200)
+    Verify.value(answer.body).equals(SITE_TEXT)
+    policy = answer.headers["content-security-policy"]
+    for part in ("default-src 'self'", "script-src 'self'", "frame-ancestors 'none'"):
+        Verify.items(policy.split("; ")).includes(part)
+
+
+def test_unknown_api_addresses_and_files_outside_the_site_are_not_served(tmp_path: Path) -> None:
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / INDEX_PAGE).write_text(SITE_TEXT, encoding=ENCODING)
+    (tmp_path / OUTSIDE_FILE).write_text(OUTSIDE_FILE, encoding=ENCODING)
+    server = ServerClient(LocalServer(LOCAL_DATABASES[0], site).app())
+
+    unknown = server.send(ServerRequest(method="GET", path="/api/unknown"))
+    Verify.response(unknown).has_status(404)
+    outside = server.send(ServerRequest(method="GET", path=f"/%2e%2e/{OUTSIDE_FILE}"))
+    Verify.items(outside.body).excludes(OUTSIDE_FILE)
 
 
 def test_online_server_has_no_local_sign_in() -> None:
