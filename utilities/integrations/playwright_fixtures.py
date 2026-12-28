@@ -7,6 +7,7 @@ from playwright.sync_api import APIRequestContext, Page, Playwright
 
 from resources.names import TEST_ID_ATTRIBUTE
 from src.shared.types.environment import Environment
+from utilities.integrations.axe_scanner import AxeScanner
 from utilities.integrations.playwright_api import ApiClient
 from utilities.integrations.playwright_browser import BrowserNetwork, BrowserPage
 
@@ -36,6 +37,12 @@ def browser_page(playwright: Playwright, page: Page) -> BrowserPage:
     """Return the test's browser tab."""
     playwright.selectors.set_test_id_attribute(TEST_ID_ATTRIBUTE)
     return BrowserPage(page)
+
+
+@pytest.fixture
+def axe_scanner(page: Page) -> AxeScanner:
+    """Check the accessibility of the test's browser tab."""
+    return AxeScanner(page)
 
 
 @pytest.fixture

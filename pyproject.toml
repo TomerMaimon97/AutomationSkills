@@ -21,9 +21,12 @@ dev = [
 ]
 test = [
     "allure-pytest>=2.16.2",
+    "locust>=2.48.0",
     "playwright>=1.66.1",
+    "psycopg[binary]>=3.3.11",
     "pytest>=9.0",
     "pytest-playwright>=0.10.0",
+    "pytest-playwright-axe>=4.14.1",
     "pytest-xdist>=3.9",
 ]
 
@@ -85,6 +88,9 @@ ignore = [
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
 "allure".msg = "Use AllureReport from utilities/integrations."
+"locust".msg = "Use LoadUser and LoadRunner from utilities/integrations."
+"psycopg".msg = "Use PostgresDatabase from utilities/integrations."
+"pytest_playwright_axe".msg = "Use AxeScanner from utilities/integrations."
 "playwright".msg = "Use our Playwright classes from utilities/integrations."
 
 [tool.ruff.lint.pydocstyle]

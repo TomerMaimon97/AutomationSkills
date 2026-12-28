@@ -1,5 +1,6 @@
 """The Toolshop home page, with the product list and search."""
 
+import re
 from dataclasses import dataclass, field
 
 from resources.messages import Step
@@ -17,6 +18,7 @@ class HomePage(BasePage):
     search_caption: Element = field(init=False)
     product_names: Element = field(init=False)
     no_results: Element = field(init=False)
+    category_filters: Element = field(init=False)
 
     def __post_init__(self) -> None:
         self.search_box = self.page.by_test_id("search-query")
@@ -24,6 +26,7 @@ class HomePage(BasePage):
         self.search_caption = self.page.by_test_id("search-caption")
         self.product_names = self.page.by_test_id("product-name")
         self.no_results = self.page.by_test_id("no-results")
+        self.category_filters = self.page.by_test_id(re.compile(r"^category-"))
 
     def open(self) -> None:
         """Open the shop and wait for its first product list.

@@ -79,7 +79,7 @@ class BrowserPage:
         """Go to a path of the site under test."""
         self._page.goto(path)
 
-    def by_test_id(self, test_id: str) -> Element:
+    def by_test_id(self, test_id: str | Pattern[str]) -> Element:
         """Find elements by their test ID."""
         return Element(self._page.get_by_test_id(test_id))
 

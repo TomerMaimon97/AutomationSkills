@@ -33,6 +33,7 @@ The home page holds the product list, its search, sorting, filters and paging. H
 | HOME-23 | *Inferred:* after quick changes to the filters, the list matches the filters that are ticked, whichever response arrives last. | Seen: home page | Medium | Ready | |
 | HOME-24 | A search covers products of every price. | Seen: searching `drill` lists 4 products, two of them above the active limit of 100 | Medium | Blocked | Q6 |
 | HOME-25 | The active price range also limits search results. | Seen: sorting the `drill` results cuts them to 2 | Medium | Blocked | Q6 |
+| HOME-26 | *Inferred:* the home page has no serious or critical accessibility problem under WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop. | Shop home page | High | Ready | |
 
 ## Contradictions
 
@@ -60,6 +61,8 @@ The home page holds the product list, its search, sorting, filters and paging. H
 - **HOME-DEFECT-01** (HOME-02, found on preprod on 2026-12-28): if the first product list arrives after the search results, it replaces them. The page then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first `/products` response until the results are shown. `HomePage.open()` waits for the first list, so the current tests do not trigger it.
 - **HOME-DEFECT-02** (HOME-19, found on preprod on 2026-12-28): without sorting, some products appear twice and others never. To reproduce it, open the home page and go through all pages without choosing a sorting. The list has 45 products but only 37 different ones appear; Washers is on pages 1 and 5. With a sorting chosen, all 45 appear.
 - **HOME-DEFECT-03** (HOME-23, found on preprod on 2026-12-28): a late response to an earlier filter replaces the newer list. To reproduce it, tick Drill, hold back that `/products` response, tick the eco-friendly filter, then release the response. Two drills appear although neither is eco-friendly. It also happened once without any delay, when both boxes were ticked quickly. The cause looks the same as in HOME-DEFECT-01.
+- **HOME-DEFECT-04** (HOME-26, found on preprod on 2026-12-28): the language button shows the current language, but its accessible name does not contain that text. Someone using voice control cannot select it by the text they see. axe rule: `label-content-name-mismatch`.
+- **HOME-DEFECT-05** (HOME-26, found on preprod on 2026-12-28): the three category lists contain `fieldset` elements directly, where only list items are allowed, so a screen reader may announce the lists wrongly. axe rule: `list`.
 
 ## Not covered
 

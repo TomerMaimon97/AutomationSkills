@@ -18,6 +18,9 @@ SECRET_WORDS = (
     "^totp$",
     "qr_?code",
 )
+# The WCAG rules that axe checks, and the impacts that fail a test.
+WCAG_TAGS = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")
+SEVERE_IMPACTS = frozenset({"serious", "critical"})
 DATACLASS = "dataclass"
 # Page objects and components are dataclasses with a folder of their own.
 DATACLASS_HOMES = frozenset({"types", "pages", "components"})

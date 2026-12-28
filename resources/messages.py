@@ -48,6 +48,7 @@ class Step(StrEnum):
     SET_UP_TOTP = "Set up TOTP"
     VERIFY_TOTP = "Turn on TOTP with a first code"
     MOCK = "Mock {url}"
+    SCAN = "Scan the page for accessibility problems"
     STATUS = "Verify status is {expected}"
     MODEL = "Verify data matches {model}"
     EACH = "Verify each: {description}"
@@ -59,6 +60,12 @@ class Step(StrEnum):
     TEXTS = "Verify {description} are {texts!r}"
     VISIBLE = "Verify {description} is visible"
     COUNT = "Verify number of {description} is {count}"
+
+
+class Attachment(StrEnum):
+    """Names of data attached to the Allure report."""
+
+    VIOLATIONS = "Accessibility problems"
 
 
 class Check(StrEnum):
@@ -73,6 +80,8 @@ class Check(StrEnum):
     KNOWN_PRODUCT = "known product"
     OTHER_PRODUCTS = "products that do not match"
     NO_RESULTS = "no-results message"
+    CATEGORY_FILTERS = "category filters"
+    NEW_VIOLATIONS = "new severe accessibility problems"
     ERROR = "error message"
     BODY = "response body"
     SUCCESS = "success"
