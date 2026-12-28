@@ -17,7 +17,8 @@
 - [ ] Checkout browser tests, with two purchases from start to finish, reviewed
 - [ ] Register, account and contact tests, reviewed
 - [ ] Home, category, product and rentals tests, reviewed
-- [ ] Admin and SauceDemo tests, reviewed
+- [ ] Admin tests, reviewed
+- [x] SauceDemo tests, reviewed
 - [ ] Contract tests against the API specification
 - [ ] More load tests and accessibility checks
 - [ ] Smoke tests in Firefox and WebKit

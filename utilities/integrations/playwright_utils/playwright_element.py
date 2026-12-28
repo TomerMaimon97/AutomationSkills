@@ -51,6 +51,10 @@ class Element:
         """Click the element once it is ready."""
         self._locator.click()
 
+    def select(self, value: str) -> None:
+        """Choose an option of a drop-down list by its value."""
+        self._locator.select_option(value)
+
     def wait_for(self) -> None:
         """Wait until the element is visible."""
         self._locator.wait_for()
@@ -59,6 +63,11 @@ class Element:
     def text(self) -> str:
         """The text shown right now, for messages that soon disappear."""
         return self._locator.inner_text()
+
+    @property
+    def texts(self) -> list[str]:
+        """The texts of all matching elements right now. Wait for the first one before."""
+        return self._locator.all_inner_texts()
 
     def should_contain_text(self, text: str, description: str) -> None:
         """Fail unless the text comes to include this text."""

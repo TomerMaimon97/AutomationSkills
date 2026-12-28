@@ -49,3 +49,14 @@ def test_typed_secrets_stay_hidden_when_playwright_changes_its_error() -> None:
         PrivateErrors.verify(fail)
 
     Verify.items(str(caught.value)).includes(HIDDEN_VALUE).excludes(PRIVATE_VALUE)
+
+
+def test_an_empty_secret_leaves_later_errors_readable() -> None:
+    def fail() -> None:
+        raise AssertionError(PAGE_PROBLEM)
+
+    PrivateErrors.enter(lambda _: None, "")
+    with pytest.raises(AssertionError) as caught:
+        PrivateErrors.verify(fail)
+
+    Verify.value(str(caught.value)).equals(PAGE_PROBLEM)

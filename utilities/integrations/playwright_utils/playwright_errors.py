@@ -25,7 +25,9 @@ class PrivateErrors:
     @classmethod
     def enter(cls, action: Callable[[str], None], secret: str) -> None:
         """Enter a secret text. Playwright quotes it in its call log, after the first line."""
-        cls._entered.add(secret)
+        # Hiding an empty text would put the hidden value between all characters.
+        if secret:
+            cls._entered.add(secret)
         try:
             action(secret)
         except Error as error:

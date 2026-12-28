@@ -5,6 +5,7 @@ pytest_plugins = [
     "tests.fixtures.environment",
     "utilities.integrations.playwright_utils.playwright_fixtures",
     "tests.fixtures.toolshop",
+    "tests.fixtures.saucedemo",
     "tests.fixtures.test_runner",
     "tests.fixtures.test_runner_site",
 ]
