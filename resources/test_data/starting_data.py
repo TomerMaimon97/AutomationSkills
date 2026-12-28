@@ -1,15 +1,12 @@
-"""Made-up requirements and a test plan, and the records that they become."""
+"""Made-up test cases and bugs."""
 
-from pathlib import Path
 from typing import Final
 
 from resources.names import EnvironmentName, SiteName
 from test_runner.server.types.bugs_page import BugContent
 from test_runner.server.types.cases_page import CaseContent, CaseStep, Level, Plan
+from test_runner.server.types.starting_records import StartingRecords
 
-_FOLDER = Path(__file__).parent / "server_documents"
-PLANS: Final = _FOLDER / "plans"
-REQUIREMENTS: Final = _FOLDER / "srs"
 FIRST_CASE: Final = "TC-9001"
 SECOND_CASE: Final = "TC-9002"
 FIRST_BUG: Final = "BASKET-DEFECT-01"
@@ -50,7 +47,7 @@ BUGS: Final = {
         title="Markup is accepted",
         site=SiteName.TOOLSHOP,
         page="basket",
-        description="markup is accepted. To reproduce it, add `<b>`.",
+        description="Markup is accepted. To reproduce it, add <b>.",
         environments=(EnvironmentName.PREPROD,),
         requirements=("BASKET-03",),
         test_cases=(SECOND_CASE,),
@@ -59,6 +56,13 @@ BUGS: Final = {
         title="The total is late",
         site=SiteName.TOOLSHOP,
         page="basket",
-        description="the total is late.",
+        description="The total is late.",
     ),
 }
+RECORDS: Final = StartingRecords(cases=CASES, bugs=BUGS)
+FILE_NAME: Final = "records.yaml"
+UNKNOWN_FIELD: Final = """
+cases:
+  TC-9001: {title: Basket, site: toolshop, page: basket, level: ui, owner: someone}
+bugs: {}
+"""

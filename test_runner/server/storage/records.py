@@ -41,6 +41,8 @@ COUNT: Final = "SELECT count(*) AS number" + MATCHES
 FIND: Final = (
     "SELECT to_jsonb(records) AS data" + MATCHES + " ORDER BY id LIMIT %(limit)s OFFSET %(offset)s"
 )
+ALL: Final = """
+SELECT to_jsonb(records) AS data FROM test_runner.records WHERE kind = %s ORDER BY id"""
 READ: Final = """
 SELECT to_jsonb(records) AS data FROM test_runner.records WHERE kind = %s AND id = %s"""
 HISTORY: Final = """
@@ -110,6 +112,12 @@ class RecordStore[Content]:
             page=search.page,
             page_size=PAGE_SIZE,
         )
+
+    def contents(self) -> dict[str, Content]:
+        """Return the content of every record, by ID, including archived ones."""
+        rows = self._database.rows(JsonRow, ALL, [self._kind])
+        records = [self._record.validate_python(row.data) for row in rows]
+        return {record.id: record.content for record in records}
 
     def read(self, record_id: str) -> Record[Content]:
         """Return one record.

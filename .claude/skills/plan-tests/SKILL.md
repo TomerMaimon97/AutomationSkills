@@ -1,12 +1,12 @@
 ---
 name: plan-tests
-description: Use when numbered requirements in documents/srs need a test plan, when deciding whether a check belongs in API, UI, end-to-end, accessibility or load tests, or when looking for coverage gaps.
+description: Use when numbered requirements need test cases, when deciding whether a check belongs in API, UI, end-to-end, accessibility or load tests, or when looking for coverage gaps.
 argument-hint: "<site>/<area>"
 ---
 
 # Plan tests
 
-Turn `documents/srs/<site>/<area>.md` into `documents/test_plans/<site>/<area>.md`.
+Turn numbered requirements into test cases in Test Runner, as "Test cases and bugs" in `.claude/CLAUDE.md` shows.
 
 **First, check that the site has the feature.** Read `features` in `config/sites/<site>/*.yaml`. If no environment lists it, look for it in the API spec or on the site. If it is not there, stop and report that. Do not plan tests for something that cannot be tested.
 
@@ -52,8 +52,20 @@ Pick cases by technique, not by guessing: one value per group that behaves the s
 
 ## Output
 
-1. A table with the columns `Test case | Test | Requirements | Kind | Level | Environments | prod_safe | Smoke | Expected result`. `Test` is the function name, starting with `test_`. `Test case` is its ID, such as `TC-0013`: the next number after the highest one in all of `documents/test_plans`. Never reuse or renumber an ID, even after a test is removed; list removed ones under Not planned.
-2. `## Test data`: what each test creates and how. If there is no known way, say what is needed.
-3. `## Not planned`: every requirement, or part of one, left out, with the reason.
+1. Search Test Runner for the page's existing cases, so that none is repeated.
+2. Create one case per test, with status `ready` once its expected results are clear and `draft` otherwise:
 
-Every ID in the requirements file, and every kind of case, appears in the table or under Not planned. Check this before finishing.
+| Field | Content |
+|---|---|
+| `title` | What is proved, in plain words. The test function is named after it |
+| `requirements`, `description` | The requirement IDs, and their text |
+| `tags` | The kinds of case from the list above, plus `smoke` and `intrusive` where they apply |
+| `level`, `environments` | Where it runs. Say `prod_safe` in the description when it is |
+| `preconditions`, `test_data` | What the test creates and how. If there is no known way, say what is needed |
+| `steps` | Each action with its expected result |
+| `automation_plan` | `planned`, or `not_worth_it` with the reason in the description |
+
+3. Export, and report a table of the new IDs, titles, levels and requirements.
+4. Under `Not planned`, list every requirement, part of one or kind of case that was left out, with the reason.
+
+Every requirement and every kind of case appears in the cases or under Not planned. Check this before finishing.

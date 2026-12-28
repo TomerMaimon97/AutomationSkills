@@ -1,0 +1,3129 @@
+cases:
+  TC-0001:
+    title: Search returns only matching products
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - HOME-01
+    steps:
+    - action: Search returns only matching products
+      expected: 200, the known product is present and every name contains the text
+    automation_plan: planned
+  TC-0002:
+    title: Search shows only matching products
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - HOME-02
+    steps:
+    - action: Search shows only matching products
+      expected: The caption shows the text, the known product is visible and every name contains the text
+    automation_plan: planned
+  TC-0003:
+    title: Shop lists what the search api returns
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - HOME-03
+    steps:
+    - action: Shop lists what the search api returns
+      expected: With a mocked response, exactly the mocked products are shown, in the same order
+    automation_plan: planned
+  TC-0004:
+    title: Search ignores upper and lower case
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - HOME-01
+    steps:
+    - action: Search ignores upper and lower case
+      expected: Both spellings return the same products, and at least one
+    automation_plan: planned
+  TC-0005:
+    title: Search for two words matches the whole text
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - HOME-01
+    steps:
+    - action: Search for two words matches the whole text
+      expected: At least one product, and every name contains both words as typed
+    automation_plan: planned
+  TC-0006:
+    title: Search without a match returns an empty list
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - HOME-04
+    steps:
+    - action: Search without a match returns an empty list
+      expected: 200, total 0, no products
+    automation_plan: planned
+  TC-0007:
+    title: Page after the last is empty and keeps the total
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - HOME-06
+    steps:
+    - action: Page after the last is empty and keeps the total
+      expected: 200, no products, the same total as page 1
+    automation_plan: planned
+  TC-0008:
+    title: Shop says when nothing matches
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - HOME-05
+    steps:
+    - action: Shop says when nothing matches
+      expected: The search succeeds, the "no products" message is shown and no product is listed
+    automation_plan: planned
+  TC-0009:
+    title: Search works again after a server error
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - failure
+    - state
+    requirements:
+    - HOME-07
+    steps:
+    - action: Search works again after a server error
+      expected: After a mocked 500, the next search shows its products
+    automation_plan: planned
+  TC-0010:
+    title: Markup in a product name is shown as text
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - security
+    requirements:
+    - HOME-08
+    steps:
+    - action: Markup in a product name is shown as text
+      expected: The mocked name appears exactly as typed, tags included
+    automation_plan: planned
+  TC-0011:
+    title: Search treats hostile text as plain text
+    site: toolshop
+    page: home
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - HOME-10
+    steps:
+    - action: Search treats hostile text as plain text
+      expected: 200 and no products for each hostile text
+    automation_plan: planned
+  TC-0012:
+    title: Markup in the search text is shown as text
+    site: toolshop
+    page: home
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - HOME-09
+    steps:
+    - action: Markup in the search text is shown as text
+      expected: The caption shows the text exactly as typed, tags included
+    automation_plan: planned
+  TC-0013:
+    title: Signing in opens my account
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - LOGIN-01
+    steps:
+    - action: Signing in opens my account
+      expected: /account opens with the My account title, and the menu shows the new user's name
+    automation_plan: planned
+  TC-0014:
+    title: Failed sign in shows an error
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - negative
+    - smoke
+    requirements:
+    - LOGIN-03
+    steps:
+    - action: Failed sign in shows an error
+      expected: The API answers 401, the page stays /auth/login and says "Invalid email or password"
+    automation_plan: planned
+  TC-0015:
+    title: Wrong password and unknown email get the same answer
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    - negative
+    requirements:
+    - LOGIN-02
+    steps:
+    - action: Wrong password and unknown email get the same answer
+      expected: Both get 401 with the error "Unauthorized", and the bodies are identical
+    automation_plan: planned
+  TC-0016:
+    title: Locked account refuses the right password
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    - edge
+    requirements:
+    - LOGIN-04
+    - LOGIN-06
+    steps:
+    - action: Locked account refuses the right password
+      expected: Three wrong passwords each get 401. The right password then gets 423 and the locked-account
+        message, and still gets 423 after a successful password request
+    automation_plan: planned
+  TC-0017:
+    title: Successful sign in resets the failure count
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - edge
+    - state
+    requirements:
+    - LOGIN-05
+    steps:
+    - action: Successful sign in resets the failure count
+      expected: 'Two wrong passwords, the right one, two wrong ones, the right one: both right ones get
+        200'
+    automation_plan: planned
+  TC-0018:
+    title: Access token is issued for 300 seconds
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    requirements:
+    - LOGIN-09
+    steps:
+    - action: Access token is issued for 300 seconds
+      expected: expires_in is 300, and the token's own expiry is 300 seconds after its issue time, give
+        or take one second
+    automation_plan: planned
+  TC-0019:
+    title: Account needs a new sign in after signing out
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - state
+    - security
+    requirements:
+    - LOGIN-07
+    steps:
+    - action: Account needs a new sign in after signing out
+      expected: Signing out on the My account page opens /auth/login, and opening /account leads back
+        to it
+    automation_plan: planned
+  TC-0020:
+    title: Signing out in the shop invalidates the token
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    requirements:
+    - LOGIN-08
+    steps:
+    - action: Signing out in the shop invalidates the token
+      expected: 'GET /users/me with the session''s token gets 200 before signing out and 401 after. Expected
+        to fail because of LOGIN-DEFECT-01: the second answer is 200'
+    automation_plan: planned
+  TC-0021:
+    title: Api logout invalidates the token
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    requirements:
+    - LOGIN-08
+    steps:
+    - action: Api logout invalidates the token
+      expected: After GET /users/logout gets 200, GET /users/me with the same token gets 401
+    automation_plan: planned
+  TC-0022:
+    title: Expired session is renewed without signing in
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - LOGIN-10
+    steps:
+    - action: Expired session is renewed without signing in
+      expected: With an expired token stored and a mocked renewal, /account/invoices opens, its data request
+        carries the new token and the login page is not shown
+    automation_plan: planned
+  TC-0023:
+    title: Password request shows a readable confirmation
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - LOGIN-11
+    steps:
+    - action: Password request shows a readable confirmation
+      expected: 'After a mocked success, a confirmation is shown that is neither empty nor the text key
+        page.forgot-password.confirm. Expected to fail because of LOGIN-DEFECT-02: the key is shown'
+    automation_plan: planned
+  TC-0024:
+    title: Password alone does not open an account with totp
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - LOGIN-15
+    steps:
+    - action: Password alone does not open an account with totp
+      expected: Sign-in gets 200 with requires_totp true, and GET /users/me with the returned token gets
+        401. With a code, the same token completes the sign-in
+    automation_plan: planned
+  TC-0025:
+    title: Valid totp code completes the sign in
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - LOGIN-15
+    - LOGIN-16
+    steps:
+    - action: Valid totp code completes the sign in
+      expected: After the password, the page asks for a code and stores no token. After the current code,
+        My account opens
+    automation_plan: planned
+  TC-0026:
+    title: Wrong totp code is refused
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - negative
+    - security
+    requirements:
+    - LOGIN-17
+    steps:
+    - action: Wrong totp code is refused
+      expected: The page says "Invalid TOTP", stays /auth/login and stores no token
+    automation_plan: planned
+  TC-0027:
+    title: Totp sign in resets the failure count
+    site: toolshop
+    page: login
+    level: api
+    environments:
+    - preprod
+    tags:
+    - state
+    - edge
+    requirements:
+    - LOGIN-05
+    steps:
+    - action: Totp sign in resets the failure count
+      expected: 'Two wrong passwords, a full sign-in with a code, one wrong password: the right password
+        then gets 200. Expected to fail because of LOGIN-DEFECT-04: it gets 423'
+    automation_plan: planned
+  TC-0028:
+    title: Sign in works with the keyboard only
+    site: toolshop
+    page: login
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - accessibility
+    requirements:
+    - LOGIN-01
+    steps:
+    - action: Sign in works with the keyboard only
+      expected: From the email field, Tab reaches the password field and Enter submits; My account opens
+        without the mouse
+    automation_plan: planned
+  TC-0029:
+    title: Home page has no new severe accessibility problems
+    site: toolshop
+    page: home
+    level: accessibility
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - accessibility
+    - smoke
+    requirements:
+    - HOME-26
+    steps:
+    - action: Home page has no new severe accessibility problems
+      expected: A scan finds no serious or critical problem except HOME-DEFECT-04 and HOME-DEFECT-05.
+        It fails on staging, whose images lack text and whose contrast is too low
+    automation_plan: planned
+  TC-0030:
+    title: Search answers every request of five visitors
+    site: toolshop
+    page: home
+    level: load
+    environments:
+    - preprod
+    tags:
+    - performance
+    requirements:
+    - HOME-27
+    steps:
+    - action: Search answers every request of five visitors
+      expected: Five visitors search for 20 seconds and no request fails. Response times are reported
+        without a verdict
+    automation_plan: planned
+  TC-0031:
+    title: Search and filters narrow the list
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CASES-01
+    - CASES-02
+    steps:
+    - action: Search and filters narrow the list
+      expected: Signed out, a search for the new case's title shows only that case, and a filter for another
+        level shows none
+    automation_plan: planned
+  TC-0032:
+    title: Filters survive a reload
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - CASES-03
+    steps:
+    - action: Filters survive a reload
+      expected: After a reload, the search box holds the same text and the same single case is listed
+    automation_plan: planned
+  TC-0033:
+    title: Owner creates a case
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CASES-04
+    steps:
+    - action: Owner creates a case
+      expected: The page of the new case opens with an ID and the title, and the API returns the same
+        title
+    automation_plan: planned
+  TC-0034:
+    title: An edit can be undone
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - CASES-05
+    - CASES-06
+    steps:
+    - action: An edit can be undone
+      expected: After an edit the new title is shown. After restoring version 1 the first title is back
+        and the history has three versions
+    automation_plan: planned
+  TC-0035:
+    title: A conflicting edit is refused
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - CASES-07
+    steps:
+    - action: A conflicting edit is refused
+      expected: The case changes through the API while its form is open. Saving shows the conflict message,
+        and the API still returns the other change
+    automation_plan: planned
+  TC-0036:
+    title: Visitors see no controls for changes
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - CASES-08
+    steps:
+    - action: Visitors see no controls for changes
+      expected: Signed out, the case is shown without Edit, Archive or Restore, and the list without New
+        case
+    automation_plan: planned
+  TC-0037:
+    title: Only the owner can change cases
+    site: test_runner
+    page: cases
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - negative
+    requirements:
+    - CASES-09
+    steps:
+    - action: Only the owner can change cases
+      expected: Creating without a token gets 401, and with a made-up token gets 401
+    automation_plan: planned
+  TC-0038:
+    title: Markup in a case is shown as text
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - CASES-10
+    steps:
+    - action: Markup in a case is shown as text
+      expected: Title and description appear exactly as typed, tags included
+    automation_plan: planned
+  TC-0039:
+    title: List recovers from a server error
+    site: test_runner
+    page: cases
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - failure
+    requirements:
+    - CASES-11
+    steps:
+    - action: List recovers from a server error
+      expected: After a mocked 503 the page shows an error. After Try again with a normal answer, the
+        list appears
+    automation_plan: planned
+  TC-0040:
+    title: Cases pages have no severe accessibility problems
+    site: test_runner
+    page: cases
+    level: accessibility
+    environments:
+    - preprod
+    tags:
+    - accessibility
+    - smoke
+    requirements:
+    - CASES-14
+    steps:
+    - action: Cases pages have no severe accessibility problems
+      expected: A scan of the list, a case and the open form finds no serious or critical problem
+    automation_plan: planned
+  TC-0041:
+    title: A reported bug appears on its case
+    site: test_runner
+    page: bugs
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - BUGS-03
+    - BUGS-04
+    steps:
+    - action: A reported bug appears on its case
+      expected: The owner reports a bug that names a case. Its page opens, and the page of the case lists
+        the bug
+    automation_plan: planned
+  TC-0042:
+    title: Severity filter narrows the list
+    site: test_runner
+    page: bugs
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - BUGS-01
+    - BUGS-02
+    steps:
+    - action: Severity filter narrows the list
+      expected: Signed out, the bug is listed under its own severity and not under another
+    automation_plan: planned
+  TC-0043:
+    title: An archived bug leaves the list
+    site: test_runner
+    page: bugs
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - BUGS-05
+    steps:
+    - action: An archived bug leaves the list
+      expected: After archiving, a search for the bug finds nothing until archived bugs are shown
+    automation_plan: planned
+  TC-0044:
+    title: Only the owner can change bugs
+    site: test_runner
+    page: bugs
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - negative
+    requirements:
+    - BUGS-06
+    steps:
+    - action: Only the owner can change bugs
+      expected: Creating without a token gets 401, and with a made-up token gets 401
+    automation_plan: planned
+  TC-0045:
+    title: Bugs pages have no severe accessibility problems
+    site: test_runner
+    page: bugs
+    level: accessibility
+    environments:
+    - preprod
+    tags:
+    - accessibility
+    requirements:
+    - BUGS-07
+    steps:
+    - action: Bugs pages have no severe accessibility problems
+      expected: A scan of the list, a bug and the open form finds no serious or critical problem
+    automation_plan: planned
+  TC-0100:
+    title: New cart is empty
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CART-01
+    steps:
+    - action: New cart is empty
+      expected: 201 with an ID. Reading that cart gets 200 and no items. A second cart gets another ID
+    automation_plan: planned
+  TC-0101:
+    title: Adding a product again raises its quantity
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - CART-02
+    steps:
+    - action: Adding a product again raises its quantity
+      expected: Adding 2, then 3 of one product and 1 of another gives two lines, with the quantities
+        5 and 1
+    automation_plan: planned
+  TC-0102:
+    title: Changing a quantity replaces it
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - CART-03
+    steps:
+    - action: Changing a quantity replaces it
+      expected: A line of 5 becomes exactly the new quantity, for 1 and for 99
+    automation_plan: planned
+  TC-0103:
+    title: Invalid quantity is refused
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    - edge
+    requirements:
+    - CART-04
+    steps:
+    - action: Invalid quantity is refused
+      expected: Missing, text, 1.5, 0 and -1 each get 422 with an error for quantity, both when adding
+        and when changing. The line keeps its quantity
+    automation_plan: planned
+  TC-0104:
+    title: Unknown product is refused
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CART-07
+    steps:
+    - action: Unknown product is refused
+      expected: 422 with an error for product_id, both when adding and when changing. The cart stays as
+        it was
+    automation_plan: planned
+  TC-0105:
+    title: Removing a product leaves the others
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - CART-08
+    steps:
+    - action: Removing a product leaves the others
+      expected: 204. Only the other product is left, with its quantity unchanged
+    automation_plan: planned
+  TC-0106:
+    title: Deleted cart cannot be used
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    - negative
+    requirements:
+    - CART-11
+    steps:
+    - action: Deleted cart cannot be used
+      expected: After the cart is deleted with 204, reading it, adding to it and deleting it again each
+        get 404
+    automation_plan: planned
+  TC-0107:
+    title: Only a mixed cart gets the rental discount
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - CART-13
+    steps:
+    - action: Only a mixed cart gets the rental discount
+      expected: additional_discount_percentage is 15 for a rental with another product, and empty for
+        two rentals and for two other products
+    automation_plan: planned
+  TC-0108:
+    title: Rental discount ends when the mix ends
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - CART-14
+    steps:
+    - action: Rental discount ends when the mix ends
+      expected: The cart first has 15%. The discount is empty after the rental is removed, and also after
+        the other product is removed instead
+    automation_plan: planned
+  TC-0109:
+    title: Order total follows the discounts
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - CART-12
+    - CART-13
+    - CART-15
+    steps:
+    - action: Order total follows the discounts
+      expected: The order's subtotal, discounts and total match the amounts worked out for each basket
+        in the table below
+    automation_plan: planned
+  TC-0110:
+    title: Location discount applies to each unit price
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - CART-16
+    - CART-17
+    steps:
+    - action: Location discount applies to each unit price
+      expected: With a location, every line has a discount rate, and its discounted price is the unit
+        price less that rate, rounded to cents. The same products in a cart without a location have neither
+    automation_plan: planned
+  TC-0111:
+    title: Location that is not a number is refused
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - CART-19
+    steps:
+    - action: Location that is not a number is refused
+      expected: 'POST /carts with text as lat and lng gets 422. Known defect CART-DEFECT-03: it gets 500'
+    automation_plan: planned
+  TC-0112:
+    title: Order total with a location discount
+    site: toolshop
+    page: cart
+    level: api
+    environments:
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - CART-12
+    - CART-16
+    - CART-17
+    - CART-18
+    steps:
+    - action: Order total with a location discount
+      expected: Three of one product cost three times the rounded unit price. With a rental and another
+        product, the 15% is taken from the already reduced subtotal
+    automation_plan: planned
+  TC-0113:
+    title: Cart step shows lines discounts and total
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CHECKOUT-01
+    steps:
+    - action: Cart step shows lines discounts and total
+      expected: 'Each line shows its name, quantity, unit price and line total. The discount and total
+        match the worked-out amounts for two baskets: a rental with an ordinary product and a location,
+        and two eco-friendly products'
+    automation_plan: planned
+  TC-0114:
+    title: Quantity outside the range is corrected
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    - negative
+    requirements:
+    - CHECKOUT-02
+    steps:
+    - action: Quantity outside the range is corrected
+      expected: 0 and -2 become 1, and 100 becomes 99 with the message "You can order at most 99 of this
+        product." The API's cart then holds the corrected quantity
+    automation_plan: planned
+  TC-0115:
+    title: Removing the last product ends the checkout
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    - state
+    requirements:
+    - CHECKOUT-03
+    steps:
+    - action: Removing the last product ends the checkout
+      expected: The page says "The cart is empty. Nothing to display." and has no button to continue
+    automation_plan: planned
+  TC-0116:
+    title: Guest form names what is wrong
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CHECKOUT-05
+    steps:
+    - action: Guest form names what is wrong
+      expected: An empty form names the email, first name and last name. A badly formed email is named
+        as such. Neither offers the next step, and the corrected form does
+    automation_plan: planned
+  TC-0117:
+    title: Signing in during checkout keeps the cart
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - CHECKOUT-06
+    steps:
+    - action: Signing in during checkout keeps the cart
+      expected: After signing in, the page is still /checkout, the menu shows the user's name, and the
+        cart step shows the same product and quantity
+    automation_plan: planned
+  TC-0118:
+    title: Address step needs every required field
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CHECKOUT-07
+    steps:
+    - action: Address step needs every required field
+      expected: With a complete address the next step is available. Emptying any one of the six fields
+        blocks it, one case per field
+    automation_plan: planned
+  TC-0119:
+    title: Postcode and house number fill in the address
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - CHECKOUT-08
+    steps:
+    - action: Postcode and house number fill in the address
+      expected: The lookup asks for the entered country, postcode and house number, and the street, city
+        and state show its mocked answer
+    automation_plan: planned
+  TC-0120:
+    title: Order contains the house number
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - CHECKOUT-07
+    steps:
+    - action: Order contains the house number
+      expected: 'The mocked order request holds the house number in one of its address fields. Known defect
+        CHECKOUT-DEFECT-05: it is missing'
+    automation_plan: planned
+  TC-0121:
+    title: Payment check accepts only valid details
+    site: toolshop
+    page: checkout
+    level: api
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - negative
+    - edge
+    requirements:
+    - CHECKOUT-11
+    - CHECKOUT-12
+    - CHECKOUT-13
+    - CHECKOUT-14
+    - CHECKOUT-15
+    steps:
+    - action: Payment check accepts only valid details
+      expected: 'Every row of the decision table below: valid details get 200, and invalid ones get 422
+        with an error for the named field'
+    automation_plan: planned
+  TC-0122:
+    title: Untouched payment details cannot be confirmed
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CHECKOUT-11
+    - CHECKOUT-12
+    - CHECKOUT-13
+    - CHECKOUT-14
+    steps:
+    - action: Untouched payment details cannot be confirmed
+      expected: 'For each of the four methods that need details, Confirm is disabled until they are entered.
+        Known defect CHECKOUT-DEFECT-07: it is enabled'
+    automation_plan: planned
+  TC-0123:
+    title: Another payment method needs a new approval
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    - security
+    requirements:
+    - CHECKOUT-19
+    steps:
+    - action: Another payment method needs a new approval
+      expected: 'Cash on delivery is approved, then the shopper switches to gift card, enters valid details
+        and confirms once. The page sends a new payment check and no order. Known defect CHECKOUT-DEFECT-03:
+        it sends the mocked order without a check'
+    automation_plan: planned
+  TC-0124:
+    title: Refused order is not shown as paid
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - failure
+    requirements:
+    - CHECKOUT-10
+    steps:
+    - action: Refused order is not shown as paid
+      expected: 'When the mocked order call answers 422 or 500, or the connection fails, no confirmation
+        is shown and the page shows an error. Known defect CHECKOUT-DEFECT-02: no error is shown and "Payment
+        was successful" stays'
+    automation_plan: planned
+  TC-0125:
+    title: One cart makes one order
+    site: toolshop
+    page: checkout
+    level: api
+    environments:
+    - preprod
+    tags:
+    - state
+    - edge
+    requirements:
+    - CHECKOUT-17
+    steps:
+    - action: One cart makes one order
+      expected: 'Ordering the same cart a second time gives no second invoice number: the answer has none,
+        or the first one. Known defect CHECKOUT-DEFECT-01: it has a new one'
+    automation_plan: planned
+  TC-0126:
+    title: Guest can buy a product
+    site: toolshop
+    page: checkout
+    level: e2e
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CHECKOUT-04
+    - CHECKOUT-15
+    - CHECKOUT-16
+    steps:
+    - action: Guest can buy a product
+      expected: The confirmation shows the invoice number from the API's answer. That answer has the ordered
+        product, quantity and total. The cart badge is gone, and reading the cart in the API gets 404
+    automation_plan: planned
+  TC-0127:
+    title: Signed in purchase appears in the account
+    site: toolshop
+    page: checkout
+    level: e2e
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - CHECKOUT-06
+    - CHECKOUT-11
+    - CHECKOUT-16
+    steps:
+    - action: Signed in purchase appears in the account
+      expected: After signing in at checkout and paying by bank transfer, the invoices page lists one
+        invoice, with the number from the confirmation and the total from the cart step
+    automation_plan: planned
+  TC-0128:
+    title: Invoice hides the card details
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - CHECKOUT-20
+    steps:
+    - action: Invoice hides the card details
+      expected: 'The invoice page of a card order shows neither the full card number nor the CVV. Known
+        defect CHECKOUT-DEFECT-08: it shows both'
+    automation_plan: planned
+  TC-0129:
+    title: Checkout has no new severe accessibility problems
+    site: toolshop
+    page: checkout
+    level: accessibility
+    environments:
+    - preprod
+    - prod
+    tags:
+    - accessibility
+    requirements:
+    - CHECKOUT-21
+    steps:
+    - action: Checkout has no new severe accessibility problems
+      expected: A scan of each step (cart, sign-in, guest, address, payment) finds no serious or critical
+        problem except CHECKOUT-DEFECT-11, CHECKOUT-DEFECT-12 and HOME-DEFECT-04
+    automation_plan: planned
+  TC-0130:
+    title: Product can be removed with the keyboard
+    site: toolshop
+    page: checkout
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - accessibility
+    requirements:
+    - CHECKOUT-21
+    - CHECKOUT-03
+    steps:
+    - action: Product can be removed with the keyboard
+      expected: 'From the quantity field, Tab reaches the remove button, and Enter removes the product.
+        Known defect CHECKOUT-DEFECT-10: the button cannot get the focus'
+    automation_plan: planned
+  TC-0150:
+    title: Registering opens the login page
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - REGISTER-01
+    steps:
+    - action: Registering opens the login page
+      expected: With every field valid, POST /users/register gets 201 and /auth/login opens. The API then
+        signs the new customer in with the email and password that were typed
+    automation_plan: planned
+  TC-0151:
+    title: New account can sign in and its password is not returned
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - security
+    - smoke
+    requirements:
+    - REGISTER-02
+    - REGISTER-03
+    steps:
+    - action: New account can sign in and its password is not returned
+      expected: 201, with neither a password field nor the password's text anywhere in the body. Signing
+        in gets 200, and GET /users/me returns the registered name and email
+    automation_plan: planned
+  TC-0152:
+    title: Empty form names every field
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - REGISTER-04
+    steps:
+    - action: Empty form names every field
+      expected: Each of the 12 fields shows that it is required, the page stays /auth/register and no
+        registration is sent
+    automation_plan: planned
+  TC-0153:
+    title: Registered email is refused
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - negative
+    - state
+    requirements:
+    - REGISTER-05
+    - REGISTER-06
+    steps:
+    - action: Registered email is refused
+      expected: 'Two cases, the same email as registered and in upper case, with another password: 409
+        and "A customer with this email address already exists." The first password still signs in, and
+        the second one gets 401'
+    automation_plan: planned
+  TC-0154:
+    title: Shop says that the email is taken
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - REGISTER-05
+    steps:
+    - action: Shop says that the email is taken
+      expected: The page stays /auth/register and says "A customer with this email address already exists."
+    automation_plan: planned
+  TC-0155:
+    title: Password that breaks a rule is refused
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - negative
+    - edge
+    - security
+    requirements:
+    - REGISTER-07
+    - REGISTER-08
+    steps:
+    - action: Password that breaks a rule is refused
+      expected: 'Five cases, each breaking one rule: 7 characters, no uppercase letter, no lowercase letter,
+        no number, no symbol. Each gets 422 with an error for the password only, which names that rule.
+        The same email can then be registered with a valid password, so nothing was stored'
+    automation_plan: planned
+  TC-0156:
+    title: Values at their limits are accepted
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - REGISTER-07
+    - REGISTER-15
+    steps:
+    - action: Values at their limits are accepted
+      expected: 'Three cases: a password of exactly 8 characters, a first name of 40, a last name of 20.
+        Each gets 201, the account signs in, and GET /users/me returns the whole name'
+    automation_plan: planned
+  TC-0157:
+    title: Name over its limit is refused
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - negative
+    - edge
+    requirements:
+    - REGISTER-15
+    steps:
+    - action: Name over its limit is refused
+      expected: 'Two cases, a first name of 41 characters and a last name of 21: 422 with an error for
+        that field only, which names its limit (40 or 20)'
+    automation_plan: planned
+  TC-0158:
+    title: Leaked password is refused
+    site: toolshop
+    page: register
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - negative
+    requirements:
+    - REGISTER-09
+    steps:
+    - action: Leaked password is refused
+      expected: Password1!, which meets every other rule, gets 422 with an error for the password that
+        asks for another one. Needs the internet, see Test data
+    automation_plan: planned
+  TC-0159:
+    title: Form states the password rule that was broken
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - REGISTER-10
+    steps:
+    - action: Form states the password rule that was broken
+      expected: 'Two cases. In both, no registration is sent and the password error is visible. For 6
+        characters it says that at least 8 are needed. Known defect REGISTER-DEFECT-01: it says 6. For
+        a password without a symbol it says that a symbol is missing. Known defect REGISTER-DEFECT-02:
+        it says "invalid characters"'
+    automation_plan: planned
+  TC-0160:
+    title: Form names a badly formed email or phone
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - REGISTER-14
+    steps:
+    - action: Form names a badly formed email or phone
+      expected: 'Two cases, the email abc and the phone number abc: only that field shows an error, "Email
+        format is invalid" or "Only numbers are allowed.", and no registration is sent'
+    automation_plan: planned
+  TC-0161:
+    title: Register page has no severe accessibility problems
+    site: toolshop
+    page: register
+    level: accessibility
+    environments:
+    - preprod
+    tags:
+    - accessibility
+    requirements:
+    - REGISTER-16
+    steps:
+    - action: Register page has no severe accessibility problems
+      expected: 'Three cases, each a scan after an empty form is submitted. The rule button-name finds
+        nothing. Known defect REGISTER-DEFECT-03: the password button has no name. The rule list finds
+        nothing. Known defect REGISTER-DEFECT-04: the password rules are nested wrongly. All other rules
+        find nothing serious or critical, except the language button that TC-0029 already accepts'
+    automation_plan: planned
+  TC-0162:
+    title: Account data needs a valid token
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - security
+    - negative
+    requirements:
+    - ACCOUNT-01
+    steps:
+    - action: Account data needs a valid token
+      expected: The profile, favourites, invoices and messages each get 401, both without a token and
+        with a made-up one
+    automation_plan: planned
+  TC-0163:
+    title: Changed phone number is kept
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - ACCOUNT-02
+    steps:
+    - action: Changed phone number is kept
+      expected: The page says "Your profile is successfully updated!", and shows the new number after
+        a reload
+    automation_plan: planned
+  TC-0164:
+    title: Saving the profile keeps the other details
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    requirements:
+    - ACCOUNT-03
+    steps:
+    - action: Saving the profile keeps the other details
+      expected: 'After only the phone number is changed on the page, GET /users/me returns the new number
+        and the same name, email, birth date, street, city, state, country and postcode. The house number
+        is also the same. Known defect ACCOUNT-DEFECT-04: it is empty'
+    automation_plan: planned
+  TC-0165:
+    title: Customer reads only their own profile
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ACCOUNT-04
+    steps:
+    - action: Customer reads only their own profile
+      expected: 'GET /users/{userId} for B''s ID: B gets 200 with B''s email. A gets 404, without B''s
+        name or email in the body'
+    automation_plan: planned
+  TC-0166:
+    title: Customer changes only their own profile
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-04
+    steps:
+    - action: Customer changes only their own profile
+      expected: Two cases, PUT and PATCH. A's change to B's phone number gets 403, and B's profile is
+        exactly as before. The same request from B gets 200, and B's profile shows the new number
+    automation_plan: planned
+  TC-0167:
+    title: Wrong current password is refused
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    - negative
+    requirements:
+    - ACCOUNT-05
+    steps:
+    - action: Wrong current password is refused
+      expected: The page shows a message about the current password and stays /account/profile. The old
+        password still signs in through the API
+    automation_plan: planned
+  TC-0168:
+    title: New password that breaks a rule is refused
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    - negative
+    - edge
+    requirements:
+    - ACCOUNT-06
+    steps:
+    - action: New password that breaks a rule is refused
+      expected: Seven cases. 7 characters, no uppercase letter, no lowercase letter, no number, no symbol
+        and a different confirmation each get 422, with an error that names the rule. The current password
+        as the new one gets 400. After each, the old password still signs in
+    automation_plan: planned
+  TC-0169:
+    title: Only the new password signs in after a change
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - security
+    requirements:
+    - ACCOUNT-07
+    - ACCOUNT-08
+    steps:
+    - action: Only the new password signs in after a change
+      expected: After a change on the profile page, "Your password is successfully updated!" is shown
+        and /auth/login opens. Through the API, the old password gets 401 and the new one 200
+    automation_plan: planned
+  TC-0170:
+    title: Favourite can be added and removed
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ACCOUNT-09
+    steps:
+    - action: Favourite can be added and removed
+      expected: Adding a product on its page shows "Product added to your favorites list.". The favourites
+        page shows only that product, and after removing it says that there are no favourites, also after
+        a reload
+    automation_plan: planned
+  TC-0171:
+    title: Same favourite is not added twice
+    site: toolshop
+    page: account
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - state
+    - negative
+    requirements:
+    - ACCOUNT-10
+    steps:
+    - action: Same favourite is not added twice
+      expected: The second attempt shows "Product already in your favorites list.", and GET /favorites
+        returns the product once
+    automation_plan: planned
+  TC-0172:
+    title: Customer reads only their own favourites
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ACCOUNT-11
+    steps:
+    - action: Customer reads only their own favourites
+      expected: 'B''s list holds the favourite, B can open it, and A''s list is empty. When A opens it
+        by its ID, the answer contains no user ID or product ID of B. Known defect ACCOUNT-DEFECT-03:
+        A gets 200 with both'
+    automation_plan: planned
+  TC-0173:
+    title: Customer cannot remove another customers favourite
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-11
+    steps:
+    - action: Customer cannot remove another customers favourite
+      expected: 'After A tries to delete B''s favourite, it is still in B''s list. A''s answer was 404,
+        as documented. Known defect ACCOUNT-DEFECT-05: it is 204'
+    automation_plan: planned
+  TC-0174:
+    title: Customer finds only their own invoices
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ACCOUNT-12
+    steps:
+    - action: Customer finds only their own invoices
+      expected: B's list, B's search for the invoice number and GET /invoices/{invoiceId} as B all return
+        the invoice. A's list and the same search are empty, and A gets 404 for its ID
+    automation_plan: planned
+  TC-0175:
+    title: Customer reads only their own messages
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ACCOUNT-13
+    steps:
+    - action: Customer reads only their own messages
+      expected: B's list holds the message and B can open it. A's list is empty. When A opens it by its
+        ID, the answer contains neither its text nor B's user ID
+    automation_plan: planned
+  TC-0176:
+    title: Customer cannot reply to another customers message
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-14
+    steps:
+    - action: Customer cannot reply to another customers message
+      expected: 'B''s reply to B''s own message is accepted and shown with it. After A also tries to reply,
+        B''s message still has only B''s reply. Known defect ACCOUNT-DEFECT-01: A gets 201 and the reply
+        is added'
+    automation_plan: planned
+  TC-0177:
+    title: Customer cannot change another customers message status
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-15
+    steps:
+    - action: Customer cannot change another customers message status
+      expected: 'After A tries to set it to RESOLVED, B still sees the status NEW. Known defect ACCOUNT-DEFECT-02:
+        B sees RESOLVED'
+    automation_plan: planned
+  TC-0178:
+    title: Guest can send a message
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CONTACT-01
+    steps:
+    - action: Guest can send a message
+      expected: POST /messages gets 200 and returns the name, email, subject and text that were typed.
+        The page says "Thanks for your message! We will contact you shortly."
+    automation_plan: planned
+  TC-0179:
+    title: Signed in customer finds the sent message
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - CONTACT-02
+    - CONTACT-03
+    steps:
+    - action: Signed in customer finds the sent message
+      expected: The form greets the customer by full name and has no name or email field. After sending,
+        /account/messages shows one message, with its subject, the start of its text and the status NEW
+    automation_plan: planned
+  TC-0180:
+    title: Form names the fields to correct
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CONTACT-04
+    - CONTACT-05
+    steps:
+    - action: Form names the fields to correct
+      expected: Two cases. An empty form shows that first name, last name, email, subject and message
+        are required. A form with the email abc shows only "Email format is invalid". Nothing is sent
+        in either case
+    automation_plan: planned
+  TC-0181:
+    title: Guest message with a bad email is refused
+    site: toolshop
+    page: contact
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - CONTACT-05
+    - CONTACT-14
+    steps:
+    - action: Guest message with a bad email is refused
+      expected: 'Two cases, the email abc and an empty one: 422 with an error for the email only'
+    automation_plan: planned
+  TC-0182:
+    title: Guest message without the email field is refused
+    site: toolshop
+    page: contact
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    - security
+    requirements:
+    - CONTACT-14
+    steps:
+    - action: Guest message without the email field is refused
+      expected: '422 with an error that names the email. Known defect CONTACT-DEFECT-04: 500 with internal
+        error details'
+    automation_plan: planned
+  TC-0183:
+    title: Message length limit is 250
+    site: toolshop
+    page: contact
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - edge
+    - negative
+    requirements:
+    - CONTACT-08
+    steps:
+    - action: Message length limit is 250
+      expected: As a signed-in customer, 250 characters get 200 and 251 get 422 with an error that names
+        250. The customer's list then holds only the first message, with its whole text
+    automation_plan: planned
+  TC-0184:
+    title: Message can be sent with an empty text file
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - staging
+    - preprod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - CONTACT-09
+    steps:
+    - action: Message can be sent with an empty text file
+      expected: The message and then the empty .txt file are sent, both get 200, and the thank-you message
+        is shown
+    automation_plan: planned
+  TC-0185:
+    title: Shop refuses a wrong file before sending
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CONTACT-10
+    - CONTACT-11
+    steps:
+    - action: Shop refuses a wrong file before sending
+      expected: Two cases. A .txt file of one byte shows "File should be empty.", and an empty .pdf file
+        shows "File should have a txt extension.". Nothing is sent, not even the message
+    automation_plan: planned
+  TC-0186:
+    title: Api refuses a wrong file
+    site: toolshop
+    page: contact
+    level: api
+    environments:
+    - staging
+    - preprod
+    tags:
+    - negative
+    - security
+    - edge
+    requirements:
+    - CONTACT-10
+    - CONTACT-11
+    steps:
+    - action: Api refuses a wrong file
+      expected: Two cases on the customer's own message. A .txt file of one byte gets 400 and "Currently
+        we only allow empty files.". An empty .pdf file declared as text/plain gets 400 and says that
+        only txt files are accepted
+    automation_plan: planned
+  TC-0187:
+    title: Refused attachment leaves no message
+    site: toolshop
+    page: contact
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - state
+    - failure
+    requirements:
+    - CONTACT-12
+    steps:
+    - action: Refused attachment leaves no message
+      expected: 'A signed-in customer sends a message with an empty file notes.log of type text/plain.
+        The page shows that only txt files are accepted, and no thank-you message. The customer''s message
+        list is empty. Known defect CONTACT-DEFECT-01: the message is stored'
+    automation_plan: planned
+  TC-0188:
+    title: Only the sender can attach a file
+    site: toolshop
+    page: contact
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - CONTACT-13
+    steps:
+    - action: Only the sender can attach a file
+      expected: 'Two cases, a guest and another customer. The sender attaches an empty .txt file to their
+        own message and gets 200. The same request from the other person is refused with a 4xx status.
+        Known defect CONTACT-DEFECT-02: it gets 200'
+    automation_plan: planned
+  TC-0189:
+    title: Registration keeps every detail
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - REGISTER-17
+    steps:
+    - action: Registration keeps every detail
+      expected: 'After registering through the form, GET /users/me returns the name, birth date, phone
+        number, street, city, state, country and postcode that the form held. It also returns the house
+        number. Known defect REGISTER-DEFECT-05: it is empty'
+    automation_plan: planned
+  TC-0190:
+    title: Form says that the server failed
+    site: toolshop
+    page: register
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - failure
+    requirements:
+    - REGISTER-18
+    steps:
+    - action: Form says that the server failed
+      expected: 'After a mocked 500, the page stays /auth/register and keeps the typed email. An error
+        is shown that is not empty. Known defect REGISTER-DEFECT-06: nothing is shown'
+    automation_plan: planned
+  TC-0191:
+    title: Customer cannot change another customers invoice
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-16
+    steps:
+    - action: Customer cannot change another customers invoice
+      expected: Two cases, PUT with a full body and PATCH with a new billing street. As A, B's invoice
+        ID gets 404, and B's invoice is exactly as before. In the PATCH case, the same request as B then
+        gets 200, which proves that it was valid
+    automation_plan: planned
+  TC-0192:
+    title: Customer cannot change another customers order status
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    requirements:
+    - ACCOUNT-17
+    steps:
+    - action: Customer cannot change another customers order status
+      expected: 'After A tries to set it to ON_HOLD with a message, B still sees the first status. Known
+        defect ACCOUNT-DEFECT-07: B sees ON_HOLD'
+    automation_plan: planned
+  TC-0193:
+    title: Protected account fields do not change the sign in
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - state
+    - intrusive
+    requirements:
+    - ACCOUNT-18
+    steps:
+    - action: Protected account fields do not change the sign in
+      expected: 'Three cases. The customer sends enabled false, failed_login_attempts 5 or totp_enabled
+        true for their own account. The next sign-in with the right password still gets 200 and does not
+        ask for a code. Known defect ACCOUNT-DEFECT-08: it gets 403, gets 423 or asks for a code'
+    automation_plan: planned
+  TC-0194:
+    title: Customer cannot become an administrator
+    site: toolshop
+    page: account
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - ACCOUNT-18
+    steps:
+    - action: Customer cannot become an administrator
+      expected: After the customer sends the role admin for their own account and signs in again, GET
+        /users still gets 403
+    automation_plan: planned
+  TC-0250:
+    title: Reports are only for admins
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-04
+    steps:
+    - action: Reports are only for admins
+      expected: 'For each of the seven reports: signed out gets 401, a customer gets 403 and an admin
+        gets 200'
+    automation_plan: planned
+  TC-0251:
+    title: Only an admin can delete a catalogue record
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-07
+    steps:
+    - action: Only an admin can delete a catalogue record
+      expected: 'For a brand, a category and a product: signed out gets 401 and a customer gets 403, and
+        the record can still be read. An admin then gets 204, and reading it gets 404'
+    automation_plan: planned
+  TC-0252:
+    title: Brand or category in use cannot be deleted
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    - state
+    requirements:
+    - ADMIN-08
+    steps:
+    - action: Brand or category in use cannot be deleted
+      expected: 'For a brand and a category with one product: an admin''s deletion gets 409 and the record
+        can still be read. After the product is deleted, the same call gets 204'
+    automation_plan: planned
+  TC-0253:
+    title: Taken slug is refused
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - ADMIN-11
+    steps:
+    - action: Taken slug is refused
+      expected: 'For a brand and a category: a second one with another name and the same slug gets 409
+        and a message about the slug, and the search finds no record with the second name'
+    automation_plan: planned
+  TC-0254:
+    title: Only an admin can create or change the catalogue
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-09
+    steps:
+    - action: Only an admin can create or change the catalogue
+      expected: 'For POST, PUT and PATCH on a brand, a category and a product: an admin''s request succeeds
+        and the new values are read back. The same kind of request then gets 401 signed out and 403 from
+        a customer, and changes nothing. Known defect ADMIN-DEFECT-02: the signed-out request succeeds'
+    automation_plan: planned
+  TC-0255:
+    title: Only an admin can list or search customers
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-12
+    steps:
+    - action: Only an admin can list or search customers
+      expected: 'The list gives signed out 401, a customer 403 and an admin 200. Searching for another
+        new customer''s last name gives signed out 401 and an admin that customer. A customer who searches
+        gets 403. Known defect ADMIN-DEFECT-01: the customer gets 200 with the other customer''s personal
+        details'
+    automation_plan: planned
+  TC-0256:
+    title: Customer cannot change another account
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-14
+    steps:
+    - action: Customer cannot change another account
+      expected: PUT and PATCH from another customer get 403, and the owner's details stay the same. An
+        admin's PATCH of the phone number succeeds and the owner reads the new number
+    automation_plan: planned
+  TC-0257:
+    title: Only an admin can delete an account
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    - happy-path
+    requirements:
+    - ADMIN-15
+    steps:
+    - action: Only an admin can delete an account
+      expected: Signed out gets 401 and another customer gets 403, and the owner can still sign in. An
+        admin then gets 204, and the customer search no longer finds the account
+    automation_plan: planned
+  TC-0258:
+    title: Order list depends on the role
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ADMIN-16
+    steps:
+    - action: Order list depends on the role
+      expected: Two new customers place one order each. Each customer's list holds only their own order,
+        and the admin's list holds both
+    automation_plan: planned
+  TC-0259:
+    title: Admin can set every order status
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - negative
+    requirements:
+    - ADMIN-17
+    steps:
+    - action: Admin can set every order status
+      expected: On hold, awaiting shipment, shipped and completed are each accepted and read back; awaiting
+        fulfilment is set first. An unknown status then gets 422 and the order stays completed
+    automation_plan: planned
+  TC-0260:
+    title: Admin can set a message status
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ADMIN-18
+    steps:
+    - action: Admin can set a message status
+      expected: In progress, resolved and new are each accepted and read back
+    automation_plan: planned
+  TC-0261:
+    title: Negative price is refused
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    - edge
+    requirements:
+    - ADMIN-19
+    steps:
+    - action: Negative price is refused
+      expected: 'An admin creates a product for 0.01. The same request with another name and the price
+        -1 gets 422. Known defect ADMIN-DEFECT-03: the product is created'
+    automation_plan: planned
+  TC-0262:
+    title: Deleting an unknown account is not found
+    site: toolshop
+    page: admin
+    level: api
+    environments:
+    - preprod
+    tags:
+    - negative
+    - security
+    requirements:
+    - ADMIN-20
+    steps:
+    - action: Deleting an unknown account is not found
+      expected: 'An admin gets 404 and the body names no internal class. Known defect ADMIN-DEFECT-04:
+        the answer is 500'
+    automation_plan: planned
+  TC-0263:
+    title: Admin pages are closed to everyone else
+    site: toolshop
+    page: admin
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - security
+    requirements:
+    - ADMIN-01
+    - ADMIN-02
+    steps:
+    - action: Admin pages are closed to everyone else
+      expected: Signed out, each of the eleven admin pages leads to /auth/login. A customer who opens
+        one of the six pages checked in ADMIN-02 leaves the admin address and does not see the page's
+        heading
+    automation_plan: planned
+  TC-0264:
+    title: Admin lands on the dashboard
+    site: toolshop
+    page: admin
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - ADMIN-03
+    steps:
+    - action: Admin lands on the dashboard
+      expected: Signing in through the form opens /admin/dashboard, with the sales over the years and
+        at least one row under the latest orders
+    automation_plan: planned
+  TC-0265:
+    title: Admin can add a brand
+    site: toolshop
+    page: admin
+    level: ui
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ADMIN-09
+    steps:
+    - action: Admin can add a brand
+      expected: After saving a new brand on the brands screen, the list shows its name, and the API returns
+        it with the same name and slug
+    automation_plan: planned
+  TC-0266:
+    title: Standard user opens the products
+    site: saucedemo
+    page: login
+    level: ui
+    environments:
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - LOGIN-01
+    steps:
+    - action: Standard user opens the products
+      expected: /inventory.html opens and lists products
+    automation_plan: planned
+  TC-0267:
+    title: Refused sign in shows the reason
+    site: saucedemo
+    page: login
+    level: ui
+    environments:
+    - prod
+    tags:
+    - negative
+    requirements:
+    - LOGIN-02
+    - LOGIN-03
+    - LOGIN-04
+    steps:
+    - action: Refused sign in shows the reason
+      expected: 'The page stays the sign-in page and gives the reason: locked_out_user has been locked
+        out, a wrong password does not match any user, an empty username or password is required'
+    automation_plan: planned
+  TC-0268:
+    title: Shop pages need a sign in
+    site: saucedemo
+    page: login
+    level: ui
+    environments:
+    - prod
+    tags:
+    - security
+    requirements:
+    - LOGIN-05
+    steps:
+    - action: Shop pages need a sign in
+      expected: Signed out, /inventory.html, /cart.html, /checkout-step-one.html and /checkout-complete.html
+        each lead to the sign-in page, with a message that the user must be logged in
+    automation_plan: planned
+  TC-0269:
+    title: Logging out closes the shop
+    site: saucedemo
+    page: login
+    level: ui
+    environments:
+    - prod
+    tags:
+    - state
+    - security
+    requirements:
+    - LOGIN-06
+    steps:
+    - action: Logging out closes the shop
+      expected: Logging out opens the sign-in page, and opening /inventory.html leads back to it
+    automation_plan: planned
+  TC-0270:
+    title: Products can be sorted
+    site: saucedemo
+    page: inventory
+    level: ui
+    environments:
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - INVENTORY-01
+    - INVENTORY-02
+    - INVENTORY-03
+    steps:
+    - action: Products can be sorted
+      expected: The list opens with the names from A to Z. Each of the four choices then puts the names
+        or prices in the chosen order and keeps the same products
+    automation_plan: planned
+  TC-0271:
+    title: Cart number follows added and removed products
+    site: saucedemo
+    page: inventory
+    level: ui
+    environments:
+    - prod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - INVENTORY-04
+    - INVENTORY-05
+    steps:
+    - action: Cart number follows added and removed products
+      expected: Adding two products shows 1 and then 2, and their buttons become remove buttons. Removing
+        one shows 1 and brings its add button back
+    automation_plan: planned
+  TC-0272:
+    title: Cart keeps exactly the chosen products
+    site: saucedemo
+    page: cart
+    level: ui
+    environments:
+    - prod
+    tags:
+    - happy-path
+    - state
+    requirements:
+    - CART-01
+    - CART-02
+    - CART-03
+    - CART-04
+    steps:
+    - action: Cart keeps exactly the chosen products
+      expected: The cart lists the two added products, each with the price from the product list and a
+        quantity of 1. After one is removed, the cart shows only the other and the number 1. This stays
+        so after continuing to shop, reloading and opening the cart again
+    automation_plan: planned
+  TC-0273:
+    title: Order adds up and empties the cart
+    site: saucedemo
+    page: checkout
+    level: ui
+    environments:
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CHECKOUT-02
+    - CHECKOUT-03
+    - CHECKOUT-04
+    steps:
+    - action: Order adds up and empties the cart
+      expected: The overview lists the two chosen products, the item total is the sum of their prices,
+        and the total is the item total plus the tax shown. Finishing shows the thank-you message, and
+        the cart is empty
+    automation_plan: planned
+  TC-0274:
+    title: Missing customer detail is named
+    site: saucedemo
+    page: checkout
+    level: ui
+    environments:
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CHECKOUT-01
+    steps:
+    - action: Missing customer detail is named
+      expected: With the first name, last name or postal code left empty, the page stays /checkout-step-one.html
+        and its message names that field
+    automation_plan: planned
+  TC-0275:
+    title: Empty cart cannot be ordered
+    site: saucedemo
+    page: checkout
+    level: ui
+    environments:
+    - prod
+    tags:
+    - negative
+    - edge
+    requirements:
+    - CHECKOUT-06
+    steps:
+    - action: Empty cart cannot be ordered
+      expected: 'With an empty cart, going through checkout does not end with the thank-you message. Known
+        defect SAUCECHECKOUT-DEFECT-01: the shop confirms an order for $0.00'
+    automation_plan: planned
+bugs:
+  ACCOUNT-DEFECT-01:
+    title: A can reply to B's message
+    site: toolshop
+    page: account
+    description: 'A can reply to B''s message. To reproduce it, send a message as B, then call POST /messages/{messageId}/reply
+      as A: the answer is 201.'
+    requirements:
+    - ACCOUNT-14
+    test_cases:
+    - TC-0176
+  ACCOUNT-DEFECT-02:
+    title: A can set the status of B's message with PUT /messages/{messageId}/status
+    site: toolshop
+    page: account
+    description: A can set the status of B's message with PUT /messages/{messageId}/status. B then sees
+      it as RESOLVED.
+    requirements:
+    - ACCOUNT-15
+    test_cases:
+    - TC-0177
+  ACCOUNT-DEFECT-03:
+    title: A can read B's favourite with GET /favorites/{favoriteId}, including B's user ID
+    site: toolshop
+    page: account
+    description: A can read B's favourite with GET /favorites/{favoriteId}, including B's user ID.
+    requirements:
+    - ACCOUNT-11
+    test_cases:
+    - TC-0172
+  ACCOUNT-DEFECT-04:
+    title: Saving the profile page erases the house number, which the page does not show
+    site: toolshop
+    page: account
+    description: 'Saving the profile page erases the house number, which the page does not show. To reproduce
+      it, register with a house number, change the phone number on the profile page, save, then call GET
+      /users/me: the house number is empty.'
+    requirements:
+    - ACCOUNT-03
+    test_cases:
+    - TC-0164
+  ACCOUNT-DEFECT-05:
+    title: When A deletes B's favourite, the API answers 204 as if it had worked
+    site: toolshop
+    page: account
+    description: When A deletes B's favourite, the API answers 204 as if it had worked. The favourite
+      is kept, so only the answer is wrong.
+    requirements:
+    - ACCOUNT-11
+    test_cases:
+    - TC-0173
+  ACCOUNT-DEFECT-06:
+    title: Changing the email through the API to one already in use answers 403 with the database error,
+      including table and server names
+    site: toolshop
+    page: account
+    description: Changing the email through the API to one already in use answers 403 with the database
+      error, including table and server names.
+  ACCOUNT-DEFECT-07:
+    title: A can change the status of B's order
+    site: toolshop
+    page: account
+    description: 'A can change the status of B''s order. To reproduce it, place an order as B, then call
+      PUT /invoices/{invoiceId}/status as A with the status ON_HOLD and a status message: the answer is
+      200, and B then sees ON_HOLD.'
+    requirements:
+    - ACCOUNT-17
+    test_cases:
+    - TC-0192
+  ACCOUNT-DEFECT-08:
+    title: A customer can change protected fields of their own account
+    site: toolshop
+    page: account
+    description: A customer can change protected fields of their own account. To reproduce it, call PATCH
+      /users/{userId} with one field, then sign in again. After enabled false, the sign-in gets 403 "Account
+      disabled". After failed_login_attempts 5, it gets 423. After totp_enabled true, it asks for a code.
+      Sending the role admin also gets 200, but does not give the role.
+    requirements:
+    - ACCOUNT-18
+    test_cases:
+    - TC-0193
+  ADMIN-DEFECT-01:
+    title: Any customer can search all customers' personal details
+    site: toolshop
+    page: admin
+    description: Any customer can search all customers' personal details. To reproduce it, register customers
+      A and B, sign in as A and call GET /users/search?q= with B's last name. The answer is 200 with B's
+      email, phone, address and date of birth, instead of 403.
+    environments:
+    - preprod
+    requirements:
+    - ADMIN-12
+    test_cases:
+    - TC-0255
+  ADMIN-DEFECT-02:
+    title: Anyone can create and change the catalogue without signing in
+    site: toolshop
+    page: admin
+    description: Anyone can create and change the catalogue without signing in. To reproduce it, send
+      POST /brands with a new name and slug and no token, then PUT or PATCH to /brands/{id} with another
+      name. Both succeed instead of getting 401. /categories and /products do the same, so a visitor can
+      change a price.
+    environments:
+    - preprod
+    requirements:
+    - ADMIN-09
+    test_cases:
+    - TC-0254
+  ADMIN-DEFECT-03:
+    title: A product can have a negative price
+    site: toolshop
+    page: admin
+    description: A product can have a negative price. To reproduce it, send a valid product with the price
+      -1 to the products API. It is accepted instead of getting 422.
+    environments:
+    - preprod
+    requirements:
+    - ADMIN-19
+    test_cases:
+    - TC-0261
+  ADMIN-DEFECT-04:
+    title: Deleting an account that does not exist answers 500 and names an internal class
+    site: toolshop
+    page: admin
+    description: Deleting an account that does not exist answers 500 and names an internal class. To reproduce
+      it, call DELETE /users/{id} as an admin with an ID that no account has. The answer should be 404.
+    environments:
+    - preprod
+    requirements:
+    - ADMIN-20
+    test_cases:
+    - TC-0262
+  CART-DEFECT-01:
+    title: Adding a product in two steps passes the limit of 99 (likely defect)
+    site: toolshop
+    page: cart
+    description: Likely defect. Add 1 of a product, then 99 more. Both calls succeed and the line holds
+      100.
+    requirements:
+    - CART-05
+  CART-DEFECT-02:
+    title: Changing the quantity of a product that is not in the cart reports success (likely defect)
+    site: toolshop
+    page: cart
+    description: Likely defect. Change the quantity of a product that is not in the cart. The API answers
+      "item added or updated", but the cart is unchanged.
+    requirements:
+    - CART-10
+  CART-DEFECT-03:
+    title: POST /carts with text as lat and lng returns status 500 instead of a validation error
+    site: toolshop
+    page: cart
+    description: POST /carts with text as lat and lng returns status 500 instead of a validation error.
+    requirements:
+    - CART-16
+    test_cases:
+    - TC-0111
+  CATEGORY-DEFECT-01:
+    title: The page number is carried over to the next category
+    site: toolshop
+    page: category
+    description: The page number is carried over to the next category. To reproduce it, open /category/hand-tools,
+      go to page 3, then choose Power Tools in the menu. The shop asks for page 3 and says that no products
+      were found, although there are 8.
+    environments:
+    - preprod
+    requirements:
+    - CATEGORY-08
+  CATEGORY-DEFECT-02:
+    title: Without sorting, products repeat and others never appear
+    site: toolshop
+    page: category
+    description: Without sorting, products repeat and others never appear. To reproduce it, go through
+      the three pages of /category/hand-tools. Only 20 of the 25 products appear, and Sledgehammer is
+      on pages 1 and 2. It resembles HOME-DEFECT-02 on the home page.
+    environments:
+    - preprod
+    requirements:
+    - CATEGORY-07
+  CATEGORY-DEFECT-03:
+    title: Old choices stay on screen without being applied
+    site: toolshop
+    page: category
+    description: Old choices stay on screen without being applied. To reproduce it, sort Hand Tools by
+      price from high to low, tick a brand, then choose Power Tools in the menu. The sorting and the tick
+      remain, but the list is unsorted and shows both brands.
+    environments:
+    - preprod
+    requirements:
+    - CATEGORY-09
+  CATEGORY-DEFECT-04:
+    title: Prices lose their last zero
+    site: toolshop
+    page: category
+    description: Prices lose their last zero. /category/power-tools shows $46.5 for Cordless Drill 12V,
+      while the home page shows $46.50.
+    environments:
+    - preprod
+    requirements:
+    - CATEGORY-11
+  CHECKOUT-DEFECT-01:
+    title: Confirming twice after a successful payment creates two invoices
+    site: toolshop
+    page: checkout
+    description: Double orders. At the payment step, press Confirm once, then double-click it after "Payment
+      was successful". Two invoices are created for one cart. Sending the same cart twice to POST /invoices/guest
+      does the same.
+    requirements:
+    - CHECKOUT-17
+    test_cases:
+    - TC-0125
+  CHECKOUT-DEFECT-02:
+    title: A refused order looks successful
+    site: toolshop
+    page: checkout
+    description: A refused order looks successful. Enter an NL address with the city Faketown, choose
+      cash on delivery and press Confirm twice. The order gets a 422, but the page still says "Payment
+      was successful" and shows no error.
+    requirements:
+    - CHECKOUT-10
+    test_cases:
+    - TC-0124
+  CHECKOUT-DEFECT-03:
+    title: The approval is not tied to the details
+    site: toolshop
+    page: checkout
+    description: The approval is not tied to the details. Get cash on delivery approved, switch to credit
+      card, leave it empty and press Confirm. The page still shows the approval and sends the order, which
+      fails with status 500.
+    requirements:
+    - CHECKOUT-18
+    test_cases:
+    - TC-0123
+  CHECKOUT-DEFECT-04:
+    title: POST /invoices/guest creates an order for an expired card, a malformed gift card or 5 instalments
+    site: toolshop
+    page: checkout
+    description: POST /invoices/guest creates an order for an expired card, a malformed gift card or 5
+      instalments.
+    requirements:
+    - CHECKOUT-18
+  CHECKOUT-DEFECT-05:
+    title: The house number is required but lost
+    site: toolshop
+    page: checkout
+    description: The house number is required but lost. It is missing from the order request and from
+      the invoice page.
+    requirements:
+    - CHECKOUT-07
+    test_cases:
+    - TC-0120
+  CHECKOUT-DEFECT-06:
+    title: A signed-in shopper's saved street is replaced by the lookup result when the address step loads
+    site: toolshop
+    page: checkout
+    description: A signed-in shopper's saved street is replaced by the lookup result when the address
+      step loads.
+    requirements:
+    - CHECKOUT-08
+  CHECKOUT-DEFECT-07:
+    title: Confirm is available while the payment fields are untouched
+    site: toolshop
+    page: checkout
+    description: Confirm is available while the payment fields are untouched. Pressing it shows only "Unknown
+      error".
+    requirements:
+    - CHECKOUT-11
+    - CHECKOUT-14
+    test_cases:
+    - TC-0122
+  CHECKOUT-DEFECT-08:
+    title: The invoice page of a card order shows the full card number and CVV
+    site: toolshop
+    page: checkout
+    description: The invoice page of a card order shows the full card number and CVV.
+    test_cases:
+    - TC-0128
+  CHECKOUT-DEFECT-09:
+    title: Enter 1.5 as a quantity
+    site: toolshop
+    page: checkout
+    description: Enter 1.5 as a quantity. The line total becomes $18.02 for a $12.01 product, while the
+      cart total does not change.
+    requirements:
+    - CHECKOUT-02
+  CHECKOUT-DEFECT-10:
+    title: The button that removes a product has no accessible name and is a link without a target, so
+      keyboard and screen-reader users may not be able to use it
+    site: toolshop
+    page: checkout
+    description: The button that removes a product has no accessible name and is a link without a target,
+      so keyboard and screen-reader users may not be able to use it. Found by reading the page's markup,
+      not by testing with a screen reader.
+    test_cases:
+    - TC-0130
+  CHECKOUT-DEFECT-11:
+    title: On the sign-in step, the "Sign in" and "Continue as Guest" tabs are not inside a proper tab
+      list, so a screen reader may announce them wrongly
+    site: toolshop
+    page: checkout
+    description: 'On the sign-in step, the "Sign in" and "Continue as Guest" tabs are not inside a proper
+      tab list, so a screen reader may announce them wrongly. axe rules: aria-required-children, aria-required-parent
+      and listitem.'
+    requirements:
+    - CHECKOUT-21
+    test_cases:
+    - TC-0129
+  CHECKOUT-DEFECT-12:
+    title: While the cart holds a product, the accessible name of the cart link in the header does not
+      contain the text it shows
+    site: toolshop
+    page: checkout
+    description: 'While the cart holds a product, the accessible name of the cart link in the header does
+      not contain the text it shows. axe rule: label-content-name-mismatch. The language button in the
+      header has the same problem, recorded as HOME-DEFECT-04.'
+    requirements:
+    - CHECKOUT-21
+    test_cases:
+    - TC-0129
+  CONTACT-DEFECT-01:
+    title: A refused attachment still leaves the message stored
+    site: toolshop
+    page: contact
+    description: 'A refused attachment still leaves the message stored. To reproduce it, send a valid
+      message with an empty file that the browser reports as text/plain but whose name does not end in
+      .txt, such as notes.log: the shop shows an error, but POST /messages has already succeeded. Sending
+      again stores a second copy. A real .pdf file does not show the defect, because the shop refuses
+      its type before sending.'
+    requirements:
+    - CONTACT-12
+    test_cases:
+    - TC-0187
+  CONTACT-DEFECT-02:
+    title: A guest can attach a file to a customer's message
+    site: toolshop
+    page: contact
+    description: 'A guest can attach a file to a customer''s message. To reproduce it, send a message
+      as a customer, then post an empty .txt file to its attach-file address without a token: the answer
+      is 200.'
+    requirements:
+    - CONTACT-13
+    test_cases:
+    - TC-0188
+  CONTACT-DEFECT-03:
+    title: Attaching a file to a message ID that does not exist answers 200 instead of 404
+    site: toolshop
+    page: contact
+    description: Attaching a file to a message ID that does not exist answers 200 instead of 404.
+  CONTACT-DEFECT-04:
+    title: POST /messages without a token and without the email or name field answers 500 with internal
+      error details
+    site: toolshop
+    page: contact
+    description: POST /messages without a token and without the email or name field answers 500 with internal
+      error details. An empty email is refused correctly with 422.
+    requirements:
+    - CONTACT-14
+    test_cases:
+    - TC-0182
+  HOME-DEFECT-01:
+    title: If the first product list arrives after the search results, it replaces them
+    site: toolshop
+    page: home
+    description: 'If the first product list arrives after the search results, it replaces them. The page
+      then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first /products
+      response until the results are shown. HomePage.open() waits for the first list, so the current tests
+      do not trigger it.'
+    environments:
+    - preprod
+    requirements:
+    - HOME-02
+  HOME-DEFECT-02:
+    title: Without sorting, some products appear twice and others never
+    site: toolshop
+    page: home
+    description: Without sorting, some products appear twice and others never. To reproduce it, open the
+      home page and go through all pages without choosing a sorting. The list has 45 products but only
+      37 different ones appear; Washers is on pages 1 and 5. With a sorting chosen, all 45 appear.
+    environments:
+    - preprod
+    requirements:
+    - HOME-19
+  HOME-DEFECT-03:
+    title: A late response to an earlier filter replaces the newer list
+    site: toolshop
+    page: home
+    description: A late response to an earlier filter replaces the newer list. To reproduce it, tick Drill,
+      hold back that /products response, tick the eco-friendly filter, then release the response. Two
+      drills appear although neither is eco-friendly. It also happened once without any delay, when both
+      boxes were ticked quickly. The cause looks the same as in HOME-DEFECT-01.
+    environments:
+    - preprod
+    requirements:
+    - HOME-23
+  HOME-DEFECT-04:
+    title: The language button shows the current language, but its accessible name does not contain that
+      text
+    site: toolshop
+    page: home
+    description: 'The language button shows the current language, but its accessible name does not contain
+      that text. Someone using voice control cannot select it by the text they see. axe rule: label-content-name-mismatch.'
+    environments:
+    - preprod
+    requirements:
+    - HOME-26
+    test_cases:
+    - TC-0129
+    - TC-0029
+  HOME-DEFECT-05:
+    title: The three category lists contain fieldset elements directly, where only list items are allowed,
+      so a screen reader may announce the lists wrongly
+    site: toolshop
+    page: home
+    description: 'The three category lists contain fieldset elements directly, where only list items are
+      allowed, so a screen reader may announce the lists wrongly. axe rule: list.'
+    environments:
+    - preprod
+    requirements:
+    - HOME-26
+    test_cases:
+    - TC-0029
+  LOGIN-DEFECT-01:
+    title: Signing out in the shop only removes the token from the browser and never calls GET /users/logout
+    site: toolshop
+    page: login
+    description: 'Signing out in the shop only removes the token from the browser and never calls GET
+      /users/logout. To reproduce it, sign in, copy auth-token from local storage, sign out, then call
+      GET /users/me with it: the answer is 200 instead of 401. Calling GET /users/logout directly does
+      invalidate the token.'
+    requirements:
+    - LOGIN-08
+    test_cases:
+    - TC-0020
+  LOGIN-DEFECT-02:
+    title: After a successful password request, the shop shows the raw text key page.forgot-password.confirm
+      instead of a message
+    site: toolshop
+    page: login
+    description: After a successful password request, the shop shows the raw text key page.forgot-password.confirm
+      instead of a message.
+    requirements:
+    - LOGIN-11
+    test_cases:
+    - TC-0023
+  LOGIN-DEFECT-03:
+    title: GET /users/refresh without a token answers 500 with internal error details instead of 401
+    site: toolshop
+    page: login
+    description: GET /users/refresh without a token answers 500 with internal error details instead of
+      401. The shop triggers it when a guest opens /account.
+  LOGIN-DEFECT-04:
+    title: A completed sign-in with a TOTP code does not set the failure count back to zero, so a later
+      wrong password can lock the account too early
+    site: toolshop
+    page: login
+    description: 'A completed sign-in with a TOTP code does not set the failure count back to zero, so
+      a later wrong password can lock the account too early. To reproduce it, register an account and
+      turn on TOTP, then send POST /users/login with: a wrong password twice (401 each), the right password
+      (200, requires_totp), the returned token with a valid code (200), a wrong password once (401), then
+      the right password. The last answer is 423, "Account locked", instead of 200. The same steps work
+      with only one wrong password at the start. Found by TC-0027.'
+    requirements:
+    - LOGIN-05
+    test_cases:
+    - TC-0027
+  PRODUCT-DEFECT-01:
+    title: A double click on the first addition creates two carts and splits the products between them
+    site: toolshop
+    page: product
+    description: A double click on the first addition creates two carts and splits the products between
+      them. To reproduce it, open a product in a new session and double-click Add to cart. The header
+      shows 2, also after a reload, but the cart that the shop keeps holds 1.
+    environments:
+    - preprod
+    requirements:
+    - PRODUCT-12
+  PRODUCT-DEFECT-02:
+    title: GET /products/nope/related answers 500 and includes internal file paths and a stack trace
+    site: toolshop
+    page: product
+    description: GET /products/nope/related answers 500 and includes internal file paths and a stack trace.
+    environments:
+    - preprod
+    requirements:
+    - PRODUCT-16
+  REGISTER-DEFECT-01:
+    title: The form says a password needs at least 6 characters, although the limit is 8
+    site: toolshop
+    page: register
+    description: 'The form says a password needs at least 6 characters, although the limit is 8. To reproduce
+      it, fill the form with valid details and a 6-character password such as Aa1!ab: it is refused with
+      that message.'
+    requirements:
+    - REGISTER-10
+    test_cases:
+    - TC-0159
+  REGISTER-DEFECT-02:
+    title: A password without a symbol, such as Aa1bcdefg, is refused as having invalid characters
+    site: toolshop
+    page: register
+    description: A password without a symbol, such as Aa1bcdefg, is refused as having invalid characters.
+      The message does not say that a symbol is missing.
+    requirements:
+    - REGISTER-10
+    test_cases:
+    - TC-0159
+  REGISTER-DEFECT-03:
+    title: The button that shows or hides the password has no accessible name, so a screen reader cannot
+      say what it does
+    site: toolshop
+    page: register
+    description: 'The button that shows or hides the password has no accessible name, so a screen reader
+      cannot say what it does. axe rule: button-name. To reproduce it, scan /auth/register with axe.'
+    requirements:
+    - REGISTER-16
+    test_cases:
+    - TC-0161
+  REGISTER-DEFECT-04:
+    title: The list of password rules contains another list directly, where only list items are allowed,
+      so a screen reader may announce it wrongly
+    site: toolshop
+    page: register
+    description: 'The list of password rules contains another list directly, where only list items are
+      allowed, so a screen reader may announce it wrongly. axe rule: list. To reproduce it, scan /auth/register
+      with axe.'
+    requirements:
+    - REGISTER-16
+    test_cases:
+    - TC-0161
+  REGISTER-DEFECT-05:
+    title: The house number is required but lost
+    site: toolshop
+    page: register
+    description: The house number is required but lost. To reproduce it, register through the form with
+      house number 1. The request to POST /users/register does not contain it, and GET /users/me returns
+      an empty one.
+    requirements:
+    - REGISTER-17
+    test_cases:
+    - TC-0189
+  REGISTER-DEFECT-06:
+    title: The form shows nothing when the server fails
+    site: toolshop
+    page: register
+    description: 'The form shows nothing when the server fails. To reproduce it, answer POST /users/register
+      with a simulated 500 and submit valid details: the page stays as it was, without a message, and
+      the browser console shows "fieldErrors.join is not a function".'
+    requirements:
+    - REGISTER-18
+    test_cases:
+    - TC-0190
+  SAUCECHECKOUT-DEFECT-01:
+    title: An order can be finished with an empty cart
+    site: saucedemo
+    page: checkout
+    description: An order can be finished with an empty cart. To reproduce it, sign in as standard_user,
+      open the empty cart, press Checkout, fill in the three details, press Continue and then Finish.
+      The overview shows a total of $0.00 and the shop thanks the user for the order.
+    environments:
+    - prod
+    requirements:
+    - CHECKOUT-06
+    test_cases:
+    - TC-0275

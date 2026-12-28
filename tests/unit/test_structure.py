@@ -10,18 +10,15 @@ from resources.names import (
     CODE_FOLDERS,
     DATACLASS,
     DATACLASS_HOMES,
-    DEFECT_ENTRY,
     ENCODING,
     ERROR_SUFFIX,
     PACKAGE_FILE,
     PAGE_FILE,
     PYTHON_FILES,
-    REQUIREMENTS_FILES,
     SHARED_FILE_HOMES,
     TESTCASE_MARK,
     VERIFICATION_MANAGER,
     VERIFICATIONS,
-    Defect,
     SiteName,
 )
 from scripts.case_scanner import CaseScanner
@@ -127,13 +124,3 @@ def test_no_testcase_id_is_used_twice() -> None:
     Verify.value(
         [mark for mark, count in uses.items() if count > 1], Check.REPEATED_TESTCASES
     ).equals([])
-
-
-def test_every_known_defect_is_described() -> None:
-    described = {
-        defect
-        for path in ROOT.glob(REQUIREMENTS_FILES)
-        for defect in re.findall(DEFECT_ENTRY, path.read_text(encoding=ENCODING), re.MULTILINE)
-    }
-
-    Verify.value(set(Defect) - described, Check.UNDOCUMENTED_DEFECTS).equals(set())

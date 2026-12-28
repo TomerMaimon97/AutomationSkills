@@ -21,7 +21,7 @@ Give every failure one category, backed by evidence.
 1. Read the error, trace and captured traffic before rerunning.
 2. Rerun the failed test alone three times. Use the same environment.
 3. Run it on another allowed environment to see whether the difference is the site or the test.
-4. Check the expected value against `documents/srs` and the API spec. Change an expected value only when one of them supports it, and cite it. If no requirement exists, write "Requirement: none" in the report.
+4. Check the expected value against the test case in Test Runner and the API spec. Change an expected value only when one of them supports it, and cite it. If no requirement exists, write "Requirement: none" in the report.
 5. If you cannot rerun or edit, work from the evidence given and label the fixes as proposals.
 
 ## Output

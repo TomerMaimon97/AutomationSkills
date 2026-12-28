@@ -4,7 +4,7 @@
 
 A test automation showcase in Python and Playwright, covering UI, API, accessibility and load testing.
 
-**Status:** the first API and UI tests run in parallel, with an Allure report. Full coverage and the website that runs the tests come next; see the [plan](documents/plans/2026-12-28-automation-showcase.md).
+**Status:** the first API and UI tests run in parallel, with an Allure report. Test Runner, our website for test cases, bugs and results, is being built; see the [status](.claude/STATUS.md).
 
 ## What it tests
 
@@ -52,7 +52,8 @@ Two kinds of test need more:
 | `src/` | `backend` (API pages), `frontend` (page objects) and `shared` (settings and rules) |
 | `utilities/` | Verifications, and `integrations`, the only code that calls outside tools such as Playwright and Allure |
 | `tests/` | Tests by type, with fixtures in `tests/fixtures/` |
-| `documents/` | Requirements and plans |
+| `test_runner/` | The Test Runner website, its server and its Docker files |
+| `resources/` | Texts, test data, and `starting_data.yaml` with every test case and bug |
 | `.claude/` | Claude Code skills and agents |
 
 ## Licence

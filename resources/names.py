@@ -33,9 +33,8 @@ CODE_FOLDERS = ("resources", "scripts", "src", "test_runner", "tests", "utilitie
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
 PACKAGE_FILE = "__init__.py"
+INDEX_PAGE = "index.html"
 TESTS_FOLDER = "tests"
-REQUIREMENTS_FILES = "documents/srs/*/*.md"
-DEFECT_ENTRY = r"^- \*\*(\w+-DEFECT-\d{2})\*\*"
 TEST_PREFIX = "test"
 TESTCASE_MARK = r"pytest\.mark\.testcase\('(?P<id>TC-\d{4,})'\)"
 
@@ -74,7 +73,7 @@ class Marker(StrEnum):
 
 
 class Defect(StrEnum):
-    """Known defects that tests hit. The steps to reproduce them are in ``documents/srs``."""
+    """Known defects that tests hit. Test Runner has the steps."""
 
     LOGIN_SIGN_OUT = "LOGIN-DEFECT-01"
     LOGIN_CONFIRMATION = "LOGIN-DEFECT-02"
@@ -117,6 +116,7 @@ class FileName(StrEnum):
     ENVIRONMENT = "{name}.yaml"
     SUITES = "suites.yaml"
     OUTSOURCED_SKILLS = "outsourced_skills.yaml"
+    STARTING_DATA = "starting_data.yaml"
     ALLURE_ENVIRONMENT = "environment.properties"
     LICENSE = "LICENSE"
 

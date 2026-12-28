@@ -1,32 +1,34 @@
-"""Tests for importing test cases and bugs from the project's documents."""
+"""Tests for moving test cases and bugs between the starting data and the database."""
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from resources.messages import Check
-from resources.test_data.documents import (
+from resources.names import ENCODING, Defect
+from resources.test_data.server import NEW_TITLE
+from resources.test_data.starting_data import (
     BUGS,
     CASES,
+    FILE_NAME,
     FIRST_BUG,
     FIRST_CASE,
     LINKED_TEST,
-    PLANS,
-    REQUIREMENTS,
+    RECORDS,
     SECOND_CASE,
+    UNKNOWN_FIELD,
 )
-from resources.test_data.server import NEW_TITLE
 from scripts.case_scanner import CaseScanner
-from scripts.document_reader import DocumentReader
+from scripts.export_records import RecordExporter
 from scripts.import_records import RecordImporter
-from test_runner.server.storage.records import RecordStore
+from scripts.starting_data import StartingData
+from test_runner.server.storage.records import PAGE_SIZE, RecordStore
 from test_runner.server.types.bugs_page import BugContent
 from test_runner.server.types.cases_page import CaseContent
 from test_runner.server.types.record import Author, RecordKind, RecordUpdate
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.verifications.verify import Verify
-
-DOCUMENTS = DocumentReader(PLANS, REQUIREMENTS)
 
 
 @pytest.fixture
@@ -35,27 +37,45 @@ def cases(tables: PostgresDatabase) -> RecordStore[CaseContent]:
     return RecordStore(tables, RecordKind.CASE, CaseContent)
 
 
-def test_test_plans_become_cases() -> None:
-    Verify.value(DOCUMENTS.cases()).equals(CASES)
+def test_a_written_file_is_read_back_the_same(tmp_path: Path) -> None:
+    data = StartingData(tmp_path / FILE_NAME)
+    data.write(RECORDS)
+    Verify.value(data.read()).equals(RECORDS)
 
 
-def test_known_defects_become_bugs_that_name_their_cases() -> None:
-    Verify.value(DOCUMENTS.bugs()).equals(BUGS)
+def test_a_file_with_an_unknown_field_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / FILE_NAME
+    path.write_text(UNKNOWN_FIELD, encoding=ENCODING)
+    with pytest.raises(ValueError, match="owner"):
+        StartingData(path).read()
 
 
-def test_every_planned_case_and_defect_of_the_project_is_read() -> None:
-    documents = DocumentReader()
-    automated = CaseScanner().tests()
+def test_the_projects_starting_data_is_in_its_exported_form(tmp_path: Path) -> None:
+    project = StartingData()
+    copy = tmp_path / FILE_NAME
+    StartingData(copy).write(project.read())
+    Verify.value(copy.read_text(encoding=ENCODING)).equals(
+        project.path.read_text(encoding=ENCODING)
+    )
 
-    Verify.value(set(automated) - set(documents.cases()), Check.PLANNED_CASES).equals(set())
-    Verify.value(len(documents.bugs())).equals(documents.count_defects())
-    Verify.items(documents.bugs()).includes("HOME-DEFECT-01")
+
+def test_every_automated_case_is_in_the_starting_data() -> None:
+    Verify.value(set(CaseScanner().tests())).differs_from(set())
+    Verify.value(
+        set(CaseScanner().tests()) - set(StartingData().read().cases), Check.UNKNOWN_CASES
+    ).equals(set())
+
+
+def test_every_known_defect_is_in_the_starting_data() -> None:
+    Verify.value(set(Defect) - set(StartingData().read().bugs), Check.UNDOCUMENTED_DEFECTS).equals(
+        set()
+    )
 
 
 def test_importing_again_keeps_an_edit(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
-    importer = RecordImporter(tables, DOCUMENTS, {FIRST_CASE: LINKED_TEST})
+    importer = RecordImporter(tables, RECORDS, {FIRST_CASE: LINKED_TEST})
     Verify.value(importer.run()).equals(len(CASES) + len(BUGS))
     edited = replace(CASES[FIRST_CASE], title=NEW_TITLE)
     cases.update(FIRST_CASE, RecordUpdate(version=1, content=edited), Author.OWNER)
@@ -69,10 +89,28 @@ def test_importing_again_keeps_an_edit(
 def test_only_cases_with_a_test_are_linked(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
-    RecordImporter(tables, DOCUMENTS, {FIRST_CASE: LINKED_TEST}).run()
+    RecordImporter(tables, RECORDS, {FIRST_CASE: LINKED_TEST}).run()
     Verify.value(cases.read(FIRST_CASE).linked_test).equals(LINKED_TEST)
     Verify.value(cases.read(SECOND_CASE).linked_test).equals(None)
 
     # The label must also go when the test is removed.
-    RecordImporter(tables, DOCUMENTS, {}).run()
+    RecordImporter(tables, RECORDS, {}).run()
     Verify.value(cases.read(FIRST_CASE).linked_test).equals(None)
+
+
+def test_an_export_holds_every_record_and_its_edits(
+    tables: PostgresDatabase, cases: RecordStore[CaseContent]
+) -> None:
+    before = len(RecordExporter(tables).run().cases)
+    RecordImporter(tables, RECORDS, {}).run()
+    archived = replace(CASES[FIRST_CASE], archived=True)
+    cases.update(FIRST_CASE, RecordUpdate(version=1, content=archived), Author.OWNER)
+    # More than one page, so that nothing is cut off.
+    for _ in range(PAGE_SIZE):
+        cases.create(CASES[SECOND_CASE], Author.OWNER)
+
+    exported = RecordExporter(tables).run()
+
+    Verify.value(exported.cases[FIRST_CASE]).equals(archived)
+    Verify.value(exported.bugs[FIRST_BUG]).equals(BUGS[FIRST_BUG])
+    Verify.value(len(exported.cases)).equals(before + len(CASES) + PAGE_SIZE)

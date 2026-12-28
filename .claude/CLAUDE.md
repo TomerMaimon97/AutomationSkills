@@ -1,17 +1,17 @@
 # AutomationSkills
 
-Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). Design: `documents/plans/2026-12-28-automation-showcase.md`.
+Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). Test Runner, in `test_runner/`, is our website for test cases, bugs and results.
 
-@../documents/plans/STATUS.md
+@STATUS.md
 
-## Following the plan
+## Following the status
 
-- The approved plan is the source of truth. Before starting a phase, read its section, the related decisions and the Verification list.
-- Work on the current phase in `STATUS.md`, in order. All work happens on `main`, at the owner's request: no feature branches or pull requests for now. Push only after the checks pass, and pull first, because other sessions may push too.
-- A phase is done only when its checks have been run and pass. Record what was run; never tick an item on assumption.
+- `STATUS.md` says what is done and what comes next. The first long plan is only in Git history, as `documents/plans/2026-12-28-automation-showcase.md`.
+- Work on the steps in `STATUS.md`, in order. All work happens on `main`, at the owner's request: no feature branches or pull requests for now. Push only after the checks pass, and pull first, because other sessions may push too.
+- A step is done only when its checks have been run and pass. Record what was run; never tick an item on assumption.
 - Update `STATUS.md` in the same commit as the work, so GitHub always shows real progress.
-- If something forces a change to the plan, record it with the reason under "Changes from the plan". Ask the owner first if it affects scope, cost, security, public behaviour or a choice they made.
-- New ideas that are not in the plan go under "Ideas for later", not into the current phase.
+- Ask the owner before a change that affects scope, cost, security, public behaviour or a choice they made, and record it under "Decisions".
+- New ideas go under "Ideas for later", not into the current step.
 - Never run `git stash -u` or `git clean` here: both delete the owner's empty or untracked folders. Commit first, then switch branches.
 - Commit and push after each finished piece of work. Never commit secrets; the repository is public.
 
@@ -25,6 +25,22 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
 - Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
+
+## Test cases and bugs
+
+Test Runner's database is the only place for them. `resources/starting_data.yaml` is its copy in Git: a new database starts from it, and unit tests check IDs against it. The website shows only what is stored, so there are no separate requirements or test plans. A requirement is its ID, such as `HOME-01`, on the cases and bugs that need it, with its text in the case's description.
+
+1. Start the database and Test Runner on this computer, as under Commands.
+2. Find what exists: `curl -s "http://localhost:8000/api/cases?site=toolshop&page_name=home"`, and the same for `/api/bugs`. It answers in pages of 50; add `&page=2`.
+3. Create a case or bug by sending JSON with the fields of `CaseContent` or `BugContent` in `test_runner/server/types`. The answer holds the new ID.
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8000/api/local-sign-in | python -c "import json,sys; print(json.load(sys.stdin)['token'])")
+curl -s -X POST http://localhost:8000/api/cases -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d @case.json
+```
+
+4. To change one, `PUT` `{"version": <current version>, "content": {...}}` to `/api/cases/<ID>`. Archive with `"archived": true`; nothing is deleted.
+5. Run `uv run python -m scripts.export_records`, and commit the file with the work.
 
 ## Skills and agents
 
@@ -54,7 +70,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 ## Test rules
 
-- **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
+- **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data and types. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
 - Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, always through `Verify`.
 - No raw `assert` and no Playwright `expect`, in any test including unit tests; Ruff rejects both. Import only `Verify` from `utilities/verifications/verify.py`: `Verify.element` and `Verify.page` for the browser, which wait and retry, and otherwise `Verify.value`, `Verify.items`, `Verify.response`, `Verify.request` or `Verify.softly`. When a check is missing, add a method to the verifier behind it. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
 - `utilities/` holds helpers any test can use, such as verifications. **Only `utilities/integrations/` may import an outside tool** such as Playwright or Allure, and Ruff rejects it elsewhere. Everything else uses our classes there: `ApiClient`, `BrowserPage`, `Element`, `BrowserNetwork`, `AxeScanner`, `LoadRunner`, `LoadUser`, `PostgresDatabase` and `AllureReport`. When a class lacks something, add a small method to it. Each tool has its own folder, such as `playwright_utils`, whose files start with the tool's name. Add a new tool to the banned list in `pyproject.toml`. pytest, Pydantic and PyYAML are not restricted. FastAPI is used directly, but only in `test_runner/server`, because it is that server's framework. Tests and load scenarios stay in `tests/`.
@@ -64,14 +80,26 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
 - Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
-- Every test of a site has one `@pytest.mark.testcase("TC-0001")` ID, unique in the project and never reused. Take it from the test plan, which uses the next free number. A unit test checks this; unit tests themselves have no ID. Once the Test Runner website exists, it gives out the IDs.
-- Every test plan covers each kind of case in the `plan-tests` skill, including edge cases, failures and security, or says why not.
-- When a test hits a real bug of the site, keep the correct check and wrap only that check in `KnownDefect` from `utilities/known_defect.py`. The bug first needs an ID and steps under Known defects in `documents/srs`, and an entry in `Defect`. The test fails when the bug is gone.
+- Every test of a site has one `@pytest.mark.testcase("TC-0001")` ID, unique in the project and never reused. Test Runner gives out the IDs: create the case there first, then export. Unit tests check this, and that the starting data has the case; unit tests themselves have no ID.
+- The cases of a page cover each kind of case in the `plan-tests` skill, including edge cases, failures and security, or says why not.
+- When a test hits a real bug of the site, keep the correct check and wrap only that check in `KnownDefect` from `utilities/known_defect.py`. The bug first needs a record in Test Runner with steps to reproduce it, and an entry in `Defect`. The test fails when the bug is gone.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
 
 ## Safety limits
 
-- Test Runner is public: follow "Security of Test Runner" in the plan, and give every new endpoint tests for access, hostile input and size limits. Database tests and local sign-in work only with a local database.
+- Test Runner is public: keep every protection in "Security of Test Runner" below, and give every new endpoint tests for access, hostile input and size limits. Database tests and local sign-in work only with a local database.
 - Load tests, contract fuzzing and admin changes run only on `preprod`, a private copy. Never on the public sites. Mark a load test `load`: code refuses it anywhere else.
 - Tests that send attack-style input are marked `intrusive`. Code skips them everywhere except on a private copy; never work around that.
 - Toolshop's licence forbids hosting it publicly. Keep its ports bound to `127.0.0.1`.
+
+## Security of Test Runner
+
+Each protection has a test or a release check. Nothing is released while one fails.
+
+- **Login:** Google and GitHub only. The server checks each token's signature, issuer, audience and expiry, and accepts only ES256 and RS256. Tokens travel in a header, never a cookie.
+- **Writing:** one owner, matched by user ID. Without a configured owner, nobody can write.
+- **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
+- **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
+- **Leaks:** errors never show queries, addresses or tokens. API documentation pages are off. Browser keys cannot reach the tables.
+- **Local sign-in:** a separate start file that accepts only this computer and a local database.
+- **Before a release:** scans of dependencies and code, `/security-review`, a smoke test and a rollback that has been tried.
