@@ -28,6 +28,9 @@ const RunListPage = lazy(() =>
 const MapPage = lazy(() =>
   import("./pages/MapPage").then((page) => ({ default: page.MapPage })),
 );
+const IntegrationsPage = lazy(() =>
+  import("./pages/IntegrationsPage").then((page) => ({ default: page.IntegrationsPage })),
+);
 const RunPage = lazy(() =>
   import("./pages/RunPage").then((page) => ({ default: page.RunPage })),
 );
@@ -61,6 +64,7 @@ createRoot(root).render(
                 <Route path="map" element={<MapPage />} />
                 <Route path="plans" element={<PlansPage />} />
                 <Route path="launcher" element={<LauncherPage />} />
+                <Route path="integrations" element={<IntegrationsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

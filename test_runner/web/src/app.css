@@ -327,10 +327,42 @@ body {
   }
 }
 
-/* The map, in the colours of the page. */
+/* A service, its label and its link: one line, or under each other on a phone. */
+.intro {
+  max-width: 44rem;
+}
+
+.integration {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-4);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+}
+
+.integration > :nth-child(n + 3) {
+  grid-column: 2;
+}
+
+@media (min-width: 48rem) {
+  .integration {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 6rem 13rem;
+  }
+
+  .integration > :nth-child(n + 3) {
+    grid-column: auto;
+  }
+}
+
+/* The map, in the colours of the page. It fills what the header, the title and .page leave. */
 .map {
   border: 1px solid var(--color-border);
-  height: max(36rem, 78dvh);
+  height: max(18rem, 100dvh - 16.75rem);
+}
+
+@media (min-width: 80rem) {
+  .map {
+    height: max(18rem, 100dvh - 13.25rem);
+  }
 }
 
 .map .react-flow {

@@ -4,6 +4,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import {
+  Blocks,
   Bug,
   CirclePlay,
   ClipboardList,
@@ -27,10 +28,11 @@ const PAGES = [
   { path: "/runs", label: "Test runs", icon: CirclePlay },
   { path: "/map", label: "Map", icon: Waypoints },
   { path: "/launcher", label: "Launcher", icon: Rocket },
+  { path: "/integrations", label: "Integrations", icon: Blocks },
 ];
 
-/** Too narrow for the name, the pages and the switch in one row. */
-const NARROW = "(width < 68rem)";
+/** Too narrow for one row, so the switch gets its own and the pages lose their icons. */
+const NARROW = "(width < 80rem)";
 
 export function Shell() {
   return (
@@ -59,7 +61,7 @@ function Frame() {
               <>
                 <TopNavItem
                   label="Dashboard"
-                  icon={<Icon icon={LayoutDashboard} size="sm" />}
+                  icon={!isNarrow && <Icon icon={LayoutDashboard} size="sm" />}
                   href={onSite("/")}
                   isSelected={pathname === "/"}
                 />
@@ -67,7 +69,7 @@ function Frame() {
                   <TopNavItem
                     key={path}
                     label={label}
-                    icon={<Icon icon={icon} size="sm" />}
+                    icon={!isNarrow && <Icon icon={icon} size="sm" />}
                     href={onSite(path)}
                     isSelected={pathname.startsWith(path)}
                   />

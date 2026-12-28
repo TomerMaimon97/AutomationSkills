@@ -37,6 +37,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own. Online from the next deployment
 - [x] 9. Launcher: a page that plays a launch and makes an Allure report and a test report to download. Everything in it is simulated
 - [x] 10. Test plans: the cases of each plan and whether they are automated. Changing one is refused, to show how it would work
+- [x] 11. Integrations: the services around an automation repository, such as Jira, Tuskr and GitHub, and their MCP servers. The map now fits the window, and the header fits its nine links. Checked by hand from 390 to 1440 pixels, with axe and with the existing browser and accessibility tests; the page has no test of its own. Online from the next deployment
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -56,6 +57,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Results arrive by upload first. Starting runs from the website comes later.
 - Launcher starts nothing. Tests in the latest uploaded run of the chosen site and environment end as they did there, and the rest are made up. Its nodes follow the real limits of parallel tests in `config/sites`. The page and both reports say that it is a demo. Allure's Google Analytics is left out of its report.
 - Launcher took the place of the "Sign in" button. Signing in is gone from the website, with the forms and buttons that change records, and JWT from the server. Cases and bugs change only through the API on the owner's computer, where a random token replaces JWT. The cases of the removed forms, TC-0033 to TC-0036, TC-0334 and TC-0335, are archived.
+- The integrations page only explains and connects to nothing. Each service is marked "Used here" or "Example", because the site is public. No official MCP server for Tuskr was found, so the page links to a community one and says so.
 - Test plans are rules over the cases in the website's code, not records, because nobody can change them.
 
 ## Open points
