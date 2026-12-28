@@ -5,9 +5,9 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 | Phase | State |
 |---|---|
 | 1. Foundation | Ready to merge, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
-| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Not started |
+| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | In progress |
 | 3. Thin slice: one API, UI and network test with Allure | Not started |
-| 4. Agents, skills and SRS | Not started |
+| 4. Agents, skills and SRS | Agents and skills written and tried; SRS not started |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
 | 7. Executor website | Not started |
@@ -25,9 +25,17 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 
 ## Changes from the plan
 
-- **Design skills move to phase 7.** Only the website needs them. Ponytail is included now, without its hooks, because they read session logs.
-- **Skills are copied into the repo, not installed as plugins.** Pinning a plugin source to an exact commit needs a newer Claude Code version.
+- **Our agents and skills come before phase 3**, at the owner's request. They get another trial once real tests exist to copy from.
+- **Ponytail is included without its hooks**, because they read session logs.
+- **21st needs no API key.** It signs in through the browser, and we use its read-only address.
+- **The worker limit is enforced in code.** A trial showed that only a skill's wording held it.
+- **Third-party skills are installed locally and ignored by Git**, at the owner's request. A script restores the reviewed versions.
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
+
+## Open points
+
+- Phase 3: keep Toolshop and SauceDemo tests apart, so a run on one site never collects the other's tests.
+- Phase 5: add the Locust command to `run-suite`.
 
 ## Ideas for later
 

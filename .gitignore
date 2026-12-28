@@ -52,6 +52,8 @@ firebase-debug.log
 .claude/settings.local.json
 .claude/worktrees/
 CLAUDE.local.md
+# Third-party skills: restore with scripts/install_skills.py
+.claude/skills/outsource/skills/
 graphify-out/
 
 # Editors and operating systems

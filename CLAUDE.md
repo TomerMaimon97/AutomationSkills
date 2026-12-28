@@ -12,14 +12,28 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Update `STATUS.md` in the same commit as the work, so GitHub always shows real progress.
 - If something forces a change to the plan, record it with the reason under "Changes from the plan". Ask the owner first if it affects scope, cost, security, public behaviour or a choice they made.
 - New ideas that are not in the plan go under "Ideas for later", not into the current phase.
+- Never run `git stash -u` or `git clean` here: both delete the owner's empty or untracked folders. Commit first, then switch branches.
 - Commit and push after each finished piece of work. Never commit secrets; the repository is public.
 
 ## Commands
 
-- Set up: `uv sync` then `uv run pre-commit install`
+- Set up: `uv sync`, `uv run pre-commit install`, then `uv run python scripts/install_skills.py`
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
+
+## Skills and agents
+
+| Step | Skill | Agent |
+|---|---|---|
+| Number the requirements | `/analyze-srs` | `srs-analyst` |
+| Plan the tests | `/plan-tests` | `test-planner` |
+| Write the tests | `/write-tests` | `api-test-developer`, `frontend-test-developer`, `performance-tester` |
+| Review them | none | `test-reviewer` |
+| Run them | `/run-suite` | none |
+| Explain failures | `/triage-failures` | `failure-triager` |
+
+These are ours and are kept in Git. Third-party skills are in `.claude/skills/outsource`, ignored by Git and restored with `uv run python scripts/install_skills.py`; their commands start with `/outsource:`. For the executor website, `hallmark` sets the direction, `astryx` supplies the components, `hairline-create` draws illustrations, 21st gives layout ideas and `unslop` does the final review. `ponytail` applies to all code. Where a skill conflicts with this file, this file wins.
 
 ## Code rules
 
@@ -34,7 +48,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
-- Mark a test `prod_safe` only if it leaves shared data unchanged. Mark it `requires_feature` when an environment may lack the feature.
+- Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
 
 ## Safety limits

@@ -24,3 +24,13 @@ def skip_reason(
     if missing:
         return f"{target} does not support: {', '.join(missing)}"
     return None
+
+
+def too_many_workers(environment: Environment, workers: int | None) -> str | None:
+    """Explain why this many parallel workers is too many, or return ``None``."""
+    if workers is None or workers <= environment.max_workers:
+        return None
+    return (
+        f"{environment.site}/{environment.name} allows at most "
+        f"{environment.max_workers} parallel workers, not {workers}"
+    )

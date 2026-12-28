@@ -31,4 +31,3 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
-exclude: ^\.claude/skills/ponytail/
