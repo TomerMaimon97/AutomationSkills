@@ -17,14 +17,8 @@ import { ColorModeProvider } from "./theme/ColorMode";
 const ListPage = lazy(() =>
   import("./pages/ListPage").then((page) => ({ default: page.ListPage })),
 );
-const forms = () => import("./pages/FormPages");
-const NewPage = lazy(() => forms().then((page) => ({ default: page.NewPage })));
-const EditPage = lazy(() => forms().then((page) => ({ default: page.EditPage })));
 const RecordPage = lazy(() =>
   import("./pages/RecordPage").then((page) => ({ default: page.RecordPage })),
-);
-const SignInPage = lazy(() =>
-  import("./pages/SignInPage").then((page) => ({ default: page.SignInPage })),
 );
 
 const RunListPage = lazy(() =>
@@ -59,19 +53,14 @@ createRoot(root).render(
                 <Route index element={<DashboardPage />} />
                 {/* The key starts a page afresh when the kind changes. */}
                 <Route path="cases" element={<ListPage key="cases" kind={cases} />} />
-                <Route path="cases/new" element={<NewPage key="cases" kind={cases} />} />
                 <Route path="cases/:id" element={<RecordPage key="cases" kind={cases} />} />
-                <Route path="cases/:id/edit" element={<EditPage key="cases" kind={cases} />} />
                 <Route path="bugs" element={<ListPage key="bugs" kind={bugs} />} />
-                <Route path="bugs/new" element={<NewPage key="bugs" kind={bugs} />} />
                 <Route path="bugs/:id" element={<RecordPage key="bugs" kind={bugs} />} />
-                <Route path="bugs/:id/edit" element={<EditPage key="bugs" kind={bugs} />} />
                 <Route path="runs" element={<RunListPage />} />
                 <Route path="runs/:id" element={<RunPage />} />
                 <Route path="map" element={<MapPage />} />
                 <Route path="plans" element={<PlansPage />} />
                 <Route path="launcher" element={<LauncherPage />} />
-                <Route path="sign-in" element={<SignInPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

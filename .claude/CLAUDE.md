@@ -105,12 +105,11 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 Each protection has a test or a release check. Nothing is released while one fails.
 
-- **Login:** Google and GitHub only. The server checks each token's signature, issuer, audience and expiry, and accepts only ES256 and RS256. Tokens travel in a header, never a cookie.
-- **Writing:** one owner, matched by user ID. Without a configured owner, nobody can write. The upload token can add runs and nothing else.
+- **Writing:** the website only reads, and has no accounts. Online there is no owner, so nobody can change test cases or bugs there, through the website or the API. `UPLOAD_TOKEN` can add runs and nothing else. Tokens travel in a header, never a cookie, and are compared in constant time.
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
 - **Database user:** the server connects as `test_runner_server`, which cannot delete records or change history or tables. Tests run with its rights. A new table needs its grant and policy in `schema.py`.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
 - **Leaks:** errors never show queries, addresses or tokens. The log holds only the method, path, status and duration of a request, on one line, and the cause of a failure. API documentation pages are off. Browser keys cannot reach the tables.
 - **AI:** 10 questions a day per visitor and 50 for the site, counted in the database. The server chooses what is sent, and only data that the site already shows. The AI has no tools, and its answer is shown as text. Visitors' addresses are kept only as keyed hashes.
-- **Local sign-in:** a separate start file that accepts only this computer and a local database.
+- **Local sign-in:** a separate start file that accepts only this computer and a local database. It makes a new random owner token at every start, which `/api/local-sign-in` gives to programs on this computer.
 - **Before a release:** scans of dependencies and code, `/security-review`, a smoke test and a rollback that has been tried.

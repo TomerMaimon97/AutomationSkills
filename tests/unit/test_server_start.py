@@ -1,42 +1,44 @@
-"""Tests that signing in without Supabase is possible only on this computer."""
+"""Tests that only this computer has an owner, and that the server starts safely."""
 
 import re
 from dataclasses import replace
+from itertools import product
 from pathlib import Path
 
 import pytest
 
-from resources.messages import Check, ServerMessage
+from resources.messages import ServerMessage
 from resources.names import ENCODING, INDEX_PAGE, OPTIONAL_SETTINGS, EnvironmentVariable, ServerPath
 from resources.test_data.reports import PRIVATE_VALUE
 from resources.test_data.server import (
+    CLOSED_DATABASE,
     LOCAL_DATABASES,
     OTHER_DATABASES,
     OUTSIDE_FILE,
-    OWNER,
     SETTINGS,
     SITE_TEXT,
+    UPLOAD_TOKEN,
+    WRITES,
 )
 from test_runner.server.local import LocalServer
 from test_runner.server.online import OnlineServer
-from test_runner.server.types.services import LocalToken, SignIn, Visitor
+from test_runner.server.types.services import LocalToken, SiteSettings
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
 
 LOCAL_SIGN_IN = ServerRequest(method="POST", path=ServerPath.LOCAL_SIGN_IN)
-READ_ME = ServerRequest(method="GET", path=ServerPath.ME)
-READ_SIGN_IN = ServerRequest(method="GET", path=ServerPath.SIGN_IN)
+READ_SETTINGS = ServerRequest(method="GET", path=ServerPath.SETTINGS)
 
 
-def test_local_sign_in_makes_you_the_owner() -> None:
-    server = ServerClient(LocalServer(LOCAL_DATABASES[0]).app())
+def test_local_sign_in_makes_you_the_owner_until_the_next_start() -> None:
+    server, restarted = (ServerClient(LocalServer(CLOSED_DATABASE).app()) for _ in range(2))
     signed_in = Verify.response(server.send(LOCAL_SIGN_IN)).has_status(200).fits(LocalToken)
+    write = replace(WRITES[0], token=signed_in.token)
 
-    visitor = server.send(replace(READ_ME, token=signed_in.token))
-    Verify.value(Verify.response(visitor).has_status(200).fits(Visitor)).equals(
-        Visitor(can_edit=True)
-    )
+    # The owner gets past the check of the token, and then the database does not answer.
+    Verify.response(server.send(write)).has_status(503)
+    Verify.response(restarted.send(write)).has_status(401)
 
 
 def test_local_server_answers_only_to_this_computers_name() -> None:
@@ -82,17 +84,16 @@ def test_unknown_api_addresses_and_files_outside_the_site_are_not_served(tmp_pat
     Verify.items(outside.body).excludes(OUTSIDE_FILE)
 
 
-def test_online_server_has_no_local_sign_in() -> None:
-    server = ServerClient(OnlineServer(SETTINGS).app())
+def test_online_server_has_no_owner() -> None:
+    online = OnlineServer(SETTINGS)
+    server = ServerClient(online.app())
 
+    Verify.value(online.services.owner_token).equals("")
     Verify.response(server.send(LOCAL_SIGN_IN)).has_status(404)
-    sign_in = Verify.response(server.send(READ_SIGN_IN)).has_status(200).fits(SignIn)
-    Verify.value(sign_in, Check.ANSWER).equals(
-        SignIn(
-            url=SETTINGS[EnvironmentVariable.SUPABASE_URL],
-            key=SETTINGS[EnvironmentVariable.SUPABASE_KEY],
-        )
-    )
+    # The upload token adds runs, and is no owner of the cases and bugs.
+    records = [write for write in WRITES if write.path != ServerPath.RUNS]
+    for write, token in product(records, (None, "", UPLOAD_TOKEN)):
+        Verify.response(server.send(replace(write, token=token))).has_status(401)
 
 
 @pytest.mark.parametrize("key", ["", PRIVATE_VALUE])
@@ -100,8 +101,8 @@ def test_the_assistant_needs_a_key_which_stays_on_the_server(key: str) -> None:
     online = OnlineServer({**SETTINGS, EnvironmentVariable.OPENROUTER_KEY: key})
     Verify.value(online.services.writer is not None).equals(bool(key))
     for app in (online.app(), LocalServer(LOCAL_DATABASES[0], ai_key=key).app()):
-        answer = ServerClient(app).send(READ_SIGN_IN)
-        has_assistant = Verify.response(answer).has_status(200).fits(SignIn).has_assistant
+        answer = ServerClient(app).send(READ_SETTINGS)
+        has_assistant = Verify.response(answer).has_status(200).fits(SiteSettings).has_assistant
         Verify.value(has_assistant).equals(bool(key))
         if key:
             Verify.items(answer.body).excludes(key)
@@ -114,12 +115,5 @@ def test_online_server_does_not_start_with_a_missing_setting(name: str) -> None:
         OnlineServer(settings)
 
 
-def test_online_server_never_publishes_a_secret_key() -> None:
-    secret = {**SETTINGS, EnvironmentVariable.SUPABASE_KEY: "sb_secret_made-up"}
-    with pytest.raises(ValueError, match=re.escape(ServerMessage.PUBLISHABLE_KEY)):
-        OnlineServer(secret)
-
-
 def test_online_server_counts_by_the_address_from_vercel() -> None:
     Verify.value(OnlineServer(SETTINGS).services.address_header).equals("x-vercel-forwarded-for")
-    Verify.value(OnlineServer(SETTINGS).services.owner_id).equals(OWNER)

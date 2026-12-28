@@ -11,7 +11,7 @@ from resources.test_data.server import (
     INVALID_RUN_FIELDS,
     INVALID_RUN_SEARCHES,
     MARKUP_ERROR,
-    OWNER,
+    OWNER_TOKEN,
     RUN,
     SETTINGS,
     UPLOAD_TOKEN,
@@ -22,7 +22,6 @@ from test_runner.server.request_guard import RequestGuard
 from test_runner.server.types.runs_page import CaseResult, ResultStatus, Run, RunList
 from test_runner.server.types.services import Services
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
-from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
 
@@ -88,12 +87,10 @@ def test_an_unknown_run_is_not_found(server: ServerClient) -> None:
     Verify.response(server.send(ServerRequest(method="GET", path=path))).has_status(404)
 
 
-def test_adding_a_run_needs_the_upload_token_or_the_owner(
-    server: ServerClient, issuer: JwtIssuer
-) -> None:
+def test_adding_a_run_needs_the_upload_token_or_the_owner(server: ServerClient) -> None:
     for wrong in (None, UPLOAD_TOKEN[:-1], UPLOAD_TOKEN + "x"):
         Verify.response(server.send(replace(ADD, token=wrong))).has_status(401)
-    Verify.response(server.send(replace(ADD, token=issuer.token(OWNER)))).has_status(201)
+    Verify.response(server.send(replace(ADD, token=OWNER_TOKEN))).has_status(201)
 
 
 def test_the_upload_token_can_only_add_runs(server: ServerClient) -> None:
@@ -102,9 +99,8 @@ def test_the_upload_token_can_only_add_runs(server: ServerClient) -> None:
     Verify.response(server.send(case)).has_status(401)
 
 
-def test_an_empty_token_never_matches_a_missing_setting(issuer: JwtIssuer) -> None:
-    services = Services(connect=pytest.fail, verifier=issuer.verifier(), owner_id=OWNER)
-    server = ServerClient(create_app(services))
+def test_an_empty_token_never_matches_a_missing_setting() -> None:
+    server = ServerClient(create_app(Services(connect=pytest.fail)))
 
     for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
         answer = server.send(replace(ADD, token=None, headers=headers))

@@ -239,26 +239,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Visitor
-         * @description Return what the signed-in user may do.
-         */
-        get: operations["read_visitor_api_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/runs": {
         parameters: {
             query?: never;
@@ -303,7 +283,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/sign-in": {
+    "/api/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -311,10 +291,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read Sign In
-         * @description Return how the browser signs someone in.
+         * Read Settings
+         * @description Return what this copy of the website offers.
          */
-        get: operations["read_sign_in_api_sign_in_get"];
+        get: operations["read_settings_api_settings_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -859,37 +839,19 @@ export interface components {
          */
         Severity: "unrated" | "low" | "medium" | "high" | "critical";
         /**
-         * SignIn
-         * @description What the browser needs to sign someone in. All of it is public.
-         */
-        SignIn: {
-            /**
-             * Has Assistant
-             * @default false
-             */
-            has_assistant: boolean;
-            /**
-             * Is Local
-             * @default false
-             */
-            is_local: boolean;
-            /**
-             * Key
-             * @default
-             */
-            key: string;
-            /**
-             * Url
-             * @default
-             */
-            url: string;
-        };
-        /**
          * SiteName
          * @description Sites under test.
          * @enum {string}
          */
         SiteName: "toolshop" | "saucedemo" | "test_runner";
+        /**
+         * SiteSettings
+         * @description What the browser needs to know about this copy of the website.
+         */
+        SiteSettings: {
+            /** Has Assistant */
+            has_assistant: boolean;
+        };
         /**
          * Topic
          * @description What a question is about. All but the last are ready-made, and their answers are kept.
@@ -908,14 +870,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-        };
-        /**
-         * Visitor
-         * @description What the person who sent a request may do.
-         */
-        Visitor: {
-            /** Can Edit */
-            can_edit: boolean;
         };
     };
     responses: never;
@@ -1388,26 +1342,6 @@ export interface operations {
             };
         };
     };
-    read_visitor_api_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Visitor"];
-                };
-            };
-        };
-    };
     find_runs_api_runs_get: {
         parameters: {
             query?: {
@@ -1505,7 +1439,7 @@ export interface operations {
             };
         };
     };
-    read_sign_in_api_sign_in_get: {
+    read_settings_api_settings_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1520,7 +1454,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SignIn"];
+                    "application/json": components["schemas"]["SiteSettings"];
                 };
             };
         };

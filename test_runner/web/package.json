@@ -15,7 +15,6 @@
     "@fontsource-variable/red-hat-mono": "6.0.0",
     "@fontsource-variable/red-hat-text": "6.0.0",
     "@stylexjs/stylex": "0.19.2",
-    "@supabase/supabase-js": "2.121.0",
     "@xyflow/react": "13.1.0",
     "lucide-react": "1.90.0",
     "react": "19.3.1",

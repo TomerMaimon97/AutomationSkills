@@ -1,14 +1,14 @@
 """The addresses that every page uses."""
 
-from typing import Annotated, Final
+from typing import Final
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from resources.names import ServerPath
-from test_runner.server.access import Database, SharedServices, is_owner
+from test_runner.server.access import Database, SharedServices
 from test_runner.server.storage.question_counter import QuestionCounter
 from test_runner.server.types.record import NumberRow
-from test_runner.server.types.services import Health, SignIn, Visitor
+from test_runner.server.types.services import Health, SiteSettings
 
 ALIVE: Final = "SELECT 1 AS number"
 
@@ -25,13 +25,7 @@ def read_health(database: Database) -> Health:
     return Health(healthy=bool(database.rows(NumberRow, ALIVE)))
 
 
-@router.get(ServerPath.SIGN_IN)
-def read_sign_in(shared: SharedServices) -> SignIn:
-    """Return how the browser signs someone in."""
-    return shared.sign_in
-
-
-@router.get(ServerPath.ME)
-def read_visitor(owner: Annotated[bool, Depends(is_owner)]) -> Visitor:
-    """Return what the signed-in user may do."""
-    return Visitor(can_edit=owner)
+@router.get(ServerPath.SETTINGS)
+def read_settings(shared: SharedServices) -> SiteSettings:
+    """Return what this copy of the website offers."""
+    return SiteSettings(has_assistant=shared.writer is not None)

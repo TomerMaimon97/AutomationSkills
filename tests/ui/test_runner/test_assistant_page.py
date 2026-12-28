@@ -94,7 +94,7 @@ def test_a_refused_question_can_be_tried_again(
 def test_there_is_no_ai_button_without_a_key(
     network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
-    network.mock_json(UrlPattern.SIGN_IN, WITHOUT_AI)
+    network.mock_json(UrlPattern.SETTINGS, WITHOUT_AI)
     runner_site.run.open_run(stored_run.id)
 
     Verify.element(runner_site.run.tests, Check.LISTED).has_texts(TITLES)

@@ -16,6 +16,7 @@ class NewBug:
     source: str = "database"
     test_cases: tuple[str, ...] = ()
     description: str = ""
+    archived: bool = False
 
     def as_json(self) -> Json:
         """Return the fields as the API expects them."""

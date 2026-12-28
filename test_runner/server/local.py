@@ -5,6 +5,7 @@ requests to this computer's own name. The online server never imports this file.
 """
 
 import os
+import secrets
 import sys
 from pathlib import Path
 from typing import Final
@@ -17,16 +18,14 @@ from resources.messages import ServerMessage
 from resources.names import LOCAL_HOSTS, EnvironmentVariable, ServerPath
 from test_runner.server.app import create_app
 from test_runner.server.request_limiter import RequestLimiter
-from test_runner.server.types.services import LocalToken, Services, SignIn
+from test_runner.server.types.services import LocalToken, Services
 from test_runner.server.website import BUILT_SITE, Website
-from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.openrouter_utils.openrouter_client import OpenRouterClient
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.logger import Logger
 
 HOST: Final = "127.0.0.1"
 PORT: Final = 8000
-OWNER: Final = "local-owner"
 # Here the server also sends the website's files, and parallel tests share one address.
 MOST_REQUESTS: Final = 20_000
 
@@ -39,12 +38,10 @@ class LocalServer:
             name = EnvironmentVariable.DATABASE_URL
             raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
         self._site = site
-        self._issuer = JwtIssuer(HOST, OWNER)
         self._services = Services(
             connect=lambda: PostgresDatabase(database),
-            verifier=self._issuer.verifier(),
-            owner_id=OWNER,
-            sign_in=SignIn(is_local=True, has_assistant=bool(ai_key)),
+            # A new one at every start, so an old one is worth nothing.
+            owner_token=secrets.token_urlsafe(),
             writer=OpenRouterClient(ai_key) if ai_key else None,
             visitor_key=ai_key,
         )
@@ -55,7 +52,7 @@ class LocalServer:
 
         @app.post(ServerPath.LOCAL_SIGN_IN)
         def sign_in() -> LocalToken:
-            return LocalToken(token=self._issuer.token(OWNER))
+            return LocalToken(token=self._services.owner_token)
 
         app.mount("/", Website(self._site))
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=sorted(LOCAL_HOSTS))

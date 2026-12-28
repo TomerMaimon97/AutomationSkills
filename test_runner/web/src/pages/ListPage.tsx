@@ -17,7 +17,6 @@ import { ClipboardList, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { Content, RecordList, StoredRecord } from "../api/client";
-import { useSession } from "../api/session";
 import { useSite } from "../api/site";
 import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
@@ -28,10 +27,9 @@ import type { Kind } from "../kinds/kind";
 const TYPING_PAUSE = 300;
 
 /** The list of one kind. Its search, filters and page are part of the address. */
-export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
+export function ListPage({ kind }: { kind: Kind }) {
   const { params, withParam, change, clear } = useFilters();
-  const { canEdit } = useSession();
-  const { data, error, reload } = useLoaded<RecordList<C>>(`/api/${kind.path}?${params}`);
+  const { data, error, reload } = useLoaded<RecordList<Content>>(`/api/${kind.path}?${params}`);
 
   // These are chosen in the table and not above it, so they need a way back.
   const chosen = ["page_name", "tag"].flatMap((name) => {
@@ -47,7 +45,6 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           <Heading level={1}>{kind.many}</Heading>
           <Text color="secondary">{kind.intro}</Text>
         </VStack>
-        {canEdit && <Button label={kind.create} variant="primary" href={`/${kind.path}/new`} />}
       </HStack>
 
       <HStack gap={3} wrap="wrap" vAlign="end">
@@ -122,14 +119,14 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   );
 }
 
-function Register<C extends Content>(props: {
-  kind: Kind<C>;
-  data: RecordList<C>;
+function Register(props: {
+  kind: Kind;
+  data: RecordList<Content>;
   withParam: (name: string, value: string) => URLSearchParams;
   children: React.ReactNode;
 }) {
   const { kind, data, withParam, children } = props;
-  type Row = StoredRecord<C> & Record<string, unknown>;
+  type Row = StoredRecord<Content> & Record<string, unknown>;
   const { site } = useSite();
   // With one site chosen, every row would say the same.
   const columns = kind.columns.filter((column) => !site || column.name !== "site");

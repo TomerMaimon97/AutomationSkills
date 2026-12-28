@@ -20,11 +20,11 @@ A test automation project that covers a web shop from its API to its checkout pa
 
 ## At a glance
 
-| 211 | 195 | 61 | 3 |
+| 205 | 189 | 61 | 3 |
 |:---:|:---:|:---:|:---:|
 | test cases | of them automated | bugs recorded, with steps to reproduce | sites tested |
 
-The automated cases are 116 UI, 66 API, 9 accessibility, 3 end-to-end tests and 1 load test. Another 195 unit tests check the framework and the website's server.
+The automated cases are 110 UI, 66 API, 9 accessibility, 3 end-to-end tests and 1 load test. Another 193 unit tests check the framework and the website's server.
 
 ## What it tests
 
@@ -99,7 +99,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
 
 <p align="center"><sub><a href="https://automation-test-runner.vercel.app">The dashboard</a> on 28 December 2026. Failures on staging are expected: that version of Toolshop has bugs on purpose.</sub></p>
 
-- **Test cases and bugs** with search, filters, editing and a full history of changes
+- **Test cases and bugs** with search, filters and a full history of changes
 - **Test runs** uploaded after they finish, with the result and error of every test
 - **A dashboard** that shows what is automated on each site and how the latest runs ended
 - **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated

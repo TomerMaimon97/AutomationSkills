@@ -25,3 +25,9 @@ class BugsPage:
         """Save a new one."""
         with AllureReport.step(Step.CREATE_RECORD):
             return self.api.post(ServerPath.BUGS, new.as_json(), token)
+
+    def update(self, record_id: str, version: int, new: NewBug, token: str | None) -> Response:
+        """Change one that had this version when it was read."""
+        with AllureReport.step(Step.CHANGE_RECORD.format(record_id=record_id)):
+            path = ServerPath.BUG.format(record_id=record_id)
+            return self.api.put(path, {"version": version, "content": new.as_json()}, token)

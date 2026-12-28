@@ -26,7 +26,7 @@ from resources.test_data.assistant import (
     SUMMARY,
     VISITORS,
 )
-from resources.test_data.server import ADDRESS_HEADER, OWNER, RESULT, RUN, UPLOAD_TOKEN
+from resources.test_data.server import ADDRESS_HEADER, OWNER_TOKEN, RESULT, RUN, UPLOAD_TOKEN
 from test_runner.server.app import create_app
 from test_runner.server.evidence import LONGEST_DATA, LONGEST_TEXT, MOST_RESULTS
 from test_runner.server.storage.question_counter import QuestionCounter, TooManyQuestionsError
@@ -36,7 +36,6 @@ from test_runner.server.types.runs_page import Run
 from test_runner.server.types.services import Health, Services
 from tests.fixtures.answer_writer import FakeAnswerWriter
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
-from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.types.json import Json
 from utilities.types.server import ServerRequest, ServerResponse
@@ -72,12 +71,11 @@ def one_request(tables: PostgresDatabase) -> Iterator[PostgresDatabase]:
 
 
 @pytest.fixture
-def site(tables: PostgresDatabase, issuer: JwtIssuer, writer: FakeAnswerWriter) -> ServerClient:
+def site(tables: PostgresDatabase, writer: FakeAnswerWriter) -> ServerClient:
     """Start a server with an assistant."""
     services = Services(
         connect=lambda: one_request(tables),
-        verifier=issuer.verifier(),
-        owner_id=OWNER,
+        owner_token=OWNER_TOKEN,
         upload_token=UPLOAD_TOKEN,
         address_header=ADDRESS_HEADER,
         writer=writer,

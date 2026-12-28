@@ -121,7 +121,6 @@ class Step(StrEnum):
     LIST_RUNS = "List the newest runs through the API"
     ADD_RUN = "Add a finished run through the API"
     CHOOSE_FILTER = "Set the filter {name} to {option}"
-    SAVE_RECORD = "Fill in the form and save it"
     CREATE_RECORD = "Create a record through the API"
     READ_RECORD = "Read {record_id} through the API"
     CHANGE_RECORD = "Change {record_id} through the API"
@@ -235,8 +234,6 @@ class Check(StrEnum):
     PAGE_TITLE = "page title"
     LISTED = "titles in the list"
     SEARCH_BOX = "search box"
-    NEW_LINK = "link to a new record"
-    CHANGE_BUTTONS = "buttons that change a record"
     TITLE = "title"
     DESCRIPTION = "description"
     VERSION = "version"
@@ -396,7 +393,6 @@ class ServerMessage(StrEnum):
     CONTROL_CHARACTERS = "control characters are not allowed"
     NOT_FOUND = "There is nothing with this ID."
     CONFLICT = "This was changed after you opened it. Reload it and try again."
-    SIGN_IN = "Sign in to do this."
     OWNER_ONLY = "Only the owner of this site can do this."
     TOO_MANY = "Too many requests. Wait a minute and try again."
     TOO_LARGE = "This is too much data."
@@ -409,7 +405,6 @@ class ServerMessage(StrEnum):
     NO_ANSWER = "The assistant has no answer right now. Try again in a minute."
     RUN_EXISTS = "This run is stored already."
     TOO_SHORT = "{name} must have at least {least} characters"
-    PUBLISHABLE_KEY = "SUPABASE_KEY must be the publishable key, because browsers receive it"
 
 
 class LogMessage(StrEnum):

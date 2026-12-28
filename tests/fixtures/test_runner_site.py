@@ -3,7 +3,7 @@
 import pytest
 
 from resources.names import SiteName, UrlPattern
-from resources.test_data.test_runner.assistant_page import SIGN_IN_WITH_AI
+from resources.test_data.test_runner.assistant_page import WITH_AI
 from resources.test_data.test_runner.bugs_page import BugFactory
 from resources.test_data.test_runner.cases_page import CaseFactory
 from resources.test_data.test_runner.runs_page import RunFactory
@@ -51,13 +51,6 @@ def stored_bug(runner_api: TestRunnerApi, owner: OwnerToken) -> StoredRecord:
 
 
 @pytest.fixture
-def owner_tab(runner_site: TestRunnerPages) -> BrowserPage:
-    """Return the test's browser tab, signed in as the owner."""
-    runner_site.sign_in.sign_in()
-    return runner_site.page
-
-
-@pytest.fixture
 def stored_run(
     runner_api: TestRunnerApi, owner: OwnerToken, stored_case: StoredRecord
 ) -> StoredRun:
@@ -69,7 +62,7 @@ def stored_run(
 @pytest.fixture
 def made_up_ai(network: BrowserNetwork) -> None:
     """Let the site think that its server has an AI. Tests make up the answers."""
-    network.mock_json(UrlPattern.SIGN_IN, SIGN_IN_WITH_AI)
+    network.mock_json(UrlPattern.SETTINGS, WITH_AI)
 
 
 @pytest.fixture(scope="session")

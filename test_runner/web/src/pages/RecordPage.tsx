@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,7 +7,6 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useState } from "react";
 import { useParams } from "react-router";
 
 import type {
@@ -20,7 +18,6 @@ import type {
   Revision,
   StoredRecord,
 } from "../api/client";
-import { useSession } from "../api/session";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
@@ -30,28 +27,12 @@ import { words, type Field, type Kind } from "../kinds/kind";
 import { moment, target } from "../kinds/runs";
 
 /** Everything about one record. */
-export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
+export function RecordPage({ kind }: { kind: Kind }) {
   const { id = "" } = useParams();
-  const { api, canEdit } = useSession();
   const { onSite } = useSite();
   const address = `/api/${kind.path}/${encodeURIComponent(id)}`;
-  const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
-  const history = useLoaded<Revision<C>[]>(`${address}/history`);
-  const [refusal, setRefusal] = useState<Error | null>(null);
-
-  const refresh = () => {
-    setRefusal(null);
-    reload();
-    history.reload();
-  };
-  const save = async (content: C) => {
-    try {
-      await api.put(address, { version: record?.version, content });
-      refresh();
-    } catch (problem) {
-      setRefusal(problem as Error);
-    }
-  };
+  const { data: record, error, reload } = useLoaded<StoredRecord<Content>>(address);
+  const history = useLoaded<Revision<Content>[]>(`${address}/history`);
 
   const back = <Link href={onSite(`/${kind.path}`)}>{`All ${kind.many.toLowerCase()}`}</Link>;
   if (error) {
@@ -84,24 +65,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
         <Heading level={1} wordBreak="break-word">
           {content.title}
         </Heading>
-        {canEdit && (
-          <HStack gap={2}>
-            <Button label="Edit" variant="primary" href={`/${kind.path}/${record.id}/edit`} />
-            <Button
-              label={content.archived ? "Bring back" : "Archive"}
-              clickAction={() => save({ ...content, archived: !content.archived })}
-            />
-          </HStack>
-        )}
       </VStack>
-      {refusal && (
-        <Problem
-          title="Nothing was changed"
-          error={refusal}
-          action={{ label: "Reload", onClick: refresh }}
-        />
-      )}
-
       <Facts fields={facts} record={record} />
       {texts.map((field) => (
         <VStack key={field.name} gap={1}>
@@ -112,11 +76,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
       <Steps steps={(read(content, "steps") as CaseStep[] | undefined) ?? []} />
       {kind.path === "cases" && <RelatedBugs id={record.id} />}
       {kind.path === "cases" && <LatestResults id={record.id} />}
-      <History
-        revisions={history.data ?? []}
-        current={record.version}
-        onRestore={canEdit ? save : undefined}
-      />
+      <History revisions={history.data ?? []} current={record.version} />
     </VStack>
   );
 }
@@ -213,12 +173,8 @@ function LatestResults({ id }: { id: string }) {
   );
 }
 
-function History<C extends Content>(props: {
-  revisions: Revision<C>[];
-  current: number;
-  onRestore?: (content: C) => Promise<void>;
-}) {
-  const { revisions, current, onRestore } = props;
+function History(props: { revisions: Revision<Content>[]; current: number }) {
+  const { revisions, current } = props;
   return (
     <VStack gap={2}>
       <Heading level={2}>History</Heading>
@@ -231,15 +187,7 @@ function History<C extends Content>(props: {
                 {words(revision.author)}, {moment(revision.saved_at)}
               </Text>
               <Text>{revision.content.title}</Text>
-              {onRestore && revision.version !== current ? (
-                <Button
-                  size="sm"
-                  label={`Restore version ${revision.version}`}
-                  clickAction={() => onRestore(revision.content)}
-                />
-              ) : (
-                <Text color="secondary">{revision.version === current ? "Current" : ""}</Text>
-              )}
+              <Text color="secondary">{revision.version === current ? "Current" : ""}</Text>
             </Grid>
           </li>
         ))}

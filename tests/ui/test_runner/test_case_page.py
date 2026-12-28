@@ -13,33 +13,6 @@ pytestmark = pytest.mark.private_only
 
 
 @pytest.mark.security
-@pytest.mark.testcase("TC-0036")
-def test_visitors_see_no_controls_for_changes(
-    runner_api: TestRunnerApi,
-    owner: OwnerToken,
-    stored_case: StoredRecord,
-    runner_site: TestRunnerPages,
-) -> None:
-    # A second version, because the owner would then see a button to restore the first.
-    changed = runner_api.cases.update(stored_case.id, 1, CaseFactory().build(), owner.token)
-    title = Verify.response(changed).has_status(200).fits(StoredRecord).content.title
-
-    runner_site.case.open_record(stored_case.id)
-    Verify.element(runner_site.case.title, Check.TITLE).has_texts([title])
-    Verify.element(runner_site.case.versions, Check.HISTORY).has_count(2)
-    for control in (
-        runner_site.case.edit,
-        runner_site.case.archive,
-        runner_site.case.restore_buttons,
-    ):
-        Verify.element(control, Check.CHANGE_BUTTONS).has_count(0)
-
-    runner_site.case_list.open()
-    Verify.element(runner_site.case_list.titles.first, Check.LISTED).is_visible()
-    Verify.element(runner_site.case_list.create, Check.NEW_LINK).has_count(0)
-
-
-@pytest.mark.security
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0038")
 def test_markup_in_a_case_is_shown_as_text(

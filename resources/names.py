@@ -148,9 +148,6 @@ class EnvironmentVariable(StrEnum):
     """Settings that come from the computer, because they are secret or differ per computer."""
 
     DATABASE_URL = "DATABASE_URL"
-    SUPABASE_URL = "SUPABASE_URL"
-    SUPABASE_KEY = "SUPABASE_KEY"
-    OWNER_ID = "OWNER_ID"
     OPENROUTER_KEY = "OPENROUTER_KEY"
     UPLOAD_TOKEN = "UPLOAD_TOKEN"  # noqa: S105 - the name, not the value
 
@@ -231,9 +228,8 @@ class ServerPath(StrEnum):
     """Paths of the Test Runner server."""
 
     HEALTH = "/api/health"
-    SIGN_IN = "/api/sign-in"
+    SETTINGS = "/api/settings"
     LOCAL_SIGN_IN = "/api/local-sign-in"
-    ME = "/api/me"
     DASHBOARD = "/api/dashboard"
     CASES = "/api/cases"
     CASE = "/api/cases/{record_id}"
@@ -265,7 +261,7 @@ class UrlPattern(StrEnum):
     PROFILE_PAGE = "**/account/profile"
     CASES = "**/api/cases?*"
     DASHBOARD = "**/api/dashboard"
-    SIGN_IN = "**/api/sign-in"
+    SETTINGS = "**/api/settings"
     ASSISTANT = "**/api/assistant"
     # The page /account/invoices ends the same way, so this names the API too.
     INVOICES = "{api}/invoices*"

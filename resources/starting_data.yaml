@@ -650,6 +650,7 @@ cases:
       expected: The page of the new case opens with an ID and the title, and the API returns the same
         title
     automation_plan: planned
+    archived: true
   TC-0034:
     title: An edit can be undone
     site: test_runner
@@ -672,6 +673,7 @@ cases:
       expected: After an edit the new title is shown. After restoring version 1 the first title is back
         and the history has three versions
     automation_plan: planned
+    archived: true
   TC-0035:
     title: A conflicting edit is refused
     site: test_runner
@@ -690,6 +692,7 @@ cases:
       expected: The case changes through the API while its form is open. Saving shows the conflict message,
         and the API still returns the other change
     automation_plan: planned
+    archived: true
   TC-0036:
     title: Visitors see no controls for changes
     site: test_runner
@@ -707,6 +710,7 @@ cases:
       expected: Signed out, the case is shown without Edit, Archive or Restore, and the list without New
         case
     automation_plan: planned
+    archived: true
   TC-0037:
     title: Only the owner can change cases
     site: test_runner
@@ -775,7 +779,7 @@ cases:
     - CASES-14
     steps:
     - action: Cases pages have no severe accessibility problems
-      expected: A scan of the list, a case and the open form finds no serious or critical problem
+      expected: A scan of the list and a case finds no serious or critical problem
     automation_plan: planned
   TC-0041:
     title: A reported bug appears on its case
@@ -795,8 +799,8 @@ cases:
     - BUGS-04
     steps:
     - action: A reported bug appears on its case
-      expected: The owner reports a bug that names a case. Its page opens, and the page of the case lists
-        the bug
+      expected: A bug that names a case is reported through the API. Its page opens, and the page of the
+        case lists the bug
     automation_plan: planned
   TC-0042:
     title: Severity filter narrows the list
@@ -866,7 +870,7 @@ cases:
     - BUGS-07
     steps:
     - action: Bugs pages have no severe accessibility problems
-      expected: A scan of the list, a bug and the open form finds no serious or critical problem
+      expected: A scan of the list and a bug finds no serious or critical problem
     automation_plan: planned
   TC-0100:
     title: New cart is empty
@@ -4127,6 +4131,7 @@ cases:
     - action: Save a new case whose page name is not valid
       expected: The form names the field, keeps what was typed, and nothing is stored
     automation_plan: planned
+    archived: true
   TC-0335:
     title: Saving twice creates one case
     site: test_runner
@@ -4144,6 +4149,7 @@ cases:
     - action: Double-click Save on a new case
       expected: Exactly one case with this title is stored
     automation_plan: planned
+    archived: true
   TC-0413:
     title: A run shows its failures first
     site: test_runner

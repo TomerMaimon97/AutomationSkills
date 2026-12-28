@@ -9,7 +9,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from resources.messages import ServerMessage
 from test_runner.server.types.services import Services
-from utilities.integrations.jwt_utils.jwt_verifier import InvalidTokenError
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
 Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
@@ -26,40 +25,26 @@ def services(request: Request) -> Services:
 SharedServices = Annotated[Services, Depends(services)]
 
 
-def signed_in_user(shared: SharedServices, credentials: Credentials) -> str:
-    """Return the ID of the signed-in user, or refuse the request."""
-    if shared.verifier is not None and credentials is not None:
-        try:
-            return shared.verifier.user_id(credentials.credentials)
-        except InvalidTokenError:
-            pass
-    raise HTTPException(
-        status.HTTP_401_UNAUTHORIZED, ServerMessage.SIGN_IN, {"WWW-Authenticate": "Bearer"}
-    )
+def _is(expected: str, credentials: HTTPAuthorizationCredentials | None) -> bool:
+    """Return whether this token was sent. A token that is not set never matches."""
+    if not expected or credentials is None:
+        return False
+    # Takes equally long for every wrong token, so the time gives nothing away.
+    return secrets.compare_digest(credentials.credentials.encode(), expected.encode())
 
 
-SignedInUser = Annotated[str, Depends(signed_in_user)]
-
-
-def is_owner(shared: SharedServices, user_id: SignedInUser) -> bool:
-    """Return whether the signed-in user owns the site."""
-    return bool(shared.owner_id) and user_id == shared.owner_id
-
-
-def require_owner(owner: Annotated[bool, Depends(is_owner)]) -> None:
-    """Refuse everyone except the owner."""
-    if not owner:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, ServerMessage.OWNER_ONLY)
+def require_owner(shared: SharedServices, credentials: Credentials) -> None:
+    """Refuse everyone except the owner. Online there is none."""
+    if not _is(shared.owner_token, credentials):
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, ServerMessage.OWNER_ONLY, {"WWW-Authenticate": "Bearer"}
+        )
 
 
 def require_uploader(shared: SharedServices, credentials: Credentials) -> None:
     """Refuse everyone except the owner and programs with the upload token."""
-    if shared.upload_token and credentials is not None:
-        sent, expected = credentials.credentials.encode(), shared.upload_token.encode()
-        # Takes equally long for every wrong token, so the time gives nothing away.
-        if secrets.compare_digest(sent, expected):
-            return
-    require_owner(is_owner(shared, signed_in_user(shared, credentials)))
+    if not _is(shared.upload_token, credentials):
+        require_owner(shared, credentials)
 
 
 def database(shared: SharedServices) -> Iterator[PostgresDatabase]:

@@ -9,16 +9,15 @@ from resources.messages import Check, Failure, ServerMessage
 from resources.names import ServerPath
 from resources.test_data.server import (
     ADDRESS_HEADER,
-    AUDIENCE,
     CASE,
+    CLOSED_DATABASE,
     HOSTILE_TEXTS,
     INVALID_FIELDS,
     INVALID_SEARCHES,
-    ISSUER,
     LOCAL_DATABASES,
     OTHER_DATABASES,
-    OWNER,
-    STRANGER,
+    OWNER_TOKEN,
+    UPLOAD_TOKEN,
     WRITES,
     unsigned_token,
 )
@@ -27,72 +26,52 @@ from test_runner.server.request_guard import RequestGuard
 from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.types.services import Services
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
-from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
 
 READ_CASES = ServerRequest(method="GET", path=ServerPath.CASES)
-READ_ME = ServerRequest(method="GET", path=ServerPath.ME)
 
 
 def no_database() -> AbstractContextManager[PostgresDatabase]:
     """Fail as a database that does not answer."""
-    raise ConnectionError(Failure.NO_DATABASE.format(problem=ISSUER))
+    raise ConnectionError(Failure.NO_DATABASE.format(problem=CLOSED_DATABASE))
 
 
 @pytest.fixture
-def closed_server(issuer: JwtIssuer) -> ServerClient:
+def closed_server() -> ServerClient:
     """Start a server whose database never answers, so refusals must come first."""
-    services = Services(connect=no_database, verifier=issuer.verifier(), owner_id=OWNER)
-    return ServerClient(create_app(services))
+    return ServerClient(
+        create_app(
+            Services(connect=no_database, owner_token=OWNER_TOKEN, upload_token=UPLOAD_TOKEN)
+        )
+    )
 
 
 @pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
-def test_only_the_owner_can_write(
-    closed_server: ServerClient, issuer: JwtIssuer, request_: ServerRequest
-) -> None:
-    Verify.response(closed_server.send(request_)).has_status(401)
-    stranger = replace(request_, token=issuer.token(STRANGER))
-    Verify.response(closed_server.send(stranger)).has_status(403)
-
-
-def test_forged_and_expired_tokens_are_refused(
-    closed_server: ServerClient, issuer: JwtIssuer
-) -> None:
-    Verify.response(closed_server.send(replace(READ_ME, token=issuer.token(OWNER)))).has_status(200)
-    refused = {
-        "expired": issuer.token(OWNER, seconds=-60),
-        "another key": JwtIssuer(ISSUER, AUDIENCE).token(OWNER),
-        "no signature": unsigned_token(OWNER),
-        "changed": issuer.token(OWNER)[:-8] + "AAAAAAAA",
-        "not a token": "abc",
-    }
-    for token in refused.values():
-        Verify.response(closed_server.send(replace(READ_ME, token=token))).has_status(401)
-
-
-@pytest.mark.parametrize(
-    ("issuer_name", "audience"), [(ISSUER + "/other", AUDIENCE), (ISSUER, "other")]
-)
-def test_tokens_for_another_service_are_refused(issuer_name: str, audience: str) -> None:
-    issuer = JwtIssuer(issuer_name, audience)
-    verifier = issuer.verifier()
-    # The key is right, so only the issuer or the audience can be the reason.
-    expecting_ours = type(verifier)(ISSUER, AUDIENCE, verifier.find_key)
-    server = ServerClient(
-        create_app(Services(connect=no_database, verifier=expecting_ours, owner_id=OWNER))
+def test_only_the_owner_can_write(closed_server: ServerClient, request_: ServerRequest) -> None:
+    wrong_tokens = (
+        None,
+        "abc",
+        OWNER_TOKEN[:-1],
+        OWNER_TOKEN + "x",
+        OWNER_TOKEN.upper(),
+        unsigned_token("owner"),
     )
+    for token in wrong_tokens:
+        Verify.response(closed_server.send(replace(request_, token=token))).has_status(401)
+    # The database is only asked, and does not answer, once the owner is recognised.
+    owner = closed_server.send(replace(request_, token=OWNER_TOKEN))
+    Verify.response(owner).has_status(503)
 
-    Verify.response(server.send(replace(READ_ME, token=issuer.token(OWNER)))).has_status(401)
 
+@pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
+def test_nobody_can_write_when_no_token_is_set(request_: ServerRequest) -> None:
+    server = ServerClient(create_app(Services(connect=no_database)))
 
-def test_nobody_can_write_when_no_owner_is_set(issuer: JwtIssuer) -> None:
-    server = ServerClient(create_app(Services(connect=no_database, verifier=issuer.verifier())))
-
-    for user_id in (OWNER, ""):
-        answer = server.send(replace(WRITES[0], token=issuer.token(user_id)))
-        Verify.items((401, 403)).includes(answer.status)
+    for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
+        Verify.response(server.send(replace(request_, headers=headers))).has_status(401)
+    Verify.response(server.send(replace(request_, token=OWNER_TOKEN))).has_status(401)
 
 
 def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None:
@@ -105,15 +84,15 @@ def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None
 def test_too_many_requests_from_one_address_are_refused() -> None:
     services = Services(connect=no_database, address_header=ADDRESS_HEADER)
     server = ServerClient(create_app(services, RequestLimiter(most=2)))
-    sign_in = ServerRequest(method="GET", path=ServerPath.SIGN_IN)
+    settings = ServerRequest(method="GET", path=ServerPath.SETTINGS)
 
     # The last part of an IPv6 address is free to choose, so it must not help.
     statuses = [
-        server.send(replace(sign_in, headers={ADDRESS_HEADER: f"2001:db8::{part}"})).status
+        server.send(replace(settings, headers={ADDRESS_HEADER: f"2001:db8::{part}"})).status
         for part in (1, 2, 3)
     ]
     Verify.value(statuses, Check.ANSWER).equals([200, 200, 429])
-    other = server.send(replace(sign_in, headers={ADDRESS_HEADER: "203.0.113.5"}))
+    other = server.send(replace(settings, headers={ADDRESS_HEADER: "203.0.113.5"}))
     Verify.response(other).has_status(200)
 
 
@@ -133,20 +112,18 @@ def test_a_large_body_is_refused_before_it_is_read(closed_server: ServerClient) 
 
 
 @pytest.mark.parametrize("content", [b"{", b"[" * 100_000, b"\xff", b'{"title": "\\ud800"}'])
-def test_unreadable_data_is_refused(
-    server: ServerClient, issuer: JwtIssuer, content: bytes
-) -> None:
-    answer = server.send(replace(WRITES[0], content=content, token=issuer.token(OWNER)))
+def test_unreadable_data_is_refused(server: ServerClient, content: bytes) -> None:
+    answer = server.send(replace(WRITES[0], content=content, token=OWNER_TOKEN))
 
     Verify.items((400, 422)).includes(answer.status)
 
 
 @pytest.mark.parametrize("fields", INVALID_FIELDS, ids=lambda fields: next(iter(fields)))
 def test_invalid_fields_are_refused_and_not_repeated(
-    server: ServerClient, issuer: JwtIssuer, fields: dict[str, object]
+    server: ServerClient, fields: dict[str, object]
 ) -> None:
     data = {**CASE, **fields}
-    answer = server.send(replace(WRITES[0], data=data, token=issuer.token(OWNER)))  # type: ignore[arg-type]
+    answer = server.send(replace(WRITES[0], data=data, token=OWNER_TOKEN))  # type: ignore[arg-type]
 
     Verify.response(answer).has_status(422)
     Verify.items(answer.body).excludes("input")
@@ -158,10 +135,8 @@ def test_invalid_searches_are_refused(server: ServerClient, params: dict[str, st
 
 
 @pytest.mark.parametrize("text", HOSTILE_TEXTS)
-def test_hostile_search_text_is_only_text(
-    server: ServerClient, issuer: JwtIssuer, text: str
-) -> None:
-    token = issuer.token(OWNER)
+def test_hostile_search_text_is_only_text(server: ServerClient, text: str) -> None:
+    token = OWNER_TOKEN
     case = {**CASE, "title": text}
     for data in (CASE, case):
         Verify.response(server.send(replace(WRITES[0], data=data, token=token))).has_status(201)
@@ -172,9 +147,9 @@ def test_hostile_search_text_is_only_text(
     Verify.value(found.json()["total"], Check.TOTAL).equals(1)  # type: ignore[index]
 
 
-def test_every_answer_protects_the_browser(server: ServerClient, issuer: JwtIssuer) -> None:
+def test_every_answer_protects_the_browser(server: ServerClient) -> None:
     public = server.send(READ_CASES).headers
-    private = server.send(replace(READ_CASES, token=issuer.token(OWNER))).headers
+    private = server.send(replace(READ_CASES, token=OWNER_TOKEN)).headers
 
     Verify.items(public["cache-control"]).includes("s-maxage")
     Verify.value(private["cache-control"], Check.HEADERS).equals("no-store")

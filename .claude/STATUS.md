@@ -9,7 +9,7 @@
 - Tests can capture the network traffic of the browser, without queries or data; used in TC-0002
 - Admin tests cannot run on public sites
 - README as a showcase, with animated drawings in `.github/readme`. Its numbers are typed in by hand
-- Test Runner server: test cases and bugs, history, owner login and its protections
+- Test Runner server: test cases and bugs, history and its protections
 - Test cases and bugs moved from documents into Test Runner
 - One log for the tests and the Test Runner server, without secrets; online from the next deployment
 
@@ -32,7 +32,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 3. Its browser, API and accessibility tests, reviewed; dependency and code scans on GitHub
 - [x] 4. Runs: upload the results of a finished run, and show them
 - [x] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
-- [ ] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
+- [x] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 - [x] 7. Dashboard as the home page, a switch between the tested sites, dark colours, and AI questions about the chosen site
 - [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own. Online from the next deployment
 - [x] 9. Launcher: a page that plays a launch and makes an Allure report and a test report to download. Everything in it is simulated
@@ -42,7 +42,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 
 ## Decisions
 
-- Vercel hosts the website and its server; Supabase holds the database, login and files.
+- Vercel hosts the website and its server; Supabase holds the database.
 - Test Runner replaces the requirements and test plan documents. Requirements remain as IDs on cases and bugs, with their text in the case's description. The `documents` folder is gone; its last version is in Git history at `707b6d0`.
 - Anyone may use the AI button, within a limit per visitor and one for the whole site.
 - Each site has one manager for its pages and one for its API, so a test needs one import and one fixture instead of one per page. The Toolshop checkout stays outside, because its own fixture stops real orders on public sites.
@@ -54,13 +54,13 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Icons come from Lucide and the map from React Flow, both open source and free. Its makers ask free users to keep the "React Flow" credit, so it stays. Charts and movement are our own CSS, without a package. Visitors who ask for less motion get none.
 - The AI answers through OpenRouter with free NVIDIA models instead of Gemini, because the site is only a demo for a few reviewers. The key cannot spend money, and allows 50 questions a day. NVIDIA may keep and learn from what is sent, so the site says so; only data that is already public is sent.
 - Results arrive by upload first. Starting runs from the website comes later.
-- Launcher starts nothing. Tests in the latest uploaded run of the chosen site and environment end as they did there, and the rest are made up. The page and both reports say that it is a demo. Allure's Google Analytics is left out of its report.
-- Launcher took the place of the "Sign in" button. Signing in, the forms and JWT are to be removed from the website and its server next.
+- Launcher starts nothing. Tests in the latest uploaded run of the chosen site and environment end as they did there, and the rest are made up. Its nodes follow the real limits of parallel tests in `config/sites`. The page and both reports say that it is a demo. Allure's Google Analytics is left out of its report.
+- Launcher took the place of the "Sign in" button. Signing in is gone from the website, with the forms and buttons that change records, and JWT from the server. Cases and bugs change only through the API on the owner's computer, where a random token replaces JWT. The cases of the removed forms, TC-0033 to TC-0036, TC-0334 and TC-0335, are archived.
 - Test plans are rules over the cases in the website's code, not records, because nobody can change them.
 
 ## Open points
 
-- Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app, for reading. The smoke test passed, and a rollback and the way back were tried. To finish step 6: the owner registers a login at GitHub or Google, and `OWNER_ID` gets the owner's real ID. Until then nobody can edit online.
+- Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app, for reading. The smoke test passed, and a rollback and the way back were tried. Launcher, test plans and the removal of signing in are online from the next deployment. After it, the owner can delete `SUPABASE_URL`, `SUPABASE_KEY` and `OWNER_ID` in Vercel.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 

@@ -42,13 +42,14 @@ const BROWSERS: Option[] = [
   { value: "firefox", label: "Firefox" },
   { value: "webkit", label: "WebKit" },
 ];
-const MOST_WORKERS = 4;
 /** Where each site can be tested. The first is chosen when the site changes. */
 const HOMES: Record<SiteName, Environment[]> = {
   toolshop: ["staging", "preprod", "prod"],
   saucedemo: ["prod"],
   test_runner: ["preprod"],
 };
+/** The `max_workers` of `config/sites`. pytest refuses more, to spare sites of other people. */
+const MOST_NODES: Record<Environment, number> = { staging: 2, preprod: 4, prod: 2 };
 
 export function startingSettings(site: SiteName | ""): Settings {
   const chosen = site || "toolshop";
@@ -107,7 +108,10 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
               HOMES[site].includes(value as Environment),
             )}
             value={environment}
-            onChange={(value) => set({ environment: value as Environment })}
+            onChange={(value) => {
+              const next = value as Environment;
+              set({ environment: next, workers: Math.min(workers, MOST_NODES[next]) });
+            }}
           />
           <Selector
             label="Browser"
@@ -135,10 +139,10 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
         </Setting>
         <Setting name="How">
           <NumberInput
-            label="Workers"
-            description="Tests that run at the same time"
+            label="Nodes"
+            description={`Tests that run in parallel, at most ${MOST_NODES[environment]} on ${environment}`}
             min={1}
-            max={MOST_WORKERS}
+            max={MOST_NODES[environment]}
             isIntegerOnly
             hasNumberSteppers
             value={workers}

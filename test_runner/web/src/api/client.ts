@@ -5,7 +5,7 @@ type Schemas = components["schemas"];
 export type CaseContent = Schemas["CaseContent"];
 export type BugContent = Schemas["BugContent"];
 export type CaseStep = Schemas["CaseStep"];
-export type SignIn = Schemas["SignIn"];
+export type SiteSettings = Schemas["SiteSettings"];
 export type ResultStatus = Schemas["ResultStatus"];
 export type PageSummary = Schemas["PageSummary"];
 export type SiteName = Schemas["SiteName"];
@@ -50,20 +50,14 @@ export class ApiError extends Error {
   }
 }
 
-/** Sends requests to our server, signed in when a token is given. */
+/** Sends requests to our server. Visitors can read, and ask the assistant. */
 export class ApiClient {
-  constructor(private readonly token: string | null = null) {}
-
   get<T>(path: string, signal?: AbortSignal): Promise<T> {
     return this.send("GET", path, undefined, signal);
   }
 
   post<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
     return this.send("POST", path, data, signal);
-  }
-
-  put<T>(path: string, data: unknown): Promise<T> {
-    return this.send("PUT", path, data);
   }
 
   private async send<T>(
@@ -73,7 +67,6 @@ export class ApiClient {
     signal?: AbortSignal,
   ): Promise<T> {
     const headers: Record<string, string> = { Accept: "application/json" };
-    if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
     if (data !== undefined) headers["Content-Type"] = "application/json";
     let answer: Response;
     try {

@@ -362,7 +362,7 @@ export async function allureReport(launch: FinishedLaunch): Promise<string> {
     ["Site", settings.site],
     ["Environment", settings.environment],
     ["Browser", settings.browser],
-    ["Workers", String(launch.schedule.workers)],
+    ["Nodes", String(launch.schedule.workers)],
   ];
   const data = Object.fromEntries(
     Object.entries(files(tests, environment)).map(([path, value]) => [path, base64(value)]),

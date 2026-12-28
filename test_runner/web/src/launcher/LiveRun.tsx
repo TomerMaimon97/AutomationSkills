@@ -106,7 +106,9 @@ export function LiveRun({ launch, onFinish }: LiveRunProps) {
       <div className="live">
         <VStack gap={6}>
           <VStack gap={2}>
-            <Heading level={3}>Workers</Heading>
+            <Heading level={3}>
+              {schedule.workers === 1 ? "1 node" : `${schedule.workers} nodes in parallel`}
+            </Heading>
             <ul className="results">
               {Array.from({ length: schedule.workers }, (_, worker) => (
                 <Worker
@@ -159,7 +161,8 @@ function Stages({ stage }: { stage: number }) {
 }
 
 function Worker(props: { number: number; stage: number; slot: Slot | undefined }) {
-  const { number, stage, slot } = props;
+  const { number, stage } = props;
+  const slot = stage < 2 ? undefined : props.slot;
   const waiting = stage < 2 ? "Waiting for tests" : "Finished";
   return (
     <li className="worker">

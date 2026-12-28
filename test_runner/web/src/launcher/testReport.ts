@@ -84,7 +84,7 @@ export function testReport(launch: FinishedLaunch): string {
     fact("Started", moment(startedAt.toISOString())),
     fact("Time", duration(length)),
     fact("Browser", words(settings.browser)),
-    fact("Workers", String(launch.schedule.workers)),
+    fact("Nodes", String(launch.schedule.workers)),
     fact("Tests", String(slots.length)),
   ].join("")}</dl>
 <pre>${escaped(launch.command)}</pre>

@@ -8,10 +8,13 @@ from resources.test_data.test_runner.bugs_page import (
     OTHER_SOURCE,
     OWN_SEVERITY,
     OWN_SOURCE,
+    PAGE_NAME,
     SEVERITY_FILTER,
     SOURCE_FILTER,
 )
-from src.backend.types.record import StoredRecord
+from resources.types.test_runner.bugs_page import NewBug
+from src.backend.pages.test_runner_api import TestRunnerApi
+from src.backend.types.record import OwnerToken, StoredRecord
 from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
@@ -48,13 +51,15 @@ def test_source_filter_narrows_the_list(
 
 
 @pytest.mark.testcase("TC-0043")
-@pytest.mark.usefixtures("owner_tab")
 def test_an_archived_bug_leaves_the_list(
-    runner_site: TestRunnerPages, stored_bug: StoredRecord
+    runner_site: TestRunnerPages,
+    runner_api: TestRunnerApi,
+    owner: OwnerToken,
+    stored_bug: StoredRecord,
 ) -> None:
-    runner_site.bug.open_record(stored_bug.id)
-    runner_site.bug.archive.click()
-    runner_site.bug.bring_back.wait_for()
+    archived = NewBug(title=stored_bug.content.title, page=PAGE_NAME, archived=True)
+    answer = runner_api.bugs.update(stored_bug.id, stored_bug.version, archived, owner.token)
+    Verify.response(answer).has_status(200)
 
     runner_site.bug_list.open()
     runner_site.bug_list.search(stored_bug.content.title)

@@ -1,19 +1,15 @@
-import type { Content } from "../api/client";
-
 export interface Option {
   value: string;
   label: string;
 }
 
-/** One field of a record, from which the form and the detail page are made. */
+/** One field of a record, from which its page is made. */
 export interface Field {
   name: string;
   label: string;
-  /** `words` is a list typed with commas; `steps` are the steps of a test case. */
+  /** `words` is a list; `steps` are the steps of a test case. */
   type: "line" | "text" | "choice" | "choices" | "words" | "steps";
   options?: Option[];
-  help?: string;
-  isRequired?: boolean;
 }
 
 export interface Column {
@@ -25,13 +21,11 @@ export interface Column {
 }
 
 /** Everything that differs between test cases and bugs. */
-export interface Kind<C extends Content> {
+export interface Kind {
   path: string;
   one: string;
   many: string;
   intro: string;
-  create: string;
-  empty: C;
   fields: Field[];
   /** The longest ID differs, such as TC-0001 and CATEGORY-DEFECT-01. */
   idWidth: number;
@@ -64,8 +58,6 @@ export const PAGE_FIELD: Field = {
   name: "page",
   label: "Page",
   type: "line",
-  isRequired: true,
-  help: "Lower case, such as home or checkout",
 };
 
 export const ENVIRONMENTS = options("staging", "preprod", "prod");

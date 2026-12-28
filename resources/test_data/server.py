@@ -8,10 +8,7 @@ from resources.names import EnvironmentVariable, ServerPath
 from utilities.types.json import Json
 from utilities.types.server import ServerRequest
 
-ISSUER: Final = "https://project.example/auth/v1"
-AUDIENCE: Final = "authenticated"
-OWNER: Final = "11111111-1111-4111-8111-111111111111"
-STRANGER: Final = "22222222-2222-4222-8222-222222222222"
+OWNER_TOKEN: Final = "made-up-owner-" * 3
 ADDRESS_HEADER: Final = "x-visitor-address"
 VISITOR: Final = "203.0.113.5"
 # Nothing listens on port 1.
@@ -21,9 +18,6 @@ UPLOAD_TOKEN: Final = "made-up-" * 5
 
 SETTINGS: Final[dict[str, str]] = {
     EnvironmentVariable.DATABASE_URL: "postgresql://user@database.example/app",
-    EnvironmentVariable.SUPABASE_URL: "https://project.example",
-    EnvironmentVariable.SUPABASE_KEY: "sb_publishable_made-up",
-    EnvironmentVariable.OWNER_ID: OWNER,
     EnvironmentVariable.UPLOAD_TOKEN: UPLOAD_TOKEN,
 }
 
@@ -181,7 +175,7 @@ def unsigned_token(user_id: str) -> str:
     """Return a token that claims to need no signature."""
     parts = (
         {"alg": "none", "typ": "JWT", "kid": "local"},
-        {"sub": user_id, "iss": ISSUER, "aud": AUDIENCE, "iat": 0, "exp": 9_999_999_999},
+        {"sub": user_id, "iat": 0, "exp": 9_999_999_999},
     )
     encoded = [
         base64.urlsafe_b64encode(json.dumps(part).encode()).decode().rstrip("=") for part in parts
