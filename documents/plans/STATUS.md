@@ -1,16 +1,16 @@
 # Status
 
-Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
+Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 6, slice 1.** Phases 4 and 5 are paused, not done.
 
 | Phase | State |
 |---|---|
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
-| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is planned and its API tests are written and reviewed, except TC-0027, which waits for a decision on known defects; its browser tests are next |
+| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); requirements done for all 15 pages; Login is planned and its API tests are written and reviewed, except TC-0027, which waits for a decision on known defects; its browser tests are paused while Test Runner is started |
 | 5. Full test coverage | Not started |
-| 6. Test Runner server and runner | Not started |
-| 7. Test Runner website | Not started |
+| 6. Test Runner, in slices | Slice 1, test cases, in progress |
+| 7. Finish the website | Not started |
 | 8. Deployment | Not started |
 
 ## Phase 1 checklist
@@ -41,6 +41,17 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
 - [x] Independent review of the tests; both findings fixed, and a real shop defect recorded
 - [x] Search tests cover edge, negative, failure and security cases
 - [x] Code keeps attack-style tests off public sites, and accepts only a local address as private
+
+## Phase 6, slice 1 checklist: test cases
+
+- [ ] Database tables, and rules for creating, editing, conflicts, archiving and undoing
+- [ ] API, with writing only for the owner
+- [ ] Protections listed under "Security of Test Runner" in the plan, each with a test
+- [ ] Existing test cases imported from the test plans
+- [ ] Website: list, detail, editing and history
+- [ ] Browser, API and accessibility tests of the website, reviewed
+- [ ] CI: website checks, dependency scan and static security scan
+- [ ] Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 
 ## Release gates still to build
 
@@ -77,11 +88,14 @@ Details are in the plan under "Release gates".
 - **axe, Locust and the database connection came forward from phase 5 and 6**, at the owner's request, each with one test that proves it works. Broader coverage and the database tables stay in their phases.
 - **Load tests are pytest tests that start Locust in its own process.** They therefore have test case IDs, the same guards and a place in the report. They do not run on GitHub, whose shared machines give meaningless times.
 - **The executor is now called Test Runner everywhere**, at the owner's request, so its folder is `test_runner/`.
+- **Supabase and Vercel replace Neon, Firebase and Cloudflare**, at the owner's request. The plan lists the effects under "Free services".
+- **Test Runner starts before phases 4 and 5 are finished**, at the owner's request, and phases 6 and 7 are built in slices, server and website together, so each slice is usable.
 
 ## Open points
 
 - Phase 5: add a UI test with mocked responses for HOME-DEFECT-01 in `documents/srs/toolshop/home.md`.
-- Phase 7: confirm Tuskr's price on its own page before showing it, and recheck the other prices.
+- Phase 6, slice 4: decide where live run progress is kept, because Vercel's server memory is not shared.
+- Phase 6, slice 5: confirm Tuskr's price on its own page before showing it, and recheck the other prices.
 
 ## Ideas for later
 

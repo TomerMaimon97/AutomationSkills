@@ -17,10 +17,10 @@ A from-scratch Python Playwright repo that shows off QA automation skills: paral
 | Access | Anyone can view; login needed to run |
 | Test cases | Managed on the website, whose **database is the master copy**. Tests in Git carry only the case ID. Only the owner, and Claude with the owner's token, can edit |
 | Claude access | An **MCP endpoint**, not a CLI: Claude uses it directly, and one interface is less to build and secure |
-| Server | Not chosen yet. Designed for Linux with Docker; everything works on a developer PC first |
+| Hosting | **Vercel** for the website and its FastAPI server, **Supabase** for the database, login and report files. Remote test runs still need a separate Linux machine with Docker, not chosen yet. Everything works on a developer PC first |
 
 **Details**
-- Login uses Firebase with Google or GitHub. Any signed-in user can run locally, or run the smoke suite remotely with one queued run each. Only the owner can run the other remote suites, preprod or load tests.
+- Login uses Supabase Auth with Google or GitHub. Any signed-in user can run locally, or run the smoke suite remotely with one queued run each. Only the owner can run the other remote suites, preprod or load tests.
 - Results from a visitor's PC are visible only to them and the owner. Public pages show server runs.
 - The site uses React 19, TypeScript and Astryx, because Astryx is React-only. The server is FastAPI with Postgres, with no Redis or separate queue service.
 
@@ -87,7 +87,7 @@ Allure 3 builds the reports with history and needs Node, not Java. Each test car
 ## Test Runner
 
 ```
-Browser ── site + API (server) ◄── server runner   (2 tests max)
+Browser ── site + API (Vercel) ◄── server runner   (2 tests max)
                                ◄── visitor's runner (their PC, outbound only)
 ```
 
@@ -176,21 +176,20 @@ Limits were read from each provider's pricing or docs page on 2026-12-28. Some m
 
 | Service | Job here | Free allowance |
 |---|---|---|
-| **[Neon Postgres](https://neon.com/pricing)** | Test cases, suites, runs, results, users, runners, history | 1 GB per project, 100 compute-hours a month, no inactivity pause |
-| **[Firebase Auth](https://firebase.google.com/pricing)** | Google and GitHub login | 50,000 monthly users |
-| **[Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)** | Hosts the website | 500 builds a month |
-| **[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/)** | Exposes the API with HTTPS and no open server ports | All plans; needs a domain on Cloudflare |
-| **[Cloudflare R2](https://developers.cloudflare.com/r2/pricing/)** | Allure reports, traces, videos | 10 GB, free downloads |
+| **[Supabase](https://supabase.com/pricing)** | Database for test cases, suites, runs and history; Google and GitHub login; Allure reports, traces and videos | 500 MB database, 50,000 monthly users, 1 GB of files, 5 GB of downloads. Pauses after 7 quiet days |
+| **[Vercel](https://vercel.com/docs/functions/limitations)** | Hosts the website and the FastAPI server | Requests up to 300 seconds, one scheduled job run a day |
 | **[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/)** | Bot check before starting a run | Unlimited checks |
 | **[Sentry](https://sentry.io/pricing/)** | Errors in the site and API | 5,000 errors, one user |
 | **[Grafana Cloud](https://grafana.com/pricing/)** | Load-test and server charts | 10,000 metric series, 14 days |
 | **[GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and Packages** | CI, nightly runs, runner images | Free for this public repo |
 
-- **Database choice:** Neon over Supabase, whose free projects pause after a week of inactivity, which is bad for a portfolio link. Not Firestore: test history is relational, and it has daily read and write caps.
-- **Stay inside Neon's hours:** live progress, logs and check-ins stay in server memory. The database is written only when a run changes state, because constant polling could use up the month's allowance.
-- **Reports:** each Allure report is one self-contained file in R2, opened by an expiring link on a different domain from the site. Files are deleted after 30 days.
-- **Skipped on purpose:** Supabase, Firestore, Cloudflare D1 and Redis would only duplicate the services above.
-- **Works without keys:** local development uses Postgres in Docker, the Firebase emulator and disk storage. Sentry, Grafana and Turnstile switch off when their keys are missing.
+- **Why Supabase and Vercel:** the owner's choice. Two accounts replace Neon, Firebase, and Cloudflare Pages, Tunnel and R2.
+- **Pausing:** a daily scheduled job makes a small database query. This should keep the project awake, but Supabase does not promise it.
+- **Private tables:** Supabase can offer tables directly to anyone with the publishable key. Ours are in a private `test_runner` schema with row-level security and no policies. The browser uses Supabase only to sign in; all data goes through our API.
+- **Live progress is still open.** Vercel may run several short-lived copies of the server, so progress cannot live in its memory. Decide where it lives before building the runner.
+- **Reports:** each Allure report is one self-contained file in Supabase Storage, opened by an expiring link on a different domain from the site. Files are deleted after 30 days.
+- **Skipped on purpose:** Firestore, Cloudflare D1 and Redis would only duplicate the services above.
+- **Works without keys:** local development uses Postgres in Docker, a sign-in that exists only in the local start file, and disk storage. Sentry, Grafana and Turnstile switch off when their keys are missing.
 - **Secrets:** `.env` is git-ignored and `.env.example` documents every key. CI uses GitHub Secrets, and a secret scan runs before each commit. Only public browser settings reach the website build.
 - **Free server option:** [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) gives 2 Arm cores and 12 GB RAM, enough for the slow remote mode. Oracle may reclaim idle machines. Toolshop's UI and API images are Intel/AMD-only, so preprod there would need slow emulation; an Intel/AMD server is the better fit if preprod must run on it.
 
@@ -226,11 +225,33 @@ Each phase is a branch and a pull request.
 3. **Thin slice:** one API, one UI and one network test, in parallel, with Allure.
 4. **Agents and SRS:** our agents and skills, plus an SRS in our own words. Use them to write the remaining tests, which also proves they work.
 5. **Full coverage:** every scope in the table above, plus the SauceDemo smoke tests.
-6. **Test Runner server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2. Also test case management: tables, API, CI sync, MCP endpoint, and CSV import and export.
-7. **Test Runner website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it. Includes the test case, suite, run and coverage pages, and the savings message.
-8. **Deployment:** website on Pages, API and server runner in Docker behind the Tunnel, Turnstile, Sentry, Grafana, and a README with screenshots.
+6. **Test Runner**, server and website together, in slices. Each slice gets its own plan and is usable when it is done:
+   1. Test cases: database, API, owner login, list, detail and editing. Deployed at the end of the slice.
+   2. Suites and manual results.
+   3. CI sync and the MCP endpoint.
+   4. Runner: pairing, queue, limits and live runs.
+   5. Reports, coverage, CSV import and export, and the savings message.
+7. **Finish the website:** Hallmark direction and unslop review across all pages, and full Playwright and axe coverage.
+8. **Deployment of the rest:** server runner in Docker, Turnstile, Sentry, Grafana, and a README with screenshots.
 
-Phases 1–7 don't need the server.
+Only remote test runs need the separate machine.
+
+## Security of Test Runner
+
+No site can be proven completely secure. Each protection below has a test or a release check, and nothing is released while one fails.
+
+| Threat | Protection |
+|---|---|
+| Stolen or forged login | Google and GitHub only, so we never hold a password. The server checks each token's signature, issuer, audience and expiry, and accepts only two public-key algorithms. Tokens are short-lived. They are sent in a header, not a cookie, so another site cannot use them |
+| Someone else editing | One owner, matched by user ID and not by email. Without a configured owner, nobody can write |
+| Database injection | Queries are fixed text and values travel separately; the type checker enforces it. The database user reaches only our tables |
+| Script injection | The site shows text as text, and a strict content security policy blocks other scripts |
+| Denial of service | Vercel filters network-level attacks. A firewall rule and the server both limit requests per address. Public answers are cached, so floods rarely reach the database. Request size, text length, page size and query time are all capped |
+| Leaks | Errors never show queries, addresses or tokens. API documentation pages are off online. Tables are not reachable with the browser's key |
+| Local sign-in used online | It is in a separate start file that accepts only this computer's address and a local database |
+| Vulnerable packages | Versions are locked and scanned in CI |
+
+**What remains:** a very large attack could still use up the free allowance and take the site offline for a while, without exposing or changing data. The owner's Google or GitHub account is the key to the site, so it needs two-factor sign-in.
 
 ## Release gates
 
