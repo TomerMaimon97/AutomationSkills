@@ -59,6 +59,15 @@ def test_chosen_site_is_kept_between_pages(
 
     Verify.element(runner_site.case_list.titles, Check.LISTED).has_texts([title])
 
+    runner_site.case.open_record(stored_case.id)
+    runner_site.dashboard.choose_site(ONE_SITE)
+
+    runner_site.case_list.search(title)
+    Verify.element(runner_site.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
+    runner_site.case.open_record(stored_case.id)
+    site_switch = Verify.element(runner_site.dashboard.site_switch, Check.CHOSEN_SITE)
+    site_switch.contains_text(ONE_SITE)
+
 
 @pytest.mark.testcase("TC-0568")
 def test_chosen_colours_survive_a_reload(runner_site: TestRunnerPages) -> None:

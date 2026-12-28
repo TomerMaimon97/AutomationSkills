@@ -1,29 +1,24 @@
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
 
+import type { SiteName } from "../api/client";
 import { useSite } from "../api/site";
-import { useFilters } from "../api/useFilters";
 import { SITES } from "../kinds/kind";
 
 const ALL = "all";
+const OPTIONS = [{ value: ALL, label: "All sites" }, ...SITES];
 
-/** Chooses the site that the dashboard and the lists are about. */
-export function SiteSwitch() {
-  const { site, canChoose } = useSite();
-  const { change } = useFilters();
-  if (!canChoose) return null;
+/** Chooses the site that the whole website is about. */
+export function SiteSwitch({ width }: { width: number | string }) {
+  const { site, choose } = useSite();
   return (
-    <div className="site-switch">
-      <SegmentedControl
-        label="Site"
-        size="sm"
-        value={site || ALL}
-        onChange={(value) => change("site", value === ALL ? null : value)}
-      >
-        <SegmentedControlItem value={ALL} label="All sites" />
-        {SITES.map(({ value, label }) => (
-          <SegmentedControlItem key={value} value={value} label={label} />
-        ))}
-      </SegmentedControl>
-    </div>
+    <Selector
+      label="Website"
+      isLabelHidden
+      size="sm"
+      width={width}
+      options={OPTIONS}
+      value={site || ALL}
+      onChange={(value) => choose(value === ALL ? "" : (value as SiteName))}
+    />
   );
 }

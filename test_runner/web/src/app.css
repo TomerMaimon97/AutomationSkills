@@ -18,6 +18,17 @@ body {
   padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
 }
 
+/* On a phone the switch for the site is the second row of the header. */
+.site-row {
+  display: none;
+}
+
+/* The menu draws the header once more, and must not repeat the switch. */
+[role="banner"] .site-row {
+  display: block;
+  padding: 0 var(--spacing-4) var(--spacing-2);
+}
+
 /* The register: one ink rule over the list, hairlines between its rows. */
 .register {
   border-top: 1px solid var(--color-text-primary);
@@ -76,14 +87,6 @@ body {
 }
 
 /* The dashboard: four figures under one rule, then the runs beside the coverage. */
-.site-switch {
-  margin-block-end: var(--spacing-5);
-  max-width: 100%;
-  overflow-x: auto;
-  /* The chosen site stands out from the track in both modes. */
-  --color-background-surface: light-dark(oklch(99.5% 0.005 85), oklch(42% 0.008 60));
-}
-
 .figures {
   border-block: 1px solid var(--color-border);
   display: grid;

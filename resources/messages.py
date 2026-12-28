@@ -262,6 +262,7 @@ class Check(StrEnum):
     FIGURES = "figures of the dashboard"
     COVERAGE = "sites or pages of the dashboard"
     DARK_PAGE = "page in dark colours"
+    CHOSEN_SITE = "website chosen in the header"
     AI_BUTTON = "buttons that ask the AI"
     PANEL = "open panel"
     HEADERS = "response headers"

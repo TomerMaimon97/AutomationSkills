@@ -16,6 +16,7 @@ class DashboardPage(BasePage):
     names: Element = field(init=False)
     runs: Element = field(init=False)
     cases_link: Element = field(init=False)
+    site_switch: Element = field(init=False)
     use_dark: Element = field(init=False)
     use_light: Element = field(init=False)
     dark_page: Element = field(init=False)
@@ -25,14 +26,16 @@ class DashboardPage(BasePage):
         self.names = self.page.by_css("li.coverage > a")
         self.runs = self.page.by_role("heading", "Latest runs")
         self.cases_link = self.page.by_css("nav a[href^='/cases']")
+        self.site_switch = self.page.by_role("combobox", "Website")
         self.use_dark = self.page.by_role("button", "Use dark colours")
         self.use_light = self.page.by_role("button", "Use light colours")
         self.dark_page = self.page.by_css("html[data-theme='dark']")
 
     def choose_site(self, site: str) -> None:
-        """Show one site, or all of them, on the dashboard or a list."""
+        """Show one site, or all of them, with the switch in the header."""
         with AllureReport.step(Step.CHOOSE_SITE.format(site=site)):
-            self.page.by_role("radio", site).click()
+            self.site_switch.click()
+            self.page.by_role("option", site, exact=True).click()
 
     def go_dark(self) -> None:
         """Change to dark colours."""

@@ -4453,8 +4453,8 @@ cases:
     site: test_runner
     page: dashboard
     level: ui
-    description: 'DASH-02: One switch chooses the site for the dashboard and every list. The choice is
-      part of the address and is kept between pages.'
+    description: 'DASH-02: One switch in the header chooses the site for the whole website. The choice
+      is part of the address of the dashboard and the lists, and is kept between pages.'
     environments:
     - preprod
     tags:
@@ -4467,6 +4467,10 @@ cases:
       expected: Only cases of SauceDemo are searched, and a case of Toolshop is not found
     - action: Choose All sites
       expected: The case of Toolshop is found
+    - action: Open the case of Toolshop and choose SauceDemo in the header
+      expected: The list of SauceDemo's cases opens, and the case of Toolshop is not found
+    - action: Open the case of Toolshop by its address
+      expected: The header still shows SauceDemo
     status: ready
     automation_plan: planned
   TC-0568:
