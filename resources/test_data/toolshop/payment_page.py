@@ -23,11 +23,14 @@ BANK_TRANSFER = BankTransfer(
 CREDIT_CARD = CreditCard(
     credit_card_number="1111-2222-3333-4444",
     expiration_date=f"{_THIS_MONTH:02}/{_THIS_YEAR + 2}",
-    cvv="123",
+    cvv="739",
     card_holder_name="Jo Test",
 )
 GIFT_CARD = GiftCard(gift_card_number="TEST0000TEST0000", validation_code="AB12")
 CASH_ON_DELIVERY = CashOnDelivery()
+INSTALMENTS = BuyNowPayLater(monthly_installments="3")
+# Its CVV is unlike any other number that an invoice page shows. TC-0128
+OTHER_CVV_CARD = replace(CREDIT_CARD, cvv="987")
 
 
 def _refused(name: str, payment: Payment, field: str) -> PaymentCase:

@@ -25,3 +25,11 @@ def test_a_passing_check_fails_the_test_because_the_defect_is_gone() -> None:
 def test_another_error_is_not_hidden() -> None:
     with pytest.raises(ValueError, match=OTHER_ERROR), KnownDefect(DEFECT):
         raise ValueError(OTHER_ERROR)
+
+
+def test_checks_count_as_usual_where_the_defect_does_not_exist() -> None:
+    with KnownDefect(DEFECT, exists=False):
+        Verify.value(1).equals(1)
+
+    with pytest.raises(AssertionError), KnownDefect(DEFECT, exists=False):
+        Verify.value(1).equals(2)

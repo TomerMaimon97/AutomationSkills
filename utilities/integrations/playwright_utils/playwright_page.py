@@ -51,6 +51,15 @@ class BrowserPage:
         """Save a value in the local storage of the open site."""
         self._page.evaluate("([key, value]) => localStorage.setItem(key, value)", [key, value])
 
+    def store_for_tab(self, key: str, value: str) -> None:
+        """Save a value in the session storage of the open site, which only this tab has."""
+        self._page.evaluate("([key, value]) => sessionStorage.setItem(key, value)", [key, value])
+
+    def stored_for_tab(self, key: str) -> str | None:
+        """Return a value from session storage. Never use this for a secret."""
+        value: str | None = self._page.evaluate("key => sessionStorage.getItem(key)", key)
+        return value
+
     def has_stored(self, key: str) -> bool:
         """Return whether local storage has a value, without revealing it."""
         return bool(self._page.evaluate("key => localStorage.getItem(key) !== null", key))

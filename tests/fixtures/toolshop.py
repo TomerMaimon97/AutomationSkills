@@ -1,7 +1,12 @@
 """Fixtures for the Toolshop pages."""
 
+from collections.abc import Iterator
+
 import pytest
 
+from resources.messages import Check
+from resources.names import Marker
+from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
 from resources.test_data.toolshop.invoices_page import (
     COUNTRY,
     HOUSE_NUMBER,
@@ -20,12 +25,17 @@ from src.backend.pages.toolshop.users_page import UsersPage
 from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
 from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
 from src.pages.toolshop.account_page import AccountPage
+from src.pages.toolshop.checkout_page import CheckoutPage
 from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
 from src.pages.toolshop.home_page import HomePage
+from src.pages.toolshop.invoice_page import InvoicePage
 from src.pages.toolshop.invoices_page import InvoicesPage
 from src.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.product_page import ProductPage
+from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.totp import TotpGenerator
 from utilities.verifications.verify import Verify
@@ -149,3 +159,38 @@ def signed_in_account_page(
 def invoices_page(browser_page: BrowserPage) -> InvoicesPage:
     """Return the shop's invoices page, not opened yet."""
     return InvoicesPage(browser_page)
+
+
+@pytest.fixture
+def invoice_page(browser_page: BrowserPage) -> InvoicePage:
+    """Return the shop's page of one invoice, not opened yet."""
+    return InvoicePage(browser_page)
+
+
+@pytest.fixture
+def product_page(browser_page: BrowserPage) -> ProductPage:
+    """Return the shop's page of one product, not opened yet."""
+    return ProductPage(browser_page)
+
+
+@pytest.fixture
+def order_guard(
+    request: pytest.FixtureRequest, network: BrowserNetwork, environment: Environment
+) -> Iterator[None]:
+    """Let tests that may run on a public site change only their own cart, and nothing else.
+
+    Every other request that could change something, such as an order, is stopped and fails the
+    test. A mock of the test answers before this guard. Only ``private_only`` tests are free.
+    """
+    if request.node.get_closest_marker(Marker.PRIVATE_ONLY) is not None:
+        yield
+        return
+    stopped = network.allow_only(ALLOWED_CHANGES, environment)
+    yield
+    Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+
+
+@pytest.fixture
+def checkout_page(browser_page: BrowserPage, order_guard: None) -> CheckoutPage:  # noqa: ARG001
+    """Return the shop's checkout page, not opened yet, and guarded against real orders."""
+    return CheckoutPage(browser_page)

@@ -45,3 +45,4 @@ PAGE_PROBLEM = "Actual value: /auth/login"
 PAGE_ERROR = f"{PAGE_PROBLEM}\n\nAria snapshot:\n- textbox:\n  - text: {PRIVATE_VALUE}"
 # The same with a heading that we do not know, as a later Playwright may have.
 RENAMED_PAGE_ERROR = PAGE_ERROR.replace("Aria snapshot", "Page")
+REDIRECTS_FOLLOWED = "the guard must not follow redirects"

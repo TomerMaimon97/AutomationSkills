@@ -1,6 +1,6 @@
 """Payment details that tests send. All of them are made up."""
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from enum import StrEnum
 from typing import ClassVar
 
@@ -23,10 +23,19 @@ class Payment:
 
     method: ClassVar[PaymentMethod]
 
+    @property
+    def details(self) -> dict[str, str]:
+        """The details by name, which the page and the API share. ``None`` is left out."""
+        return {name: value for name, value in asdict(self).items() if value is not None}
+
+    @property
+    def secret_details(self) -> set[str]:
+        """The names of the details that never appear in output."""
+        return {detail.name for detail in fields(self) if not detail.repr}
+
     def as_json(self) -> dict[str, Json]:
-        """Return the payment as the API expects it. Details that are ``None`` are left out."""
-        details: Json = {name: value for name, value in asdict(self).items() if value is not None}
-        return {"payment_method": self.method, "payment_details": details}
+        """Return the payment as the API expects it."""
+        return {"payment_method": self.method, "payment_details": {**self.details}}
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

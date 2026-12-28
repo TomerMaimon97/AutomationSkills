@@ -1,5 +1,6 @@
 """Tests for the reusable verification methods."""
 
+import json
 import re
 from dataclasses import asdict
 from decimal import Decimal
@@ -170,6 +171,22 @@ def test_token_failure_hides_both_tokens() -> None:
     # Pytest prints the arguments of the function that failed.
     for printed in (str(caught.value), str(caught.traceback[-1].frame.f_locals)):
         Verify.items(printed).excludes(PRIVATE_VALUE).excludes(OTHER_ERROR)
+
+
+def test_request_query_must_match_completely() -> None:
+    request = FakeRequest(url=f"{PRODUCTS_URL}?name={HAMMER.name}&page=")
+
+    Verify.request(request).asks_for({"name": HAMMER.name, "page": ""})
+    with pytest.raises(AssertionError):
+        Verify.request(request).asks_for({"name": HAMMER.name})
+
+
+def test_sent_fields_are_only_those_with_the_prefix() -> None:
+    request = FakeRequest(post_data=json.dumps({"name": HAMMER.name, "price": 1}))
+
+    Verify.value(Verify.request(request).sends_fields("na")).equals({"name": HAMMER.name})
+    with pytest.raises(AssertionError):
+        Verify.request(request).sends_fields(WRONG_FIELD.upper())
 
 
 def test_soft_verifications_report_every_failure_together() -> None:

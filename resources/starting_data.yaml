@@ -4541,7 +4541,11 @@ bugs:
     site: toolshop
     page: checkout
     description: Confirm is available while the payment fields are untouched. Pressing it shows only "Unknown
-      error".
+      error". On preprod this happens for every method that needs details. On prod it happens only for
+      credit cards, seen on 2026-12-28.
+    environments:
+    - preprod
+    - prod
     requirements:
     - CHECKOUT-11
     - CHECKOUT-14

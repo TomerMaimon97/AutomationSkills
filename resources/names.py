@@ -15,12 +15,18 @@ SECRET_WORDS = (
     "cookie",
     "cvv",
     "card_number",
+    "account_number",
+    "validation_code",
     "^totp$",
     "qr_?code",
 )
 # The WCAG rules that axe checks, and the impacts that fail a test.
 WCAG_TAGS = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")
 SEVERE_IMPACTS = frozenset({"serious", "critical"})
+# Requests with other methods may change something. QUERY is a search with a body.
+READING_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "QUERY"})
+# Cloudflare answers these itself, for its statistics and bot check. They never reach the site.
+CLOUDFLARE_PATH = "/cdn-cgi/"
 DATACLASS = "dataclass"
 # Page objects and components are dataclasses with a folder of their own.
 DATACLASS_HOMES = frozenset({"types", "pages", "components"})
@@ -82,6 +88,12 @@ class Defect(StrEnum):
     CART_LOCATION = "CART-DEFECT-03"
     CHECKOUT_REPEATED_ORDER = "CHECKOUT-DEFECT-01"
     SAUCE_EMPTY_CART = "SAUCECHECKOUT-DEFECT-01"
+    CHECKOUT_REFUSED_ORDER = "CHECKOUT-DEFECT-02"
+    CHECKOUT_STALE_APPROVAL = "CHECKOUT-DEFECT-03"
+    CHECKOUT_HOUSE_NUMBER = "CHECKOUT-DEFECT-05"
+    CHECKOUT_UNTOUCHED_PAYMENT = "CHECKOUT-DEFECT-07"
+    CHECKOUT_CARD_SHOWN = "CHECKOUT-DEFECT-08"
+    CHECKOUT_REMOVE_BY_KEYBOARD = "CHECKOUT-DEFECT-10"
 
 
 class Option(StrEnum):
@@ -188,6 +200,14 @@ class UrlPattern(StrEnum):
     CASES = "**/api/cases?*"
     # The page /account/invoices ends the same way, so this names the API too.
     INVOICES = "{api}/invoices*"
+    ANY = "**/*"
+    # Orders of guests and of customers.
+    ORDERS = "**/invoices**"
+    PAYMENT_CHECK = "**/payment/check"
+    PAYMENT_CHECK_OR_ORDER = "**/{payment/check,invoices,invoices/guest}"
+    POSTCODE_LOOKUP = "**/postcode-lookup*"
+    CART = "**/carts/{cart_id}"
+    CART_QUANTITY = "**/carts/*/product/quantity"
 
 
 class Key(StrEnum):
@@ -198,9 +218,12 @@ class Key(StrEnum):
 
 
 class StorageKey(StrEnum):
-    """Names that the shop uses in the browser's local storage."""
+    """Names that the shop uses in the browser's storage."""
 
+    # In local storage, which all tabs share.
     SESSION = "auth-token"
+    # In session storage, which each tab has for itself.
+    CART = "cart_id"
 
 
 class ReportField(StrEnum):

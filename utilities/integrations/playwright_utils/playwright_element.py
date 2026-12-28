@@ -35,6 +35,18 @@ class Element:
         """Keep only the elements with, or without, this text."""
         return type(self)(self._locator.filter(has_text=has_text, has_not_text=has_not_text))
 
+    def nth(self, index: int) -> Self:
+        """One of the matching elements, counted from 0."""
+        return type(self)(self._locator.nth(index))
+
+    def by_test_id(self, test_id: str) -> Self:
+        """Find elements inside this one by their test ID."""
+        return type(self)(self._locator.get_by_test_id(test_id))
+
+    def by_css(self, selector: str) -> Self:
+        """Find elements inside this one by CSS, for the few without a test ID."""
+        return type(self)(self._locator.locator(selector))
+
     def fill(self, text: str) -> None:
         """Replace the text of a field."""
         self._locator.fill(text)
@@ -46,6 +58,10 @@ class Element:
     def type(self, text: str, pause: int) -> None:
         """Enter text key by key, as a person does, with a pause in milliseconds."""
         self._locator.press_sequentially(text, delay=pause)
+
+    def focus(self) -> None:
+        """Move the keyboard focus to the element."""
+        self._locator.focus()
 
     def click(self) -> None:
         """Click the element once it is ready."""
@@ -70,8 +86,18 @@ class Element:
 
     @property
     def texts(self) -> list[str]:
-        """The texts of all matching elements right now. Wait for the first one before."""
+        """The texts of all matching elements right now, without waiting for any."""
         return self._locator.all_inner_texts()
+
+    @property
+    def values(self) -> list[str]:
+        """What all matching fields hold right now, without waiting for any."""
+        return [field.input_value() for field in self._locator.all()]
+
+    @property
+    def is_enabled(self) -> bool:
+        """Whether the element can be used right now."""
+        return self._locator.is_enabled()
 
     def should_contain_text(self, text: str, description: str) -> None:
         """Fail unless the text comes to include this text."""
@@ -82,8 +108,14 @@ class Element:
         PrivateErrors.verify(lambda: expect(self._locator, description).to_have_text(texts))
 
     def should_have_value(self, value: str, description: str) -> None:
-        """Fail unless the field comes to hold exactly this text."""
+        """Fail unless the field comes to hold exactly this."""
         PrivateErrors.verify(lambda: expect(self._locator, description).to_have_value(value))
+
+    def should_be_enabled(self, description: str, *, enabled: bool) -> None:
+        """Fail unless the element comes to be usable, or not."""
+        PrivateErrors.verify(
+            lambda: expect(self._locator, description).to_be_enabled(enabled=enabled)
+        )
 
     def should_be_visible(self, description: str) -> None:
         """Fail unless exactly one element matches and comes into view."""

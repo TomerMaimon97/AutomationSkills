@@ -34,9 +34,21 @@ class ElementVerifier:
         return self
 
     def has_value(self, value: str) -> Self:
-        """Verify the text in a field."""
+        """Verify the text in a field. The report shows it, so never check a secret."""
         with AllureReport.step(Step.VALUE.format(description=self._description, value=value)):
             self._element.should_have_value(value, self._description)
+        return self
+
+    def is_enabled(self) -> Self:
+        """Verify that the element can be used."""
+        with AllureReport.step(Step.ENABLED.format(description=self._description)):
+            self._element.should_be_enabled(self._description, enabled=True)
+        return self
+
+    def is_disabled(self) -> Self:
+        """Verify that the element cannot be used."""
+        with AllureReport.step(Step.DISABLED.format(description=self._description)):
+            self._element.should_be_enabled(self._description, enabled=False)
         return self
 
     def is_visible(self) -> Self:

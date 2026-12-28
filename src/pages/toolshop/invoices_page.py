@@ -13,6 +13,8 @@ class InvoicesPage(BasePage):
 
     path: ClassVar[str] = "/account/invoices"
     title: Element = field(init=False)
+    rows: Element = field(init=False)
 
     def __post_init__(self) -> None:
         self.title = self.page.by_test_id("page-title")
+        self.rows = self.page.by_css("app-invoices tbody tr")

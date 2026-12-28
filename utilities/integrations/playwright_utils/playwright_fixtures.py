@@ -33,6 +33,12 @@ def api(connect_api: Callable[[str | None], ApiClient], environment: Environment
     return connect_api(environment.api_url)
 
 
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args: dict[str, object]) -> dict[str, object]:
+    """Keep service workers out of the browser: their requests would get past mocks and guards."""
+    return {**browser_context_args, "service_workers": "block"}
+
+
 @pytest.fixture
 def browser_page(playwright: Playwright, page: Page) -> BrowserPage:
     """Return the test's browser tab."""
@@ -42,7 +48,9 @@ def browser_page(playwright: Playwright, page: Page) -> BrowserPage:
 
 @pytest.fixture
 def axe_scanner(page: Page) -> AxeScanner:
-    """Check the accessibility of the test's browser tab."""
+    """Check the accessibility of the test's browser tab, which then shows no animations."""
+    # A scan halfway through a fade would judge colours that nobody reads.
+    page.emulate_media(reduced_motion="reduce")
     return AxeScanner(page)
 
 

@@ -1,9 +1,11 @@
 """Stand-ins for what a browser gives us."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 
-from resources.test_data.reports import FILL_ERROR
+from resources.names import UrlPattern
+from resources.test_data.reports import FILL_ERROR, REDIRECTS_FOLLOWED
+from resources.types.fake_response import FakeResponse
 from utilities.integrations.playwright_utils.playwright_errors import BrowserError
 
 
@@ -11,7 +13,10 @@ from utilities.integrations.playwright_utils.playwright_errors import BrowserErr
 class FakeRequest:
     """Stands in for a request that the browser sent."""
 
-    headers: Mapping[str, str]
+    headers: Mapping[str, str] = field(default_factory=dict)
+    method: str = "GET"
+    url: str = ""
+    post_data: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,3 +26,57 @@ class BrokenField:
     def fill(self, text: str) -> None:
         """Fail in the way Playwright does."""
         raise BrowserError(FILL_ERROR.format(text=text))
+
+
+@dataclass(slots=True)
+class FakeRoute:
+    """Stands in for a request that was caught on its way, and remembers what became of it."""
+
+    request: FakeRequest
+    answer: FakeResponse = field(default_factory=lambda: FakeResponse(200))
+    passed_on: bool = False
+    stopped: bool = False
+    answered: bool = False
+
+    def fallback(self) -> None:
+        """Let the next handler decide, or the network if there is none."""
+        self.passed_on = True
+
+    def fetch(self, *, max_redirects: int) -> FakeResponse:
+        """Return the site's answer. Only a guard that follows no redirect is safe."""
+        if max_redirects != 0:
+            raise BrowserError(REDIRECTS_FOLLOWED)
+        return self.answer
+
+    def fulfill(self, *, response: FakeResponse) -> None:
+        """Give the browser an answer."""
+        self.answered = response is self.answer
+
+    def abort(self) -> None:
+        """Stop the request."""
+        self.stopped = True
+
+
+@dataclass(slots=True)
+class FakeTab:
+    """Stands in for a browser tab and its context, where a handler for requests is set."""
+
+    decide: Callable[[FakeRoute], None] | None = None
+
+    @property
+    def context(self) -> "FakeTab":
+        """The tab itself, as it has no neighbours."""
+        return self
+
+    def route(self, url: str, handler: Callable[[FakeRoute], None]) -> None:
+        """Remember the handler, which must see every address."""
+        if url != UrlPattern.ANY:
+            raise ValueError(url)
+        self.decide = handler
+
+    def send(self, method: str, url: str, status: int = 200) -> FakeRoute:
+        """Let the handler decide about a request, which the site answers with this status."""
+        route = FakeRoute(FakeRequest(method=method, url=url), FakeResponse(status))
+        if self.decide is not None:
+            self.decide(route)
+        return route
