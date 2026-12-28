@@ -14,7 +14,7 @@ from resources.test_data.shop import LOCAL_URL, SHOP, SHOP_API_URL, SUPPORTED
 from src.shared.policy import RunPolicy
 from src.shared.settings import Settings
 from src.shared.types.environment import Availability
-from utilities.integrations.locust_runner import ROOT, LoadRunner
+from utilities.integrations.locust_utils.locust_runner import ROOT, LoadRunner
 from utilities.types.load import LoadResult
 from utilities.verifications import ItemsVerifier, ValueVerifier
 

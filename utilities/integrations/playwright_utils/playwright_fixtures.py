@@ -7,9 +7,9 @@ from playwright.sync_api import APIRequestContext, Page, Playwright
 
 from resources.names import TEST_ID_ATTRIBUTE
 from src.shared.types.environment import Environment
-from utilities.integrations.axe_scanner import AxeScanner
-from utilities.integrations.playwright_api import ApiClient
-from utilities.integrations.playwright_browser import BrowserNetwork, BrowserPage
+from utilities.integrations.axe_utils.axe_scanner import AxeScanner
+from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork, BrowserPage
 
 
 @pytest.fixture(scope="session")

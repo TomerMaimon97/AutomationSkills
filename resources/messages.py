@@ -10,6 +10,7 @@ class PolicyMessage(StrEnum):
     NOT_AVAILABLE = "{target} is not available"
     PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
     PRIVATE_ONLY = "{target} is public, so tests marked intrusive do not run on it"
+    NO_DATABASE = "{name} is not set, so there is no database to test"
     NO_LOAD = "{target} does not allow load tests"
     LOAD_IS_LOCAL = "load tests run only against this computer, not {url}"
     MISSING_FEATURES = "{target} does not support: {features}"
@@ -104,6 +105,7 @@ class Failure(StrEnum):
     """Why a verification failed."""
 
     STATUS = "expected {expected}, got {actual} from {url}: {body}"
+    NO_DATABASE = "could not connect to the database ({problem}); check its address"
     LOAD = "Locust ended without a result: {output}"
     MODEL = "data does not match {model}: {problems}"
     FIELD = "{field}: {problem}"

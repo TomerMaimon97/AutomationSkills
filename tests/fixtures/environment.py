@@ -9,8 +9,8 @@ from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
 from src.shared.policy import RunPolicy
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.types.environment import Environment
-from utilities.integrations.allure_report import AllureReport
-from utilities.integrations.locust_runner import LoadRunner
+from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.locust_utils.locust_runner import LoadRunner
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 

@@ -5,7 +5,7 @@ import pytest
 from resources.messages import Check
 from resources.test_data.toolshop.home_page import KNOWN_VIOLATIONS
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.integrations.axe_scanner import AxeScanner
+from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.verifications import ElementVerifier, ValueVerifier
 
 

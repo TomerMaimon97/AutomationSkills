@@ -75,6 +75,12 @@ class Option(StrEnum):
     WORKER_INPUT = "workerinput"
 
 
+class EnvironmentVariable(StrEnum):
+    """Settings that come from the computer, because they are secret."""
+
+    DATABASE_URL = "DATABASE_URL"
+
+
 class Folder(StrEnum):
     """Folder names."""
 

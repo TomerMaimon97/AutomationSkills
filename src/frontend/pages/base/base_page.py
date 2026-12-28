@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from resources.messages import Step
-from utilities.integrations.allure_report import AllureReport
-from utilities.integrations.playwright_browser import BrowserPage
+from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.playwright_utils.playwright_browser import BrowserPage
 
 
 @dataclass(slots=True)

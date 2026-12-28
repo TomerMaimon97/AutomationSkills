@@ -6,7 +6,7 @@ from pytest_playwright_axe import Axe
 
 from resources.messages import Attachment, Step
 from resources.names import SEVERE_IMPACTS, WCAG_TAGS
-from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.types.accessibility import BrokenRule, Violation
 
 

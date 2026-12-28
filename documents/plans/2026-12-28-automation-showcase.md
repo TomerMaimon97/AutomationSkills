@@ -57,7 +57,7 @@ src/
   frontend/{pages/base,components}
   shared/                    settings and rules
 utilities/                   verifications and helpers any test can use
-  integrations/              our classes around outside tools; nothing else imports them
+  integrations/              our classes around outside tools, one folder per tool; nothing else imports them
 tests/{unit,api,contract,ui,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
 executor/{server,runner,web,docker}   everything the executor needs

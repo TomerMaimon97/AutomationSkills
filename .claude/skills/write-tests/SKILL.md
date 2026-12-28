@@ -21,7 +21,7 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | Tests | `tests/<level>/<site>/test_<page>_page.py` |
 | Setup and clean-up | `tests/fixtures` |
 | Reusable checks | `utilities/verifications.py` |
-| Report steps and attachments | `AllureReport` in `utilities/integrations/allure_report.py` |
+| Report steps and attachments | `AllureReport` in `utilities/integrations/allure_utils/allure_report.py` |
 | Anything that calls an outside tool, such as Playwright | A method of our class in `utilities/integrations/`, never an import elsewhere |
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/<site>/<page>_page.py` |
 | What is expected | The test itself, using values from `resources` |

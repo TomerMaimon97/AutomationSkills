@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from resources.messages import Step
 from resources.names import ApiPath
-from utilities.integrations.allure_report import AllureReport
-from utilities.integrations.playwright_api import ApiClient
+from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.types.response import Response
 
 

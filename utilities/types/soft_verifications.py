@@ -5,7 +5,7 @@ from types import TracebackType
 from typing import Self
 
 from resources.messages import Failure, Step
-from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.allure_utils.allure_report import AllureReport
 
 
 @dataclass(slots=True)

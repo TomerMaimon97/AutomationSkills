@@ -11,10 +11,10 @@ from pydantic import TypeAdapter
 from resources.messages import Attachment, Failure, PolicyMessage, Step
 from src.shared.policy import RunPolicy
 from src.shared.types.environment import Environment
-from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.types.load import LoadEntry, LoadResult
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class LoadRunner:

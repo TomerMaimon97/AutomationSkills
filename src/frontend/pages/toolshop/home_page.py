@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 
 from resources.messages import Step
 from src.frontend.pages.base.base_page import BasePage
-from utilities.integrations.allure_report import AllureReport
-from utilities.integrations.playwright_browser import Element
+from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.playwright_utils.playwright_browser import Element
 
 
 @dataclass(slots=True)

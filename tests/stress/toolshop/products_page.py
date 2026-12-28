@@ -2,7 +2,7 @@
 
 from resources.names import ApiPath
 from resources.test_data.toolshop.products_page import SEARCH_TEXT
-from utilities.integrations.locust_user import LoadUser
+from utilities.integrations.locust_utils.locust_user import LoadUser
 
 
 class SearchingVisitor(LoadUser):

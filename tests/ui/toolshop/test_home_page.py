@@ -18,7 +18,7 @@ from resources.test_data.toolshop.products_page import (
     UNKNOWN_TEXT,
 )
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.integrations.playwright_browser import BrowserNetwork
+from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork
 from utilities.verifications import ElementVerifier, ResponseVerifier
 
 

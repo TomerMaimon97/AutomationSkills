@@ -39,6 +39,11 @@ This tests the live Toolshop. Add `--env staging` for the version with bugs, or 
 
 To use the third-party Claude skills as well, run `uv run python -m scripts.install_skills`.
 
+Two kinds of test need more:
+
+- **Load:** `uv run pytest tests/stress --env preprod`. It runs only against the private copy.
+- **Database:** start `docker compose -f executor/docker/database/compose.yaml up -d --wait` and set `DATABASE_URL` as in `.env.example`. Without it, the database test is skipped.
+
 ## Layout
 
 | Path | Contents |

@@ -5,7 +5,7 @@ from pathlib import Path
 from resources.names import ENCODING, FileName, ReportField
 from resources.test_data.reports import SECRETS_HIDDEN, WITH_SECRETS
 from resources.test_data.shop import SHOP
-from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.verifications import ValueVerifier
 
 

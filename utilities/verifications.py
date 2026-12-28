@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING, Self
 from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
-from utilities.integrations.allure_report import AllureReport
-from utilities.integrations.playwright_browser import Element
+from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.playwright_utils.playwright_browser import Element
 from utilities.types.response import Response
 
 if TYPE_CHECKING:

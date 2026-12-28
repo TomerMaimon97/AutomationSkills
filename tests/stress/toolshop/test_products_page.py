@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from resources.messages import Check
-from utilities.integrations.locust_runner import LoadRunner
+from utilities.integrations.locust_utils.locust_runner import LoadRunner
 from utilities.verifications import ValueVerifier
 
 SCENARIO = Path(__file__).with_name("products_page.py")

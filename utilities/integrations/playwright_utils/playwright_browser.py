@@ -12,7 +12,7 @@ from typing import Self
 from playwright.sync_api import Locator, Page, expect
 
 from resources.messages import Step
-from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.types.json import Json
 from utilities.types.response import AwaitedResponse
 

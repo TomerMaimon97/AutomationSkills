@@ -10,7 +10,7 @@ ENTRIES = [
 TOTAL = LoadResult(requests=20, failures=1, median=10, percentile_95=300)
 PUBLIC_VISIT = f"""
 from locust.env import Environment
-from utilities.integrations.locust_user import LoadUser
+from utilities.integrations.locust_utils.locust_user import LoadUser
 
 class Visitor(LoadUser):
     host = "{SHOP_API_URL}"

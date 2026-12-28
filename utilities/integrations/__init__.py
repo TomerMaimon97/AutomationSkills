@@ -1,1 +1,1 @@
-"""Connections to outside tools, one module per tool."""
+"""Connections to outside tools, one folder per tool."""

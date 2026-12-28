@@ -8,8 +8,8 @@ from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.pages.toolshop.users_page import UsersPage
 from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.integrations.playwright_api import ApiClient
-from utilities.integrations.playwright_browser import BrowserPage
+from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.integrations.playwright_utils.playwright_browser import BrowserPage
 from utilities.totp import TotpGenerator
 from utilities.verifications import ResponseVerifier
 

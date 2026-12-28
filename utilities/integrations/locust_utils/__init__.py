@@ -1,0 +1,1 @@
+"""Locust integration: load tests."""
