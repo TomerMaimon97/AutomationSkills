@@ -16,6 +16,7 @@ class HomePage(BasePage):
     search_box: Element = field(init=False)
     search_button: Element = field(init=False)
     search_caption: Element = field(init=False)
+    search_results: Element = field(init=False)
     product_names: Element = field(init=False)
     no_results: Element = field(init=False)
     category_filters: Element = field(init=False)
@@ -24,6 +25,8 @@ class HomePage(BasePage):
         self.search_box = self.page.by_test_id("search-query")
         self.search_button = self.page.by_test_id("search-submit")
         self.search_caption = self.page.by_test_id("search-caption")
+        # The list has this ID only once the results of a search have arrived.
+        self.search_results = self.page.by_test_id("search_completed")
         self.product_names = self.page.by_test_id("product-name")
         self.no_results = self.page.by_test_id("no-results")
         self.category_filters = self.page.by_test_id(re.compile(r"^category-"))
@@ -41,3 +44,8 @@ class HomePage(BasePage):
         with AllureReport.step(Step.SEARCH_SHOP.format(text=text)):
             self.search_box.fill(text)
             self.search_button.click()
+
+    def choose_product(self, product_id: str) -> None:
+        """Open the page of a product in the list."""
+        with AllureReport.step(Step.OPEN_LISTED_PRODUCT.format(product_id=product_id)):
+            self.page.by_test_id(f"product-{product_id}").click()

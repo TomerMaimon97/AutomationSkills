@@ -1479,8 +1479,10 @@ cases:
       instead, because that is part of the journey.'
     steps:
     - action: Guest can buy a product
-      expected: The confirmation shows the invoice number from the API's answer. That answer has the ordered
-        product, quantity and total. The cart badge is gone, and reading the cart in the API gets 404
+      expected: The cart step shows the product and the quantity. The confirmation shows the invoice number
+        from the API's answer, and the total of that answer is the price times the quantity. The cart
+        badge is gone, and reading the cart in the API gets 404
+    status: ready
     automation_plan: planned
   TC-0127:
     title: Signed in purchase appears in the account
@@ -4055,6 +4057,40 @@ cases:
     - action: Empty cart cannot be ordered
       expected: 'With an empty cart, going through checkout does not end with the thank-you message. Known
         defect SAUCECHECKOUT-DEFECT-01: the shop confirms an order for $0.00'
+    automation_plan: planned
+  TC-0332:
+    title: New customer can register and buy a product
+    site: toolshop
+    page: register
+    level: e2e
+    description: 'REGISTER-01: Submitting the form with valid details creates the account and opens the
+      login page.
+
+      CHECKOUT-13: Gift card needs a card number of exactly 16 letters or digits and a validation code
+      of exactly 4.
+
+      CHECKOUT-16: A completed order shows its invoice number and empties the cart.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - REGISTER-01
+    - CHECKOUT-13
+    - CHECKOUT-16
+    test_data: A made-up customer who is not registered beforehand, an ordinary product without discounts,
+      and a made-up gift card. The address is what the postcode lookup returns.
+    steps:
+    - action: Register through the form
+      expected: The login page opens
+    - action: Sign in with the same email and password
+      expected: The account page opens
+    - action: Find a product, add it to the cart and check out with a gift card
+      expected: The shop recognises the customer without another sign-in. The confirmation shows the invoice
+        number from the API's answer, and the cart is empty
+    - action: Open the invoices through the account menu
+      expected: One invoice is listed, with that number and the total from the cart step
+    status: ready
     automation_plan: planned
   TC-0333:
     title: Search keeps every letter that is typed

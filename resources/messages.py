@@ -43,6 +43,9 @@ class Step(StrEnum):
 
     OPEN_PAGE = "Open {path}"
     SEARCH_SHOP = "Search the shop for {text!r}"
+    OPEN_LISTED_PRODUCT = "Choose product {product_id} from the list"
+    FILL_IN_ACCOUNT = "Fill in a new account"
+    OPEN_INVOICES = "Open the invoices from the account menu"
     SEARCH_API = "Search the API for {text!r}"
     SIGN_IN_AS = "Sign in as {username!r}"
     SORT_PRODUCTS = "Sort the products by {order}"
@@ -153,6 +156,7 @@ class Check(StrEnum):
     PRODUCTS = "products on the page"
     TOTAL = "total number of products"
     SEARCH_CAPTION = "search caption"
+    SEARCH_RESULTS = "list of search results"
     PRODUCT_NAMES = "product names"
     PRODUCT_PRICES = "product prices"
     QUANTITIES = "product quantities"

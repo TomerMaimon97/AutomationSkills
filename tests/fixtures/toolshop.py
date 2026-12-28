@@ -1,6 +1,7 @@
 """Fixtures for the Toolshop pages."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 
@@ -41,6 +42,7 @@ from src.pages.toolshop.invoice_page import InvoicePage
 from src.pages.toolshop.invoices_page import InvoicesPage
 from src.pages.toolshop.login_page import LoginPage
 from src.pages.toolshop.product_page import ProductPage
+from src.pages.toolshop.register_page import RegisterPage
 from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
@@ -109,6 +111,12 @@ def billing_address(postcode_lookup_page: PostcodeLookupPage) -> Address:
     """Return an address that the shop accepts for an order."""
     response = postcode_lookup_page.find(COUNTRY, POSTCODE, HOUSE_NUMBER)
     return Verify.response(response).has_status(200).fits(FoundAddress).as_address()
+
+
+@pytest.fixture
+def new_account(billing_address: Address) -> Account:
+    """Return an account that is not registered yet, with an address that orders accept."""
+    return replace(AccountFactory().build(), address=billing_address)
 
 
 @pytest.fixture
@@ -203,6 +211,12 @@ def home_page(browser_page: BrowserPage) -> HomePage:
 def login_page(browser_page: BrowserPage) -> LoginPage:
     """Return the shop's login page, not opened yet."""
     return LoginPage(browser_page)
+
+
+@pytest.fixture
+def register_page(browser_page: BrowserPage) -> RegisterPage:
+    """Return the shop's register page, not opened yet."""
+    return RegisterPage(browser_page)
 
 
 @pytest.fixture

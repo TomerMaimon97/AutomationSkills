@@ -15,6 +15,7 @@
 - [x] Cases planned for all 15 pages of Toolshop and SauceDemo
 - [x] Cart and checkout API tests, reviewed: 15 cases, two of them reporting known defects
 - [x] Checkout browser tests, with two purchases from start to finish, reviewed: 16 cases, and a guard that stops real orders on public sites
+- [x] New customer journey, from the register page to the first invoice, reviewed: TC-0332
 - [ ] Register, account and contact tests, reviewed
 - [ ] Home, category, product and rentals tests, reviewed
 - [ ] Admin tests, reviewed
