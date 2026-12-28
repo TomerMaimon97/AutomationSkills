@@ -46,8 +46,8 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 
 ## Open points
 
-- Step 6 is prepared: `vercel.json` builds with Vercel's own tool, the packaged server starts, and a security review of the server and website found nothing exploitable. It waits for the owner: a Vercel token that may create a project, the Supabase address and database connection, and the Google and GitHub login settings.
-- After the first deployment: check that a made-up `x-vercel-forwarded-for` does not avoid the daily limit of the AI, and add the one free rate limit in Vercel's firewall.
+- Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app, for reading. The smoke test passed, and a rollback and the way back were tried. To finish step 6: the owner registers a login at GitHub or Google, and `OWNER_ID` gets the owner's real ID. Until then nobody can edit online.
+- When the AI goes online: check that a made-up `x-vercel-forwarded-for` does not avoid its daily limit.
 - Before the AI is public: turn on Gemini billing with a budget limit. Its terms allow only the paid tier for visitors from the EU, UK and Switzerland, and on the free tier people may read what is sent. Until then `GEMINI_API_KEY` stays out of Vercel, which hides the button.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.

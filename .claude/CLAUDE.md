@@ -29,6 +29,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy, and start the throwaway one without `GEMINI_API_KEY`: tests make up the AI's answers and never ask a real one.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 - Upload a run: run tests with the same `--alluredir`, then `uv run python -m scripts.upload_run`, which sends it to the local site. `RunReader` leaves out secrets, local folders, traces and screenshots; keep it that way. For the site online, give its address, and set `UPLOAD_TOKEN`.
+- Online: https://automation-test-runner.vercel.app, the Vercel project `automation-test-runner`. A push does not deploy it. From a clean copy of `main`: `vercel link --yes --project automation-test-runner`, then `vercel deploy --prod`. Undo with `vercel rollback <previous address>`. Apply table changes first, with `scripts.update_database` as the user `postgres`.
 
 ## Test cases and bugs
 

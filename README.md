@@ -4,7 +4,7 @@
 
 A test automation showcase in Python and Playwright, covering UI, API, accessibility and load testing.
 
-**Status:** the first API and UI tests run in parallel, with an Allure report. Test Runner, our website for test cases, bugs and results, is being built; see the [status](.claude/STATUS.md).
+**Status:** the first API and UI tests run in parallel, with an Allure report. [Test Runner](https://automation-test-runner.vercel.app), our website for test cases, bugs and results, is online; see the [status](.claude/STATUS.md).
 
 ## What it tests
 
