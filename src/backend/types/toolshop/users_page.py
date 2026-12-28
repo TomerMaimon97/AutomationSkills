@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 
 from pydantic import TypeAdapter
 
+from resources.types.toolshop.users_page import Account
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Customer:
@@ -14,6 +16,22 @@ class Customer:
     first_name: str
     last_name: str
     email: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Profile(Customer):
+    """A customer with the details that tests change."""
+
+    phone: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SignedInCustomer:
+    """A new customer of one test, with a session that ends after five minutes."""
+
+    id: str | int
+    account: Account
+    token: str = field(repr=False)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -53,6 +71,13 @@ class TotpSetup:
     """The secret from which an account's TOTP codes are made."""
 
     secret: str = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SignInOutcome:
+    """The part of any answer to a sign-in that tells whether it still needs a code."""
+
+    requires_totp: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

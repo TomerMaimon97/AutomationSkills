@@ -34,6 +34,7 @@ TEXTS_WITH_SECRETS = (
 PRIVATE_VALUE = "made-up-token"
 PRIVATE_DATA = {"access_token": PRIVATE_VALUE}
 PRIVATE_BODY = '{"access_token": "made-up-token"}'
+PASSWORD_BODY = '{"Password": null}'  # noqa: S105 - holds no password
 # Nothing listens on port 1, so every connection to it is refused.
 CLOSED_ADDRESS = "http://127.0.0.1:1"
 CONNECTION_PROBLEM = "ECONNREFUSED"

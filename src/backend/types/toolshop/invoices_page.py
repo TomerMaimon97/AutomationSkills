@@ -14,3 +14,28 @@ class Invoice:
     additional_discount_amount: Decimal
     eco_discount_amount: Decimal
     total: Decimal
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ListedInvoice:
+    """An invoice as lists and searches show it."""
+
+    id: str
+    invoice_number: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InvoiceList:
+    """One page of a customer's invoices."""
+
+    data: list[ListedInvoice]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InvoiceDetails:
+    """An invoice as its own page shows it."""
+
+    id: str
+    invoice_number: str
+    status: str
+    billing_street: str

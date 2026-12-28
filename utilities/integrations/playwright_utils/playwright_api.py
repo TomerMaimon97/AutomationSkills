@@ -3,11 +3,12 @@
 from collections.abc import Mapping
 from typing import NoReturn
 
-from playwright.sync_api import APIRequestContext, Error
+from playwright.sync_api import APIRequestContext, Error, FilePayload
 
 from resources.messages import Failure
 from utilities.types.json import Json
 from utilities.types.response import Response
+from utilities.types.upload import Upload
 
 
 class ApiClient:
@@ -29,6 +30,10 @@ class ApiClient:
         """Send data as JSON, signed in when a token is given."""
         return self._send("POST", path, data=data, token=token)
 
+    def post_file(self, path: str, file: Upload, token: str | None = None) -> Response:
+        """Send a file in the form field ``file``, signed in when a token is given."""
+        return self._send("POST", path, data=file, token=token)
+
     def put(self, path: str, data: Json = None, token: str | None = None) -> Response:
         """Replace something, signed in when a token is given."""
         return self._send("PUT", path, data=data, token=token)
@@ -47,7 +52,7 @@ class ApiClient:
         path: str,
         *,
         params: Mapping[str, str | int] | None = None,
-        data: Json = None,
+        data: Json | Upload = None,
         token: str | None = None,
     ) -> Response:
         """Send a request, and keep its headers out of the error if there is no answer."""
@@ -55,6 +60,12 @@ class ApiClient:
         headers = {"Accept": "application/json"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
+        form: dict[str, str | float | bool | bytes | FilePayload] | None = None
+        if isinstance(data, Upload):
+            form = {
+                "file": FilePayload(name=data.name, mimeType=data.media_type, buffer=data.content)
+            }
+            data = None
         try:
             return self._request.fetch(
                 path,
@@ -62,6 +73,7 @@ class ApiClient:
                 params=dict(params) if params else None,
                 headers=headers,
                 data=data,
+                multipart=form,
             )
         except Error as error:
             # Playwright lists the headers, with the token, after the first line.

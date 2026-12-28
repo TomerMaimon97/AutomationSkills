@@ -4508,6 +4508,7 @@ bugs:
       fails with status 500.
     requirements:
     - CHECKOUT-18
+    - CHECKOUT-19
     test_cases:
     - TC-0123
   CHECKOUT-DEFECT-04:
@@ -4567,13 +4568,11 @@ bugs:
     requirements:
     - CHECKOUT-02
   CHECKOUT-DEFECT-10:
-    title: The button that removes a product has no accessible name and is a link without a target, so
-      keyboard and screen-reader users may not be able to use it
+    title: The button that removes a product has no accessible name and cannot be reached with the keyboard
     site: toolshop
     page: checkout
-    description: The button that removes a product has no accessible name and is a link without a target,
-      so keyboard and screen-reader users may not be able to use it. Found by reading the page's markup,
-      not by testing with a screen reader.
+    description: 'The button that removes a product has no accessible name and is a link without a target.
+      Confirmed with a real keyboard: Tab from the quantity field skips it.'
     test_cases:
     - TC-0130
   CHECKOUT-DEFECT-11:
@@ -4614,12 +4613,12 @@ bugs:
     test_cases:
     - TC-0187
   CONTACT-DEFECT-02:
-    title: A guest can attach a file to a customer's message
+    title: A guest or another customer can attach a file to a customer's message
     site: toolshop
     page: contact
-    description: 'A guest can attach a file to a customer''s message. To reproduce it, send a message
-      as a customer, then post an empty .txt file to its attach-file address without a token: the answer
-      is 200.'
+    description: 'A guest or another signed-in customer can attach a file to a customer''s message. To
+      reproduce it, send a message as a customer, then post an empty .txt file to its attach-file address
+      without a token, or with another customer''s token: the answer is 200 both times.'
     requirements:
     - CONTACT-13
     test_cases:

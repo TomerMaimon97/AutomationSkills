@@ -94,6 +94,14 @@ class Defect(StrEnum):
     CHECKOUT_UNTOUCHED_PAYMENT = "CHECKOUT-DEFECT-07"
     CHECKOUT_CARD_SHOWN = "CHECKOUT-DEFECT-08"
     CHECKOUT_REMOVE_BY_KEYBOARD = "CHECKOUT-DEFECT-10"
+    ACCOUNT_REPLY = "ACCOUNT-DEFECT-01"
+    ACCOUNT_MESSAGE_STATUS = "ACCOUNT-DEFECT-02"
+    ACCOUNT_FAVORITE_READ = "ACCOUNT-DEFECT-03"
+    ACCOUNT_FAVORITE_REMOVAL = "ACCOUNT-DEFECT-05"
+    ACCOUNT_ORDER_STATUS = "ACCOUNT-DEFECT-07"
+    ACCOUNT_PROTECTED_FIELDS = "ACCOUNT-DEFECT-08"
+    CONTACT_ATTACHMENT = "CONTACT-DEFECT-02"
+    CONTACT_MISSING_EMAIL = "CONTACT-DEFECT-04"
 
 
 class Option(StrEnum):
@@ -159,6 +167,9 @@ class ApiPath(StrEnum):
     LOGOUT = "/users/logout"
     ME = "/users/me"
     FORGOT = "/users/forgot-password"
+    CHANGE_PASSWORD = "/users/change-password"  # noqa: S105 - a path, not a password
+    USERS = "/users"
+    USER = "/users/{user_id}"
     TOTP_SETUP = "/totp/setup"
     TOTP_VERIFY = "/totp/verify"
     CARTS = "/carts"
@@ -167,6 +178,16 @@ class ApiPath(StrEnum):
     CART_PRODUCT = "/carts/{cart_id}/product/{product_id}"
     INVOICES = "/invoices"
     GUEST_INVOICES = "/invoices/guest"
+    INVOICE_SEARCH = "/invoices/search"
+    INVOICE = "/invoices/{invoice_id}"
+    INVOICE_STATUS = "/invoices/{invoice_id}/status"
+    FAVORITES = "/favorites"
+    FAVORITE = "/favorites/{favorite_id}"
+    MESSAGES = "/messages"
+    MESSAGE = "/messages/{message_id}"
+    MESSAGE_REPLY = "/messages/{message_id}/reply"
+    MESSAGE_STATUS = "/messages/{message_id}/status"
+    MESSAGE_ATTACHMENT = "/messages/{message_id}/attach-file"
     PAYMENT_CHECK = "/payment/check"
     POSTCODE_LOOKUP = "/postcode-lookup"
 

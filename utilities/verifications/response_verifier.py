@@ -3,13 +3,15 @@
 import contextlib
 import json
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, NoReturn, Self
 
 from pydantic import TypeAdapter, ValidationError
 
-from resources.messages import Failure, Step
+from resources.messages import Check, Failure, Step
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.types.response import Response
+from utilities.verifications.items_verifier import ItemsVerifier
+from utilities.verifications.value_verifier import ValueVerifier
 
 if TYPE_CHECKING:
     from _typeshed import DataclassInstance
@@ -23,6 +25,7 @@ class ResponseVerifier:
     """
 
     body_limit = 500
+    _password_field = "password"  # noqa: S105 - the name of a field, not a password
 
     def __init__(self, response: Response) -> None:
         self._response = response
@@ -54,6 +57,19 @@ class ResponseVerifier:
                 )
         return self
 
+    def is_refused(self) -> Self:
+        """Verify that the status is any refusal, where the exact code is not settled."""
+        with AllureReport.step(Step.REFUSED):
+            if self._response.status not in range(400, 500):
+                raise AssertionError(
+                    Failure.NOT_REFUSED.format(
+                        actual=self._response.status,
+                        url=self._response.url,
+                        body=self._safe_body(),
+                    )
+                )
+        return self
+
     def has_no_server_error(self) -> Self:
         """Verify that the server did not crash, where both a success and a refusal are fine."""
         with AllureReport.step(Step.NO_SERVER_ERROR):
@@ -69,9 +85,36 @@ class ResponseVerifier:
 
     def fits[Model: DataclassInstance](self, model: type[Model]) -> Model:
         """Verify that the body fits a dataclass, and return it as one."""
-        with AllureReport.step(Step.MODEL.format(model=model.__name__)):
+        return self._parse(TypeAdapter(model), model.__name__, self._response.json())
+
+    def fits_each[Model: DataclassInstance](self, model: type[Model]) -> list[Model]:
+        """Verify that the body is a list whose items fit a dataclass, and return them."""
+        items = self._parse(TypeAdapter(list[object]), list.__name__, self._response.json())
+        return [self._parse(TypeAdapter(model), model.__name__, item) for item in items]
+
+    def refuses_only(self, field: str, reason: str) -> Self:
+        """Verify that the body names problems of one field only, and gives this reason."""
+        problems = self._parse(
+            TypeAdapter(dict[str, list[str]]), dict.__name__, self._response.json()
+        )
+        ValueVerifier(set(problems), Check.WRONG_FIELDS).equals({field})
+        ItemsVerifier(" ".join(problems[field])).includes(reason)
+        return self
+
+    def hides_password(self, password: str) -> Self:
+        """Verify that the body has neither this password nor a password field."""
+        # Compared here: pytest prints the arguments of the function that fails.
+        body = self._response.text()
+        is_hidden = password not in body and self._password_field not in body.casefold()
+        ValueVerifier(is_hidden, Check.PASSWORD_HIDDEN).equals(expected=True)
+        return self
+
+    @classmethod
+    def _parse[Data](cls, adapter: TypeAdapter[Data], name: str, data: object) -> Data:
+        """Return the data as the type of the adapter, or fail without quoting it."""
+        with AllureReport.step(Step.MODEL.format(model=name)):
             try:
-                return TypeAdapter(model).validate_python(self._response.json())
+                return adapter.validate_python(data)
             except ValidationError as error:
                 # Pydantic's own text quotes the data, which may hold a token.
                 problems = "; ".join(
@@ -80,9 +123,12 @@ class ResponseVerifier:
                     )
                     for problem in error.errors(include_input=False)
                 )
-                raise AssertionError(
-                    Failure.MODEL.format(model=model.__name__, problems=problems)
-                ) from None
+            return cls._fail(name, problems)
+
+    @staticmethod
+    def _fail(name: str, problems: str) -> NoReturn:
+        """Fail without the data: pytest prints the arguments of the function that fails."""
+        raise AssertionError(Failure.MODEL.format(model=name, problems=problems))
 
     def _safe_body(self) -> str:
         """Return the start of the body, with secrets hidden."""

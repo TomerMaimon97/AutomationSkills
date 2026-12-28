@@ -1,0 +1,40 @@
+"""Messages and files that tests send to the shop."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from utilities.types.json import Json
+from utilities.types.upload import Upload
+
+
+class MessageStatus(StrEnum):
+    """How far the shop is with a message."""
+
+    NEW = "NEW"
+    RESOLVED = "RESOLVED"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ContactMessage:
+    """A message to the shop."""
+
+    subject: str
+    text: str
+
+    def as_json(self) -> dict[str, Json]:
+        """Return the message as the API expects it from a signed-in customer."""
+        return {"subject": self.subject, "message": self.text}
+
+    def as_guest_json(self, name: str, email: str | None) -> dict[str, Json]:
+        """Return the message as the API expects it from a guest. ``None`` leaves the email out."""
+        sender: dict[str, Json] = {"name": name}
+        return {**self.as_json(), **sender, **({} if email is None else {"email": email})}
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RefusedFile:
+    """A file that the API must refuse, and words with which it says why."""
+
+    name: str
+    file: Upload
+    reason: str

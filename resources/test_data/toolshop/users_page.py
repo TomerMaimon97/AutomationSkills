@@ -3,8 +3,9 @@
 import secrets
 from dataclasses import replace
 from datetime import date
+from string import ascii_lowercase, ascii_uppercase, digits
 
-from resources.types.toolshop.users_page import Account, Address
+from resources.types.toolshop.users_page import Account, AccountField, Address
 
 UNAUTHORIZED = "Unauthorized"
 LOCKED = "Account locked, too many failed attempts. Please contact the administrator."
@@ -22,6 +23,24 @@ ADDRESS = Address(
 )
 
 
+# None of these needs escaping in JSON, so a search for a password in a body finds it.
+SYMBOLS = "!#%*-_"
+
+
+class PasswordFactory:
+    """Makes random passwords, with at least one character of each kind that the shop asks for."""
+
+    _kinds = (ascii_uppercase, ascii_lowercase, digits, SYMBOLS)
+
+    def build(self, length: int = 20, *, without: str = "") -> str:
+        """Return a new password. One kind can be left out, to break only that rule."""
+        kinds = [kind for kind in self._kinds if kind != without]
+        characters = [secrets.choice(kind) for kind in kinds]
+        characters += [secrets.choice("".join(kinds)) for _ in range(length - len(kinds))]
+        secrets.SystemRandom().shuffle(characters)
+        return "".join(characters)
+
+
 class AccountFactory:
     """Makes accounts that nobody else uses. Nothing is registered."""
 
@@ -30,8 +49,6 @@ class AccountFactory:
     _email = "customer-{unique}@example.com"
     _phone = "0987654321"
     _born = date(1990, 1, 1)
-    # One character of each kind that registration asks for. The rest is random.
-    _required_characters = "Aa1!"
 
     def build(self) -> Account:
         """Return a new account with a unique name, email and password."""
@@ -41,13 +58,20 @@ class AccountFactory:
             dob=self._born,
             phone=self._phone,
             email=self._email.format(unique=secrets.token_hex(8)),
-            password=self._random_password(),
+            password=PasswordFactory().build(),
             address=ADDRESS,
         )
 
     def with_wrong_password(self, account: Account) -> Account:
         """Return the same account with a password that is not its own."""
-        return replace(account, password=self._random_password())
+        return replace(account, password=PasswordFactory().build())
 
-    def _random_password(self) -> str:
-        return self._required_characters + secrets.token_urlsafe(16)
+    def with_length(self, account: Account, field: AccountField, length: int) -> Account:
+        """Return the same account with a new value of exactly this length in one field."""
+        match field:
+            case AccountField.FIRST_NAME:
+                return replace(account, first_name=secrets.token_hex(length)[:length])
+            case AccountField.LAST_NAME:
+                return replace(account, last_name=secrets.token_hex(length)[:length])
+            case AccountField.PASSWORD:
+                return replace(account, password=PasswordFactory().build(length))

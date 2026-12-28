@@ -2,8 +2,17 @@
 
 from dataclasses import dataclass, field
 from datetime import date
+from enum import StrEnum
 
 from utilities.types.json import Json
+
+
+class AccountField(StrEnum):
+    """Fields of an account whose length has a limit, as the API names them."""
+
+    FIRST_NAME = "first_name"
+    LAST_NAME = "last_name"
+    PASSWORD = "password"  # noqa: S105 - the name of a field, not a password
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -36,13 +45,16 @@ class Account:
 
     def as_json(self) -> Json:
         """Return the account as registration expects it."""
+        return {**self.as_profile_json(), "password": self.password}
+
+    def as_profile_json(self) -> dict[str, Json]:
+        """Return everything except the password, as replacing a profile expects it."""
         return {
             "first_name": self.first_name,
             "last_name": self.last_name,
             "dob": self.dob.isoformat(),
             "phone": self.phone,
             "email": self.email,
-            "password": self.password,
             "address": {
                 "street": self.address.street,
                 "city": self.address.city,
@@ -51,6 +63,15 @@ class Account:
                 "postal_code": self.address.postal_code,
             },
         }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BrokenPassword:
+    """A password that breaks one rule, and words with which the API names the rule."""
+
+    name: str
+    password: str = field(repr=False)
+    rule: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

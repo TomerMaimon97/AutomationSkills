@@ -25,7 +25,7 @@ from resources.test_data.products import (
     WRONG_FIELD,
     WRONG_PRICE,
 )
-from resources.test_data.reports import PRIVATE_BODY, PRIVATE_DATA, PRIVATE_VALUE
+from resources.test_data.reports import PASSWORD_BODY, PRIVATE_BODY, PRIVATE_DATA, PRIVATE_VALUE
 from resources.types.fake_browser import FakeRequest
 from resources.types.fake_response import FakeResponse
 from resources.types.product import Product
@@ -69,6 +69,65 @@ def test_server_error_is_reported(status: int) -> None:
         Verify.response(FakeResponse(status)).has_no_server_error()
 
 
+@pytest.mark.parametrize("status", [400, 404, 499])
+def test_any_refusal_status_is_refused(status: int) -> None:
+    Verify.response(FakeResponse(status)).is_refused()
+
+
+@pytest.mark.parametrize("status", [200, 399, 500])
+def test_no_other_status_is_refused(status: int) -> None:
+    message = Failure.NOT_REFUSED.format(actual=status, url=PRODUCTS_URL, body=ERROR_BODY)
+
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.response(FakeResponse(status)).is_refused()
+
+
+def test_refusal_of_one_field_needs_that_field_and_reason() -> None:
+    refusal = Verify.response(FakeResponse(422, {NAME_CHECK: [ERROR_BODY]}))
+
+    refusal.refuses_only(NAME_CHECK, ERROR_BODY)
+    with pytest.raises(AssertionError):
+        refusal.refuses_only(PRICE_CHECK, ERROR_BODY)
+    with pytest.raises(AssertionError):
+        refusal.refuses_only(NAME_CHECK, OTHER_ERROR)
+
+
+def test_refusal_of_one_field_rejects_a_second_field() -> None:
+    both = FakeResponse(422, {NAME_CHECK: [ERROR_BODY], PRICE_CHECK: [ERROR_BODY]})
+
+    with pytest.raises(AssertionError):
+        Verify.response(both).refuses_only(NAME_CHECK, ERROR_BODY)
+
+
+@pytest.mark.parametrize("body", [PRIVATE_BODY, PASSWORD_BODY], ids=["value", "field"])
+def test_returned_password_is_noticed_but_not_shown(body: str) -> None:
+    Verify.response(FakeResponse(201)).hides_password(PRIVATE_VALUE)
+    with pytest.raises(AssertionError) as caught:
+        Verify.response(FakeResponse(201, body=body)).hides_password(PRIVATE_VALUE)
+
+    # Pytest prints the arguments of the function that failed.
+    for printed in (str(caught.value), str(caught.traceback[-1].frame.f_locals)):
+        Verify.items(printed).excludes(PRIVATE_VALUE)
+
+
+def test_model_failure_hides_the_data() -> None:
+    with pytest.raises(AssertionError) as caught:
+        Verify.response(FakeResponse(200, PRIVATE_DATA)).fits(Product)
+
+    Verify.items(str(caught.value)).includes(WRONG_FIELD)
+    # Pytest prints the arguments of the function that failed.
+    for printed in (str(caught.value), str(caught.traceback[-1].frame.f_locals)):
+        Verify.items(printed).excludes(PRIVATE_VALUE)
+
+
+def test_each_item_of_a_list_must_fit_the_model() -> None:
+    fitting = FakeResponse(200, [asdict(PLIERS), asdict(HAMMER)])
+
+    Verify.value(Verify.response(fitting).fits_each(Product)).equals([PLIERS, HAMMER])
+    with pytest.raises(AssertionError, match=WRONG_FIELD):
+        Verify.response(FakeResponse(200, [asdict(PLIERS), WRONG_PRICE])).fits_each(Product)
+
+
 def test_model_returns_the_typed_object() -> None:
     Verify.value(Verify.response(FakeResponse(200, asdict(PLIERS))).fits(Product)).equals(PLIERS)
 
@@ -88,13 +147,6 @@ def test_status_failure_hides_secrets() -> None:
 def test_status_failure_shows_a_body_that_is_not_json() -> None:
     with pytest.raises(AssertionError, match=OTHER_ERROR):
         Verify.response(FakeResponse(500, body=OTHER_ERROR)).has_status(200)
-
-
-def test_model_failure_hides_the_data() -> None:
-    with pytest.raises(AssertionError) as caught:
-        Verify.response(FakeResponse(200, PRIVATE_DATA)).fits(Product)
-
-    Verify.items(str(caught.value)).includes(WRONG_FIELD).excludes(PRIVATE_VALUE)
 
 
 def test_each_reports_only_the_items_that_fail() -> None:

@@ -6,24 +6,33 @@ import pytest
 
 from resources.messages import Check
 from resources.names import Marker
+from resources.test_data.toolshop.cart_page import ORDINARY_ONLY
 from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
+from resources.test_data.toolshop.contact_page import ContactMessageFactory
 from resources.test_data.toolshop.invoices_page import (
     COUNTRY,
     HOUSE_NUMBER,
     POSTCODE,
     GuestFactory,
 )
+from resources.test_data.toolshop.payment_page import CASH_ON_DELIVERY
 from resources.test_data.toolshop.users_page import AccountFactory
-from resources.types.toolshop.invoices_page import Guest
+from resources.types.toolshop.invoices_page import Guest, Order
+from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account, Address, TotpAccount
 from src.backend.pages.toolshop.cart_page import CartPage
+from src.backend.pages.toolshop.favorites_page import FavoritesPage
 from src.backend.pages.toolshop.invoices_page import InvoicesPage as InvoicesApiPage
+from src.backend.pages.toolshop.messages_page import MessagesPage
 from src.backend.pages.toolshop.payment_page import PaymentPage
 from src.backend.pages.toolshop.postcode_lookup_page import PostcodeLookupPage
 from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.pages.toolshop.users_page import UsersPage
+from src.backend.types.toolshop.favorites_page import Favorite
+from src.backend.types.toolshop.invoices_page import Invoice
+from src.backend.types.toolshop.messages_page import Message
 from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
-from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
+from src.backend.types.toolshop.users_page import AccessToken, Customer, SignedInCustomer, TotpSetup
 from src.pages.toolshop.account_page import AccountPage
 from src.pages.toolshop.checkout_page import CheckoutPage
 from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
@@ -78,6 +87,18 @@ def invoices_api_page(api: ApiClient) -> InvoicesApiPage:
 
 
 @pytest.fixture
+def favorites_page(api: ApiClient) -> FavoritesPage:
+    """Return the API's favourites page."""
+    return FavoritesPage(api)
+
+
+@pytest.fixture
+def messages_page(api: ApiClient) -> MessagesPage:
+    """Return the API's messages page."""
+    return MessagesPage(api)
+
+
+@pytest.fixture
 def guest() -> Guest:
     """Return a guest whom only this test uses."""
     return GuestFactory().build()
@@ -108,6 +129,58 @@ def account(users_page: UsersPage) -> Account:
 def session(users_page: UsersPage, account: Account) -> AccessToken:
     """Sign the test's new account in through the API."""
     return Verify.response(users_page.log_in(account)).has_status(200).fits(AccessToken)
+
+
+@pytest.fixture
+def customer(users_page: UsersPage, account: Account, session: AccessToken) -> SignedInCustomer:
+    """Return the test's new account with its ID and session. Its data is what others try to reach.
+
+    It is the customer of ``signed_in_account_page`` too.
+    """
+    own = Verify.response(users_page.me(session.access_token)).has_status(200).fits(Customer)
+    return SignedInCustomer(id=own.id, account=account, token=session.access_token)
+
+
+@pytest.fixture
+def other_customer(users_page: UsersPage) -> SignedInCustomer:
+    """Register and sign in a second new customer, who owns nothing."""
+    account = AccountFactory().build()
+    new = Verify.response(users_page.register(account)).has_status(201).fits(Customer)
+    session = Verify.response(users_page.log_in(account)).has_status(200).fits(AccessToken)
+    return SignedInCustomer(id=new.id, account=account, token=session.access_token)
+
+
+@pytest.fixture
+def favorite(
+    favorites_page: FavoritesPage, cart_builder: CartBuilder, customer: SignedInCustomer
+) -> Favorite:
+    """Add a product to the favourites of the test's customer."""
+    (product,) = cart_builder.products(ProductKind.ORDINARY)
+    added = favorites_page.add(product.id, customer.token)
+    return Verify.response(added).has_status(201).fits(Favorite)
+
+
+@pytest.fixture
+def message(messages_page: MessagesPage, customer: SignedInCustomer) -> Message:
+    """Send a message with a unique text as the test's customer. It cannot be deleted."""
+    sent = messages_page.send(ContactMessageFactory().build(), customer.token)
+    return Verify.response(sent).has_status(200).fits(Message)
+
+
+@pytest.fixture
+def order(cart_builder: CartBuilder, billing_address: Address) -> Order:
+    """Return an order of a new cart with ordinary products, not placed yet."""
+    cart = cart_builder.fill(ORDINARY_ONLY)
+    return Order(cart_id=cart.id, address=billing_address, payment=CASH_ON_DELIVERY)
+
+
+@pytest.fixture
+def invoice(
+    invoices_api_page: InvoicesApiPage, order: Order, customer: SignedInCustomer
+) -> Invoice:
+    """Place the order as the test's customer. An order cannot be deleted."""
+    placed = invoices_api_page.place_order(order, customer.token)
+    return Verify.response(placed).is_successful().fits(Invoice)
 
 
 @pytest.fixture

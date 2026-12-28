@@ -1,10 +1,18 @@
 """Orders that tests place."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from resources.types.toolshop.payment_page import Payment
 from resources.types.toolshop.users_page import Address
 from utilities.types.json import Json
+
+
+class OrderStatus(StrEnum):
+    """How far the shop is with an order."""
+
+    AWAITING_FULFILLMENT = "AWAITING_FULFILLMENT"
+    ON_HOLD = "ON_HOLD"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -14,6 +22,11 @@ class Guest:
     email: str
     first_name: str
     last_name: str
+
+    @property
+    def full_name(self) -> str:
+        """The name as one text."""
+        return f"{self.first_name} {self.last_name}"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

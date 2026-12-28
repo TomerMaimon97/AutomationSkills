@@ -20,6 +20,9 @@ NO_INVOICES: Json = {
 # The API does not round amounts, so each must be less than this from the exact one.
 HALF_A_CENT = Decimal("0.005")
 
+# A change of status needs a text of 5 to 50 characters. TC-0192
+STATUS_REASON = "Changed by a test"
+
 # The postcode lookup makes up a street and city for this, which orders then accept.
 COUNTRY = "NL"
 POSTCODE = "1234AB"
