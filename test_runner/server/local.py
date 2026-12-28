@@ -19,6 +19,7 @@ from test_runner.server.app import create_app
 from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.types.services import LocalToken, Services, SignIn
 from test_runner.server.website import BUILT_SITE, Website
+from utilities.integrations.gemini_utils.gemini_client import GeminiClient
 from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -32,7 +33,7 @@ MOST_REQUESTS: Final = 20_000
 class LocalServer:
     """Builds the server with a sign-in that needs no account."""
 
-    def __init__(self, database: str, site: Path = BUILT_SITE) -> None:
+    def __init__(self, database: str, site: Path = BUILT_SITE, gemini_key: str = "") -> None:
         if not PostgresDatabase.is_local(database):
             name = EnvironmentVariable.DATABASE_URL
             raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
@@ -42,7 +43,9 @@ class LocalServer:
             connect=lambda: PostgresDatabase(database),
             verifier=self._issuer.verifier(),
             owner_id=OWNER,
-            sign_in=SignIn(is_local=True),
+            sign_in=SignIn(is_local=True, has_assistant=bool(gemini_key)),
+            writer=GeminiClient(gemini_key) if gemini_key else None,
+            visitor_key=gemini_key,
         )
 
     def app(self) -> FastAPI:
@@ -60,5 +63,6 @@ class LocalServer:
 
 if __name__ == "__main__":
     address = os.environ.get(EnvironmentVariable.DATABASE_URL, "")
+    server = LocalServer(address, gemini_key=os.environ.get(EnvironmentVariable.GEMINI_API_KEY, ""))
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    uvicorn.run(LocalServer(address).app(), host=HOST, port=port)
+    uvicorn.run(server.app(), host=HOST, port=port)

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Answer a question about the test results. Everyone may ask, within limits.
+         */
+        post: operations["ask_api_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bugs": {
         parameters: {
             query?: never;
@@ -170,6 +190,8 @@ export interface paths {
         /**
          * Read Health
          * @description Ask the database for something small. A daily call keeps it from being paused.
+         *
+         *     It also removes the assistant's counts of earlier days.
          */
         get: operations["read_health_api_health_get"];
         put?: never;
@@ -285,6 +307,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AssistantAnswer
+         * @description An answer as plain text, and the cases and bugs in it that really exist.
+         */
+        AssistantAnswer: {
+            /**
+             * Records
+             * @default []
+             */
+            records: string[];
+            /** Text */
+            text: string;
+        };
+        /**
+         * AssistantQuestion
+         * @description A question, and the page it was asked on. The server looks up the data itself.
+         */
+        AssistantQuestion: {
+            /** Record Id */
+            record_id?: string | null;
+            /** Result */
+            result?: number | null;
+            /** Run Id */
+            run_id?: number | null;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            topic: components["schemas"]["Topic"];
+        };
         /**
          * Author
          * @description Who made a change. The site is public, so it never names a person.
@@ -768,6 +821,11 @@ export interface components {
          */
         SignIn: {
             /**
+             * Has Assistant
+             * @default false
+             */
+            has_assistant: boolean;
+            /**
              * Is Local
              * @default false
              */
@@ -789,6 +847,12 @@ export interface components {
          * @enum {string}
          */
         SiteName: "toolshop" | "saucedemo" | "test_runner";
+        /**
+         * Topic
+         * @description What a question is about. All but the last are ready-made, and their answers are kept.
+         * @enum {string}
+         */
+        Topic: "run_summary" | "run_priorities" | "run_changes" | "failure_cause" | "failure_known" | "question";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -819,6 +883,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ask_api_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     find_bugs_api_bugs_get: {
         parameters: {
             query?: {

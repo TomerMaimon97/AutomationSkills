@@ -9,6 +9,7 @@ from resources.messages import ServerMessage
 from resources.names import OPTIONAL_SETTINGS, EnvironmentVariable
 from test_runner.server.app import create_app
 from test_runner.server.types.services import Services, SignIn
+from utilities.integrations.gemini_utils.gemini_client import GeminiClient
 from utilities.integrations.jwt_utils.jwt_verifier import JwtVerifier
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -38,6 +39,7 @@ class OnlineServer:
         if upload_token and len(upload_token) < SHORTEST_TOKEN:
             name = EnvironmentVariable.UPLOAD_TOKEN
             raise ValueError(ServerMessage.TOO_SHORT.format(name=name, least=SHORTEST_TOKEN))
+        gemini_key = settings.get(EnvironmentVariable.GEMINI_API_KEY, "")
         database = settings[EnvironmentVariable.DATABASE_URL]
         supabase = settings[EnvironmentVariable.SUPABASE_URL].rstrip("/")
         self.services = Services(
@@ -45,7 +47,9 @@ class OnlineServer:
             verifier=JwtVerifier.from_issuer(supabase + ISSUER_PATH, AUDIENCE),
             owner_id=settings[EnvironmentVariable.OWNER_ID],
             upload_token=upload_token,
-            sign_in=SignIn(url=supabase, key=key),
+            writer=GeminiClient(gemini_key) if gemini_key else None,
+            visitor_key=gemini_key,
+            sign_in=SignIn(url=supabase, key=key, has_assistant=bool(gemini_key)),
             address_header=ADDRESS_HEADER,
         )
 

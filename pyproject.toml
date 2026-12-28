@@ -8,6 +8,7 @@ license-files = ["LICENSE"]
 requires-python = "==3.12.*"
 dependencies = [
     "fastapi>=0.169",
+    "google-genai>=3.12,<4",
     "psycopg[binary]>=3.3.11",
     "pydantic>=2.14",
     "pydantic-settings>=2.10",
@@ -93,6 +94,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
+"google".msg = "Use GeminiClient from utilities/integrations."
 "jwt".msg = "Use JwtVerifier from utilities/integrations."
 "allure".msg = "Use AllureReport from utilities/integrations."
 "locust".msg = "Use LoadUser and LoadRunner from utilities/integrations."

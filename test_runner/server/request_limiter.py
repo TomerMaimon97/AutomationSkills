@@ -29,11 +29,12 @@ class RequestLimiter:
         if now - self._started >= self.seconds or len(self._counts) >= self.most_addresses:
             self._counts.clear()
             self._started = now
-        self._counts[self._network(address)] += 1
-        return self._counts[self._network(address)] <= self._most
+        network = self.network(address)
+        self._counts[network] += 1
+        return self._counts[network] <= self._most
 
     @staticmethod
-    def _network(address: str) -> str:
+    def network(address: str) -> str:
         """Count a whole IPv6 network as one, because one person can use all of it."""
         try:
             parsed = ipaddress.ip_address(address)

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 
 from resources.names import ServerPath
 from test_runner.server.access import Database, SharedServices, is_owner
+from test_runner.server.storage.question_counter import QuestionCounter
 from test_runner.server.types.record import NumberRow
 from test_runner.server.types.services import Health, SignIn, Visitor
 
@@ -16,7 +17,11 @@ router = APIRouter()
 
 @router.get(ServerPath.HEALTH)
 def read_health(database: Database) -> Health:
-    """Ask the database for something small. A daily call keeps it from being paused."""
+    """Ask the database for something small. A daily call keeps it from being paused.
+
+    It also removes the assistant's counts of earlier days.
+    """
+    QuestionCounter(database, "").forget()
     return Health(healthy=bool(database.rows(NumberRow, ALIVE)))
 
 

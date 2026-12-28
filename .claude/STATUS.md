@@ -30,7 +30,7 @@
 - [x] 2. Website for test cases and bugs: list, detail, editing and history
 - [x] 3. Its browser, API and accessibility tests, reviewed; dependency and code scans on GitHub
 - [x] 4. Runs: upload the results of a finished run, and show them
-- [ ] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
+- [x] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
 - [ ] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
@@ -45,7 +45,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 
 ## Open points
 
-- Before the AI is public: Gemini billing, because the free tier may use what is sent, and its terms may not allow public use in the EU.
+- Before the AI is public: turn on Gemini billing with a budget limit. Its terms allow only the paid tier for visitors from the EU, UK and Switzerland, and on the free tier people may read what is sent. Until then `GEMINI_API_KEY` stays out of Vercel, which hides the button.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 

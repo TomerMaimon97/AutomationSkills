@@ -12,6 +12,8 @@ export type RunList = Schemas["RunList"];
 export type Run = Schemas["Run"];
 export type RunResult = Schemas["RunResult"];
 export type CaseResult = Schemas["CaseResult"];
+export type AssistantQuestion = Schemas["AssistantQuestion"];
+export type AssistantAnswer = Schemas["AssistantAnswer"];
 
 export type Content = CaseContent | BugContent;
 
@@ -54,8 +56,8 @@ export class ApiClient {
     return this.send("GET", path, undefined, signal);
   }
 
-  post<T>(path: string, data?: unknown): Promise<T> {
-    return this.send("POST", path, data);
+  post<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
+    return this.send("POST", path, data, signal);
   }
 
   put<T>(path: string, data: unknown): Promise<T> {

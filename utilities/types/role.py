@@ -7,6 +7,7 @@ type Role = Literal[
     "button",
     "checkbox",
     "combobox",
+    "dialog",
     "heading",
     "link",
     "listitem",

@@ -9,9 +9,9 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useSearchParams } from "react-router";
 
 import type { RunList, RunSummary } from "../api/client";
+import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Counts } from "../components/Result";
@@ -21,15 +21,8 @@ type Row = RunSummary & Record<string, unknown>;
 
 /** Every finished run, newest first. The filters and the page are part of the address. */
 export function RunListPage() {
-  const [params, setParams] = useSearchParams();
+  const { params, change, clear } = useFilters();
   const { data, error, reload } = useLoaded<RunList>(`/api/runs?${params}`);
-  const change = (name: string, value: string | null) => {
-    const next = new URLSearchParams(params);
-    if (value) next.set(name, value);
-    else next.delete(name);
-    if (name !== "page") next.delete("page");
-    setParams(next, { replace: true });
-  };
   const isFiltered = RUN_FILTERS.some(({ name }) => params.has(name));
 
   return (
@@ -83,7 +76,7 @@ export function RunListPage() {
                       : "They appear here once the results of a test run are uploaded."
                   }
                   actions={
-                    isFiltered && <Button label="Clear filters" onClick={() => setParams({})} />
+                    isFiltered && <Button label="Clear filters" onClick={clear} />
                   }
                 />
               }

@@ -2,6 +2,8 @@
 
 import pytest
 
+from resources.names import SiteName, UrlPattern
+from resources.test_data.test_runner.assistant_page import SIGN_IN_WITH_AI
 from resources.test_data.test_runner.bugs_page import BugFactory
 from resources.test_data.test_runner.cases_page import CaseFactory
 from resources.test_data.test_runner.runs_page import RunFactory
@@ -11,6 +13,7 @@ from src.backend.pages.test_runner.runs_page import RunsPage
 from src.backend.pages.test_runner.sign_in_page import SignInPage as SignInApi
 from src.backend.types.record import OwnerToken, StoredRecord
 from src.backend.types.test_runner.runs_page import StoredRun
+from src.pages.test_runner.assistant_page import AssistantPage
 from src.pages.test_runner.bug_form_page import BugFormPage
 from src.pages.test_runner.bug_list_page import BugListPage
 from src.pages.test_runner.bug_page import BugPage
@@ -20,7 +23,9 @@ from src.pages.test_runner.case_page import CasePage
 from src.pages.test_runner.run_list_page import RunListPage
 from src.pages.test_runner.run_page import RunPage
 from src.pages.test_runner.sign_in_page import SignInPage
+from src.shared.types.environment import Environment
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
 
@@ -123,3 +128,28 @@ def run_list_page(browser_page: BrowserPage) -> RunListPage:
 def run_page(browser_page: BrowserPage) -> RunPage:
     """Return the page of a test run, not opened yet."""
     return RunPage(browser_page)
+
+
+@pytest.fixture
+def made_up_ai(network: BrowserNetwork) -> None:
+    """Let the site think that its server has an AI. Tests make up the answers."""
+    network.mock_json(UrlPattern.SIGN_IN, SIGN_IN_WITH_AI)
+
+
+@pytest.fixture
+def assistant_page(browser_page: BrowserPage) -> AssistantPage:
+    """Return the AI assistant, not opened yet."""
+    return AssistantPage(browser_page)
+
+
+@pytest.fixture(scope="session")
+def browser_context_args(
+    browser_context_args: dict[str, object], environment: Environment
+) -> dict[str, object]:
+    """Ask Test Runner for less motion, as a visitor can.
+
+    Playwright scrolls when a menu still moves, and then clicks beside it.
+    """
+    if environment.site != SiteName.TEST_RUNNER:
+        return browser_context_args
+    return {**browser_context_args, "reduced_motion": "reduce"}

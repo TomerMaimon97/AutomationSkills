@@ -4274,6 +4274,106 @@ cases:
       expected: No serious or critical problem is found
     status: ready
     automation_plan: planned
+  TC-0487:
+    title: The assistant answers about a run
+    site: test_runner
+    page: assistant
+    level: ui
+    description: 'ASSIST-01: Anyone can ask the AI a ready-made question about a run or a failed test,
+      or type one.
+
+      ASSIST-02: An answer is shown as text. Only test cases and bugs that exist in the data are links.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    - security
+    requirements:
+    - ASSIST-01
+    - ASSIST-02
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Open a run and choose Summarise this run. The answer holds markup, a real case and an invented
+        one
+      expected: The answer is shown as text, and only the real case is a link
+    status: ready
+    automation_plan: planned
+  TC-0488:
+    title: The assistant explains one failed test
+    site: test_runner
+    page: assistant
+    level: ui
+    description: 'ASSIST-01: Anyone can ask the AI a ready-made question about a run or a failed test,
+      or type one.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ASSIST-01
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Choose Ask AI next to the failed test, then Why did this fail?
+      expected: The question names the run and the place of that test
+    status: ready
+    automation_plan: planned
+  TC-0489:
+    title: A refused question can be tried again
+    site: test_runner
+    page: assistant
+    level: ui
+    description: 'ASSIST-03: When there is no answer, the page says why and offers to try again.'
+    environments:
+    - preprod
+    tags:
+    - failure
+    - negative
+    requirements:
+    - ASSIST-03
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Type a question when the daily limit is reached, then try again when it is not
+      expected: The page shows the reason, then the answer to the same question
+    status: ready
+    automation_plan: planned
+  TC-0490:
+    title: There is no AI button without a key
+    site: test_runner
+    page: assistant
+    level: ui
+    description: 'ASSIST-04: Without an AI key on the server there is no button, and the rest of the site
+      works.'
+    environments:
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - ASSIST-04
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Open a run on a server without an AI key
+      expected: The run is shown, without any button to ask the AI
+    status: ready
+    automation_plan: planned
+  TC-0491:
+    title: The assistant works for everyone
+    site: test_runner
+    page: assistant
+    level: accessibility
+    description: 'ASSIST-05: The panel has no serious or critical WCAG 2.2 A or AA problem that axe can
+      find, and works with the keyboard.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - ASSIST-05
+    test_data: The AI's answers are made up by the test, so it is free and repeatable
+    steps:
+    - action: Open the panel, ask, scan it, and press Escape
+      expected: No serious or critical problem is found, and Escape closes the panel
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message

@@ -10,6 +10,7 @@ interface Session {
   isSignedIn: boolean;
   canEdit: boolean;
   isLocal: boolean;
+  hasAssistant: boolean;
   signIn: (provider: Provider) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -74,6 +75,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     isSignedIn: token !== null,
     canEdit,
     isLocal: settings?.is_local ?? false,
+    hasAssistant: settings?.has_assistant ?? false,
     signIn: async (provider) => {
       if (settings?.is_local) {
         const answer = await api.post<{ token: string }>("/api/local-sign-in");

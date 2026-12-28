@@ -241,6 +241,15 @@ def test_sent_fields_are_only_those_with_the_prefix() -> None:
         Verify.request(request).sends_fields(WRONG_FIELD.upper())
 
 
+def test_sent_data_may_hold_more_but_not_other_values() -> None:
+    request = FakeRequest(headers={}, post_data='{"a": 1, "b": 2}')
+
+    Verify.request(request).sends({"a": 1})
+    for wrong in ({"a": 2}, {"c": 1}):
+        with pytest.raises(AssertionError, match="sent data"):
+            Verify.request(request).sends(wrong)
+
+
 def test_soft_verifications_report_every_failure_together() -> None:
     def check_product() -> None:
         with Verify.softly() as soft:

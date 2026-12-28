@@ -3,6 +3,6 @@ label: "Not public: local copy"
 availability: private
 ui_url: http://localhost:8001
 api_url: http://localhost:8001
-features: [bugs, cases, runs]
+features: [assistant, bugs, cases, runs]
 suites: [smoke, api, ui, security, accessibility]
 max_workers: 4

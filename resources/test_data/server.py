@@ -25,6 +25,8 @@ SETTINGS: Final[dict[str, str]] = {
 
 # The fixture that uses these takes them back after each test.
 EMPTY_TABLES: Final = (
+    "DELETE FROM test_runner.assistant_answers",
+    "DELETE FROM test_runner.assistant_questions",
     "DELETE FROM test_runner.run_results",
     "DELETE FROM test_runner.runs",
     "DELETE FROM test_runner.record_versions",

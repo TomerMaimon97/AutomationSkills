@@ -1,5 +1,6 @@
 """Builds the server. ``main.py`` starts it online and ``local.py`` on this computer."""
 
+import logging
 from typing import Final
 
 from fastapi import FastAPI, Request
@@ -9,9 +10,11 @@ from fastapi.responses import JSONResponse
 from resources.messages import ServerMessage
 from test_runner.server.request_guard import RequestGuard
 from test_runner.server.request_limiter import RequestLimiter
-from test_runner.server.routes import bugs_page, cases_page, runs_page, site
+from test_runner.server.routes import assistant, bugs_page, cases_page, runs_page, site
+from test_runner.server.storage.question_counter import TooManyQuestionsError
 from test_runner.server.storage.records import RecordConflictError, RecordNotFoundError
 from test_runner.server.types.services import Services
+from utilities.types.answer_writer import AnswerError
 
 MOST_PROBLEMS: Final = 20
 
@@ -38,6 +41,15 @@ def _unavailable(_: Request, _error: Exception) -> JSONResponse:
     return JSONResponse({"detail": ServerMessage.UNAVAILABLE}, 503)
 
 
+def _asked_enough(_: Request, error: Exception) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, 429)
+
+
+def _no_answer(_: Request, error: Exception) -> JSONResponse:
+    logging.getLogger(__name__).warning(ServerMessage.AI_PROBLEM, error)
+    return JSONResponse({"detail": ServerMessage.NO_ANSWER}, 503)
+
+
 def create_app(services: Services, limiter: RequestLimiter | None = None) -> FastAPI:
     """Return a server that uses these services."""
     # The generated documentation pages load scripts from elsewhere, so they are off.
@@ -52,6 +64,8 @@ def create_app(services: Services, limiter: RequestLimiter | None = None) -> Fas
     app.add_exception_handler(RecordNotFoundError, _not_found)
     app.add_exception_handler(RecordConflictError, _conflict)
     app.add_exception_handler(ConnectionError, _unavailable)
-    for page in (site, cases_page, bugs_page, runs_page):
+    app.add_exception_handler(TooManyQuestionsError, _asked_enough)
+    app.add_exception_handler(AnswerError, _no_answer)
+    for page in (site, cases_page, bugs_page, runs_page, assistant):
         app.include_router(page.router)
     return app

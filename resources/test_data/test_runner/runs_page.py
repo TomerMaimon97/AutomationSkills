@@ -1,6 +1,7 @@
 """Test data for test runs."""
 
-from datetime import UTC, datetime
+import secrets
+from datetime import UTC, datetime, timedelta
 
 from resources.types.test_runner.runs_page import NewRun
 
@@ -17,4 +18,6 @@ class RunFactory:
 
     def build(self, case_id: str = "TC-0001", error: str = ERROR) -> NewRun:
         """Return a new run whose failed test belongs to this test case."""
-        return NewRun(started_at=datetime.now(UTC), case_id=case_id, error=error)
+        # The clock of Windows ticks slowly, so tests side by side could share a time.
+        apart = timedelta(microseconds=secrets.randbelow(1_000_000))
+        return NewRun(started_at=datetime.now(UTC) - apart, case_id=case_id, error=error)

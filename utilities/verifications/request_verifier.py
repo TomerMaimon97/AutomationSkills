@@ -1,5 +1,6 @@
 """Verifies requests that the browser sent."""
 
+from collections.abc import Mapping
 from typing import Self
 from urllib.parse import parse_qsl, urlsplit
 
@@ -40,3 +41,9 @@ class RequestVerifier:
         fields = {name: value for name, value in body.items() if name.startswith(prefix)}
         ValueVerifier(fields, Check.SENT_FIELDS).differs_from({})
         return fields
+
+    def sends(self, fields: Mapping[str, Json]) -> Self:
+        """Verify that the request sent JSON with these values. It may hold more."""
+        sent = TypeAdapter(dict[str, Json]).validate_json(self._request.post_data or "{}")
+        ValueVerifier({name: sent.get(name) for name in fields}, Check.SENT).equals(dict(fields))
+        return self

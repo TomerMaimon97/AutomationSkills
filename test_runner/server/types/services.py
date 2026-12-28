@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from utilities.integrations.jwt_utils.jwt_verifier import JwtVerifier
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.types.answer_writer import AnswerWriter
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -15,6 +16,7 @@ class SignIn:
     url: str = ""
     key: str = ""
     is_local: bool = False
+    has_assistant: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -32,6 +34,10 @@ class Services:
     sign_in: SignIn = field(default_factory=SignIn)
     # The header in which a trusted proxy puts the visitor's address.
     address_header: str = ""
+    # The AI behind the assistant. Without one there is no assistant.
+    writer: AnswerWriter | None = None
+    # Makes the hashes of visitors' addresses impossible to guess back.
+    visitor_key: str = field(default="", repr=False)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

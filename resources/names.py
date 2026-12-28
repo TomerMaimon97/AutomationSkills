@@ -124,11 +124,14 @@ class EnvironmentVariable(StrEnum):
     SUPABASE_URL = "SUPABASE_URL"
     SUPABASE_KEY = "SUPABASE_KEY"
     OWNER_ID = "OWNER_ID"
+    GEMINI_API_KEY = "GEMINI_API_KEY"
     UPLOAD_TOKEN = "UPLOAD_TOKEN"  # noqa: S105 - the name, not the value
 
 
 # The server works without these, and leaves out what needs them.
-OPTIONAL_SETTINGS = frozenset({EnvironmentVariable.UPLOAD_TOKEN})
+OPTIONAL_SETTINGS = frozenset(
+    {EnvironmentVariable.GEMINI_API_KEY, EnvironmentVariable.UPLOAD_TOKEN}
+)
 
 
 class Folder(StrEnum):
@@ -212,6 +215,7 @@ class ServerPath(StrEnum):
     CASE_RESULTS = "/api/cases/{record_id}/results"
     RUNS = "/api/runs"
     RUN = "/api/runs/{run_id}"
+    ASSISTANT = "/api/assistant"
 
 
 class UrlPattern(StrEnum):
@@ -223,6 +227,8 @@ class UrlPattern(StrEnum):
     ME = "**/users/me"
     FORGOT = "**/users/forgot-password"
     CASES = "**/api/cases?*"
+    SIGN_IN = "**/api/sign-in"
+    ASSISTANT = "**/api/assistant"
     # The page /account/invoices ends the same way, so this names the API too.
     INVOICES = "{api}/invoices*"
     ANY = "**/*"
@@ -240,6 +246,7 @@ class Key(StrEnum):
 
     TAB = "Tab"
     ENTER = "Enter"
+    ESCAPE = "Escape"
 
 
 class StorageKey(StrEnum):

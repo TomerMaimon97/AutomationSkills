@@ -63,6 +63,7 @@ def test_nothing_private_is_kept(tmp_path: Path) -> None:
         status="failed",
         statusDetails={"message": SECRET_MESSAGE, "trace": SECRET_MESSAGE},
         steps=[{"name": SECRET_MESSAGE, "status": "failed"}],
+        parameters=[{"name": "token", "value": SECRET_MESSAGE}],
     )
 
     text = str(result)

@@ -13,10 +13,10 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
 
 import type { Content, RecordList, StoredRecord } from "../api/client";
 import { useSession } from "../api/session";
+import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Cell } from "../components/Value";
@@ -26,19 +26,9 @@ const TYPING_PAUSE = 300;
 
 /** The list of one kind. Its search, filters and page are part of the address. */
 export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
-  const [params, setParams] = useSearchParams();
+  const { params, withParam, change, clear } = useFilters();
   const { canEdit } = useSession();
   const { data, error, reload } = useLoaded<RecordList<C>>(`/api/${kind.path}?${params}`);
-
-  const withParam = (name: string, value: string | null): URLSearchParams => {
-    const next = new URLSearchParams(params);
-    if (value) next.set(name, value);
-    else next.delete(name);
-    if (name !== "page") next.delete("page");
-    return next;
-  };
-  const change = (name: string, value: string | null) =>
-    setParams(withParam(name, value), { replace: true });
 
   // These are chosen in the table and not above it, so they need a way back.
   const chosen = ["page_name", "tag"].flatMap((name) => {
@@ -46,7 +36,6 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     return value ? [{ name, value }] : [];
   });
   const isFiltered = [...params.keys()].some((name) => name !== "page");
-  const clear = <Button label="Clear filters" onClick={() => setParams({})} />;
 
   return (
     <VStack gap={5}>
@@ -111,7 +100,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
                     ? "Try fewer filters or another word."
                     : "They appear here once the owner adds them."
                 }
-                actions={isFiltered && clear}
+                actions={isFiltered && <Button label="Clear filters" onClick={clear} />}
               />
             </Register>
           </div>

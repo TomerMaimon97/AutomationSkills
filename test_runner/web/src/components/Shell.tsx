@@ -6,11 +6,13 @@ import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { useSession } from "../api/session";
+import { AssistantProvider } from "./Assistant";
 
 export function Shell() {
   const { pathname } = useLocation();
   const { isSignedIn, signOut } = useSession();
   return (
+    <AssistantProvider>
     <AppShell
       height="auto"
       variant="surface"
@@ -48,5 +50,6 @@ export function Shell() {
         </Suspense>
       </div>
     </AppShell>
+    </AssistantProvider>
   );
 }

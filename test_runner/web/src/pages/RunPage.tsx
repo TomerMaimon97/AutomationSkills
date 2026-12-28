@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,6 +11,7 @@ import { useParams } from "react-router";
 
 import type { Run, RunResult } from "../api/client";
 import { useLoaded } from "../api/useLoaded";
+import { useAsk } from "../components/Assistant";
 import { Problem } from "../components/Problem";
 import { Counts, Result } from "../components/Result";
 import { words } from "../kinds/kind";
@@ -50,9 +52,9 @@ export function RunPage() {
       <VStack gap={2}>
         <Heading level={2}>Results</Heading>
         <ul className="results">
-          {run.results.map((result) => (
+          {run.results.map((result, index) => (
             <li key={`${result.test} ${result.parameters}`}>
-              <TestResult result={result} />
+              <TestResult result={result} runId={run.id} number={index + 1} />
             </li>
           ))}
         </ul>
@@ -61,7 +63,10 @@ export function RunPage() {
   );
 }
 
-function TestResult({ result }: { result: RunResult }) {
+function TestResult(props: { result: RunResult; runId: number; number: number }) {
+  const { result, runId, number } = props;
+  const ask = useAsk();
+  const title = testTitle(result.test);
   const { status, case_id, bug_id, message, parameters } = result;
   const steps = result.steps ?? [];
   return (
@@ -69,7 +74,7 @@ function TestResult({ result }: { result: RunResult }) {
       <HStack gap={3} wrap="wrap" vAlign="center">
         <Result status={status} />
         <Text as="h3" weight="medium">
-          {testTitle(result.test)}
+          {title}
         </Text>
         {case_id && (
           <Link type="code" href={`/cases/${case_id}`}>
@@ -88,6 +93,16 @@ function TestResult({ result }: { result: RunResult }) {
           <Text type="code" color="secondary">
             {parameters}
           </Text>
+        )}
+        {ask && status !== "passed" && status !== "skipped" && (
+          <Button
+            size="sm"
+            variant="ghost"
+            label={`Ask AI about ${title}`}
+            onClick={() => ask({ runId, result: number, title })}
+          >
+            Ask AI
+          </Button>
         )}
       </HStack>
       {message && <pre className="error">{message}</pre>}

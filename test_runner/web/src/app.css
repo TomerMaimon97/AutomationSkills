@@ -66,3 +66,11 @@ body {
   overflow-wrap: anywhere;
   padding-inline-start: var(--spacing-6);
 }
+
+/* Above the page, and never over its last lines: .page leaves this much room below. */
+.assistant-button {
+  position: fixed;
+  inset-block-end: var(--spacing-4);
+  inset-inline-end: var(--spacing-4);
+  z-index: 1;
+}

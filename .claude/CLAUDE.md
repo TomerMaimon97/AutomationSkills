@@ -24,9 +24,9 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Choose a target: `uv run pytest --site toolshop --env staging`
 - Load test, preprod only: `uv run pytest tests/stress --env preprod`
 - Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
-- Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`
+- Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`. The AI button appears only with `GEMINI_API_KEY`: `uv run --env-file .env python -m test_runner.server.local`.
 - Website, in `test_runner/web`: `npm ci` and `npm run build`, which the local server then shows. After an API change, `uv run python -m scripts.export_api .cache/openapi.json` and `npm run types`. After a theme change, `npm run theme`.
-- Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy.
+- Tests of Test Runner itself: they leave data behind, so they use a copy with a throwaway database. With `DATABASE_URL` on port 5433, run `scripts.update_database`, `scripts.import_records` and `uv run python -m test_runner.server.local 8001`, then `uv run pytest tests/ui tests/api tests/accessibility --site test_runner --env preprod -n 2`. Never point them at port 8000, the owner's copy, and start the throwaway one without `GEMINI_API_KEY`: tests make up the AI's answers and never ask a real one.
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 - Upload a run: run tests with the same `--alluredir`, then `uv run python -m scripts.upload_run`, which sends it to the local site. `RunReader` leaves out secrets, local folders, traces and screenshots; keep it that way. For the site online, give its address, and set `UPLOAD_TOKEN`.
 
@@ -105,5 +105,6 @@ Each protection has a test or a release check. Nothing is released while one fai
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
 - **Leaks:** errors never show queries, addresses or tokens. API documentation pages are off. Browser keys cannot reach the tables.
+- **AI:** 10 questions a day per visitor and 200 for the site, counted in the database. The server chooses what is sent, and only data that the site already shows. The AI has no tools, and its answer is shown as text. Visitors' addresses are kept only as keyed hashes.
 - **Local sign-in:** a separate start file that accepts only this computer and a local database.
 - **Before a release:** scans of dependencies and code, `/security-review`, a smoke test and a rollback that has been tried.

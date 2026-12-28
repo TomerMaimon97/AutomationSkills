@@ -8,6 +8,7 @@ import pytest
 
 from resources.messages import Check, ServerMessage
 from resources.names import ENCODING, INDEX_PAGE, OPTIONAL_SETTINGS, EnvironmentVariable, ServerPath
+from resources.test_data.reports import PRIVATE_VALUE
 from resources.test_data.server import (
     LOCAL_DATABASES,
     OTHER_DATABASES,
@@ -92,6 +93,18 @@ def test_online_server_has_no_local_sign_in() -> None:
             key=SETTINGS[EnvironmentVariable.SUPABASE_KEY],
         )
     )
+
+
+@pytest.mark.parametrize("key", ["", PRIVATE_VALUE])
+def test_the_assistant_needs_a_key_which_stays_on_the_server(key: str) -> None:
+    online = OnlineServer({**SETTINGS, EnvironmentVariable.GEMINI_API_KEY: key})
+    Verify.value(online.services.writer is not None).equals(bool(key))
+    for app in (online.app(), LocalServer(LOCAL_DATABASES[0], gemini_key=key).app()):
+        answer = ServerClient(app).send(READ_SIGN_IN)
+        has_assistant = Verify.response(answer).has_status(200).fits(SignIn).has_assistant
+        Verify.value(has_assistant).equals(bool(key))
+        if key:
+            Verify.items(answer.body).excludes(key)
 
 
 @pytest.mark.parametrize("name", sorted(set(EnvironmentVariable) - OPTIONAL_SETTINGS))

@@ -72,6 +72,27 @@ CHANGES: Final[tuple[tuple[LiteralString, ...], ...]] = (
         "ALTER TABLE test_runner.runs ENABLE ROW LEVEL SECURITY",
         "ALTER TABLE test_runner.run_results ENABLE ROW LEVEL SECURITY",
     ),
+    (
+        """
+        CREATE TABLE test_runner.assistant_answers (
+            run_id integer NOT NULL REFERENCES test_runner.runs,
+            topic text NOT NULL,
+            result integer NOT NULL,
+            answer text NOT NULL,
+            saved_at timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (run_id, topic, result)
+        )""",
+        """
+        CREATE TABLE test_runner.assistant_questions (
+            day date NOT NULL,
+            visitor text NOT NULL,
+            number integer NOT NULL,
+            PRIMARY KEY (day, visitor)
+        )""",
+        "ALTER TABLE test_runner.assistant_answers ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE test_runner.assistant_questions ENABLE ROW LEVEL SECURITY",
+    ),
+    ("ALTER TABLE test_runner.assistant_answers ADD COLUMN basis text NOT NULL DEFAULT ''",),
 )
 
 
