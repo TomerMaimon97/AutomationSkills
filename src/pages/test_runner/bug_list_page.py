@@ -18,4 +18,4 @@ class BugListPage(RecordListPage):
     def __post_init__(self) -> None:
         RecordListPage.__post_init__(self)
         self.create = self.page.by_role("link", "Report a bug")
-        self.sources = self.page.by_css("tbody td:nth-child(4)")
+        self.sources = self.page.by_css("tbody td:nth-child(5)")

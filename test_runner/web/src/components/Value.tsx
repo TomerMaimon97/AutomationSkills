@@ -84,7 +84,7 @@ export function Cell(props: {
   if (column.filter) {
     return (
       <Link color="primary" href={onFilter(column.filter, text)}>
-        {text}
+        {options ? label(text, options) : text}
       </Link>
     );
   }

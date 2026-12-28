@@ -57,6 +57,7 @@ export const cases: Kind<CaseContent> = {
   ],
   idWidth: 96,
   columns: [
+    { name: "site", label: "Site", width: 112, filter: "site" },
     { name: "page", label: "Page", width: 112, filter: "page_name" },
     { name: "level", label: "Level", width: 120 },
     { name: "tags", label: "Tags", width: 240, filter: "tag" },

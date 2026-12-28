@@ -52,6 +52,7 @@ export const bugs: Kind<BugContent> = {
   ],
   idWidth: 192,
   columns: [
+    { name: "site", label: "Site", width: 112, filter: "site" },
     { name: "page", label: "Page", width: 112, filter: "page_name" },
     { name: "source", label: "Source", width: 128 },
     { name: "severity", label: "Severity", width: 112 },

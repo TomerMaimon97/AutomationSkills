@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 
 import type { Content, RecordList, StoredRecord } from "../api/client";
 import { useSession } from "../api/session";
+import { useSite } from "../api/site";
 import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
@@ -126,6 +127,9 @@ function Register<C extends Content>(props: {
 }) {
   const { kind, data, withParam, children } = props;
   type Row = StoredRecord<C> & Record<string, unknown>;
+  const { site } = useSite();
+  // With one site chosen, every row would say the same.
+  const columns = kind.columns.filter((column) => !site || column.name !== "site");
   return (
     <Table<Row>
       data={data.items as Row[]}
@@ -154,7 +158,7 @@ function Register<C extends Content>(props: {
             </Link>
           ),
         },
-        ...kind.columns.map((column) => ({
+        ...columns.map((column) => ({
           key: column.name,
           header: column.label,
           width: pixel(column.width),
