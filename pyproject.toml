@@ -1,0 +1,86 @@
+[project]
+name = "automation-skills"
+version = "0.1.0"
+description = "Playwright, API, accessibility and load test automation showcase"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.14",
+    "pydantic-settings>=2.10",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5",
+    "pre-commit>=4.2",
+    "ruff>=0.17.8",
+    "types-pyyaml>=6.0",
+]
+test = [
+    "allure-pytest>=2.16.2",
+    "playwright>=1.66.1",
+    "pytest>=9.0",
+    "pytest-playwright>=0.10.0",
+    "pytest-xdist>=3.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.13,<1"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "test"]
+
+[tool.uv.build-backend]
+module-name = "automation"
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib", "-ra"]
+xfail_strict = true
+markers = [
+    "smoke: small, fast set that proves the main paths work",
+    "prod_safe: does not change shared data, so it may run on the live public site",
+    "requires_feature(*names): skip when the environment lacks any of these features",
+    "requirement(*ids): SRS requirement IDs that this test covers",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests", "scripts"]
+mypy_path = ["src", "."]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+select = [
+    "A", "ANN", "ARG", "B", "C4", "C90", "D", "E", "ERA", "F", "I", "N", "PIE",
+    "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "UP", "W",
+]
+ignore = [
+    "D105", # Magic methods explain themselves.
+    "D107", # The class docstring covers __init__.
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "D103",    # Test names say what they check.
+    "PLR2004", # Expected values are clearer inline.
+    "S101",    # Tests are made of asserts.
+]
+"scripts/**" = ["T20"] # Command-line scripts print.

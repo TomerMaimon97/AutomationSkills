@@ -1,0 +1,182 @@
+# AutomationSkills: test automation showcase
+
+## Context
+
+A from-scratch Python Playwright repo that shows off QA automation skills: parallel UI and API tests, network checks, accessibility, load tests and Allure reports. A website runs the tests and shows the results. Claude skills and agents help grow the suite.
+
+- **Success:** a visitor opens the site, browses results, signs in, picks an environment and suite, runs it on their own PC or on the server, and watches it through to an Allure report.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Website under test | **Toolshop**: https://practicesoftwaretesting.com, an Angular online tool shop |
+| API under test | **Toolshop REST API**: https://api.practicesoftwaretesting.com ([docs](https://api.practicesoftwaretesting.com/api/documentation), 57 documented paths) |
+| Local run | Uses the **visitor's own PC** and reports its CPU and RAM |
+| Remote run | Uses the server, one run at a time, **at most 2 tests in parallel** |
+| Access | Anyone can view; login needed to run |
+| Server | Not chosen yet. Designed for Linux with Docker; everything works on a developer PC first |
+
+**Details**
+- Login uses Firebase with Google or GitHub. Any signed-in user can run locally, or run the smoke suite remotely with one queued run each. Only the owner can run the other remote suites, preprod or load tests.
+- Results from a visitor's PC are visible only to them and the owner. Public pages show server runs.
+- The site uses React 19, TypeScript and Astryx, because Astryx is React-only. The server is FastAPI with Postgres, with no Redis or separate queue service.
+
+### Will examiners know the site?
+
+Toolshop is well established among testers. It is listed in Ministry of Testing's [practice sites wiki](https://club.ministryoftesting.com/t/products-places-apps-and-websites-to-practice-software-testing-wiki/66651), Evil Tester's [practice guide](https://apichallenges.eviltester.com/practice-sites/apps/toolshop) and [awesome-sites-to-test-on](https://github.com/BMayhew/awesome-sites-to-test-on). It isn't the most famous: a GitHub search finds about 190 repos for it and 21,000 for [SauceDemo](https://www.saucedemo.com).
+
+- **Main site: Toolshop.** SauceDemo has no documented public API to test, so it can't show the full range.
+- **Small second site: SauceDemo**, about five UI smoke tests (login, sort, cart, checkout, locked-out user). Every examiner should recognise it, and it proves the framework isn't tied to one site. It is prod only; its other environments show "Not available".
+- The README and website open with one line on what each site is and why it was chosen.
+
+### Environments
+
+These are the example website's environments. The picker always shows all three and says whether each really exists. Toolshop publishes no official staging or preprod, so the site never implies it does.
+
+| Toggle | Label shown | Target | Allowed tests |
+|---|---|---|---|
+| `staging` | "Demo stand-in: hosted buggy version" | https://with-bugs.practicesoftwaretesting.com | Functional suites. Failures are expected; never blocks CI |
+| `preprod` | "Not public: private copy", or "Not available" when none is running | Private Docker copy | Everything, and the only target for load, contract fuzzing and admin changes |
+| `prod` | "Exists: live public site" | https://practicesoftwaretesting.com | Only tests marked `prod_safe`, with low parallelism |
+
+- **Availability:** each environment file declares `exists`, `stand_in` or `unavailable`, and a health check shows whether it is up. Unavailable ones stay visible but can't be run.
+- **Different features:** the buggy API documents 41 paths and the normal one 57. Each environment file lists its features, and tests needing a missing one are skipped with a reason.
+- **Licence:** Toolshop may be run privately for non-commercial use, but not hosted publicly or used to provide services to third parties. Preprod therefore has no public port and only the owner can use it. Ask Testsmith for permission before opening it further.
+- **Local + preprod:** offered only when the visitor's PC has its own copy running.
+
+## Repo structure
+
+```
+config/sites/<site>/*.yaml   one file per environment: URLs, features, allowed suites, parallel limits
+config/suites.yaml           the only suites the executor may run
+src/automation/
+  backend/{clients,models}   typed API clients, Pydantic models
+  frontend/{pages/base,components}
+  shared/                    settings, network, accessibility, reporting, test data
+tests/{unit,api,contract,ui,network,e2e,accessibility,stress}
+tests/fixtures/              pytest plugins loaded by tests/conftest.py
+executor/{server,runner,web}
+documents/{srs,plans}   resources/   docker/   scripts/
+.claude/{skills,agents}   .github/workflows/   CLAUDE.md   pyproject.toml
+```
+
+## Test framework
+
+- **Tooling:** uv with a lockfile, Python 3.12, Ruff, mypy strict and pre-commit. CI runs the same checks.
+- **Size limits:** `scripts/check_size.py` warns above 500 lines per file, and fails above 700 lines per file or 50 per function. Ruff counts statements, not lines, so it can't do this.
+- **Settings:** `pydantic-settings` loads the YAML chosen by `--site` and `--env`. Secrets come only from environment variables.
+- **Playwright practice:** role and test-id locators, auto-waiting assertions, no sleeps, a new context per test, saved login per worker, API-based setup, and traces kept on failure.
+- **Parallel:** `pytest-xdist`, starting at 4 workers on an 8-thread PC. Each test makes its own data. Seeded accounts are never modified or used for failed-login tests.
+
+| Scope | What it shows |
+|---|---|
+| API | CRUD, login and roles, negative cases, response models |
+| Contract | Schemathesis against the API spec |
+| UI | Search, filters, cart, login, checkout, admin; Firefox and WebKit for smoke |
+| Network | Mocked responses, simulated errors and slowness, captured traffic, UI-to-API data match |
+| E2E | API setup, UI purchase, API check of the invoice |
+| Accessibility | axe-core through `pytest-playwright-axe`, with a reviewed list of known issues |
+| Load | Locust in its own process with pass/fail limits; code refuses any target except preprod |
+
+Allure 3 builds the reports with history and needs Node, not Java. Each test carries its requirement ID, which also produces an SRS coverage table.
+
+## Executor
+
+```
+Browser ── site + API (server) ◄── server runner   (2 tests max)
+                               ◄── visitor's runner (their PC, outbound only)
+```
+
+**Run screen**
+```
+Run on   (•) My computer  ( ) Server: slow, 2 tests max
+Site     [Toolshop] [SauceDemo]          Suite [Smoke v]
+Target   [Staging: stand-in] [Preprod: not available] [Prod: exists]
+My PC    Connected · 8 threads · 20 GB  [Run]
+──────────────────────────────────────────────
+12/40 passed · 1 failed    CPU 61%   RAM 7.2 GB
+live log …                 [Allure report] [Trace]
+```
+
+- **Same runner both ways:** a browser can't start tests on a PC, so choosing "My computer" shows one `uvx` command with a short-lived pairing code. It downloads the pinned release, connects out to the server and waits for jobs.
+- **What the runner reports:** progress, logs, results, and CPU and RAM sampled with `psutil`.
+- **Safety:**
+  - The server sends only site, environment and suite names, never a command. The runner checks all three against its own config.
+  - Pairing codes work once, and tokens are limited to one user and can be revoked.
+  - Uploads from visitors are untrusted: size limits, safe unzipping, and reports served in a sandbox so they can't read a login session.
+- **Failure handling:** cancel, timeout, and a lost-runner state when check-ins stop.
+
+## Free services
+
+Limits were read from each provider's pricing or docs page on 2026-12-28. Some may still ask for a payment card at sign-up; most pages don't say.
+
+| Service | Job here | Free allowance |
+|---|---|---|
+| **[Neon Postgres](https://neon.com/pricing)** | Runs, results, users, runners, history | 1 GB per project, 100 compute-hours a month, no inactivity pause |
+| **[Firebase Auth](https://firebase.google.com/pricing)** | Google and GitHub login | 50,000 monthly users |
+| **[Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)** | Hosts the website | 500 builds a month |
+| **[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/)** | Exposes the API with HTTPS and no open server ports | All plans; needs a domain on Cloudflare |
+| **[Cloudflare R2](https://developers.cloudflare.com/r2/pricing/)** | Allure reports, traces, videos | 10 GB, free downloads |
+| **[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/plans/)** | Bot check before starting a run | Unlimited checks |
+| **[Sentry](https://sentry.io/pricing/)** | Errors in the site and API | 5,000 errors, one user |
+| **[Grafana Cloud](https://grafana.com/pricing/)** | Load-test and server charts | 10,000 metric series, 14 days |
+| **[GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and Packages** | CI, nightly runs, runner images | Free for this public repo |
+
+- **Database choice:** Neon over Supabase, whose free projects pause after a week of inactivity, which is bad for a portfolio link. Not Firestore: test history is relational, and it has daily read and write caps.
+- **Stay inside Neon's hours:** live progress, logs and check-ins stay in server memory. The database is written only when a run changes state, because constant polling could use up the month's allowance.
+- **Reports:** each Allure report is one self-contained file in R2, opened by an expiring link on a different domain from the site. Files are deleted after 30 days.
+- **Skipped on purpose:** Supabase, Firestore, Cloudflare D1 and Redis would only duplicate the services above.
+- **Works without keys:** local development uses Postgres in Docker, the Firebase emulator and disk storage. Sentry, Grafana and Turnstile switch off when their keys are missing.
+- **Secrets:** `.env` is git-ignored and `.env.example` documents every key. CI uses GitHub Secrets, and a secret scan runs before each commit. Only public browser settings reach the website build.
+- **Free server option:** [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) gives 2 Arm cores and 12 GB RAM, enough for the slow remote mode. Oracle may reclaim idle machines. Toolshop's UI and API images are Intel/AMD-only, so preprod there would need slow emulation; an Intel/AMD server is the better fit if preprod must run on it.
+
+## Claude skills and agents
+
+**Third-party.** Each one's source is reviewed and its version pinned before enabling it at project level.
+
+| Name | Use here |
+|---|---|
+| [Hallmark](https://github.com/Nutlope/hallmark) | Sets the site's design direction at the start |
+| [Astryx](https://github.com/meta/astryx) | Component library and its agent setup; beta, so pinned |
+| [Hairline](https://github.com/lucasmarkes/hairline) | Line illustrations for empty states. |
+| [21st](https://21st.dev/mcp) | Layout ideas only, so we don't mix two component libraries; needs a free API key |
+| [unslop](https://github.com/heydamir/unslop) | Final UI review. |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Keeps code small; must not cut types, tests, security or accessibility |
+| graphify, RTK | Already installed. Refresh the graph after each phase; use `rtk proxy` when full test output is needed |
+| Superpowers, Trail of Bits | Already installed. Planning, TDD, review and security checks |
+
+**Ours.** Playwright's own planner, generator and healer appear to support only JS/TS, so these are Python versions.
+
+- **Agents:** `srs-analyst`, `test-planner`, `api-test-developer`, `frontend-test-developer`, `performance-tester`, `failure-triager`, `test-reviewer`.
+- **Skills:** `/analyze-srs`, `/plan-tests`, `/write-tests`, `/run-suite`, `/triage-failures`.
+- **Flow:** SRS → numbered requirements → test plan → tests → review → triage. The triager sorts failures into product bug, test bug, flaky or environment. It may not weaken an assertion to get a pass.
+
+## Build order
+
+Each phase is a branch and a pull request.
+
+1. **Foundation:** layout, tooling, settings, CI, `CLAUDE.md`, third-party skills.
+2. **Two early risk checks:**
+   - Run Toolshop privately in Docker, with ports bound to `127.0.0.1`. Its UI and API images are Intel/AMD-only but its web server image is Arm-only, so this repo supplies its own web server config. Confirm that a browser in a container can reach its API, since the UI may expect `localhost`.
+   - Confirm Schemathesis can read Toolshop's OpenAPI 3.2 spec. If not, test a converted 3.1 copy.
+3. **Thin slice:** one API, one UI and one network test, in parallel, with Allure.
+4. **Agents and SRS:** our agents and skills, plus an SRS in our own words. Use them to write the remaining tests, which also proves they work.
+5. **Full coverage:** every scope in the table above, plus the SauceDemo smoke tests.
+6. **Executor server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2.
+7. **Executor website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it.
+8. **Deployment:** website on Pages, API and server runner in Docker behind the Tunnel, Turnstile, Sentry, Grafana, and a README with screenshots.
+
+Phases 1–7 don't need the server.
+
+## Verification
+
+- **Every phase:** `uv run pre-commit run --all-files`, `uv run mypy .`, `uv run pytest tests/unit`, and green CI.
+- **Parallel:** the suite passes with `-n 0` and `-n 4`, and three repeat runs on preprod give the same results.
+- **Catches real bugs:** staging fails on at least one confirmed Toolshop bug that prod passes.
+- **Guards:** Locust refuses staging and prod, and an unmarked test can't run on prod.
+- **Executor:** complete one local and one remote run from the browser. Check that remote never exceeds 2 tests, that local shows the PC's own CPU and RAM, and that cancel and a killed runner are both handled.
+- **Environment picker:** all three always appear with the right label, and preprod can't be run when no copy is up.
+- **No keys:** a fresh clone with an empty `.env` runs the tests and the executor locally.
+- **Security:** signed-out users can't start runs, users can't see each other's local results, and a malicious report upload can't run script on the main site. Finish with `/security-review`.
+- **Agents:** give `srs-analyst` a small unseen SRS and take it through to a passing, reviewed test.

@@ -1,0 +1,26 @@
+# The only test sets the executor may run. Names are sent over the network; paths never are.
+smoke:
+  description: The main paths, in a few minutes
+  paths: [tests/api, tests/ui, tests/network]
+  markers: smoke
+api:
+  description: REST API behaviour, roles and negative cases
+  paths: [tests/api]
+contract:
+  description: Generated requests checked against the published API spec
+  paths: [tests/contract]
+ui:
+  description: Browser tests of the shop
+  paths: [tests/ui]
+network:
+  description: Mocked, slowed and captured browser traffic
+  paths: [tests/network]
+e2e:
+  description: Full journeys across the UI and API
+  paths: [tests/e2e]
+accessibility:
+  description: axe-core checks of the main pages
+  paths: [tests/accessibility]
+load:
+  description: Locust load test, private copy only
+  paths: [tests/stress]

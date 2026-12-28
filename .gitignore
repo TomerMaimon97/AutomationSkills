@@ -1,0 +1,64 @@
+# Secrets: never commit. Document new keys in .env.example instead.
+.env
+*.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+playwright/.auth/
+.auth/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.schemathesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Test output
+allure-results/
+allure-report/
+allure-history.jsonl
+test-results/
+playwright-report/
+locust-results/
+artifacts/
+
+# Node and the executor website
+node_modules/
+.vite/
+*.tsbuildinfo
+.wrangler/
+
+# Local databases, uploads and logs
+*.sqlite3
+*.db
+*.log
+executor/data/
+firebase-debug.log
+.firebase/
+
+# Claude Code: share skills, agents and settings, not personal overrides
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+graphify-out/
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini

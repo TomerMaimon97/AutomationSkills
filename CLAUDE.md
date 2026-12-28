@@ -1,0 +1,43 @@
+# AutomationSkills
+
+Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). Design: `documents/plans/2026-12-28-automation-showcase.md`.
+
+@documents/plans/STATUS.md
+
+## Following the plan
+
+- The approved plan is the source of truth. Before starting a phase, read its section, the related decisions and the Verification list.
+- Work on the current phase in `STATUS.md`, in order. Each phase is one branch and one pull request, which the owner merges.
+- A phase is done only when its checks have been run and pass. Record what was run; never tick an item on assumption.
+- Update `STATUS.md` in the same commit as the work, so GitHub always shows real progress.
+- If something forces a change to the plan, record it with the reason under "Changes from the plan". Ask the owner first if it affects scope, cost, security, public behaviour or a choice they made.
+- New ideas that are not in the plan go under "Ideas for later", not into the current phase.
+- Commit and push after each finished piece of work. Never commit secrets; the repository is public.
+
+## Commands
+
+- Set up: `uv sync` then `uv run pre-commit install`
+- All checks: `uv run pre-commit run --all-files`
+- Unit tests: `uv run pytest tests/unit`
+- Choose a target: `uv run pytest --site toolshop --env staging`
+
+## Code rules
+
+- Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
+- Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
+- Prefer the smallest change that works, but never drop types, tests, security or accessibility to get there.
+- Secrets come only from environment variables. Add each new key to `.env.example`.
+
+## Test rules
+
+- Page objects and components in `src/automation/frontend`, API clients and models in `src/automation/backend`. Tests hold the assertions.
+- Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
+- Every test creates its own data and passes alone, in any order and in parallel.
+- Never change the seeded Toolshop accounts, and never use them for failed-login tests.
+- Mark a test `prod_safe` only if it leaves shared data unchanged. Mark it `requires_feature` when an environment may lack the feature.
+- Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
+
+## Safety limits
+
+- Load tests, contract fuzzing and admin changes run only on `preprod`, a private copy. Never on the public sites.
+- Toolshop's licence forbids hosting it publicly. Keep its ports bound to `127.0.0.1`.

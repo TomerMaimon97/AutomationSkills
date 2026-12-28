@@ -1,0 +1,24 @@
+# The live public site. It belongs to someone else, so tests stay light and safe.
+label: "Exists: live public site"
+availability: exists
+ui_url: https://practicesoftwaretesting.com
+api_url: https://api.practicesoftwaretesting.com
+features:
+  - brands
+  - carts
+  - categories
+  - favorites
+  - guest_checkout
+  - invoice_pdf
+  - invoices
+  - messages
+  - postcode_lookup
+  - product_specs
+  - products
+  - reports
+  - sales_stream
+  - totp
+  - users
+suites: [smoke, api, ui, network, accessibility]
+max_workers: 2
+prod_safe_only: true
