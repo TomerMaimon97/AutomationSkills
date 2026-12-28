@@ -9,11 +9,7 @@ from src.backend.types.toolshop.users_page import AccessToken
 from src.frontend.pages.toolshop.account_page import AccountPage
 from src.frontend.pages.toolshop.login_page import LoginPage
 from utilities.known_defect import KnownDefect
-from utilities.verifications import (
-    ElementVerifier,
-    PageVerifier,
-    ResponseVerifier,
-)
+from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
@@ -24,12 +20,12 @@ def test_account_needs_a_new_sign_in_after_signing_out(
     signed_in_account_page: AccountPage, login_page: LoginPage
 ) -> None:
     signed_in_account_page.sign_out()
-    PageVerifier(login_page.page).is_at(LoginPage.path)
+    Verify.page(login_page.page).is_at(LoginPage.path)
 
     signed_in_account_page.open()
 
-    PageVerifier(login_page.page).is_at(LoginPage.path)
-    ElementVerifier(login_page.password, Check.PASSWORD_FIELD).is_visible()
+    Verify.page(login_page.page).is_at(LoginPage.path)
+    Verify.element(login_page.password, Check.PASSWORD_FIELD).is_visible()
 
 
 @pytest.mark.security
@@ -39,11 +35,11 @@ def test_account_needs_a_new_sign_in_after_signing_out(
 def test_signing_out_in_the_shop_invalidates_the_token(
     signed_in_account_page: AccountPage, session: AccessToken, users_page: UsersPage
 ) -> None:
-    ResponseVerifier(users_page.me(session.access_token)).has_status(200)
+    Verify.response(users_page.me(session.access_token)).has_status(200)
 
     signed_in_account_page.sign_out()
-    PageVerifier(signed_in_account_page.page).is_at(LoginPage.path)
+    Verify.page(signed_in_account_page.page).is_at(LoginPage.path)
 
     after = users_page.me(session.access_token)
     with KnownDefect(Defect.LOGIN_SIGN_OUT):
-        ResponseVerifier(after).has_status(401)
+        Verify.response(after).has_status(401)

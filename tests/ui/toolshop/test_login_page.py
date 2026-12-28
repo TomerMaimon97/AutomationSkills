@@ -10,14 +10,9 @@ from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.users_page import Account, TotpAccount
 from src.frontend.pages.toolshop.account_page import AccountPage
 from src.frontend.pages.toolshop.login_page import LoginPage
-from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.totp import TotpGenerator
-from utilities.verifications import (
-    ElementVerifier,
-    PageVerifier,
-    ResponseVerifier,
-    ValueVerifier,
-)
+from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
@@ -30,9 +25,9 @@ def test_signing_in_opens_my_account(
     login_page.open()
     login_page.sign_in(account)
 
-    PageVerifier(account_page.page).is_at(AccountPage.path)
-    ElementVerifier(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])
-    ElementVerifier(account_page.menu, Check.ACCOUNT_MENU).has_texts([account.full_name])
+    Verify.page(account_page.page).is_at(AccountPage.path)
+    Verify.element(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])
+    Verify.element(account_page.menu, Check.ACCOUNT_MENU).has_texts([account.full_name])
 
 
 @pytest.mark.smoke
@@ -45,9 +40,9 @@ def test_failed_sign_in_shows_an_error(network: BrowserNetwork, login_page: Logi
     with network.expect_response(UrlPattern.LOGIN) as answer:
         login_page.sign_in(AccountFactory().build())
 
-    ResponseVerifier(answer.value).has_status(401)
-    ElementVerifier(login_page.error, Check.ERROR).has_texts([INVALID_LOGIN])
-    PageVerifier(login_page.page).is_at(LoginPage.path)
+    Verify.response(answer.value).has_status(401)
+    Verify.element(login_page.error, Check.ERROR).has_texts([INVALID_LOGIN])
+    Verify.page(login_page.page).is_at(LoginPage.path)
 
 
 @pytest.mark.requires_feature("users", "totp")
@@ -59,14 +54,14 @@ def test_valid_totp_code_completes_the_sign_in(
     login_page.open()
     login_page.sign_in(totp_account.account)
 
-    ElementVerifier(login_page.code, Check.CODE_FIELD).is_visible()
-    ValueVerifier(login_page.has_session, Check.SESSION_STORED).equals(expected=False)
+    Verify.element(login_page.code, Check.CODE_FIELD).is_visible()
+    Verify.value(login_page.has_session, Check.SESSION_STORED).equals(expected=False)
 
     login_page.enter_code(TotpGenerator(totp_account.secret).code())
 
-    PageVerifier(account_page.page).is_at(AccountPage.path)
-    ElementVerifier(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])
-    ValueVerifier(login_page.has_session, Check.SESSION_STORED).equals(expected=True)
+    Verify.page(account_page.page).is_at(AccountPage.path)
+    Verify.element(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])
+    Verify.value(login_page.has_session, Check.SESSION_STORED).equals(expected=True)
 
 
 @pytest.mark.security
@@ -78,9 +73,9 @@ def test_wrong_totp_code_is_refused(login_page: LoginPage, totp_account: TotpAcc
     login_page.sign_in(totp_account.account)
     login_page.enter_code(TotpGenerator(totp_account.secret).wrong_code())
 
-    ElementVerifier(login_page.error, Check.ERROR).has_texts([INVALID_CODE])
-    PageVerifier(login_page.page).is_at(LoginPage.path)
-    ValueVerifier(login_page.has_session, Check.SESSION_STORED).equals(expected=False)
+    Verify.element(login_page.error, Check.ERROR).has_texts([INVALID_CODE])
+    Verify.page(login_page.page).is_at(LoginPage.path)
+    Verify.value(login_page.has_session, Check.SESSION_STORED).equals(expected=False)
 
 
 @pytest.mark.requires_feature("users")
@@ -91,12 +86,12 @@ def test_sign_in_works_with_the_keyboard_only(
 ) -> None:
     login_page.open()
     login_page.email.fill(account.email)
-    ElementVerifier(login_page.email, Check.EMAIL_FIELD).is_focused()
+    Verify.element(login_page.email, Check.EMAIL_FIELD).is_focused()
 
     login_page.page.press(Key.TAB)
-    ElementVerifier(login_page.password, Check.PASSWORD_FIELD).is_focused()
+    Verify.element(login_page.password, Check.PASSWORD_FIELD).is_focused()
     login_page.password.fill_secret(account.password)
     login_page.page.press(Key.ENTER)
 
-    PageVerifier(account_page.page).is_at(AccountPage.path)
-    ElementVerifier(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])
+    Verify.page(account_page.page).is_at(AccountPage.path)
+    Verify.element(account_page.title, Check.PAGE_TITLE).has_texts([ACCOUNT_TITLE])

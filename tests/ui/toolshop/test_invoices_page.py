@@ -10,12 +10,8 @@ from resources.test_data.toolshop.login_page import EXPIRED_SESSION, VALID_SESSI
 from src.frontend.pages.toolshop.invoices_page import InvoicesPage
 from src.frontend.pages.toolshop.login_page import LoginPage
 from src.shared.types.environment import Environment
-from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork
-from utilities.verifications import (
-    ElementVerifier,
-    PageVerifier,
-    RequestVerifier,
-)
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
+from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
@@ -38,6 +34,6 @@ def test_expired_session_is_renewed_without_signing_in(
     with network.expect_request(invoices) as request:
         invoices_page.open()
 
-    RequestVerifier(request.value).carries_token(VALID_SESSION.token)
-    ElementVerifier(invoices_page.title, Check.PAGE_TITLE).has_texts([INVOICES_TITLE])
-    PageVerifier(invoices_page.page).is_at(InvoicesPage.path)
+    Verify.request(request.value).carries_token(VALID_SESSION.token)
+    Verify.element(invoices_page.title, Check.PAGE_TITLE).has_texts([INVOICES_TITLE])
+    Verify.page(invoices_page.page).is_at(InvoicesPage.path)

@@ -85,13 +85,13 @@ Details are in the plan under "Release gates".
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
 - **Connections to outside tools live in `utilities/integrations/`**, one folder per tool, such as `playwright_utils`, at the owner's request. Nothing else may import a tool: pages, tests and fixtures use our own classes, which hide it. Ruff checks this.
 - **Work happens directly on `main`** from phase 3 on, at the owner's request, instead of one branch and pull request per phase.
-- **Behaviour lives in classes**, at the owner's request: `Settings`, `RunPolicy`, `ResponseVerifier`, `ItemsVerifier`, `AllureReport` and `BrowserNetwork`. Tests, fixtures and pytest hooks stay functions.
+- **Behaviour lives in classes**, at the owner's request: `Settings`, `RunPolicy`, `Verify`, `AllureReport` and `BrowserNetwork`. Tests, fixtures and pytest hooks stay functions.
 - **Every test plan covers a fixed list of case kinds**, including edge cases and security, at the owner's request. Phase 3 therefore has more than three tests, so later pages have a full example to copy.
 - **New `intrusive` marker and `security` suite.** `prod_safe` protected only prod, so nothing kept attack-style tests off the public staging site.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 - **The website is called Test Runner and also manages test cases**, at the owner's request, to replace paid tools such as Tuskr. Claude edits them through MCP. It is built in phases 6 and 7; the plan has the details.
 - **Every test of a site has a test case ID**, at the owner's request, through the `testcase` marker. A unit test checks that each has one and that none repeats.
-- **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It still waits and retries, because `Element` uses `expect` inside.
+- **Page elements are checked with `Verify.element`**, at the owner's request, instead of calling Playwright's `expect` in tests. It still waits and retries, because `Element` uses `expect` inside.
 - **No separate network level**, at the owner's request. Tests that mock or capture browser traffic are in `tests/ui`; tests that call the API directly are in `tests/api`. The `network` suite is gone too.
 - **axe, Locust and the database connection came forward from phase 5 and 6**, at the owner's request, each with one test that proves it works. Broader coverage and the database tables stay in their phases.
 - **Load tests are pytest tests that start Locust in its own process.** They therefore have test case IDs, the same guards and a place in the report. They do not run on GitHub, whose shared machines give meaningless times.
@@ -100,6 +100,7 @@ Details are in the plan under "Release gates".
 - **Test Runner starts before phases 4 and 5 are finished**, at the owner's request, and phases 6 and 7 are built in slices, server and website together, so each slice is usable.
 - **Test Runner has a bug tracker**, at the owner's request, in the first slice. Bugs and test cases share one storage class and one table.
 - **Archiving and undoing are ordinary updates**, and the content of a record is stored as one JSON value, checked on the way in and out. This leaves fewer addresses to attack and less code.
+- **Every class has its own file, and tests check everything through `Verify`**, at the owner's request. It constructs the verifiers in `utilities/verifications/`, so a test imports one class instead of several. Types and names stay grouped by subject. Unit tests check both rules.
 - **Tests that hit a real bug of a site are marked as known defects**, at the owner's request. They keep checking the correct behaviour, are reported as expected failures with the defect's ID, and fail once the bug is gone.
 
 ## Open points

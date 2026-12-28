@@ -22,7 +22,7 @@ class ServerRequest:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ServerResponse:
-    """An answer, in the form that ``ResponseVerifier`` reads."""
+    """An answer, in the form that ``Verify.response`` reads."""
 
     status: int
     url: str

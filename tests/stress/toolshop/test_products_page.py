@@ -6,7 +6,7 @@ import pytest
 
 from resources.messages import Check
 from utilities.integrations.locust_utils.locust_runner import LoadRunner
-from utilities.verifications import ValueVerifier
+from utilities.verifications.verify import Verify
 
 SCENARIO = Path(__file__).with_name("products_page.py")
 
@@ -18,5 +18,5 @@ SCENARIO = Path(__file__).with_name("products_page.py")
 def test_search_answers_every_request_of_five_visitors(load_runner: LoadRunner) -> None:
     result = load_runner.run(SCENARIO, users=5, seconds=20)
 
-    ValueVerifier(result.requests, Check.REQUESTS).differs_from(0)
-    ValueVerifier(result.failures, Check.FAILED_REQUESTS).equals(0)
+    Verify.value(result.requests, Check.REQUESTS).differs_from(0)
+    Verify.value(result.failures, Check.FAILED_REQUESTS).equals(0)

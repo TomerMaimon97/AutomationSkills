@@ -13,9 +13,9 @@ from src.frontend.pages.toolshop.home_page import HomePage
 from src.frontend.pages.toolshop.invoices_page import InvoicesPage
 from src.frontend.pages.toolshop.login_page import LoginPage
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
-from utilities.integrations.playwright_utils.playwright_browser import BrowserPage
+from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.totp import TotpGenerator
-from utilities.verifications import ResponseVerifier
+from utilities.verifications.verify import Verify
 
 
 @pytest.fixture
@@ -34,23 +34,23 @@ def users_page(api: ApiClient) -> UsersPage:
 def account(users_page: UsersPage) -> Account:
     """Register a new account that only this test uses."""
     account = AccountFactory().build()
-    ResponseVerifier(users_page.register(account)).has_status(201)
+    Verify.response(users_page.register(account)).has_status(201)
     return account
 
 
 @pytest.fixture
 def session(users_page: UsersPage, account: Account) -> AccessToken:
     """Sign the test's new account in through the API."""
-    return ResponseVerifier(users_page.log_in(account)).has_status(200).fits(AccessToken)
+    return Verify.response(users_page.log_in(account)).has_status(200).fits(AccessToken)
 
 
 @pytest.fixture
 def totp_account(users_page: UsersPage, account: Account, session: AccessToken) -> TotpAccount:
     """Turn on TOTP for the test's new account."""
-    setup = ResponseVerifier(users_page.set_up_totp(session.access_token)).has_status(200)
+    setup = Verify.response(users_page.set_up_totp(session.access_token)).has_status(200)
     secret = setup.fits(TotpSetup).secret
     verified = users_page.verify_totp(session.access_token, TotpGenerator(secret).code())
-    ResponseVerifier(verified).has_status(200)
+    Verify.response(verified).has_status(200)
     return TotpAccount(account=account, secret=secret)
 
 

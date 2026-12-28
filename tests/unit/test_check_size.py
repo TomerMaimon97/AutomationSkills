@@ -12,7 +12,7 @@ from resources.test_data.source_code import (
     SAMPLE_FILE,
 )
 from scripts.check_size import SizeChecker
-from utilities.verifications import ValueVerifier
+from utilities.verifications.verify import Verify
 
 CHECKER = SizeChecker()
 
@@ -31,7 +31,7 @@ def write(folder: Path, text: str) -> Path:
 
 def test_function_at_the_limit_passes(tmp_path: Path) -> None:
     report = CHECKER.check(write(tmp_path, function_of(50)))
-    ValueVerifier((report.errors, report.warnings)).equals(([], []))
+    Verify.value((report.errors, report.warnings)).equals(([], []))
 
 
 def test_function_over_the_limit_fails(tmp_path: Path) -> None:
@@ -39,16 +39,16 @@ def test_function_over_the_limit_fails(tmp_path: Path) -> None:
     expected = ScriptMessage.FUNCTION_TOO_LONG.format(
         path=path, line=1, name=FUNCTION_NAME, lines=51, limit=50
     )
-    ValueVerifier(CHECKER.check(path).errors).equals([expected])
+    Verify.value(CHECKER.check(path).errors).equals([expected])
 
 
 def test_long_file_warns_then_fails(tmp_path: Path) -> None:
-    ValueVerifier(CHECKER.check(write(tmp_path, MODULE_LINE * 500)).warnings).equals([])
-    ValueVerifier(len(CHECKER.check(write(tmp_path, MODULE_LINE * 501)).warnings)).equals(1)
-    ValueVerifier(CHECKER.check(write(tmp_path, MODULE_LINE * 700)).errors).equals([])
-    ValueVerifier(len(CHECKER.check(write(tmp_path, MODULE_LINE * 701)).errors)).equals(1)
+    Verify.value(CHECKER.check(write(tmp_path, MODULE_LINE * 500)).warnings).equals([])
+    Verify.value(len(CHECKER.check(write(tmp_path, MODULE_LINE * 501)).warnings)).equals(1)
+    Verify.value(CHECKER.check(write(tmp_path, MODULE_LINE * 700)).errors).equals([])
+    Verify.value(len(CHECKER.check(write(tmp_path, MODULE_LINE * 701)).errors)).equals(1)
 
 
 def test_exit_code_reflects_errors_only(tmp_path: Path) -> None:
-    ValueVerifier(CHECKER.run([write(tmp_path, MODULE_LINE * 600)])).equals(0)
-    ValueVerifier(CHECKER.run([write(tmp_path, function_of(51))])).equals(1)
+    Verify.value(CHECKER.run([write(tmp_path, MODULE_LINE * 600)])).equals(0)
+    Verify.value(CHECKER.run([write(tmp_path, function_of(51))])).equals(1)

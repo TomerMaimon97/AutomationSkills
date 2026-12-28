@@ -18,7 +18,7 @@ class KnownDefect:
 
     Example:
         with KnownDefect(Defect.LOGIN_TOTP_COUNT):
-            ResponseVerifier(response).has_status(200)
+            Verify.response(response).has_status(200)
     """
 
     def __init__(self, defect: Defect) -> None:

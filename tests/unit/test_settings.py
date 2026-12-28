@@ -18,7 +18,7 @@ from resources.test_data.shop import (
 from resources.types.change import Change
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.types.environment import Availability
-from utilities.verifications import ValueVerifier
+from utilities.verifications.verify import Verify
 
 COMMITTED = Settings()
 
@@ -40,10 +40,10 @@ def root(tmp_path: Path) -> Path:
 def test_loads_a_valid_environment(root: Path) -> None:
     environment = Settings(root).environment(SHOP.site, SHOP.name)
 
-    ValueVerifier((environment.site, environment.name)).equals((SHOP.site, SHOP.name))
-    ValueVerifier(environment.availability).equals(Availability.EXISTS)
-    ValueVerifier(environment.api_url).equals(SHOP_API_URL)
-    ValueVerifier(environment.features).equals(SHOP.features)
+    Verify.value((environment.site, environment.name)).equals((SHOP.site, SHOP.name))
+    Verify.value(environment.availability).equals(Availability.EXISTS)
+    Verify.value(environment.api_url).equals(SHOP_API_URL)
+    Verify.value(environment.features).equals(SHOP.features)
 
 
 @pytest.mark.parametrize(("site", "name"), UNKNOWN_ENVIRONMENTS)
@@ -69,25 +69,25 @@ def test_unavailable_environment_needs_no_url(tmp_path: Path) -> None:
 
     environment = Settings(tmp_path).environment(SHOP.site, EnvironmentName.STAGING)
 
-    ValueVerifier(environment.ui_url).equals(None)
-    ValueVerifier(environment.runnable).equals(False)
+    Verify.value(environment.ui_url).equals(None)
+    Verify.value(environment.runnable).equals(False)
 
 
 def test_every_known_site_is_configured() -> None:
-    ValueVerifier(set(COMMITTED.sites())).equals(set(SiteName))
+    Verify.value(set(COMMITTED.sites())).equals(set(SiteName))
 
 
 def test_every_committed_site_shows_all_three_environments() -> None:
     for site in COMMITTED.sites():
         names = [environment.name for environment in COMMITTED.environments(site)]
-        ValueVerifier(names).equals(list(EnvironmentName))
+        Verify.value(names).equals(list(EnvironmentName))
 
 
 def test_committed_environments_only_use_known_suites() -> None:
     known = set(COMMITTED.suites())
     for site in COMMITTED.sites():
         for environment in COMMITTED.environments(site):
-            ValueVerifier(environment.suites - known).equals(set())
+            Verify.value(environment.suites - known).equals(set())
 
 
 def test_load_tests_are_only_allowed_on_a_private_copy() -> None:
@@ -97,4 +97,4 @@ def test_load_tests_are_only_allowed_on_a_private_copy() -> None:
         for environment in COMMITTED.environments(site)
         if environment.allows_load or SuiteName.LOAD in environment.suites
     }
-    ValueVerifier(allowed).equals({(SiteName.TOOLSHOP, EnvironmentName.PREPROD)})
+    Verify.value(allowed).equals({(SiteName.TOOLSHOP, EnvironmentName.PREPROD)})

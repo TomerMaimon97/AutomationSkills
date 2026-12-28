@@ -7,7 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from resources.messages import ServerMessage
-from test_runner.server.limits import RequestGuard, RequestLimiter
+from test_runner.server.request_guard import RequestGuard
+from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.routes import bugs_page, cases_page, site
 from test_runner.server.storage.records import RecordConflictError, RecordNotFoundError
 from test_runner.server.types.services import Services

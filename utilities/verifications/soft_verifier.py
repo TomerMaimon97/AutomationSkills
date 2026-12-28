@@ -1,6 +1,5 @@
 """Several checks whose failures are reported together."""
 
-from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Self
 
@@ -8,17 +7,17 @@ from resources.messages import Failure, Step
 from utilities.integrations.allure_utils.allure_report import AllureReport
 
 
-@dataclass(slots=True)
-class SoftVerifications:
+class SoftVerifier:
     """Check several things, then report every failure together.
 
     Example:
-        with SoftVerifications() as soft:
+        with Verify.softly() as soft:
             soft.equal(product.name, "Pliers", "product name")
             soft.equal(product.price, 14.15, "product price")
     """
 
-    _failures: list[str] = field(default_factory=list, init=False)
+    def __init__(self) -> None:
+        self._failures: list[str] = []
 
     def equal(self, actual: object, expected: object, description: str) -> None:
         """Record a failure if the values differ, and carry on."""

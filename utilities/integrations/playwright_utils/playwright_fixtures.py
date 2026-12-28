@@ -9,7 +9,8 @@ from resources.names import TEST_ID_ATTRIBUTE
 from src.shared.types.environment import Environment
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
-from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork, BrowserPage
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
+from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 
 
 @pytest.fixture(scope="session")

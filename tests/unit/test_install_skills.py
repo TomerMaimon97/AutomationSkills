@@ -19,7 +19,7 @@ from resources.test_data.skills import (
 )
 from scripts.install_skills import SkillInstaller
 from scripts.types.source import Source
-from utilities.verifications import ItemsVerifier, ValueVerifier
+from utilities.verifications.verify import Verify
 
 
 def git(folder: Path, *arguments: str) -> str:
@@ -55,11 +55,11 @@ def target(tmp_path: Path) -> Path:
 
 
 def test_installs_the_pinned_version_with_its_licence(source: Source, target: Path) -> None:
-    ValueVerifier(SkillInstaller(target).install(source)).equals([SKILL_NAME])
+    Verify.value(SkillInstaller(target).install(source)).equals([SKILL_NAME])
 
     installed = target / SKILL_NAME
-    ValueVerifier((installed / SKILL_FILE).read_text(encoding=ENCODING)).equals(REVIEWED_TEXT)
-    ValueVerifier((installed / FileName.LICENSE).read_text(encoding=ENCODING)).equals(LICENSE_TEXT)
+    Verify.value((installed / SKILL_FILE).read_text(encoding=ENCODING)).equals(REVIEWED_TEXT)
+    Verify.value((installed / FileName.LICENSE).read_text(encoding=ENCODING)).equals(LICENSE_TEXT)
 
 
 def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None:
@@ -69,12 +69,12 @@ def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None
 
     SkillInstaller(target).install(source)
 
-    ValueVerifier(stale.exists()).equals(False)
+    Verify.value(stale.exists()).equals(False)
 
 
 def test_every_listed_skill_is_pinned_to_a_full_commit() -> None:
     sources = SkillInstaller().sources()
 
-    ItemsVerifier(sources).all_match(
+    Verify.items(sources).all_match(
         lambda source: re.fullmatch(r"[0-9a-f]{40}", source.commit) is not None, Check.PINNED
     )

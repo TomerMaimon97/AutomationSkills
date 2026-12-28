@@ -16,7 +16,7 @@ from src.shared.settings import Settings
 from src.shared.types.environment import Availability
 from utilities.integrations.locust_utils.locust_runner import ROOT, LoadRunner
 from utilities.types.load import LoadResult
-from utilities.verifications import ItemsVerifier, ValueVerifier
+from utilities.verifications.verify import Verify
 
 
 @pytest.mark.parametrize("name", [EnvironmentName.STAGING, EnvironmentName.PROD])
@@ -26,7 +26,7 @@ def test_public_environments_refuse_load(name: EnvironmentName) -> None:
     message = PolicyMessage.NO_LOAD.format(target=policy.target)
 
     reason = policy.skip_reason(SUPPORTED, prod_safe=True, intrusive=False, load=True)
-    ValueVerifier(reason).equals(message)
+    Verify.value(reason).equals(message)
     with pytest.raises(PermissionError, match=re.escape(message)):
         LoadRunner(environment).run(ROOT, users=1, seconds=1)
 
@@ -38,7 +38,7 @@ def test_private_copy_allows_load() -> None:
     reason = RunPolicy(environment).skip_reason(
         SUPPORTED, prod_safe=False, intrusive=False, load=True
     )
-    ValueVerifier(reason).equals(None)
+    Verify.value(reason).equals(None)
 
 
 def test_public_environment_cannot_be_configured_for_load() -> None:
@@ -57,8 +57,8 @@ def test_visitor_refuses_a_public_address() -> None:
         check=False,
     )
 
-    ItemsVerifier(process.stderr).includes(PolicyMessage.LOAD_IS_LOCAL.format(url=SHOP_API_URL))
+    Verify.items(process.stderr).includes(PolicyMessage.LOAD_IS_LOCAL.format(url=SHOP_API_URL))
 
 
 def test_result_adds_up_every_kind_of_request() -> None:
-    ValueVerifier(LoadResult.from_entries(ENTRIES)).equals(TOTAL)
+    Verify.value(LoadResult.from_entries(ENTRIES)).equals(TOTAL)

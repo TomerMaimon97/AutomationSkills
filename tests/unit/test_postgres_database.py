@@ -13,7 +13,7 @@ from resources.test_data.database import (
 from resources.test_data.products import PLIERS
 from resources.types.product import Product
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
-from utilities.verifications import ItemsVerifier, ValueVerifier
+from utilities.verifications.verify import Verify
 
 
 def test_saved_rows_come_back_as_dataclasses(database: PostgresDatabase) -> None:
@@ -23,14 +23,14 @@ def test_saved_rows_come_back_as_dataclasses(database: PostgresDatabase) -> None
 
     # A value that was read as part of the query would drop the table.
     found = database.rows(Product, FIND_BY_NAME, [HOSTILE_PRODUCT.name])
-    ValueVerifier(found).equals([HOSTILE_PRODUCT])
-    ValueVerifier(database.rows(Product, FIND_BY_NAME, [PLIERS.name])).equals([PLIERS])
+    Verify.value(found).equals([HOSTILE_PRODUCT])
+    Verify.value(database.rows(Product, FIND_BY_NAME, [PLIERS.name])).equals([PLIERS])
 
 
 def test_a_failed_connection_does_not_show_the_address() -> None:
     with pytest.raises(ConnectionError) as caught:
         PostgresDatabase(UNREADABLE_ADDRESS)
 
-    ItemsVerifier(str(caught.value)).excludes(UNREADABLE_PASSWORD)
+    Verify.items(str(caught.value)).excludes(UNREADABLE_PASSWORD)
     # Otherwise the original error, with the address, is printed as well.
-    ValueVerifier(caught.value.__context__).equals(None)
+    Verify.value(caught.value.__context__).equals(None)

@@ -13,8 +13,9 @@ from resources.test_data.reports import (
     RENAMED_PAGE_ERROR,
 )
 from resources.types.fake_browser import BrokenField
-from utilities.integrations.playwright_utils.playwright_browser import Element, PrivateErrors
-from utilities.verifications import ItemsVerifier, ValueVerifier
+from utilities.integrations.playwright_utils.playwright_element import Element
+from utilities.integrations.playwright_utils.playwright_errors import PrivateErrors
+from utilities.verifications.verify import Verify
 
 
 def test_a_failed_secret_fill_does_not_show_the_text() -> None:
@@ -23,9 +24,9 @@ def test_a_failed_secret_fill_does_not_show_the_text() -> None:
     with pytest.raises(RuntimeError) as caught:
         field.fill_secret(PRIVATE_VALUE)
 
-    ItemsVerifier(str(caught.value)).includes(FILL_PROBLEM).excludes(PRIVATE_VALUE)
+    Verify.items(str(caught.value)).includes(FILL_PROBLEM).excludes(PRIVATE_VALUE)
     # Otherwise the original error, with the text, is printed as well.
-    ValueVerifier(caught.value.__context__).equals(None)
+    Verify.value(caught.value.__context__).equals(None)
 
 
 def test_a_failed_page_check_does_not_show_what_was_typed() -> None:
@@ -35,8 +36,8 @@ def test_a_failed_page_check_does_not_show_what_was_typed() -> None:
     with pytest.raises(AssertionError) as caught:
         PrivateErrors.verify(fail)
 
-    ItemsVerifier(str(caught.value)).includes(PAGE_PROBLEM).excludes(PRIVATE_VALUE)
-    ValueVerifier(caught.value.__context__).equals(None)
+    Verify.items(str(caught.value)).includes(PAGE_PROBLEM).excludes(PRIVATE_VALUE)
+    Verify.value(caught.value.__context__).equals(None)
 
 
 def test_typed_secrets_stay_hidden_when_playwright_changes_its_error() -> None:
@@ -47,4 +48,4 @@ def test_typed_secrets_stay_hidden_when_playwright_changes_its_error() -> None:
     with pytest.raises(AssertionError) as caught:
         PrivateErrors.verify(fail)
 
-    ItemsVerifier(str(caught.value)).includes(HIDDEN_VALUE).excludes(PRIVATE_VALUE)
+    Verify.items(str(caught.value)).includes(HIDDEN_VALUE).excludes(PRIVATE_VALUE)

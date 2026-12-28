@@ -118,6 +118,8 @@ class Check(StrEnum):
     PROTECTED_TABLES = "tables with row-level security"
     UNDOCUMENTED_DEFECTS = "defects that no requirements file describes"
     REPEATED_TESTCASES = "test case IDs used more than once"
+    CROWDED_FILES = "files with more than one class"
+    DIRECT_VERIFIERS = "files that import a verifier without Verify"
 
 
 class Failure(StrEnum):

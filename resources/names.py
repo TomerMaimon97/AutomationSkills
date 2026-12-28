@@ -24,6 +24,11 @@ SEVERE_IMPACTS = frozenset({"serious", "critical"})
 DATACLASS = "dataclass"
 # Page objects and components are dataclasses with a folder of their own.
 DATACLASS_HOMES = frozenset({"types", "pages", "components"})
+# Small data types and enums share a file there, one subject per file.
+SHARED_FILE_HOMES = frozenset({"types", "resources"})
+ERROR_SUFFIX = "Error"
+VERIFICATIONS = "utilities.verifications"
+VERIFICATION_MANAGER = "utilities.verifications.verify"
 CODE_FOLDERS = ("resources", "scripts", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"

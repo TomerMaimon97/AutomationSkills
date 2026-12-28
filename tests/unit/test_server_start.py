@@ -18,7 +18,7 @@ from test_runner.server.online import OnlineServer
 from test_runner.server.types.services import LocalToken, SignIn, Visitor
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.types.server import ServerRequest
-from utilities.verifications import ResponseVerifier, ValueVerifier
+from utilities.verifications.verify import Verify
 
 LOCAL_SIGN_IN = ServerRequest(method="POST", path=ServerPath.LOCAL_SIGN_IN)
 READ_ME = ServerRequest(method="GET", path=ServerPath.ME)
@@ -27,10 +27,10 @@ READ_SIGN_IN = ServerRequest(method="GET", path=ServerPath.SIGN_IN)
 
 def test_local_sign_in_makes_you_the_owner() -> None:
     server = ServerClient(LocalServer(LOCAL_DATABASES[0]).app())
-    signed_in = ResponseVerifier(server.send(LOCAL_SIGN_IN)).has_status(200).fits(LocalToken)
+    signed_in = Verify.response(server.send(LOCAL_SIGN_IN)).has_status(200).fits(LocalToken)
 
     visitor = server.send(replace(READ_ME, token=signed_in.token))
-    ValueVerifier(ResponseVerifier(visitor).has_status(200).fits(Visitor)).equals(
+    Verify.value(Verify.response(visitor).has_status(200).fits(Visitor)).equals(
         Visitor(can_edit=True)
     )
 
@@ -40,7 +40,7 @@ def test_local_server_answers_only_to_this_computers_name() -> None:
     # A hostile site can point its own name at this computer to read the token.
     answer = server.send(replace(LOCAL_SIGN_IN, headers={"Host": "attacker.example"}))
 
-    ResponseVerifier(answer).has_status(400)
+    Verify.response(answer).has_status(400)
 
 
 @pytest.mark.parametrize("url", OTHER_DATABASES)
@@ -53,9 +53,9 @@ def test_local_server_refuses_another_database(url: str) -> None:
 def test_online_server_has_no_local_sign_in() -> None:
     server = ServerClient(OnlineServer(SETTINGS).app())
 
-    ResponseVerifier(server.send(LOCAL_SIGN_IN)).has_status(404)
-    sign_in = ResponseVerifier(server.send(READ_SIGN_IN)).has_status(200).fits(SignIn)
-    ValueVerifier(sign_in, Check.ANSWER).equals(
+    Verify.response(server.send(LOCAL_SIGN_IN)).has_status(404)
+    sign_in = Verify.response(server.send(READ_SIGN_IN)).has_status(200).fits(SignIn)
+    Verify.value(sign_in, Check.ANSWER).equals(
         SignIn(
             url=SETTINGS[EnvironmentVariable.SUPABASE_URL],
             key=SETTINGS[EnvironmentVariable.SUPABASE_KEY],
@@ -77,5 +77,5 @@ def test_online_server_never_publishes_a_secret_key() -> None:
 
 
 def test_online_server_counts_by_the_address_from_vercel() -> None:
-    ValueVerifier(OnlineServer(SETTINGS).services.address_header).equals("x-vercel-forwarded-for")
-    ValueVerifier(OnlineServer(SETTINGS).services.owner_id).equals(OWNER)
+    Verify.value(OnlineServer(SETTINGS).services.address_header).equals("x-vercel-forwarded-for")
+    Verify.value(OnlineServer(SETTINGS).services.owner_id).equals(OWNER)

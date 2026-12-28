@@ -20,7 +20,7 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | API calls and response types | `src/backend/pages/<site>/<page>_page.py`, `src/backend/types/<site>/<page>_page.py` |
 | Tests | `tests/<level>/<site>/test_<page>_page.py` |
 | Setup and clean-up | `tests/fixtures` |
-| Reusable checks | `utilities/verifications.py` |
+| Reusable checks | A method of the verifier in `utilities/verifications/`, called through `Verify` |
 | Report steps and attachments | `AllureReport` in `utilities/integrations/allure_utils/allure_report.py` |
 | Anything that calls an outside tool, such as Playwright | A method of our class in `utilities/integrations/`, never an import elsewhere |
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/<site>/<page>_page.py` |

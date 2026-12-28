@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from resources.test_data.reports import FILL_ERROR
-from utilities.integrations.playwright_utils.playwright_browser import BrowserError
+from utilities.integrations.playwright_utils.playwright_errors import BrowserError
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

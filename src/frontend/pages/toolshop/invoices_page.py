@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from src.frontend.pages.base.base_page import BasePage
-from utilities.integrations.playwright_utils.playwright_browser import Element
+from utilities.integrations.playwright_utils.playwright_element import Element
 
 
 @dataclass(slots=True)

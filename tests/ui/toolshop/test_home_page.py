@@ -18,8 +18,8 @@ from resources.test_data.toolshop.products_page import (
     UNKNOWN_TEXT,
 )
 from src.frontend.pages.toolshop.home_page import HomePage
-from utilities.integrations.playwright_utils.playwright_browser import BrowserNetwork
-from utilities.verifications import ElementVerifier, ResponseVerifier
+from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
+from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
@@ -31,11 +31,11 @@ def test_search_shows_only_matching_products(home_page: HomePage) -> None:
     home_page.open()
     home_page.search(SEARCH_TEXT)
 
-    ElementVerifier(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(SEARCH_TEXT)
+    Verify.element(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(SEARCH_TEXT)
     known_product = home_page.product_names.filter(has_text=KNOWN_PRODUCT)
-    ElementVerifier(known_product, Check.KNOWN_PRODUCT).is_visible()
+    Verify.element(known_product, Check.KNOWN_PRODUCT).is_visible()
     other_products = home_page.product_names.filter(has_not_text=MATCHING_NAME)
-    ElementVerifier(other_products, Check.OTHER_PRODUCTS).has_count(0)
+    Verify.element(other_products, Check.OTHER_PRODUCTS).has_count(0)
 
 
 @pytest.mark.prod_safe
@@ -48,9 +48,9 @@ def test_shop_says_when_nothing_matches(network: BrowserNetwork, home_page: Home
         home_page.search(UNKNOWN_TEXT)
 
     # The shop shows the same message after a failure, so rule that out first.
-    ResponseVerifier(answer.value).has_status(200)
-    ElementVerifier(home_page.no_results, Check.NO_RESULTS).contains_text(NO_RESULTS)
-    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_count(0)
+    Verify.response(answer.value).has_status(200)
+    Verify.element(home_page.no_results, Check.NO_RESULTS).contains_text(NO_RESULTS)
+    Verify.element(home_page.product_names, Check.PRODUCT_NAMES).has_count(0)
 
 
 @pytest.mark.security
@@ -63,7 +63,7 @@ def test_markup_in_the_search_text_is_shown_as_text(home_page: HomePage) -> None
     home_page.search(MARKUP)
 
     # Markup that the browser had run would no longer be part of the text.
-    ElementVerifier(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(MARKUP)
+    Verify.element(home_page.search_caption, Check.SEARCH_CAPTION).contains_text(MARKUP)
 
 
 @pytest.mark.smoke
@@ -79,7 +79,7 @@ def test_shop_lists_what_the_search_api_returns(
     home_page.open()
     home_page.search(SEARCH_TEXT)
 
-    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
+    Verify.element(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
 
 
 @pytest.mark.prod_safe
@@ -93,12 +93,12 @@ def test_search_works_again_after_a_server_error(
     home_page.open()
     with network.expect_response(UrlPattern.PRODUCT_SEARCH) as failed:
         home_page.search(SEARCH_TEXT)
-    ResponseVerifier(failed.value).has_status(500)
+    Verify.response(failed.value).has_status(500)
 
     network.mock_json(UrlPattern.PRODUCT_SEARCH, MOCKED_SEARCH.as_json())
     home_page.search(SEARCH_TEXT)
 
-    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
+    Verify.element(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_SEARCH.names)
 
 
 @pytest.mark.security
@@ -115,4 +115,4 @@ def test_markup_in_a_product_name_is_shown_as_text(
     home_page.search(SEARCH_TEXT)
 
     # Markup that the browser had run would no longer be part of the text.
-    ElementVerifier(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_MARKUP.names)
+    Verify.element(home_page.product_names, Check.PRODUCT_NAMES).has_texts(MOCKED_MARKUP.names)
