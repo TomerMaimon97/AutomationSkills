@@ -91,6 +91,5 @@ convention = "google"
 "tests/**" = [
     "D103",    # Test names say what they check.
     "PLR2004", # Expected values are clearer inline.
-    "S101",    # Tests are made of asserts.
 ]
 "scripts/**" = ["T20"] # Command-line scripts print.

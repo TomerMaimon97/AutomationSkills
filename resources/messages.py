@@ -44,6 +44,19 @@ class Step(StrEnum):
     MODEL = "Verify data matches {model}"
     EACH = "Verify each: {description}"
     EQUAL = "Verify {description} is {expected!r}"
+    DIFFERENT = "Verify {description} is not {unwanted!r}"
+    INCLUDED = "Verify {item!r} is included"
+    EXCLUDED = "Verify {item!r} is not included"
+
+
+class Check(StrEnum):
+    """What a verification looks at, as named in reports."""
+
+    VALUE = "value"
+    PRODUCT_IDS = "product IDs"
+    PRODUCTS = "products on the page"
+    TOTAL = "total number of products"
+    PINNED = "commit is a full hash"
 
 
 class Failure(StrEnum):
@@ -54,6 +67,9 @@ class Failure(StrEnum):
     EMPTY = "nothing to verify: {description}"
     EACH = "{failed} of {total} failed: {description}. Failing: {items}"
     EQUAL = "{description}: expected {expected!r}, got {actual!r}"
+    DIFFERENT = "{description}: expected anything except {unwanted!r}"
+    INCLUDED = "expected {item!r} in {items!r}"
+    EXCLUDED = "did not expect {item!r} in {items!r}"
     SOFT_ITEM = "- {failure}"
     SOFT_SUMMARY = "{count} verifications failed:\n{details}"
 

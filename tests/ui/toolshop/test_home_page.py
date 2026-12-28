@@ -13,6 +13,7 @@ from resources.test_data.toolshop.products_page import (
     UNKNOWN_TEXT,
 )
 from src.frontend.pages.toolshop.home_page import HomePage
+from utilities.verifications import ResponseVerifier
 
 
 @pytest.mark.smoke
@@ -37,7 +38,7 @@ def test_shop_says_when_nothing_matches(page: Page, home_page: HomePage) -> None
         home_page.search(UNKNOWN_TEXT)
 
     # The shop shows the same message after a failure, so rule that out first.
-    assert answer.value.status == 200
+    ResponseVerifier(answer.value).has_status(200)
     expect(home_page.no_results).to_contain_text(NO_RESULTS)
     expect(home_page.product_names).to_have_count(0)
 

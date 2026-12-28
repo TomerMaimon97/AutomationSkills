@@ -4,13 +4,13 @@ Each one appears as a step in the Allure report. For page elements, use
 Playwright's ``expect`` instead, because it waits and retries.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection
 from typing import TYPE_CHECKING, Self
 
 import allure
 from pydantic import TypeAdapter, ValidationError
 
-from resources.messages import Failure, Step
+from resources.messages import Check, Failure, Step
 from utilities.types.response import Response
 
 if TYPE_CHECKING:
@@ -54,13 +54,59 @@ class ResponseVerifier:
                 ) from error
 
 
-class ItemsVerifier[Item]:
-    """Verifies a list of items."""
+class ValueVerifier:
+    """Verifies one value.
 
-    def __init__(self, items: Sequence[Item]) -> None:
+    Example:
+        ValueVerifier(products.total, Check.TOTAL).equals(0)
+    """
+
+    def __init__(self, actual: object, description: str = Check.VALUE) -> None:
+        self._actual = actual
+        self._description = description
+
+    def equals(self, expected: object) -> Self:
+        """Verify that the value is the expected one."""
+        with allure.step(Step.EQUAL.format(description=self._description, expected=expected)):
+            if self._actual != expected:
+                raise AssertionError(
+                    Failure.EQUAL.format(
+                        description=self._description, expected=expected, actual=self._actual
+                    )
+                )
+        return self
+
+    def differs_from(self, unwanted: object) -> Self:
+        """Verify that the value is anything except this one."""
+        with allure.step(Step.DIFFERENT.format(description=self._description, unwanted=unwanted)):
+            if self._actual == unwanted:
+                raise AssertionError(
+                    Failure.DIFFERENT.format(description=self._description, unwanted=unwanted)
+                )
+        return self
+
+
+class ItemsVerifier[Item]:
+    """Verifies a collection of items."""
+
+    def __init__(self, items: Collection[Item]) -> None:
         self._items = items
 
-    def all_match(self, condition: Callable[[Item], bool], description: str) -> None:
+    def includes(self, item: Item) -> Self:
+        """Verify that an item is present."""
+        with allure.step(Step.INCLUDED.format(item=item)):
+            if item not in self._items:
+                raise AssertionError(Failure.INCLUDED.format(item=item, items=self._items))
+        return self
+
+    def excludes(self, item: Item) -> Self:
+        """Verify that an item is absent."""
+        with allure.step(Step.EXCLUDED.format(item=item)):
+            if item in self._items:
+                raise AssertionError(Failure.EXCLUDED.format(item=item, items=self._items))
+        return self
+
+    def all_match(self, condition: Callable[[Item], bool], description: str) -> Self:
         """Verify a condition for every item. An empty list fails, as it proves nothing."""
         with allure.step(Step.EACH.format(description=description)):
             if not self._items:
@@ -75,3 +121,4 @@ class ItemsVerifier[Item]:
                         items=failed,
                     )
                 )
+        return self

@@ -2,6 +2,7 @@
 
 import pytest
 
+from resources.messages import Check
 from resources.test_data.toolshop.products_page import (
     HOSTILE_TEXTS,
     KNOWN_PRODUCT,
@@ -15,7 +16,7 @@ from resources.test_data.toolshop.products_page import (
 )
 from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.types.toolshop.products_page import ProductList
-from utilities.verifications import ItemsVerifier, ResponseVerifier
+from utilities.verifications import ItemsVerifier, ResponseVerifier, ValueVerifier
 
 
 @pytest.mark.smoke
@@ -29,8 +30,9 @@ def test_search_returns_only_matching_products(products_page: ProductsPage) -> N
         product.name
         for product in ResponseVerifier(response).has_status(200).fits(ProductList).data
     ]
-    assert KNOWN_PRODUCT in names
-    ItemsVerifier(names).all_match(lambda name: MATCHING_NAME.search(name) is not None, MATCH_RULE)
+    ItemsVerifier(names).includes(KNOWN_PRODUCT).all_match(
+        lambda name: MATCHING_NAME.search(name) is not None, MATCH_RULE
+    )
 
 
 @pytest.mark.prod_safe
@@ -40,8 +42,10 @@ def test_search_ignores_upper_and_lower_case(products_page: ProductsPage) -> Non
     lower = ResponseVerifier(products_page.search(SEARCH_TEXT.lower())).fits(ProductList)
     upper = ResponseVerifier(products_page.search(SEARCH_TEXT.upper())).fits(ProductList)
 
-    assert lower.data
-    assert {product.id for product in upper.data} == {product.id for product in lower.data}
+    ValueVerifier(lower.data, Check.PRODUCTS).differs_from([])
+    ValueVerifier({product.id for product in upper.data}, Check.PRODUCT_IDS).equals(
+        {product.id for product in lower.data}
+    )
 
 
 @pytest.mark.prod_safe
@@ -66,7 +70,8 @@ def test_search_without_a_match_returns_an_empty_list(products_page: ProductsPag
     response = products_page.search(UNKNOWN_TEXT)
 
     products = ResponseVerifier(response).has_status(200).fits(ProductList)
-    assert (products.total, products.data) == (0, [])
+    ValueVerifier(products.total, Check.TOTAL).equals(0)
+    ValueVerifier(products.data, Check.PRODUCTS).equals([])
 
 
 @pytest.mark.prod_safe
@@ -77,8 +82,9 @@ def test_page_after_the_last_is_empty_and_keeps_the_total(products_page: Product
     response = products_page.search(SEARCH_TEXT, page=first.last_page + 1)
 
     after_last = ResponseVerifier(response).has_status(200).fits(ProductList)
-    assert first.total > 0
-    assert (after_last.total, after_last.data) == (first.total, [])
+    ValueVerifier(first.total, Check.TOTAL).differs_from(0)
+    ValueVerifier(after_last.total, Check.TOTAL).equals(first.total)
+    ValueVerifier(after_last.data, Check.PRODUCTS).equals([])
 
 
 @pytest.mark.security
@@ -90,4 +96,5 @@ def test_search_treats_hostile_text_as_plain_text(products_page: ProductsPage, t
     response = products_page.search(text)
 
     products = ResponseVerifier(response).has_status(200).fits(ProductList)
-    assert (products.total, products.data) == (0, [])
+    ValueVerifier(products.total, Check.TOTAL).equals(0)
+    ValueVerifier(products.data, Check.PRODUCTS).equals([])

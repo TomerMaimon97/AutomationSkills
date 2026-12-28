@@ -51,7 +51,8 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 ## Test rules
 
 - **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
-- Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
+- Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, using Playwright's `expect` for page elements and `utilities/verifications.py` for everything else.
+- No raw `assert`, in any test including unit tests; Ruff rejects it. Use `ValueVerifier`, `ItemsVerifier`, `ResponseVerifier` or `SoftVerifications`, and add a method there when one is missing. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
 - `utilities/` holds helpers any test can use, such as verifications. Connections to outside tools go in `utilities/integrations/`, one module per tool, added when a test first needs it. Tests and load scenarios stay in `tests/`.
 - Attach data to reports only through `utilities/integrations/allure_report.py`, which hides secrets.
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.

@@ -8,6 +8,7 @@ from resources.test_data.toolshop.home_page import MOCKED_MARKUP, MOCKED_SEARCH,
 from resources.test_data.toolshop.products_page import SEARCH_TEXT
 from src.frontend.pages.toolshop.home_page import HomePage
 from utilities.network import BrowserNetwork
+from utilities.verifications import ResponseVerifier
 
 
 @pytest.mark.smoke
@@ -35,7 +36,7 @@ def test_search_works_again_after_a_server_error(
     home_page.open()
     with page.expect_response(UrlPattern.PRODUCT_SEARCH) as failed:
         home_page.search(SEARCH_TEXT)
-    assert failed.value.status == 500
+    ResponseVerifier(failed.value).has_status(500)
 
     network.mock_json(UrlPattern.PRODUCT_SEARCH, MOCKED_SEARCH.as_json())
     home_page.search(SEARCH_TEXT)

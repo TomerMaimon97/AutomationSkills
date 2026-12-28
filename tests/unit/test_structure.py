@@ -14,6 +14,7 @@ from resources.names import (
     PYTHON_FILES,
     SiteName,
 )
+from utilities.verifications import ValueVerifier
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,8 +42,10 @@ def defines_dataclass(path: Path) -> bool:
 def test_dataclasses_live_in_their_own_folders() -> None:
     with_dataclasses = [path for path in code_files() if defines_dataclass(path)]
 
-    assert with_dataclasses
-    assert [path for path in with_dataclasses if DATACLASS_HOMES.isdisjoint(path.parts)] == []
+    ValueVerifier(with_dataclasses).differs_from([])
+    ValueVerifier(
+        [path for path in with_dataclasses if DATACLASS_HOMES.isdisjoint(path.parts)]
+    ).equals([])
 
 
 def test_every_file_of_a_site_is_named_after_a_page() -> None:
@@ -52,5 +55,5 @@ def test_every_file_of_a_site_is_named_after_a_page() -> None:
         if path.parent.name in set(SiteName) and path.name != PACKAGE_FILE
     ]
 
-    assert of_sites
-    assert [path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)] == []
+    ValueVerifier(of_sites).differs_from([])
+    ValueVerifier([path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)]).equals([])

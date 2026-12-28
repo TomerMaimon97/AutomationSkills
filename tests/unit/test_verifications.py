@@ -25,7 +25,7 @@ from resources.test_data.products import (
 from resources.types.fake_response import FakeResponse
 from resources.types.product import Product
 from utilities.types.soft_verifications import SoftVerifications
-from utilities.verifications import ItemsVerifier, ResponseVerifier
+from utilities.verifications import ItemsVerifier, ResponseVerifier, ValueVerifier
 
 
 def test_status_passes_when_it_matches() -> None:
@@ -40,7 +40,7 @@ def test_status_failure_shows_the_url_and_body() -> None:
 
 
 def test_model_returns_the_typed_object() -> None:
-    assert ResponseVerifier(FakeResponse(200, asdict(PLIERS))).fits(Product) == PLIERS
+    ValueVerifier(ResponseVerifier(FakeResponse(200, asdict(PLIERS))).fits(Product)).equals(PLIERS)
 
 
 def test_model_failure_names_the_wrong_field() -> None:
@@ -64,6 +64,38 @@ def test_each_fails_on_an_empty_list() -> None:
         ItemsVerifier([]).all_match(lambda _: True, PRICE_RULE)
 
 
+def test_equals_shows_both_values() -> None:
+    message = Failure.EQUAL.format(description=PRICE_CHECK, expected=2, actual=1)
+
+    ValueVerifier(1, PRICE_CHECK).equals(1)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        ValueVerifier(1, PRICE_CHECK).equals(2)
+
+
+def test_differs_from_rejects_the_unwanted_value() -> None:
+    message = Failure.DIFFERENT.format(description=PRICE_CHECK, unwanted=1)
+
+    ValueVerifier(1, PRICE_CHECK).differs_from(2)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        ValueVerifier(1, PRICE_CHECK).differs_from(1)
+
+
+def test_includes_rejects_a_missing_item() -> None:
+    message = Failure.INCLUDED.format(item=3, items=[1, 2])
+
+    ItemsVerifier([1, 2]).includes(2)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        ItemsVerifier([1, 2]).includes(3)
+
+
+def test_excludes_rejects_a_present_item() -> None:
+    message = Failure.EXCLUDED.format(item=2, items=[1, 2])
+
+    ItemsVerifier([1, 2]).excludes(3)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        ItemsVerifier([1, 2]).excludes(2)
+
+
 def test_soft_verifications_report_every_failure_together() -> None:
     def check_product() -> None:
         with SoftVerifications() as soft:
@@ -75,9 +107,7 @@ def test_soft_verifications_report_every_failure_together() -> None:
         check_product()
 
     message = str(caught.value)
-    assert NAME_CHECK in message
-    assert PRICE_CHECK in message
-    assert QUANTITY_CHECK not in message
+    ItemsVerifier(message).includes(NAME_CHECK).includes(PRICE_CHECK).excludes(QUANTITY_CHECK)
 
 
 def test_soft_verifications_do_not_hide_another_error() -> None:

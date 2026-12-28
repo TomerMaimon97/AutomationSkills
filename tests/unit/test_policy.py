@@ -16,54 +16,59 @@ from resources.test_data.shop import (
 )
 from src.shared.policy import RunPolicy
 from src.shared.types.environment import Availability
+from utilities.verifications import ValueVerifier
 
 TARGET = RunPolicy(SHOP).target
 
 
 def test_target_names_the_site_and_environment() -> None:
-    assert TARGET.split("/") == [SHOP.site, SHOP.name]
+    ValueVerifier(TARGET.split("/")).equals([SHOP.site, SHOP.name])
 
 
 def test_runs_when_nothing_blocks_it() -> None:
-    assert RunPolicy(SHOP).skip_reason(SUPPORTED, prod_safe=False, intrusive=False) is None
+    ValueVerifier(RunPolicy(SHOP).skip_reason(SUPPORTED, prod_safe=False, intrusive=False)).equals(
+        None
+    )
 
 
 def test_skips_and_names_only_the_missing_features() -> None:
     reason = RunPolicy(SHOP).skip_reason(SUPPORTED | UNSUPPORTED, prod_safe=True, intrusive=False)
-    assert reason == PolicyMessage.MISSING_FEATURES.format(target=TARGET, features=UNSUPPORTED_TEXT)
+    ValueVerifier(reason).equals(
+        PolicyMessage.MISSING_FEATURES.format(target=TARGET, features=UNSUPPORTED_TEXT)
+    )
 
 
 def test_unmarked_test_cannot_run_on_prod() -> None:
     reason = RunPolicy(replace(SHOP, prod_safe_only=True)).skip_reason(
         set(), prod_safe=False, intrusive=False
     )
-    assert reason == PolicyMessage.PROD_SAFE_ONLY.format(target=TARGET)
+    ValueVerifier(reason).equals(PolicyMessage.PROD_SAFE_ONLY.format(target=TARGET))
 
 
 def test_marked_test_runs_on_prod() -> None:
-    assert (
-        RunPolicy(replace(SHOP, prod_safe_only=True)).skip_reason(
-            set(), prod_safe=True, intrusive=False
-        )
-        is None
+    reason = RunPolicy(replace(SHOP, prod_safe_only=True)).skip_reason(
+        set(), prod_safe=True, intrusive=False
     )
+    ValueVerifier(reason).equals(None)
 
 
 @pytest.mark.parametrize("prod_safe", [True, False])
 def test_unavailable_environment_blocks_everything(prod_safe: bool) -> None:
     environment = replace(SHOP, availability=Availability.UNAVAILABLE)
     reason = RunPolicy(environment).skip_reason(set(), prod_safe=prod_safe, intrusive=False)
-    assert reason == PolicyMessage.NOT_AVAILABLE.format(target=TARGET)
+    ValueVerifier(reason).equals(PolicyMessage.NOT_AVAILABLE.format(target=TARGET))
 
 
 @pytest.mark.parametrize("workers", [None, 0, 1, 2])
 def test_allows_workers_up_to_the_limit(workers: int | None) -> None:
-    assert RunPolicy(replace(SHOP, max_workers=2)).too_many_workers(workers) is None
+    ValueVerifier(RunPolicy(replace(SHOP, max_workers=2)).too_many_workers(workers)).equals(None)
 
 
 def test_rejects_more_workers_than_the_site_allows() -> None:
     reason = RunPolicy(replace(SHOP, max_workers=2)).too_many_workers(8)
-    assert reason == PolicyMessage.TOO_MANY_WORKERS.format(target=TARGET, limit=2, workers=8)
+    ValueVerifier(reason).equals(
+        PolicyMessage.TOO_MANY_WORKERS.format(target=TARGET, limit=2, workers=8)
+    )
 
 
 @pytest.mark.parametrize("prod_safe", [True, False])
@@ -73,12 +78,14 @@ def test_intrusive_test_never_runs_on_a_public_site(
 ) -> None:
     environment = replace(SHOP, availability=availability)
     reason = RunPolicy(environment).skip_reason(set(), prod_safe=prod_safe, intrusive=True)
-    assert reason == PolicyMessage.PRIVATE_ONLY.format(target=TARGET)
+    ValueVerifier(reason).equals(PolicyMessage.PRIVATE_ONLY.format(target=TARGET))
 
 
 def test_intrusive_test_runs_on_a_private_copy() -> None:
     environment = replace(SHOP, availability=Availability.PRIVATE, ui_url=LOCAL_URL)
-    assert RunPolicy(environment).skip_reason(set(), prod_safe=False, intrusive=True) is None
+    ValueVerifier(
+        RunPolicy(environment).skip_reason(set(), prod_safe=False, intrusive=True)
+    ).equals(None)
 
 
 @pytest.mark.parametrize(
