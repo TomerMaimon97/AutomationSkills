@@ -22,6 +22,7 @@ from utilities.verifications import ItemsVerifier, ResponseVerifier, ValueVerifi
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0001")
 @pytest.mark.requirement("HOME-01")
 def test_search_returns_only_matching_products(products_page: ProductsPage) -> None:
     response = products_page.search(SEARCH_TEXT)
@@ -37,6 +38,7 @@ def test_search_returns_only_matching_products(products_page: ProductsPage) -> N
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0004")
 @pytest.mark.requirement("HOME-01")
 def test_search_ignores_upper_and_lower_case(products_page: ProductsPage) -> None:
     lower = ResponseVerifier(products_page.search(SEARCH_TEXT.lower())).fits(ProductList)
@@ -50,6 +52,7 @@ def test_search_ignores_upper_and_lower_case(products_page: ProductsPage) -> Non
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0005")
 @pytest.mark.requirement("HOME-01")
 def test_search_for_two_words_matches_the_whole_text(products_page: ProductsPage) -> None:
     response = products_page.search(TWO_WORD_TEXT)
@@ -65,6 +68,7 @@ def test_search_for_two_words_matches_the_whole_text(products_page: ProductsPage
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0006")
 @pytest.mark.requirement("HOME-04")
 def test_search_without_a_match_returns_an_empty_list(products_page: ProductsPage) -> None:
     response = products_page.search(UNKNOWN_TEXT)
@@ -76,6 +80,7 @@ def test_search_without_a_match_returns_an_empty_list(products_page: ProductsPag
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0007")
 @pytest.mark.requirement("HOME-06")
 def test_page_after_the_last_is_empty_and_keeps_the_total(products_page: ProductsPage) -> None:
     first = ResponseVerifier(products_page.search(SEARCH_TEXT)).fits(ProductList)
@@ -90,6 +95,7 @@ def test_page_after_the_last_is_empty_and_keeps_the_total(products_page: Product
 @pytest.mark.security
 @pytest.mark.intrusive
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0011")
 @pytest.mark.requirement("HOME-10")
 @pytest.mark.parametrize("text", HOSTILE_TEXTS)
 def test_search_treats_hostile_text_as_plain_text(products_page: ProductsPage, text: str) -> None:

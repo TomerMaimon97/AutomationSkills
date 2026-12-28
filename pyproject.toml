@@ -52,6 +52,7 @@ markers = [
     "security: checks access, injection, script or data-exposure risks",
     "intrusive: sends attack-style input, so it runs only on a private copy",
     "requires_feature(*names): skip when the environment lacks any of these features",
+    "testcase(id): ID of the test case that this test automates",
     "requirement(*ids): SRS requirement IDs that this test covers",
 ]
 

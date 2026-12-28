@@ -46,7 +46,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
 
 Details are in the plan under "Release gates".
 
-- [ ] Phase 6: dependency and static security scans in CI; tests for access, pairing codes and hostile uploads
+- [ ] Phase 6: dependency and static security scans in CI; tests for access, pairing codes, hostile uploads and test case tokens
 - [ ] Phase 7: access and hostile-report tests against the website
 - [ ] Phase 8: image scan, security headers, `/security-review`, smoke test after release and a tried rollback
 
@@ -70,12 +70,16 @@ Details are in the plan under "Release gates".
 - **Every test plan covers a fixed list of case kinds**, including edge cases and security, at the owner's request. Phase 3 therefore has more than three tests, so later pages have a full example to copy.
 - **New `intrusive` marker and `security` suite.** `prod_safe` protected only prod, so nothing kept attack-style tests off the public staging site.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
+- **The website is called Test Runner and also manages test cases**, at the owner's request, to replace paid tools such as Tuskr. Claude edits them through MCP. It is built in phases 6 and 7; the plan has the details.
+- **Every test of a site has a test case ID**, at the owner's request, through the `testcase` marker. A unit test checks that each has one and that none repeats.
 
 ## Open points
 
 - Phase 5: add the Locust command to `run-suite`.
 - Phase 5: add a network test for DEFECT-01 in `documents/srs/toolshop/home.md`.
 - Phase 5: put the axe and Locust setup in `utilities/integrations/`.
+- Phase 5: decide how Locust scenarios carry a test case ID, since they are not pytest tests.
+- Phase 7: confirm Tuskr's price on its own page before showing it, and recheck the other prices.
 
 ## Ideas for later
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-A from-scratch Python Playwright repo that shows off QA automation skills: parallel UI and API tests, network checks, accessibility, load tests and Allure reports. A website runs the tests and shows the results. Claude skills and agents help grow the suite.
+A from-scratch Python Playwright repo that shows off QA automation skills: parallel UI and API tests, network checks, accessibility, load tests and Allure reports. A website called **Test Runner** manages the test cases, runs the tests and shows the results. Claude skills and agents help grow the suite.
 
 - **Success:** a visitor opens the site, browses results, signs in, picks an environment and suite, runs it on their own PC or on the server, and watches it through to an Allure report.
 
@@ -15,6 +15,8 @@ A from-scratch Python Playwright repo that shows off QA automation skills: paral
 | Local run | Uses the **visitor's own PC** and reports its CPU and RAM |
 | Remote run | Uses the server, one run at a time, **at most 2 tests in parallel** |
 | Access | Anyone can view; login needed to run |
+| Test cases | Managed on the website, whose **database is the master copy**. Tests in Git carry only the case ID. Only the owner, and Claude with the owner's token, can edit |
+| Claude access | An **MCP endpoint**, not a CLI: Claude uses it directly, and one interface is less to build and secure |
 | Server | Not chosen yet. Designed for Linux with Docker; everything works on a developer PC first |
 
 **Details**
@@ -104,10 +106,70 @@ live log …                 [Allure report] [Trace]
 - **Same runner both ways:** a browser can't start tests on a PC, so choosing "My computer" shows one `uvx` command with a short-lived pairing code. It downloads the pinned release, connects out to the server and waits for jobs.
 - **What the runner reports:** progress, logs, results, and CPU and RAM sampled with `psutil`.
 - **Safety:**
-  - The server sends only site, environment and suite names, never a command. The runner checks all three against its own config.
+  - The server sends only site, environment and suite names, or test case IDs, never a path or command. The runner checks the names against its own config and the IDs against its own tests.
   - Pairing codes work once, and tokens are limited to one user and can be revoked.
   - Uploads from visitors are untrusted: size limits, safe unzipping, and reports served in a sandbox so they can't read a login session.
 - **Failure handling:** cancel, timeout, and a lost-runner state when check-ins stop.
+
+## Test case management
+
+**Pages**
+
+```
+Test cases                               [New case] [Import] [Export]
+Search…   Site v  Page v  Level v  Tag v  Status v  Automation v
+ID       Title                           Tags             Automation  Last result
+TC-0001  Search returns only matches     happy, smoke     Automated   Passed
+TC-0011  Hostile search text is harmless security         Automated   Passed
+TC-0013  Sort by price                   happy            Planned     Not run
+Selected: 2   [Add to suite] [Run]
+```
+
+- **Test cases:** list, filters, and a page per case with its fields, change history and past results.
+- **Suites:** named, ordered sets of cases, built by hand.
+- **Runs:** run a suite's automated cases, and record passed, failed, blocked or skipped with a note for manual ones. Both appear in one result.
+- **Coverage:** share of cases automated, and requirements with no case.
+
+**Fields of a case**
+
+| Group | Fields |
+|---|---|
+| Identity | ID (given by the server, never reused), title, description |
+| Where | Site, page, level (API, UI, network and so on), environments |
+| Sorting | Tags, priority, requirement IDs |
+| Content | Preconditions, test data, steps, each with an expected result |
+| State | Draft, ready or archived |
+| Automation | Not automated, planned, automated or not worth automating |
+| Set by the system | Linked test, last result, author (owner or Claude), dates, version |
+| Defects | Links to known defects |
+
+- **Starting tags:** happy path, negative, edge, state, failure, security (cyber security), accessibility, compatibility, load, stress, smoke. The owner can add more.
+- **Archive instead of delete**, so old results keep their case.
+
+**Link with the code**
+- After checks pass on `main`, CI sends the ID, test name and markers of every collected test. Only this sync can set or remove "Automated", so the label is always true.
+- An ID that the website doesn't know becomes a draft case. This also imports the first 12, whose details Claude then fills in from the test plans.
+- **Running chosen cases:** a job may now carry case IDs as well as a suite name, but still never a path or command. The runner accepts only IDs it finds in its own tests, and the `prod_safe`, `intrusive`, worker and load rules still apply.
+- **Who can run:** custom suites run on the server for the owner only. Signed-in users can run them on their own PC.
+
+**Claude access**
+- An MCP endpoint in the FastAPI server uses the same service classes and checks as the website.
+- **Tools:** search, read, create and update cases; archive a case; create and update suites; start a run; read results; record a manual result.
+- The owner creates a token on the website. It has read or write scope, an expiry date and can be revoked. It is stored as `TEST_RUNNER_TOKEN`, listed in `.env.example` and read by `.mcp.json`. CI gets a separate token that can only sync.
+- Each change is saved with its author and can be undone. An update based on an old version is refused, so Claude and the owner can't overwrite each other.
+
+**Savings message**
+- The home page says Test Runner replaces paid test management tools. A small calculator multiplies team size by the chosen tool's list price.
+- Each price shows its source and the date it was checked, and lives in one YAML file under `executor/`. The page says that some tools have free plans, and that hosting and upkeep are not included.
+- Prices found on 2026-12-28, per user per month:
+
+| Tool | Price | Source |
+|---|---|---|
+| Tuskr | From $9 | Third-party listings; its own page could not be read, so confirm before publishing |
+| TestRail | From $22, billed yearly | [Official page](https://www.testrail.com/pricing/) |
+| Qase | $35 billed yearly, $42 monthly; free for up to 4 users | [Official page](https://qase.io/pricing) |
+
+**Left out of the first version:** comments, assignees, file attachments, custom fields and separate workspaces per user. With one editor they add little.
 
 ## Free services
 
@@ -115,7 +177,7 @@ Limits were read from each provider's pricing or docs page on 2026-12-28. Some m
 
 | Service | Job here | Free allowance |
 |---|---|---|
-| **[Neon Postgres](https://neon.com/pricing)** | Runs, results, users, runners, history | 1 GB per project, 100 compute-hours a month, no inactivity pause |
+| **[Neon Postgres](https://neon.com/pricing)** | Test cases, suites, runs, results, users, runners, history | 1 GB per project, 100 compute-hours a month, no inactivity pause |
 | **[Firebase Auth](https://firebase.google.com/pricing)** | Google and GitHub login | 50,000 monthly users |
 | **[Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)** | Hosts the website | 500 builds a month |
 | **[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/)** | Exposes the API with HTTPS and no open server ports | All plans; needs a domain on Cloudflare |
@@ -165,8 +227,8 @@ Each phase is a branch and a pull request.
 3. **Thin slice:** one API, one UI and one network test, in parallel, with Allure.
 4. **Agents and SRS:** our agents and skills, plus an SRS in our own words. Use them to write the remaining tests, which also proves they work.
 5. **Full coverage:** every scope in the table above, plus the SauceDemo smoke tests.
-6. **Executor server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2.
-7. **Executor website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it.
+6. **Executor server and runner**, test-first, including pairing, queue, limits, Neon, Firebase Auth and R2. Also test case management: tables, API, CI sync, MCP endpoint, and CSV import and export.
+7. **Executor website:** Hallmark direction, Astryx build, unslop review, then our own Playwright and axe tests against it. Includes the test case, suite, run and coverage pages, and the savings message.
 8. **Deployment:** website on Pages, API and server runner in Docker behind the Tunnel, Turnstile, Sentry, Grafana, and a README with screenshots.
 
 Phases 1–7 don't need the server.
@@ -178,7 +240,7 @@ Security and quality checks for everything we deploy, added in the phase that bu
 | When | Checks |
 |---|---|
 | Before each merge | Lint, types, unit tests and the secret scan, already in place. From phase 6: a scan for vulnerable dependencies and a static security scan |
-| Executor tests, phases 6-7 | Signed-out and wrong-user access; reused and expired pairing codes; unknown site, environment and suite names; oversized uploads and archives that escape their folder; hostile reports; cancel, timeout and a lost runner |
+| Executor tests, phases 6-7 | Signed-out and wrong-user access; reused and expired pairing codes; unknown site, environment and suite names; oversized uploads and archives that escape their folder; hostile reports; cancel, timeout and a lost runner. For test cases: visitors can't edit; expired, revoked and read-only tokens can't write; the sync token can only sync; scripts in case text are shown as text; exported CSV can't run formulas; unknown case IDs are refused |
 | Before release, phase 8 | Container image scan, security headers, strict cross-origin rules, least-privilege tokens and `/security-review` |
 | After release | Smoke test of the live site, a check that signed-out users cannot start runs, and a rollback that has been tried |
 
@@ -189,6 +251,7 @@ Security and quality checks for everything we deploy, added in the phase that bu
 - **Catches real bugs:** staging fails on at least one confirmed Toolshop bug that prod passes.
 - **Guards:** Locust refuses staging and prod, and an unmarked test can't run on prod.
 - **Executor:** complete one local and one remote run from the browser. Check that remote never exceeds 2 tests, that local shows the PC's own CPU and RAM, and that cancel and a killed runner are both handled.
+- **Test cases:** Claude creates a case through MCP and it appears on the website. Adding its ID to a test and merging turns it to "Automated". A mixed suite shows automated and manual results together.
 - **Environment picker:** all three always appear with the right label, and preprod can't be run when no copy is up.
 - **No keys:** a fresh clone with an empty `.env` runs the tests and the executor locally.
 - **Security:** signed-out users can't start runs, users can't see each other's local results, and a malicious report upload can't run script on the main site. Finish with `/security-review`.

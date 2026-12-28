@@ -57,6 +57,8 @@ class Check(StrEnum):
     PRODUCTS = "products on the page"
     TOTAL = "total number of products"
     PINNED = "commit is a full hash"
+    ONE_TESTCASE = "test has one valid test case ID"
+    REPEATED_TESTCASES = "test case IDs used more than once"
 
 
 class Failure(StrEnum):

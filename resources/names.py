@@ -14,6 +14,9 @@ CODE_FOLDERS = ("resources", "scripts", "src", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
 PACKAGE_FILE = "__init__.py"
+TESTS_FOLDER = "tests"
+TEST_PREFIX = "test"
+TESTCASE_MARK = r"pytest\.mark\.testcase\('(?P<id>TC-\d{4,})'\)"
 
 
 class SiteName(StrEnum):
@@ -43,6 +46,7 @@ class Marker(StrEnum):
     PROD_SAFE = "prod_safe"
     INTRUSIVE = "intrusive"
     REQUIRES_FEATURE = "requires_feature"
+    TESTCASE = "testcase"
 
 
 class Option(StrEnum):

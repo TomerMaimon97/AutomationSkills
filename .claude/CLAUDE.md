@@ -59,6 +59,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.
 - Mark a test `prod_safe` only if it creates no accounts, orders or messages and changes nothing others can see. A guest cart is fine. Mark it `requires_feature` when an environment may lack the feature.
+- Every test of a site has one `@pytest.mark.testcase("TC-0001")` ID, unique in the project and never reused. Take it from the test plan, which uses the next free number. A unit test checks this; unit tests themselves have no ID. Once the Test Runner website exists, it gives out the IDs.
 - Every test plan covers each kind of case in the `plan-tests` skill, including edge cases, failures and security, or says why not.
 - Never weaken an assertion to make a test pass. Staging has bugs on purpose, so failures there can be correct.
 

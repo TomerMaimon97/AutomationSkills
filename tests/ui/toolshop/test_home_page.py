@@ -19,6 +19,7 @@ from utilities.verifications import ResponseVerifier
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0002")
 @pytest.mark.requirement("HOME-02")
 def test_search_shows_only_matching_products(home_page: HomePage) -> None:
     home_page.open()
@@ -31,6 +32,7 @@ def test_search_shows_only_matching_products(home_page: HomePage) -> None:
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0008")
 @pytest.mark.requirement("HOME-05")
 def test_shop_says_when_nothing_matches(page: Page, home_page: HomePage) -> None:
     home_page.open()
@@ -46,6 +48,7 @@ def test_shop_says_when_nothing_matches(page: Page, home_page: HomePage) -> None
 @pytest.mark.security
 @pytest.mark.intrusive
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0012")
 @pytest.mark.requirement("HOME-09")
 def test_markup_in_the_search_text_is_shown_as_text(home_page: HomePage) -> None:
     home_page.open()

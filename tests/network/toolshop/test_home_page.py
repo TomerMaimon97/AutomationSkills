@@ -14,6 +14,7 @@ from utilities.verifications import ResponseVerifier
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0003")
 @pytest.mark.requirement("HOME-03")
 def test_shop_lists_what_the_search_api_returns(
     network: BrowserNetwork, home_page: HomePage
@@ -28,6 +29,7 @@ def test_shop_lists_what_the_search_api_returns(
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0009")
 @pytest.mark.requirement("HOME-07")
 def test_search_works_again_after_a_server_error(
     page: Page, network: BrowserNetwork, home_page: HomePage
@@ -47,6 +49,7 @@ def test_search_works_again_after_a_server_error(
 @pytest.mark.security
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("products")
+@pytest.mark.testcase("TC-0010")
 @pytest.mark.requirement("HOME-08")
 def test_markup_in_a_product_name_is_shown_as_text(
     network: BrowserNetwork, home_page: HomePage

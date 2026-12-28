@@ -52,7 +52,7 @@ Pick cases by technique, not by guessing: one value per group that behaves the s
 
 ## Output
 
-1. A table with the columns `Test | Requirements | Kind | Level | Environments | prod_safe | Smoke | Expected result`. `Test` is the function name, starting with `test_`.
+1. A table with the columns `Test case | Test | Requirements | Kind | Level | Environments | prod_safe | Smoke | Expected result`. `Test` is the function name, starting with `test_`. `Test case` is its ID, such as `TC-0013`: the next number after the highest one in all of `documents/test_plans`. Never reuse or renumber an ID, even after a test is removed; list removed ones under Not planned.
 2. `## Test data`: what each test creates and how. If there is no known way, say what is needed.
 3. `## Not planned`: every requirement, or part of one, left out, with the reason.
 
