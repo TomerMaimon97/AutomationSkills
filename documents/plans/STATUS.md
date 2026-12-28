@@ -75,12 +75,11 @@ Details are in the plan under "Release gates".
 - **Page elements are checked with `ElementVerifier`**, at the owner's request, instead of calling Playwright's `expect` in tests. It still waits and retries, because `Element` uses `expect` inside.
 - **No separate network level**, at the owner's request. Tests that mock or capture browser traffic are in `tests/ui`; tests that call the API directly are in `tests/api`. The `network` suite is gone too.
 - **axe, Locust and the database connection came forward from phase 5 and 6**, at the owner's request, each with one test that proves it works. Broader coverage and the database tables stay in their phases.
+- **Load tests are pytest tests that start Locust in its own process.** They therefore have test case IDs, the same guards and a place in the report. They do not run on GitHub, whose shared machines give meaningless times.
 
 ## Open points
 
-- Phase 5: add the Locust command to `run-suite`.
 - Phase 5: add a UI test with mocked responses for HOME-DEFECT-01 in `documents/srs/toolshop/home.md`.
-- Phase 5: decide how Locust scenarios carry a test case ID, since they are not pytest tests.
 - Phase 7: confirm Tuskr's price on its own page before showing it, and recheck the other prices.
 
 ## Ideas for later

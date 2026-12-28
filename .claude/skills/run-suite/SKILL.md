@@ -21,7 +21,7 @@ npx --yes allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allu
 ```
 
 - `<workers>` is the environment's `max_workers`, or fewer if asked. More is refused, because the sites belong to other people.
-- `load` does not run through pytest and is allowed only where `allows_load` is true.
+- `load` runs alone and without `-n`, so nothing else affects its times. It is skipped unless `allows_load` is true.
 - Defaults: site `toolshop`, environment `prod`, which runs only `prod_safe` tests. Say when you used a default.
 
 Report the target, the counts passed, failed and skipped, and each skip reason. A run where everything was skipped is not a pass. For failures, use triage-failures. Failures on Toolshop staging can be correct, because it has bugs on purpose.

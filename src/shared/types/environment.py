@@ -49,6 +49,8 @@ class Environment:
     def __post_init__(self) -> None:
         if self.runnable and self.ui_url is None:
             raise ValueError(ConfigMessage.UI_URL_REQUIRED)
+        if self.allows_load and self.availability is not Availability.PRIVATE:
+            raise ValueError(ConfigMessage.LOAD_IS_PRIVATE)
         if self.availability is Availability.PRIVATE:
             for url in (self.ui_url, self.api_url):
                 if url is not None and urlsplit(url).hostname not in LOCAL_HOSTS:

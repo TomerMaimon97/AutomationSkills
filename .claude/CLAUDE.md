@@ -21,6 +21,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
+- Load test, preprod only: `uv run pytest tests/stress --env preprod`
 - Report: add `--alluredir artifacts/allure-results --clean-alluredir`, then `npx allure@3.34.1 awesome --single-file -o artifacts/report artifacts/allure-results`
 
 ## Skills and agents
@@ -53,7 +54,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
 - Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, always through `utilities/verifications.py`.
 - No raw `assert` and no Playwright `expect`, in any test including unit tests; Ruff rejects both. Use `ElementVerifier` for page elements, which waits and retries, and otherwise `ValueVerifier`, `ItemsVerifier`, `ResponseVerifier` or `SoftVerifications`, and add a method there when one is missing. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
-- `utilities/` holds helpers any test can use, such as verifications. **Only `utilities/integrations/` may import an outside tool** such as Playwright or Allure, and Ruff rejects it elsewhere. Everything else uses our classes there: `ApiClient`, `BrowserPage`, `Element`, `BrowserNetwork`, `AxeScanner` and `AllureReport`. When a class lacks something, add a small method to it. Name each module after its tool, and add a new tool to the banned list in `pyproject.toml`. pytest, Pydantic and PyYAML are not restricted. Tests and load scenarios stay in `tests/`.
+- `utilities/` holds helpers any test can use, such as verifications. **Only `utilities/integrations/` may import an outside tool** such as Playwright or Allure, and Ruff rejects it elsewhere. Everything else uses our classes there: `ApiClient`, `BrowserPage`, `Element`, `BrowserNetwork`, `AxeScanner`, `LoadRunner`, `LoadUser` and `AllureReport`. When a class lacks something, add a small method to it. Name each module after its tool, and add a new tool to the banned list in `pyproject.toml`. pytest, Pydantic and PyYAML are not restricted. Tests and load scenarios stay in `tests/`.
 - Attach data to reports only through `utilities/integrations/allure_report.py`, which hides secrets.
 - Reports are public. `ResponseVerifier` hides secrets in its messages, but `ElementVerifier`, `ValueVerifier` and `ItemsVerifier` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names. Playwright traces hold passwords and tokens too, so never upload or publish them.
 - Use role or test-id locators and the auto-waiting `ElementVerifier`. No sleeps.
@@ -66,6 +67,6 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 ## Safety limits
 
-- Load tests, contract fuzzing and admin changes run only on `preprod`, a private copy. Never on the public sites.
+- Load tests, contract fuzzing and admin changes run only on `preprod`, a private copy. Never on the public sites. Mark a load test `load`: code refuses it anywhere else.
 - Tests that send attack-style input are marked `intrusive`. Code skips them everywhere except on a private copy; never work around that.
 - Toolshop's licence forbids hosting it publicly. Keep its ports bound to `127.0.0.1`.

@@ -10,6 +10,7 @@ from src.shared.policy import RunPolicy
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.types.environment import Environment
 from utilities.integrations.allure_report import AllureReport
+from utilities.integrations.locust_runner import LoadRunner
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 
@@ -60,7 +61,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         }
         prod_safe = item.get_closest_marker(Marker.PROD_SAFE) is not None
         intrusive = item.get_closest_marker(Marker.INTRUSIVE) is not None
-        reason = policy.skip_reason(features, prod_safe=prod_safe, intrusive=intrusive)
+        load = item.get_closest_marker(Marker.LOAD) is not None
+        reason = policy.skip_reason(features, prod_safe=prod_safe, intrusive=intrusive, load=load)
         if reason is not None:
             item.add_marker(pytest.mark.skip(reason=reason))
 
@@ -77,6 +79,12 @@ def pytest_report_header(config: pytest.Config) -> str:
 def environment(pytestconfig: pytest.Config) -> Environment:
     """Return the environment under test."""
     return pytestconfig.stash[ENVIRONMENT]
+
+
+@pytest.fixture
+def load_runner(environment: Environment) -> LoadRunner:
+    """Run load scenarios against the chosen environment."""
+    return LoadRunner(environment)
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:

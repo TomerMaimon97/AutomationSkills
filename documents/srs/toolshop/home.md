@@ -34,6 +34,7 @@ The home page holds the product list, its search, sorting, filters and paging. H
 | HOME-24 | A search covers products of every price. | Seen: searching `drill` lists 4 products, two of them above the active limit of 100 | Medium | Blocked | Q6 |
 | HOME-25 | The active price range also limits search results. | Seen: sorting the `drill` results cuts them to 2 | Medium | Blocked | Q6 |
 | HOME-26 | *Inferred:* the home page has no serious or critical accessibility problem under WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop. | Shop home page | High | Ready | |
+| HOME-27 | *Inferred:* the search API answers every request without an error while five visitors search at the same time. No limit on the response time has been agreed. | `GET /products/search` | Medium | Partly | Q15 |
 
 ## Contradictions
 
@@ -55,6 +56,7 @@ The home page holds the product list, its search, sorting, filters and paging. H
 - **Q12** (HOME-12): are the CO₂ sorting, the eco filter and several categories at once supported? The shop uses them, but the documentation does not mention them.
 - **Q13**: should rentals appear in search results? The API returns the crane for `crane`, although the normal list leaves rentals out.
 - **Q14**: what should the API answer to an unknown sort column? `sort=bogus,asc` gives a 500 error, which is not documented.
+- **Q15** (HOME-27): how fast should a search answer, and with how many visitors at once? Until this is agreed, the load test only reports the times.
 
 ## Known defects
 

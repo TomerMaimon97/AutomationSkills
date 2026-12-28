@@ -10,6 +10,8 @@ class PolicyMessage(StrEnum):
     NOT_AVAILABLE = "{target} is not available"
     PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
     PRIVATE_ONLY = "{target} is public, so tests marked intrusive do not run on it"
+    NO_LOAD = "{target} does not allow load tests"
+    LOAD_IS_LOCAL = "load tests run only against this computer, not {url}"
     MISSING_FEATURES = "{target} does not support: {features}"
     TOO_MANY_WORKERS = "{target} allows at most {limit} parallel workers, not {workers}"
 
@@ -19,6 +21,7 @@ class ConfigMessage(StrEnum):
 
     UI_URL_REQUIRED = "ui_url is required unless the environment is unavailable"
     PRIVATE_IS_LOCAL = "a private environment must use a local address, not {url}"
+    LOAD_IS_PRIVATE = "allows_load is only for a private environment"
     NOT_YAML = "{path} is not valid YAML: {error}"
     UNKNOWN_ENVIRONMENT = "Unknown environment: {site}/{name}"
     NOT_A_MAPPING = "{path} must contain a mapping"
@@ -49,6 +52,7 @@ class Step(StrEnum):
     VERIFY_TOTP = "Turn on TOTP with a first code"
     MOCK = "Mock {url}"
     SCAN = "Scan the page for accessibility problems"
+    LOAD = "Send load from {users} visitors for {seconds} seconds"
     STATUS = "Verify status is {expected}"
     MODEL = "Verify data matches {model}"
     EACH = "Verify each: {description}"
@@ -66,6 +70,7 @@ class Attachment(StrEnum):
     """Names of data attached to the Allure report."""
 
     VIOLATIONS = "Accessibility problems"
+    LOAD = "Load result, times in milliseconds"
 
 
 class Check(StrEnum):
@@ -82,6 +87,8 @@ class Check(StrEnum):
     NO_RESULTS = "no-results message"
     CATEGORY_FILTERS = "category filters"
     NEW_VIOLATIONS = "new severe accessibility problems"
+    REQUESTS = "number of requests"
+    FAILED_REQUESTS = "number of failed requests"
     ERROR = "error message"
     BODY = "response body"
     SUCCESS = "success"
@@ -97,6 +104,7 @@ class Failure(StrEnum):
     """Why a verification failed."""
 
     STATUS = "expected {expected}, got {actual} from {url}: {body}"
+    LOAD = "Locust ended without a result: {output}"
     MODEL = "data does not match {model}: {problems}"
     FIELD = "{field}: {problem}"
     NO_ANSWER = "{method} {path} got no answer: {reason}"

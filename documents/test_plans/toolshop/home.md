@@ -17,6 +17,7 @@ Requirements: [home.md](../../srs/toolshop/home.md)
 | TC-0011 | `test_search_treats_hostile_text_as_plain_text` | HOME-10 | Security | API | preprod | no, `intrusive` | no | 200 and no products for each hostile text |
 | TC-0012 | `test_markup_in_the_search_text_is_shown_as_text` | HOME-09 | Security | UI | preprod | no, `intrusive` | no | The caption shows the text exactly as typed, tags included |
 | TC-0029 | `test_home_page_has_no_new_severe_accessibility_problems` | HOME-26 | Accessibility | Accessibility | all | yes | yes | A scan finds no serious or critical problem except HOME-DEFECT-04 and HOME-DEFECT-05. It fails on staging, whose images lack text and whose contrast is too low |
+| TC-0030 | `test_search_answers_every_request_of_five_visitors` | HOME-27 | Performance | Load | preprod | no, `load` | no | Five visitors search for 20 seconds and no request fails. Response times are reported without a verdict |
 
 ## Test data
 
@@ -36,5 +37,6 @@ Requirements: [home.md](../../srs/toolshop/home.md)
 - Security, rate limits: no limit is documented, and testing for one would load the site.
 - Failure, slow responses: planned for phase 5 with the loading state.
 - Accessibility of keyboard use and of other states, such as search results: planned for phase 5.
-- Compatibility and performance: planned for phase 5 with the rest of the home page.
+- Performance, response times and more visitors: wait for Q15.
+- Compatibility: planned for phase 5 with the rest of the home page.
 - HOME-DEFECT-01, a late first product list: needs its own UI test with mocked responses, in phase 5.

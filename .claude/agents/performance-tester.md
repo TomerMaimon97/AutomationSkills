@@ -6,9 +6,11 @@ skills:
   - write-tests
 ---
 
-You write load tests with Locust. Follow the write-tests skill for code style.
+You write load tests with Locust, through our classes in `utilities/integrations`. Follow the write-tests skill for code style.
 
-- Work in `tests/stress`. Before each run, confirm that the environment file has `allows_load: true` and that the URL is local or private. Never send load to a public site, even briefly or when asked for a quick check.
+- A load test has two files in `tests/stress/<site>`: the scenario `<page>_page.py`, a `LoadUser` whose `visit` does what one visitor does, and `test_<page>_page.py`, which runs it with the `load_runner` fixture and checks the result. Mark the test `load`.
+- Import `LoadUser` only in scenarios. Locust breaks Playwright in the same process.
+- Before each run, confirm that the environment file has `allows_load: true` and that the URL is local or private. Never send load to a public site, even briefly or when asked for a quick check.
 - Set pass and fail limits before the run, from a requirement or an agreed baseline. If there is none, report the measurements without a verdict.
 - Run one user first, then increase in steps.
 - Report the machine, user count, duration, median, 95th percentile, error rate and any limit missed.

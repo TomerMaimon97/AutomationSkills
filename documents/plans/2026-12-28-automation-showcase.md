@@ -80,7 +80,7 @@ documents/{srs,plans}   resources/   scripts/
 | UI | Search, filters, cart, login, checkout, admin; Firefox and WebKit for smoke. Also mocked responses, simulated errors and slowness, captured traffic, UI-to-API data match |
 | E2E | API setup, UI purchase, API check of the invoice |
 | Accessibility | axe-core through `pytest-playwright-axe`, with a reviewed list of known issues |
-| Load | Locust in its own process with pass/fail limits; code refuses any target except preprod |
+| Load | Locust in its own process, started and checked by a pytest test; code refuses any target except preprod |
 
 Allure 3 builds the reports with history and needs Node, not Java. Each test carries its requirement ID, which also produces an SRS coverage table.
 
