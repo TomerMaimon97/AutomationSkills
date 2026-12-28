@@ -12,6 +12,7 @@ class FakeResponse:
     status: int
     data: object = None
     url: str = PRODUCTS_URL
+    body: str = ERROR_BODY
 
     def json(self) -> object:
         """Return the response data."""
@@ -19,4 +20,4 @@ class FakeResponse:
 
     def text(self) -> str:
         """Return a response body."""
-        return ERROR_BODY
+        return self.body

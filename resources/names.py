@@ -6,7 +6,18 @@ ENCODING = "utf-8"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 HIDDEN_VALUE = "***"
 TEST_ID_ATTRIBUTE = "data-test"
-SECRET_WORDS = ("password", "secret", "token", "authorization", "cookie", "cvv", "card_number")
+# Patterns for the keys whose values never reach a report.
+SECRET_WORDS = (
+    "password",
+    "secret",
+    "token",
+    "authorization",
+    "cookie",
+    "cvv",
+    "card_number",
+    "^totp$",
+    "qr_?code",
+)
 DATACLASS = "dataclass"
 # Page objects and components are dataclasses with a folder of their own.
 DATACLASS_HOMES = frozenset({"types", "pages", "components"})

@@ -6,6 +6,7 @@ from dataclasses import asdict
 import pytest
 
 from resources.messages import Failure
+from resources.names import HIDDEN_VALUE
 from resources.test_data.products import (
     ERROR_BODY,
     HAMMER,
@@ -22,6 +23,7 @@ from resources.test_data.products import (
     WRONG_FIELD,
     WRONG_PRICE,
 )
+from resources.test_data.reports import PRIVATE_BODY, PRIVATE_DATA, PRIVATE_VALUE
 from resources.types.fake_response import FakeResponse
 from resources.types.product import Product
 from utilities.types.soft_verifications import SoftVerifications
@@ -46,6 +48,25 @@ def test_model_returns_the_typed_object() -> None:
 def test_model_failure_names_the_wrong_field() -> None:
     with pytest.raises(AssertionError, match=WRONG_FIELD):
         ResponseVerifier(FakeResponse(200, WRONG_PRICE)).fits(Product)
+
+
+def test_status_failure_hides_secrets() -> None:
+    with pytest.raises(AssertionError) as caught:
+        ResponseVerifier(FakeResponse(200, body=PRIVATE_BODY)).has_status(401)
+
+    ItemsVerifier(str(caught.value)).includes(HIDDEN_VALUE).excludes(PRIVATE_VALUE)
+
+
+def test_status_failure_shows_a_body_that_is_not_json() -> None:
+    with pytest.raises(AssertionError, match=OTHER_ERROR):
+        ResponseVerifier(FakeResponse(500, body=OTHER_ERROR)).has_status(200)
+
+
+def test_model_failure_hides_the_data() -> None:
+    with pytest.raises(AssertionError) as caught:
+        ResponseVerifier(FakeResponse(200, PRIVATE_DATA)).fits(Product)
+
+    ItemsVerifier(str(caught.value)).includes(WRONG_FIELD).excludes(PRIVATE_VALUE)
 
 
 def test_each_reports_only_the_items_that_fail() -> None:

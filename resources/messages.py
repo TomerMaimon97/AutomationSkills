@@ -65,7 +65,8 @@ class Failure(StrEnum):
     """Why a verification failed."""
 
     STATUS = "expected {expected}, got {actual} from {url}: {body}"
-    MODEL = "data does not match {model}: {error}"
+    MODEL = "data does not match {model}: {problems}"
+    FIELD = "{field}: {problem}"
     EMPTY = "nothing to verify: {description}"
     EACH = "{failed} of {total} failed: {description}. Failing: {items}"
     EQUAL = "{description}: expected {expected!r}, got {actual!r}"
