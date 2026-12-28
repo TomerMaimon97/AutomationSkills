@@ -9,7 +9,7 @@ class PolicyMessage(StrEnum):
     TARGET = "{site}/{name}"
     NOT_AVAILABLE = "{target} is not available"
     PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
-    PRIVATE_ONLY = "{target} is public, so tests marked intrusive do not run on it"
+    PRIVATE_ONLY = "{target} is public, so tests marked {marker} do not run on it"
     NO_DATABASE = "{name} is not set, so there is no database to test"
     DATABASE_IS_LOCAL = "tests change the database, so they only use one on this computer"
     NO_LOAD = "{target} does not allow load tests"

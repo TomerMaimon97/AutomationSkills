@@ -6,6 +6,7 @@ from dataclasses import replace
 import pytest
 
 from resources.messages import ConfigMessage, PolicyMessage
+from resources.names import Marker
 from resources.test_data.shop import (
     LOCAL_URL,
     SHOP,
@@ -78,7 +79,9 @@ def test_intrusive_test_never_runs_on_a_public_site(
 ) -> None:
     environment = replace(SHOP, availability=availability)
     reason = RunPolicy(environment).skip_reason(set(), prod_safe=prod_safe, intrusive=True)
-    Verify.value(reason).equals(PolicyMessage.PRIVATE_ONLY.format(target=TARGET))
+    Verify.value(reason).equals(
+        PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.INTRUSIVE)
+    )
 
 
 def test_intrusive_test_runs_on_a_private_copy() -> None:
@@ -86,6 +89,26 @@ def test_intrusive_test_runs_on_a_private_copy() -> None:
     Verify.value(RunPolicy(environment).skip_reason(set(), prod_safe=False, intrusive=True)).equals(
         None
     )
+
+
+@pytest.mark.parametrize("prod_safe", [True, False])
+@pytest.mark.parametrize("availability", [Availability.EXISTS, Availability.STAND_IN])
+def test_admin_test_never_runs_on_a_public_site(
+    availability: Availability, prod_safe: bool
+) -> None:
+    environment = replace(SHOP, availability=availability)
+    reason = RunPolicy(environment).skip_reason(
+        set(), prod_safe=prod_safe, intrusive=False, admin=True
+    )
+    Verify.value(reason).equals(
+        PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.ADMIN)
+    )
+
+
+def test_admin_test_runs_on_a_private_copy() -> None:
+    environment = replace(SHOP, availability=Availability.PRIVATE, ui_url=LOCAL_URL)
+    reason = RunPolicy(environment).skip_reason(set(), prod_safe=False, intrusive=False, admin=True)
+    Verify.value(reason).equals(None)
 
 
 @pytest.mark.parametrize(
