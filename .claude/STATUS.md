@@ -12,8 +12,7 @@
 
 ## Track A: tests
 
-- [x] Cases planned for SauceDemo and for the Toolshop register, account, contact, cart, checkout and admin pages
-- [ ] Cases planned for the Toolshop home, category, product and rentals pages
+- [x] Cases planned for all 15 pages of Toolshop and SauceDemo
 - [ ] Cart and checkout tests, with two purchases from start to finish, reviewed
 - [ ] Register, account and contact tests, reviewed
 - [ ] Home, category, product and rentals tests, reviewed
@@ -36,7 +35,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 ## Decisions
 
 - Vercel hosts the website and its server; Supabase holds the database, login and files.
-- Test Runner replaces the requirements and test plan documents. Requirements remain as IDs on cases and bugs.
+- Test Runner replaces the requirements and test plan documents. Requirements remain as IDs on cases and bugs, with their text in the case's description. The `documents` folder is gone; its last version is in Git history at `707b6d0`.
 - Anyone may use the AI button, within a limit per visitor and one for the whole site.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/load`.
 - Results arrive by upload first. Starting runs from the website comes later.

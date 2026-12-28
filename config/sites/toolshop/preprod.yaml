@@ -7,6 +7,7 @@ features:
   - brands
   - carts
   - categories
+  - current_frontend
   - favorites
   - guest_checkout
   - invoice_pdf

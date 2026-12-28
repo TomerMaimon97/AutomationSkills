@@ -4,6 +4,8 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-01: A search returns only products whose name contains the search text, in upper
+      or lower case.'
     environments:
     - staging
     - preprod
@@ -22,6 +24,8 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-02: After a search, the shop shows the text that was searched for and only the
+      matching products.'
     environments:
     - staging
     - preprod
@@ -40,6 +44,8 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-03: The shop lists exactly the products that the search API returns, in the same
+      order.'
     environments:
     - staging
     - preprod
@@ -58,6 +64,8 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-01: A search returns only products whose name contains the search text, in upper
+      or lower case.'
     environments:
     - staging
     - preprod
@@ -75,6 +83,8 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-01: A search returns only products whose name contains the search text, in upper
+      or lower case.'
     environments:
     - staging
     - preprod
@@ -92,6 +102,8 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-04: A search that matches nothing succeeds and returns an empty list with a total
+      of 0.'
     environments:
     - staging
     - preprod
@@ -109,6 +121,7 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-06: A results page after the last one is empty and reports the same total.'
     environments:
     - staging
     - preprod
@@ -126,6 +139,7 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-05: When nothing matches, the shop says that no products were found.'
     environments:
     - staging
     - preprod
@@ -143,6 +157,8 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-07: Inferred: after a search fails, the user can search again and see the results.
+      A failed request should not break the page.'
     environments:
     - staging
     - preprod
@@ -161,6 +177,8 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-08: Inferred: markup in a product name is shown as text and never run. Names come
+      from the server, and running them would let stored data attack visitors.'
     environments:
     - staging
     - preprod
@@ -178,6 +196,8 @@ cases:
     site: toolshop
     page: home
     level: api
+    description: 'HOME-10: Inferred: the search API uses the search text only as text to look for, so
+      database commands in it have no effect. The text comes from any visitor.'
     environments:
     - preprod
     tags:
@@ -194,6 +214,8 @@ cases:
     site: toolshop
     page: home
     level: ui
+    description: 'HOME-09: Inferred: markup in the search text is shown as text and never run. The shop
+      repeats the text on the page.'
     environments:
     - preprod
     tags:
@@ -210,6 +232,7 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-01: Signing in with a registered email and its password opens the My account page.'
     environments:
     - staging
     - preprod
@@ -227,6 +250,8 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-03: After a wrong password, the shop stays on the login page and says "Invalid
+      email or password".'
     environments:
     - staging
     - preprod
@@ -236,6 +261,9 @@ cases:
     - smoke
     requirements:
     - LOGIN-03
+    test_data: 'Unknown email: a unique, unregistered example.com address (TC-0014, TC-0015). TC-0014
+      uses it instead of a wrong password so that it needs no account; TC-0015 proves that both get the
+      same answer.'
     steps:
     - action: Failed sign in shows an error
       expected: The API answers 401, the page stays /auth/login and says "Invalid email or password"
@@ -245,6 +273,8 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-02: The API gives the same answer (401, "Unauthorized") for a wrong password and
+      for an unknown email.'
     environments:
     - staging
     - preprod
@@ -253,6 +283,9 @@ cases:
     - negative
     requirements:
     - LOGIN-02
+    test_data: 'Unknown email: a unique, unregistered example.com address (TC-0014, TC-0015). TC-0014
+      uses it instead of a wrong password so that it needs no account; TC-0015 proves that both get the
+      same answer.'
     steps:
     - action: Wrong password and unknown email get the same answer
       expected: Both get 401 with the error "Unauthorized", and the bodies are identical
@@ -262,6 +295,10 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-04: After three failed sign-ins in a row, the account is locked: further attempts
+      get 423 and a locked-account message, even with the right password.
+
+      LOGIN-06: A locked account stays locked until an administrator unlocks it.'
     environments:
     - staging
     - preprod
@@ -281,6 +318,8 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-05: A successful sign-in before the third failure sets the failure count back
+      to zero.'
     environments:
     - staging
     - preprod
@@ -299,6 +338,7 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-09: An access token is refused with 401 once its 300 seconds have passed.'
     environments:
     - staging
     - preprod
@@ -316,6 +356,8 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-07: Signing out opens the login page, and opening /account afterwards leads back
+      to it.'
     environments:
     - staging
     - preprod
@@ -334,6 +376,8 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-08: Inferred: after signing out in the shop, the access token used in that session
+      is refused. The documentation says signing out invalidates the token.'
     environments:
     - staging
     - preprod
@@ -351,6 +395,8 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-08: Inferred: after signing out in the shop, the access token used in that session
+      is refused. The documentation says signing out invalidates the token.'
     environments:
     - staging
     - preprod
@@ -367,6 +413,8 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-10: When the token has expired, opening another account page renews the session
+      without asking the user to sign in.'
     environments:
     - staging
     - preprod
@@ -375,6 +423,9 @@ cases:
     - state
     requirements:
     - LOGIN-10
+    test_data: 'Expired session (TC-0022): two made-up tokens with the role user, one already expired
+      and one still valid. The shop reads them without checking the signature. Mock GET /users/refresh,
+      GET /users/me and GET /invoices, so nothing reaches the server.'
     steps:
     - action: Expired session is renewed without signing in
       expected: With an expired token stored and a mocked renewal, /account/invoices opens, its data request
@@ -385,6 +436,7 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-11: Requesting a new password for a registered email shows a readable confirmation.'
     environments:
     - staging
     - preprod
@@ -393,6 +445,8 @@ cases:
     - happy-path
     requirements:
     - LOGIN-11
+    test_data: 'Password request (TC-0023): any email, with POST /users/forgot-password mocked, so no
+      password is changed.'
     steps:
     - action: Password request shows a readable confirmation
       expected: 'After a mocked success, a confirmation is shown that is neither empty nor the text key
@@ -403,12 +457,16 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-15: When TOTP is enabled, the right password alone does not sign the user in:
+      the shop asks for a code, and the token returned at that point cannot read the account.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - LOGIN-15
+    test_data: 'Account with TOTP (TC-0024 to TC-0027): sign in, take secret from POST /totp/setup, then
+      send a valid code to POST /totp/verify. These tests need the totp feature.'
     steps:
     - action: Password alone does not open an account with totp
       expected: Sign-in gets 200 with requires_totp true, and GET /users/me with the returned token gets
@@ -419,6 +477,10 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-15: When TOTP is enabled, the right password alone does not sign the user in:
+      the shop asks for a code, and the token returned at that point cannot read the account.
+
+      LOGIN-16: A valid current TOTP code completes the sign-in and opens the My account page.'
     environments:
     - preprod
     tags:
@@ -426,6 +488,8 @@ cases:
     requirements:
     - LOGIN-15
     - LOGIN-16
+    test_data: 'Account with TOTP (TC-0024 to TC-0027): sign in, take secret from POST /totp/setup, then
+      send a valid code to POST /totp/verify. These tests need the totp feature.'
     steps:
     - action: Valid totp code completes the sign in
       expected: After the password, the page asks for a code and stores no token. After the current code,
@@ -436,6 +500,8 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-17: A wrong TOTP code is refused with "Invalid TOTP", and the user stays on the
+      login page.'
     environments:
     - preprod
     tags:
@@ -443,6 +509,8 @@ cases:
     - security
     requirements:
     - LOGIN-17
+    test_data: 'Account with TOTP (TC-0024 to TC-0027): sign in, take secret from POST /totp/setup, then
+      send a valid code to POST /totp/verify. These tests need the totp feature.'
     steps:
     - action: Wrong totp code is refused
       expected: The page says "Invalid TOTP", stays /auth/login and stores no token
@@ -452,6 +520,8 @@ cases:
     site: toolshop
     page: login
     level: api
+    description: 'LOGIN-05: A successful sign-in before the third failure sets the failure count back
+      to zero.'
     environments:
     - preprod
     tags:
@@ -459,6 +529,8 @@ cases:
     - edge
     requirements:
     - LOGIN-05
+    test_data: 'Account with TOTP (TC-0024 to TC-0027): sign in, take secret from POST /totp/setup, then
+      send a valid code to POST /totp/verify. These tests need the totp feature.'
     steps:
     - action: Totp sign in resets the failure count
       expected: 'Two wrong passwords, a full sign-in with a code, one wrong password: the right password
@@ -469,6 +541,7 @@ cases:
     site: toolshop
     page: login
     level: ui
+    description: 'LOGIN-01: Signing in with a registered email and its password opens the My account page.'
     environments:
     - staging
     - preprod
@@ -486,6 +559,8 @@ cases:
     site: toolshop
     page: home
     level: accessibility
+    description: 'HOME-26: Inferred: the home page has no serious or critical accessibility problem under
+      WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop.'
     environments:
     - staging
     - preprod
@@ -505,6 +580,8 @@ cases:
     site: toolshop
     page: home
     level: load
+    description: 'HOME-27: Inferred: the search API answers every request without an error while five
+      visitors search at the same time. No limit on the response time has been agreed.'
     environments:
     - preprod
     tags:
@@ -765,6 +842,7 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-01: Creating a cart returns status 201 and the ID of a cart with no items.'
     environments:
     - preprod
     - prod
@@ -782,6 +860,8 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-02: Adding a product that is already in the cart raises the quantity of its existing
+      line instead of creating a second line.'
     environments:
     - preprod
     - prod
@@ -800,6 +880,7 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-03: Changing a quantity replaces the old quantity of that line.'
     environments:
     - preprod
     - prod
@@ -817,6 +898,8 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-04: A quantity that is missing, not a whole number, or below 1 is refused with
+      status 422, both when adding and when changing.'
     environments:
     - preprod
     - prod
@@ -835,6 +918,8 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-07: A product ID that does not exist is refused with status 422 when adding or
+      changing a quantity.'
     environments:
     - preprod
     - prod
@@ -852,6 +937,7 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-08: Removing a product deletes its line and leaves the other lines unchanged.'
     environments:
     - preprod
     - prod
@@ -868,6 +954,8 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-11: After a cart is deleted, reading it, adding to it or deleting it again returns
+      status 404.'
     environments:
     - preprod
     - prod
@@ -886,6 +974,8 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-13: A cart with at least one rental and at least one non-rental product gets 15%
+      off the subtotal.'
     environments:
     - preprod
     - prod
@@ -904,6 +994,7 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-14: The 15% discount disappears when the cart no longer holds both kinds of product.'
     environments:
     - preprod
     - prod
@@ -921,6 +1012,13 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-12: The subtotal is the sum of quantity times unit price over all lines, using
+      the discounted unit price where there is one.
+
+      CART-13: A cart with at least one rental and at least one non-rental product gets 15% off the subtotal.
+
+      CART-15: A cart in which more than half of the items, counted by quantity, are eco-friendly gets
+      5% off. It is taken after the 15% discount of CART-13, when both apply.'
     environments:
     - preprod
     tags:
@@ -930,6 +1028,9 @@ cases:
     - CART-12
     - CART-13
     - CART-15
+    test_data: 'Orders (TC-0109, TC-0112): POST /invoices/guest with cash on delivery, a made-up example.com
+      guest, and the address that GET /postcode-lookup returns for its country and postcode. Other cities
+      may be refused. Orders cannot be deleted and lower the stock, so quantities stay small.'
     steps:
     - action: Order total follows the discounts
       expected: The order's subtotal, discounts and total match the amounts worked out for each basket
@@ -940,6 +1041,11 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-16: A cart created with a location gets the discount rate of that location on each
+      unit price.
+
+      CART-17: A location-discounted unit price is rounded to whole cents before it is multiplied by the
+      quantity.'
     environments:
     - preprod
     - prod
@@ -958,6 +1064,9 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-19: Inferred: creating a cart with a location that is not a pair of numbers is
+      refused with status 422. Bad input is the caller''s mistake, so a server error is never the right
+      answer.'
     environments:
     - preprod
     tags:
@@ -973,6 +1082,16 @@ cases:
     site: toolshop
     page: cart
     level: api
+    description: 'CART-12: The subtotal is the sum of quantity times unit price over all lines, using
+      the discounted unit price where there is one.
+
+      CART-16: A cart created with a location gets the discount rate of that location on each unit price.
+
+      CART-17: A location-discounted unit price is rounded to whole cents before it is multiplied by the
+      quantity.
+
+      CART-18: When a location discount and the 15% discount both apply, the 15% is taken from the already
+      reduced subtotal.'
     environments:
     - preprod
     tags:
@@ -982,6 +1101,12 @@ cases:
     - CART-16
     - CART-17
     - CART-18
+    test_data: 'Rounding (TC-0112): choose a product for which three times the rounded price differs from
+      the rounded sum. Otherwise the case proves nothing.
+
+      Orders (TC-0109, TC-0112): POST /invoices/guest with cash on delivery, a made-up example.com guest,
+      and the address that GET /postcode-lookup returns for its country and postcode. Other cities may
+      be refused. Orders cannot be deleted and lower the stock, so quantities stay small.'
     steps:
     - action: Order total with a location discount
       expected: Three of one product cost three times the rounded unit price. With a rental and another
@@ -992,6 +1117,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-01: The cart step shows each product with its quantity, unit price and line
+      total, then any discount and the total.'
     environments:
     - preprod
     - prod
@@ -1000,6 +1127,8 @@ cases:
     - smoke
     requirements:
     - CHECKOUT-01
+    test_data: 'Expected amounts (TC-0113): worked out from the API''s prices as in the cart plan. A shown
+      amount may differ from the exact one by at most half a cent.'
     steps:
     - action: Cart step shows lines discounts and total
       expected: 'Each line shows its name, quantity, unit price and line total. The discount and total
@@ -1011,6 +1140,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-02: A quantity outside the allowed range is corrected to the nearest allowed
+      value, and going above the maximum also shows a message.'
     environments:
     - preprod
     - prod
@@ -1029,6 +1160,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-03: After the last product is removed, the page says that the cart is empty
+      and offers no way to continue to checkout.'
     environments:
     - preprod
     - prod
@@ -1046,6 +1179,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-05: The guest form names each missing field and a badly formed email address,
+      and does not continue until they are corrected.'
     environments:
     - preprod
     - prod
@@ -1063,12 +1198,15 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-06: Signing in during checkout keeps the cart and stays on the checkout page.'
     environments:
     - preprod
     tags:
     - state
     requirements:
     - CHECKOUT-06
+    test_data: 'Own account (TC-0117, TC-0127, TC-0128): registered through the API as in the login plan.
+      Seeded accounts are never used.'
     steps:
     - action: Signing in during checkout keeps the cart
       expected: After signing in, the page is still /checkout, the menu shows the user's name, and the
@@ -1079,6 +1217,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-07: The address step cannot be completed while a required field is empty: country,
+      postcode, house number, street, city or state.'
     environments:
     - preprod
     - prod
@@ -1086,6 +1226,8 @@ cases:
     - negative
     requirements:
     - CHECKOUT-07
+    test_data: 'Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no
+      test depends on the generated one.'
     steps:
     - action: Address step needs every required field
       expected: With a complete address the next step is available. Emptying any one of the six fields
@@ -1096,6 +1238,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-08: Entering a country, postcode and house number fills in the street, city
+      and state.'
     environments:
     - preprod
     - prod
@@ -1103,6 +1247,8 @@ cases:
     - happy-path
     requirements:
     - CHECKOUT-08
+    test_data: 'Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no
+      test depends on the generated one.'
     steps:
     - action: Postcode and house number fill in the address
       expected: The lookup asks for the entered country, postcode and house number, and the street, city
@@ -1113,6 +1259,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-07: The address step cannot be completed while a required field is empty: country,
+      postcode, house number, street, city or state.'
     environments:
     - preprod
     - prod
@@ -1120,6 +1268,16 @@ cases:
     - happy-path
     requirements:
     - CHECKOUT-07
+    test_data: 'Address: country NL and postcode 1234AB. Tests that place a real order keep the city that
+      the lookup returns, because other cities may be refused. TC-0120 uses house number 4711, which must
+      not occur in any other address field.
+
+      Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no test depends
+      on the generated one.
+
+      Mocked order (TC-0120, TC-0123, TC-0124): the mock covers both POST /invoices and POST /invoices/guest,
+      and is set before the page opens. Without it these tests would place real orders on prod. TC-0123
+      and TC-0124 also mock the payment check.'
     steps:
     - action: Order contains the house number
       expected: 'The mocked order request holds the house number in one of its address fields. Known defect
@@ -1130,6 +1288,18 @@ cases:
     site: toolshop
     page: checkout
     level: api
+    description: 'CHECKOUT-11: Bank transfer needs a bank name of letters and spaces, an account name
+      of letters, digits, spaces, periods, apostrophes or hyphens, and an account number of digits only.
+
+      CHECKOUT-12: Credit card needs a number written as 0000-0000-0000-0000, a future expiry date as
+      month/year, a CVV of 3 or 4 digits, and a card holder name without digits.
+
+      CHECKOUT-13: Gift card needs a card number of exactly 16 letters or digits and a validation code
+      of exactly 4.
+
+      CHECKOUT-14: Buy now, pay later needs a choice of 3, 6, 9 or 12 monthly instalments.
+
+      CHECKOUT-15: Cash on delivery needs no further payment details.'
     environments:
     - preprod
     - prod
@@ -1153,6 +1323,16 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-11: Bank transfer needs a bank name of letters and spaces, an account name
+      of letters, digits, spaces, periods, apostrophes or hyphens, and an account number of digits only.
+
+      CHECKOUT-12: Credit card needs a number written as 0000-0000-0000-0000, a future expiry date as
+      month/year, a CVV of 3 or 4 digits, and a card holder name without digits.
+
+      CHECKOUT-13: Gift card needs a card number of exactly 16 letters or digits and a validation code
+      of exactly 4.
+
+      CHECKOUT-14: Buy now, pay later needs a choice of 3, 6, 9 or 12 monthly instalments.'
     environments:
     - preprod
     - prod
@@ -1163,6 +1343,8 @@ cases:
     - CHECKOUT-12
     - CHECKOUT-13
     - CHECKOUT-14
+    test_data: 'Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no
+      test depends on the generated one.'
     steps:
     - action: Untouched payment details cannot be confirmed
       expected: 'For each of the four methods that need details, Confirm is disabled until they are entered.
@@ -1173,6 +1355,9 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-19: Inferred: after the payment details were approved, choosing another payment
+      method needs a new approval before the page sends the order. The page has its own check, and an
+      approval of other details says nothing about the new ones.'
     environments:
     - preprod
     - prod
@@ -1181,6 +1366,12 @@ cases:
     - security
     requirements:
     - CHECKOUT-19
+    test_data: 'Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no
+      test depends on the generated one.
+
+      Mocked order (TC-0120, TC-0123, TC-0124): the mock covers both POST /invoices and POST /invoices/guest,
+      and is set before the page opens. Without it these tests would place real orders on prod. TC-0123
+      and TC-0124 also mock the payment check.'
     steps:
     - action: Another payment method needs a new approval
       expected: 'Cash on delivery is approved, then the shopper switches to gift card, enters valid details
@@ -1192,6 +1383,8 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-10: Inferred: when an order is refused, the page tells the shopper that no
+      order was placed. Otherwise the shopper believes the payment went through.'
     environments:
     - preprod
     - prod
@@ -1199,6 +1392,12 @@ cases:
     - failure
     requirements:
     - CHECKOUT-10
+    test_data: 'Mocked lookup (TC-0118 to TC-0120, TC-0122 to TC-0124): a fixed made-up address, so no
+      test depends on the generated one.
+
+      Mocked order (TC-0120, TC-0123, TC-0124): the mock covers both POST /invoices and POST /invoices/guest,
+      and is set before the page opens. Without it these tests would place real orders on prod. TC-0123
+      and TC-0124 also mock the payment check.'
     steps:
     - action: Refused order is not shown as paid
       expected: 'When the mocked order call answers 422 or 500, or the connection fails, no confirmation
@@ -1210,6 +1409,8 @@ cases:
     site: toolshop
     page: checkout
     level: api
+    description: 'CHECKOUT-17: Inferred: one cart produces at most one order, however often the shopper
+      confirms. A second order charges the shopper twice.'
     environments:
     - preprod
     tags:
@@ -1227,6 +1428,12 @@ cases:
     site: toolshop
     page: checkout
     level: e2e
+    description: 'CHECKOUT-04: A visitor can complete an order as a guest with an email address, first
+      name and last name, without an account.
+
+      CHECKOUT-15: Cash on delivery needs no further payment details.
+
+      CHECKOUT-16: A completed order shows its invoice number and empties the cart.'
     environments:
     - preprod
     tags:
@@ -1236,6 +1443,9 @@ cases:
     - CHECKOUT-04
     - CHECKOUT-15
     - CHECKOUT-16
+    test_data: 'Cart: created through the API, with products chosen as in the cart plan. The page finds
+      it through cart_id in the browser''s session storage. TC-0126 adds its product on the product page
+      instead, because that is part of the journey.'
     steps:
     - action: Guest can buy a product
       expected: The confirmation shows the invoice number from the API's answer. That answer has the ordered
@@ -1246,6 +1456,12 @@ cases:
     site: toolshop
     page: checkout
     level: e2e
+    description: 'CHECKOUT-06: Signing in during checkout keeps the cart and stays on the checkout page.
+
+      CHECKOUT-11: Bank transfer needs a bank name of letters and spaces, an account name of letters,
+      digits, spaces, periods, apostrophes or hyphens, and an account number of digits only.
+
+      CHECKOUT-16: A completed order shows its invoice number and empties the cart.'
     environments:
     - preprod
     tags:
@@ -1254,6 +1470,8 @@ cases:
     - CHECKOUT-06
     - CHECKOUT-11
     - CHECKOUT-16
+    test_data: 'Own account (TC-0117, TC-0127, TC-0128): registered through the API as in the login plan.
+      Seeded accounts are never used.'
     steps:
     - action: Signed in purchase appears in the account
       expected: After signing in at checkout and paying by bank transfer, the invoices page lists one
@@ -1264,12 +1482,19 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-20: Inferred: the invoice page never shows a full card number or a CVV. Anyone
+      who sees the page could pay with them, and card industry rules forbid keeping the CVV.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - CHECKOUT-20
+    test_data: 'Own account (TC-0117, TC-0127, TC-0128): registered through the API as in the login plan.
+      Seeded accounts are never used.
+
+      Card order (TC-0128): placed through POST /invoices with the test account''s token and the made-up
+      card 1111-2222-3333-4444 with CVV 987. The page is opened at /account/invoices/{id}.'
     steps:
     - action: Invoice hides the card details
       expected: 'The invoice page of a card order shows neither the full card number nor the CVV. Known
@@ -1280,6 +1505,9 @@ cases:
     site: toolshop
     page: checkout
     level: accessibility
+    description: 'CHECKOUT-21: Inferred: no checkout step has a serious or critical accessibility problem
+      under WCAG 2.2, levels A and AA, and every control works with the keyboard. People who use a keyboard
+      or a screen reader must be able to order.'
     environments:
     - preprod
     - prod
@@ -1297,6 +1525,12 @@ cases:
     site: toolshop
     page: checkout
     level: ui
+    description: 'CHECKOUT-21: Inferred: no checkout step has a serious or critical accessibility problem
+      under WCAG 2.2, levels A and AA, and every control works with the keyboard. People who use a keyboard
+      or a screen reader must be able to order.
+
+      CHECKOUT-03: After the last product is removed, the page says that the cart is empty and offers
+      no way to continue to checkout.'
     environments:
     - preprod
     - prod
@@ -1315,6 +1549,8 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-01: Submitting the form with valid details creates the account and opens the
+      login page.'
     environments:
     - preprod
     tags:
@@ -1322,6 +1558,9 @@ cases:
     - smoke
     requirements:
     - REGISTER-01
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.'
     steps:
     - action: Registering opens the login page
       expected: With every field valid, POST /users/register gets 201 and /auth/login opens. The API then
@@ -1332,6 +1571,9 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-02: The new account can sign in with the email and password that were registered.
+
+      REGISTER-03: The answer to a registration does not contain the password.'
     environments:
     - staging
     - preprod
@@ -1352,6 +1594,7 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-04: An empty form is not sent, and every field shows that it is required.'
     environments:
     - preprod
     - prod
@@ -1359,6 +1602,8 @@ cases:
     - negative
     requirements:
     - REGISTER-04
+    test_data: 'Tests that send nothing (TC-0152, TC-0159, TC-0160): intercept POST /users/register, so
+      that a broken form check cannot create an account on a public site.'
     steps:
     - action: Empty form names every field
       expected: Each of the 12 fields shows that it is required, the page stays /auth/register and no
@@ -1369,6 +1614,10 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-05: An email that already has an account is refused with 409, and the shop
+      says a customer with that email exists.
+
+      REGISTER-06: Emails that differ only in upper and lower case count as the same email.'
     environments:
     - staging
     - preprod
@@ -1389,12 +1638,17 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-05: An email that already has an account is refused with 409, and the shop
+      says a customer with that email exists.'
     environments:
     - preprod
     tags:
     - negative
     requirements:
     - REGISTER-05
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.'
     steps:
     - action: Shop says that the email is taken
       expected: The page stays /auth/register and says "A customer with this email address already exists."
@@ -1404,6 +1658,10 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-07: The API refuses a password shorter than 8 characters.
+
+      REGISTER-08: The API refuses a password that lacks an uppercase letter, a lowercase letter, a number
+      or a symbol.'
     environments:
     - staging
     - preprod
@@ -1414,6 +1672,9 @@ cases:
     requirements:
     - REGISTER-07
     - REGISTER-08
+    test_data: 'One broken rule at a time (TC-0155, TC-0157): start from a valid account and change one
+      value, so that no other rule can cause the refusal. Make the 7-character password from all four
+      kinds of character.'
     steps:
     - action: Password that breaks a rule is refused
       expected: 'Five cases, each breaking one rule: 7 characters, no uppercase letter, no lowercase letter,
@@ -1425,6 +1686,10 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-07: The API refuses a password shorter than 8 characters.
+
+      REGISTER-15: A first name over 40 characters or a last name over 20 is refused with a message naming
+      the limit.'
     environments:
     - staging
     - preprod
@@ -1433,6 +1698,9 @@ cases:
     requirements:
     - REGISTER-07
     - REGISTER-15
+    test_data: '8-character password (TC-0156): choose all 8 characters at random, with at least one of
+      each kind. The factory''s fixed start Aa1! leaves only four random ones, which makes a leaked password
+      more likely.'
     steps:
     - action: Values at their limits are accepted
       expected: 'Three cases: a password of exactly 8 characters, a first name of 40, a last name of 20.
@@ -1443,6 +1711,8 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-15: A first name over 40 characters or a last name over 20 is refused with
+      a message naming the limit.'
     environments:
     - staging
     - preprod
@@ -1451,6 +1721,9 @@ cases:
     - edge
     requirements:
     - REGISTER-15
+    test_data: 'One broken rule at a time (TC-0155, TC-0157): start from a valid account and change one
+      value, so that no other rule can cause the refusal. Make the 7-character password from all four
+      kinds of character.'
     steps:
     - action: Name over its limit is refused
       expected: 'Two cases, a first name of 41 characters and a last name of 21: 422 with an error for
@@ -1461,6 +1734,7 @@ cases:
     site: toolshop
     page: register
     level: api
+    description: 'REGISTER-09: The API refuses a password known from a data leak and asks for another.'
     environments:
     - preprod
     tags:
@@ -1468,6 +1742,9 @@ cases:
     - negative
     requirements:
     - REGISTER-09
+    test_data: 'Leaked password (TC-0158): the API asks the public list at api.pwnedpasswords.com. When
+      the API container has no internet, it accepts the password (Q5), so the test then fails with 201.
+      That means "no internet", not a shop defect.'
     steps:
     - action: Leaked password is refused
       expected: Password1!, which meets every other rule, gets 422 with an error for the password that
@@ -1478,12 +1755,20 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-10: Inferred: when the shop refuses a password, its message states the rule
+      that was broken. A wrong rule stops the user from correcting it.'
     environments:
     - preprod
     tags:
     - negative
     requirements:
     - REGISTER-10
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.
+
+      Tests that send nothing (TC-0152, TC-0159, TC-0160): intercept POST /users/register, so that a broken
+      form check cannot create an account on a public site.'
     steps:
     - action: Form states the password rule that was broken
       expected: 'Two cases. In both, no registration is sent and the password error is visible. For 6
@@ -1496,6 +1781,8 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-14: The shop does not send an email in the wrong format or a phone number containing
+      letters, and names the field to correct.'
     environments:
     - preprod
     - prod
@@ -1503,6 +1790,12 @@ cases:
     - negative
     requirements:
     - REGISTER-14
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.
+
+      Tests that send nothing (TC-0152, TC-0159, TC-0160): intercept POST /users/register, so that a broken
+      form check cannot create an account on a public site.'
     steps:
     - action: Form names a badly formed email or phone
       expected: 'Two cases, the email abc and the phone number abc: only that field shows an error, "Email
@@ -1513,12 +1806,16 @@ cases:
     site: toolshop
     page: register
     level: accessibility
+    description: 'REGISTER-16: Inferred: the register page has no serious or critical accessibility problem
+      under WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to register.'
     environments:
     - preprod
     tags:
     - accessibility
     requirements:
     - REGISTER-16
+    test_data: 'Accessibility cases (TC-0161): each known defect is its own case, because a known defect
+      ends the test at that check.'
     steps:
     - action: Register page has no severe accessibility problems
       expected: 'Three cases, each a scan after an empty form is submitted. The rule button-name finds
@@ -1531,6 +1828,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-01: Without a valid token, the API refuses the profile, favourites, invoices
+      and messages with 401.'
     environments:
     - staging
     - preprod
@@ -1540,6 +1839,7 @@ cases:
     - negative
     requirements:
     - ACCOUNT-01
+    test_data: 'Made-up token (TC-0162): one like those in the login test data. It belongs to nobody.'
     steps:
     - action: Account data needs a valid token
       expected: The profile, favourites, invoices and messages each get 401, both without a token and
@@ -1550,6 +1850,8 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-02: A customer can change their phone number on the profile page, and the new
+      number is still there after a reload.'
     environments:
     - staging
     - preprod
@@ -1568,12 +1870,15 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-03: Inferred: saving the profile leaves details the user did not change as they
+      were. The user has not asked to change them.'
     environments:
     - preprod
     tags:
     - state
     requirements:
     - ACCOUNT-03
+    test_data: 'House number (TC-0164): register with one, which Address does not have yet.'
     steps:
     - action: Saving the profile keeps the other details
       expected: 'After only the phone number is changed on the page, GET /users/me returns the new number
@@ -1585,6 +1890,7 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-04: A customer can neither read nor change another customer''s profile.'
     environments:
     - staging
     - preprod
@@ -1602,6 +1908,7 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-04: A customer can neither read nor change another customer''s profile.'
     environments:
     - staging
     - preprod
@@ -1620,6 +1927,8 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-05: Changing the password needs the current password. A wrong one is refused
+      with a message.'
     environments:
     - staging
     - preprod
@@ -1638,6 +1947,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-06: A new password must meet the registration rules, match its confirmation
+      and differ from the current one.'
     environments:
     - staging
     - preprod
@@ -1658,6 +1969,10 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-07: After a password change, only the new password signs in.
+
+      ACCOUNT-08: After changing the password in the shop, the user sees a confirmation and is sent to
+      the login page.'
     environments:
     - staging
     - preprod
@@ -1677,6 +1992,8 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-09: A product added to favourites appears on the user''s favourites page and
+      can be removed there.'
     environments:
     - staging
     - preprod
@@ -1695,6 +2012,8 @@ cases:
     site: toolshop
     page: account
     level: ui
+    description: 'ACCOUNT-10: Adding the same favourite twice is refused, and the shop says it is already
+      in the list.'
     environments:
     - staging
     - preprod
@@ -1713,12 +2032,15 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-11: Inferred: a customer cannot read a favourite that belongs to someone else.
+      The list shows only the user''s own.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - ACCOUNT-11
+    test_data: 'Favourite (TC-0172, TC-0173): POST /favorites as B, whose answer gives its ID.'
     steps:
     - action: Customer reads only their own favourites
       expected: 'B''s list holds the favourite, B can open it, and A''s list is empty. When A opens it
@@ -1730,6 +2052,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-11: Inferred: a customer cannot read a favourite that belongs to someone else.
+      The list shows only the user''s own.'
     environments:
     - preprod
     tags:
@@ -1737,6 +2061,7 @@ cases:
     - state
     requirements:
     - ACCOUNT-11
+    test_data: 'Favourite (TC-0172, TC-0173): POST /favorites as B, whose answer gives its ID.'
     steps:
     - action: Customer cannot remove another customers favourite
       expected: 'After A tries to delete B''s favourite, it is still in B''s list. A''s answer was 404,
@@ -1747,12 +2072,18 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-12: A customer sees and finds only their own invoices, and opening another customer''s
+      invoice answers 404.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - ACCOUNT-12
+    test_data: 'Invoice (TC-0174, TC-0191, TC-0192): POST /carts, add a product with POST /carts/{id},
+      then POST /invoices as B with cash-on-delivery and empty payment details. The address Teststraat
+      1, Laren, Gelderland, NL, 1012JS is accepted; one whose parts do not match is refused with 422.
+      Staging has no carts, so these tests run only on preprod.'
     steps:
     - action: Customer finds only their own invoices
       expected: B's list, B's search for the invoice number and GET /invoices/{invoiceId} as B all return
@@ -1763,6 +2094,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-13: A customer''s message list contains only their own messages, and opening
+      another customer''s message does not reveal it.'
     environments:
     - staging
     - preprod
@@ -1770,6 +2103,8 @@ cases:
     - security
     requirements:
     - ACCOUNT-13
+    test_data: 'Message (TC-0175 to TC-0177): POST /messages as B, with a unique text, so that it can
+      be searched for in A''s answers.'
     steps:
     - action: Customer reads only their own messages
       expected: B's list holds the message and B can open it. A's list is empty. When A opens it by its
@@ -1780,6 +2115,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-14: Inferred: a customer cannot reply to another customer''s message. They are
+      not allowed to see it either.'
     environments:
     - preprod
     tags:
@@ -1787,6 +2124,8 @@ cases:
     - state
     requirements:
     - ACCOUNT-14
+    test_data: 'Message (TC-0175 to TC-0177): POST /messages as B, with a unique text, so that it can
+      be searched for in A''s answers.'
     steps:
     - action: Customer cannot reply to another customers message
       expected: 'B''s reply to B''s own message is accepted and shown with it. After A also tries to reply,
@@ -1798,6 +2137,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-15: Inferred: a customer cannot change the status of another customer''s message.
+      They are not allowed to see it either.'
     environments:
     - preprod
     tags:
@@ -1805,6 +2146,8 @@ cases:
     - state
     requirements:
     - ACCOUNT-15
+    test_data: 'Message (TC-0175 to TC-0177): POST /messages as B, with a unique text, so that it can
+      be searched for in A''s answers.'
     steps:
     - action: Customer cannot change another customers message status
       expected: 'After A tries to set it to RESOLVED, B still sees the status NEW. Known defect ACCOUNT-DEFECT-02:
@@ -1815,6 +2158,8 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-01: A guest can send a message with a name, email, subject and text, and sees
+      a thank-you message.'
     environments:
     - staging
     - preprod
@@ -1833,6 +2178,9 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-02: A signed-in customer is greeted by name and is not asked for a name or email.
+
+      CONTACT-03: A message sent while signed in appears in the customer''s message list with status NEW.'
     environments:
     - staging
     - preprod
@@ -1851,6 +2199,10 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-04: An empty guest form is not sent, and name, email, subject and message each
+      show that they are required.
+
+      CONTACT-05: An email in the wrong format is refused, with a message about the format.'
     environments:
     - staging
     - preprod
@@ -1860,6 +2212,8 @@ cases:
     requirements:
     - CONTACT-04
     - CONTACT-05
+    test_data: 'Tests that send nothing (TC-0180, TC-0185): intercept POST /messages, so that a broken
+      form check cannot send a message on a public site.'
     steps:
     - action: Form names the fields to correct
       expected: Two cases. An empty form shows that first name, last name, email, subject and message
@@ -1871,6 +2225,10 @@ cases:
     site: toolshop
     page: contact
     level: api
+    description: 'CONTACT-05: An email in the wrong format is refused, with a message about the format.
+
+      CONTACT-14: Inferred: a guest request that leaves out the email is refused with a clear message.
+      The documentation says a guest must give one.'
     environments:
     - staging
     - preprod
@@ -1888,6 +2246,8 @@ cases:
     site: toolshop
     page: contact
     level: api
+    description: 'CONTACT-14: Inferred: a guest request that leaves out the email is refused with a clear
+      message. The documentation says a guest must give one.'
     environments:
     - preprod
     tags:
@@ -1905,6 +2265,8 @@ cases:
     site: toolshop
     page: contact
     level: api
+    description: 'CONTACT-08: A message of 250 characters is accepted, and one of 251 is refused with
+      a message naming the limit.'
     environments:
     - staging
     - preprod
@@ -1923,6 +2285,7 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-09: A message can be sent with an empty .txt file attached.'
     environments:
     - staging
     - preprod
@@ -1941,6 +2304,10 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-10: A file that is not empty is refused, and the shop says so before sending
+      anything.
+
+      CONTACT-11: A file that is not .txt is refused, and the shop says only txt files are accepted.'
     environments:
     - staging
     - preprod
@@ -1950,6 +2317,13 @@ cases:
     requirements:
     - CONTACT-10
     - CONTACT-11
+    test_data: 'Type of the refused file (TC-0187): the shop checks the type that the browser reports,
+      and the API checks the extension. With the real type application/pdf the shop refuses the file before
+      sending, as TC-0185 checks. The defect needs a file that the browser calls text/plain and whose
+      name does not end in .txt.
+
+      Tests that send nothing (TC-0180, TC-0185): intercept POST /messages, so that a broken form check
+      cannot send a message on a public site.'
     steps:
     - action: Shop refuses a wrong file before sending
       expected: Two cases. A .txt file of one byte shows "File should be empty.", and an empty .pdf file
@@ -1960,6 +2334,10 @@ cases:
     site: toolshop
     page: contact
     level: api
+    description: 'CONTACT-10: A file that is not empty is refused, and the shop says so before sending
+      anything.
+
+      CONTACT-11: A file that is not .txt is refused, and the shop says only txt files are accepted.'
     environments:
     - staging
     - preprod
@@ -1981,6 +2359,8 @@ cases:
     site: toolshop
     page: contact
     level: ui
+    description: 'CONTACT-12: Inferred: when the attachment is refused, no message is stored. The shop
+      shows only an error, so the user will send it again.'
     environments:
     - preprod
     tags:
@@ -1988,6 +2368,10 @@ cases:
     - failure
     requirements:
     - CONTACT-12
+    test_data: 'Type of the refused file (TC-0187): the shop checks the type that the browser reports,
+      and the API checks the extension. With the real type application/pdf the shop refuses the file before
+      sending, as TC-0185 checks. The defect needs a file that the browser calls text/plain and whose
+      name does not end in .txt.'
     steps:
     - action: Refused attachment leaves no message
       expected: 'A signed-in customer sends a message with an empty file notes.log of type text/plain.
@@ -1999,12 +2383,16 @@ cases:
     site: toolshop
     page: contact
     level: api
+    description: 'CONTACT-13: Inferred: a visitor cannot attach a file to someone else''s message. Only
+      the sender should be able to add to it.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - CONTACT-13
+    test_data: 'Customers: each test registers its own, and TC-0188 registers two. Seeded accounts are
+      never used.'
     steps:
     - action: Only the sender can attach a file
       expected: 'Two cases, a guest and another customer. The sender attaches an empty .txt file to their
@@ -2016,6 +2404,8 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-17: Inferred: the new account keeps every detail entered in the form, including
+      the house number. The form requires it, so the customer expects it to be saved.'
     environments:
     - preprod
     tags:
@@ -2023,6 +2413,9 @@ cases:
     - state
     requirements:
     - REGISTER-17
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.'
     steps:
     - action: Registration keeps every detail
       expected: 'After registering through the form, GET /users/me returns the name, birth date, phone
@@ -2034,12 +2427,20 @@ cases:
     site: toolshop
     page: register
     level: ui
+    description: 'REGISTER-18: Inferred: when the server fails during a registration, the form says that
+      it did not work. Otherwise the visitor cannot tell what happened.'
     environments:
     - preprod
     tags:
     - failure
     requirements:
     - REGISTER-18
+    test_data: 'Full form (TC-0150, TC-0154, TC-0159, TC-0160, TC-0189, TC-0190): country NL, postcode
+      1012JS and house number 1. The postcode lookup then fills in street, city and state. Wait for its
+      answer before going on, or it may replace typed values.
+
+      Server failure (TC-0190): answer POST /users/register with status 500 and the body {"message": "Server
+      Error"}. Nothing reaches the server.'
     steps:
     - action: Form says that the server failed
       expected: 'After a mocked 500, the page stays /auth/register and keeps the typed email. An error
@@ -2050,6 +2451,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-16: A customer cannot change another customer''s invoice. The API answers 404,
+      as when opening it.'
     environments:
     - preprod
     tags:
@@ -2057,6 +2460,10 @@ cases:
     - state
     requirements:
     - ACCOUNT-16
+    test_data: 'Invoice (TC-0174, TC-0191, TC-0192): POST /carts, add a product with POST /carts/{id},
+      then POST /invoices as B with cash-on-delivery and empty payment details. The address Teststraat
+      1, Laren, Gelderland, NL, 1012JS is accepted; one whose parts do not match is refused with 422.
+      Staging has no carts, so these tests run only on preprod.'
     steps:
     - action: Customer cannot change another customers invoice
       expected: Two cases, PUT with a full body and PATCH with a new billing street. As A, B's invoice
@@ -2068,6 +2475,8 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-17: Inferred: a customer cannot change the status of another customer''s order.
+      They are not allowed to see it either.'
     environments:
     - preprod
     tags:
@@ -2075,6 +2484,10 @@ cases:
     - state
     requirements:
     - ACCOUNT-17
+    test_data: 'Invoice (TC-0174, TC-0191, TC-0192): POST /carts, add a product with POST /carts/{id},
+      then POST /invoices as B with cash-on-delivery and empty payment details. The address Teststraat
+      1, Laren, Gelderland, NL, 1012JS is accepted; one whose parts do not match is refused with 422.
+      Staging has no carts, so these tests run only on preprod.'
     steps:
     - action: Customer cannot change another customers order status
       expected: 'After A tries to set it to ON_HOLD with a message, B still sees the first status. Known
@@ -2085,6 +2498,9 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-18: Inferred: a customer cannot change the protected fields of their account:
+      whether it is enabled, its count of failed sign-ins, whether TOTP is on, and its role. The shop
+      uses them to control access, and the documentation does not offer them.'
     environments:
     - preprod
     tags:
@@ -2093,6 +2509,8 @@ cases:
     - intrusive
     requirements:
     - ACCOUNT-18
+    test_data: 'Protected fields (TC-0193, TC-0194): one field per case and a new customer each time,
+      because the account may be unusable afterwards. The status of the PATCH answer is not checked (Q7).'
     steps:
     - action: Protected account fields do not change the sign in
       expected: 'Three cases. The customer sends enabled false, failed_login_attempts 5 or totp_enabled
@@ -2104,6 +2522,9 @@ cases:
     site: toolshop
     page: account
     level: api
+    description: 'ACCOUNT-18: Inferred: a customer cannot change the protected fields of their account:
+      whether it is enabled, its count of failed sign-ins, whether TOTP is on, and its role. The shop
+      uses them to control access, and the documentation does not offer them.'
     environments:
     - preprod
     tags:
@@ -2111,16 +2532,935 @@ cases:
     - intrusive
     requirements:
     - ACCOUNT-18
+    test_data: 'Protected fields (TC-0193, TC-0194): one field per case and a new customer each time,
+      because the account may be unusable afterwards. The status of the PATCH answer is not checked (Q7).'
     steps:
     - action: Customer cannot become an administrator
       expected: After the customer sends the role admin for their own account and signs in again, GET
         /users still gets 403
+    automation_plan: planned
+  TC-0200:
+    title: Sorting orders the whole list
+    site: toolshop
+    page: home
+    level: api
+    description: 'HOME-11: Sorting by name or by price, in either direction, orders the whole list and
+      not only the page on screen.
+
+      HOME-19: Going through all pages shows every product in the list exactly once, sorted or not. Inferred:
+      paging splits one list, so nothing may repeat or go missing.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - HOME-11
+    - HOME-19
+    test_data: 'Full list (TC-0200 to TC-0204): read every page of GET /products at the start of the test,
+      sorted by name, and work out the expected products from it. IDs, names and prices are never fixed,
+      because they differ per environment. Take the filter values from the products themselves, so that
+      every case has a match; a category or brand from the lists may have no products.
+
+      Other tests'' products: a product added while the pages are read shifts them, and looks like a repeat.
+      Send between=price,1,100 in TC-0200 to TC-0202, as the shop does, and give products made by the
+      admin tests a price above 100.'
+    steps:
+    - action: Sorting orders the whole list
+      expected: 'For name and price, each up and down: the products of all pages together are in order,
+        no ID appears twice and their number equals total'
+    automation_plan: planned
+  TC-0201:
+    title: Sorting by co2 rating orders the whole list
+    site: toolshop
+    page: home
+    level: api
+    description: 'HOME-12: Sorting by CO₂ rating orders the whole list from A to E or from E to A.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - HOME-12
+    test_data: 'Full list (TC-0200 to TC-0204): read every page of GET /products at the start of the test,
+      sorted by name, and work out the expected products from it. IDs, names and prices are never fixed,
+      because they differ per environment. Take the filter values from the products themselves, so that
+      every case has a match; a category or brand from the lists may have no products.
+
+      Other tests'' products: a product added while the pages are read shifts them, and looks like a repeat.
+      Send between=price,1,100 in TC-0200 to TC-0202, as the shop does, and give products made by the
+      admin tests a price above 100.'
+    steps:
+    - action: Sorting by co2 rating orders the whole list
+      expected: 'For A to E and E to A, the ratings of all pages together are in order. Repeated products
+        are not checked here: many share a rating, and they do repeat on prod and staging'
+    automation_plan: planned
+  TC-0202:
+    title: Unsorted pages show every product once
+    site: toolshop
+    page: home
+    level: api
+    description: 'HOME-19: Going through all pages shows every product in the list exactly once, sorted
+      or not. Inferred: paging splits one list, so nothing may repeat or go missing.'
+    environments:
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - HOME-19
+    test_data: 'Full list (TC-0200 to TC-0204): read every page of GET /products at the start of the test,
+      sorted by name, and work out the expected products from it. IDs, names and prices are never fixed,
+      because they differ per environment. Take the filter values from the products themselves, so that
+      every case has a match; a category or brand from the lists may have no products.
+
+      Other tests'' products: a product added while the pages are read shifts them, and looks like a repeat.
+      Send between=price,1,100 in TC-0200 to TC-0202, as the shop does, and give products made by the
+      admin tests a price above 100.'
+    steps:
+    - action: Unsorted pages show every product once
+      expected: 'With the shop''s starting price range and no sorting, no ID appears twice across all
+        pages. Known defect HOME-DEFECT-02: 45 products are returned, but only 37 different ones'
+    automation_plan: planned
+  TC-0203:
+    title: Filter returns exactly the matching products
+    site: toolshop
+    page: home
+    level: api
+    description: 'HOME-13: Ticking categories shows only products in any of the ticked categories.
+
+      HOME-15: Ticking a brand shows only products of that brand.
+
+      HOME-16: The price range shows only products priced from the lower to the upper limit.
+
+      HOME-17: The eco-friendly filter shows only products that the API marks as eco-friendly.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - HOME-13
+    - HOME-15
+    - HOME-16
+    - HOME-17
+    test_data: 'Full list (TC-0200 to TC-0204): read every page of GET /products at the start of the test,
+      sorted by name, and work out the expected products from it. IDs, names and prices are never fixed,
+      because they differ per environment. Take the filter values from the products themselves, so that
+      every case has a match; a category or brand from the lists may have no products.'
+    steps:
+    - action: Filter returns exactly the matching products
+      expected: 'Cases: two categories, one brand, a price range whose limits are the prices of two real
+        products, eco-friendly. Each returns exactly the products of the full list that match, and at
+        least one. The eco case fails on staging, which ignores that filter'
+    automation_plan: planned
+  TC-0204:
+    title: Filters of different kinds apply together
+    site: toolshop
+    page: home
+    level: api
+    description: 'HOME-18: Filters of different kinds apply together: a product must match the category,
+      the brand, the price range and the eco filter.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - HOME-18
+    test_data: 'Full list (TC-0200 to TC-0204): read every page of GET /products at the start of the test,
+      sorted by name, and work out the expected products from it. IDs, names and prices are never fixed,
+      because they differ per environment. Take the filter values from the products themselves, so that
+      every case has a match; a category or brand from the lists may have no products.
+
+      Filter combinations (TC-0204): every filter must remove something, or the test proves nothing. With
+      the starting data, Hammer and Wrench, ForgeFlex Tools, 10 to 30 does this, and so does Safety Gear
+      and Hammer, 10 to 40, eco-friendly. Check in the test that leaving out any one filter gives more
+      products.'
+    steps:
+    - action: Filters of different kinds apply together
+      expected: 'Two cases: categories, brand and price; categories, price and eco. Each returns exactly
+        the products that match all of its filters'
+    automation_plan: planned
+  TC-0205:
+    title: Main category ticks all of its subcategories
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-14: Ticking a main category also ticks all of its subcategories and shows their
+      products.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - HOME-14
+    steps:
+    - action: Main category ticks all of its subcategories
+      expected: Every subcategory of the ticked main category becomes ticked and no other does. The list
+        shows the products of the shop's own response, all from those subcategories
+    automation_plan: planned
+  TC-0206:
+    title: Sorting returns to the first page
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-20: Changing the sorting or a filter returns the user to the first page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - HOME-20
+    steps:
+    - action: Sorting returns to the first page
+      expected: 'After sorting on the last page, the first products of the sorted list are shown and page
+        1 is marked as current. Known defect HOME-DEFECT-06: the products are right, but the last page
+        stays marked and Next stays disabled'
+    automation_plan: planned
+  TC-0207:
+    title: Filtering returns to the first page
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-20: Changing the sorting or a filter returns the user to the first page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - HOME-20
+    steps:
+    - action: Filtering returns to the first page
+      expected: After ticking a brand on page 3, page 1 is marked as current and the list equals the shop's
+        own response
+    automation_plan: planned
+  TC-0208:
+    title: Page buttons stop at both ends
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-21: Previous is disabled on the first page and Next on the last page, and a list
+      that fits on one page has no page buttons.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - HOME-21
+    test_data: 'Page buttons (TC-0208): mocked lists with current_page, last_page and total that fit together.'
+    steps:
+    - action: Page buttons stop at both ends
+      expected: With a mocked list of three pages, Previous is disabled only on page 1 and Next only on
+        page 3. With one mocked page there are no page buttons
+    automation_plan: planned
+  TC-0209:
+    title: Category filter shows the category tree
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-22: The category filter shows each main category with its subcategories, exactly
+      as the API returns them.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - HOME-22
+    steps:
+    - action: Category filter shows the category tree
+      expected: The main categories and, under each, its subcategories have the names and order of the
+        shop's own /categories/tree response
+    automation_plan: planned
+  TC-0210:
+    title: Late first list does not replace search results
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-02: After a search, the shop shows the text that was searched for and only the
+      matching products.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - failure
+    - state
+    requirements:
+    - HOME-02
+    test_data: 'Order of responses (TC-0210, TC-0211), without sleeps: the mock keeps the first matching
+      /products route without answering it. It answers the next request at once, with other made-up products.
+      Wait until those are shown, then release the first route and wait until its request has finished
+      or failed: a corrected shop may cancel it, and then no response ever comes. Then check the names.'
+    steps:
+    - action: Late first list does not replace search results
+      expected: 'With mocked answers, the search results stay when the first list arrives after them.
+        Known defect HOME-DEFECT-01: the first list replaces them'
+    automation_plan: planned
+  TC-0211:
+    title: Late answer to an old filter is ignored
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-23: Inferred: after quick changes to the filters, the list matches the filters
+      that are ticked, whichever response arrives last.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - failure
+    - state
+    requirements:
+    - HOME-23
+    test_data: 'Order of responses (TC-0210, TC-0211), without sleeps: the mock keeps the first matching
+      /products route without answering it. It answers the next request at once, with other made-up products.
+      Wait until those are shown, then release the first route and wait until its request has finished
+      or failed: a corrected shop may cancel it, and then no response ever comes. Then check the names.'
+    steps:
+    - action: Late answer to an old filter is ignored
+      expected: 'With mocked answers, the list of the second filter stays when the answer to the first
+        one arrives after it. Known defect HOME-DEFECT-03: the older list replaces it'
+    automation_plan: planned
+  TC-0212:
+    title: Price slider limits the list
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-16: The price range shows only products priced from the lower to the upper limit.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - HOME-16
+    steps:
+    - action: Price slider limits the list
+      expected: After moving both handles inwards with the keyboard, at least one product is shown and
+        every price is between the values of the handles
+    automation_plan: planned
+  TC-0213:
+    title: Next page opens with the keyboard
+    site: toolshop
+    page: home
+    level: ui
+    description: 'HOME-26: Inferred: the home page has no serious or critical accessibility problem under
+      WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop.'
+    environments:
+    - preprod
+    tags:
+    - accessibility
+    requirements:
+    - HOME-26
+    steps:
+    - action: Next page opens with the keyboard
+      expected: 'Next can take the keyboard focus, and Enter opens page 2. Known defect HOME-DEFECT-07:
+        the page buttons cannot take the focus, so only a mouse can change the page'
+    automation_plan: planned
+  TC-0214:
+    title: Category returns exactly its products
+    site: toolshop
+    page: category
+    level: api
+    description: 'CATEGORY-01: The page of a main category lists the products of all its subcategories
+      and no others.
+
+      CATEGORY-04: Ticking subcategories shows only products in any of the ticked ones.
+
+      CATEGORY-05: The brand and eco-friendly filters narrow the list without adding products from other
+      categories.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - CATEGORY-01
+    - CATEGORY-04
+    - CATEGORY-05
+    test_data: 'Filter cases (TC-0214): take the brand and subcategories from products in Hand Tools.
+      Send them together with by_category_slug.'
+    steps:
+    - action: Category returns exactly its products
+      expected: 'Cases: no filter, two subcategories, a brand, eco-friendly. Each returns exactly the
+        products of the full list that belong to the main category and match the filter, and at least
+        one. The eco case fails on staging, which ignores that filter'
+    automation_plan: planned
+  TC-0215:
+    title: Unsorted pages of a category show every product once
+    site: toolshop
+    page: category
+    level: api
+    description: 'CATEGORY-07: Going through all pages shows every product of the category exactly once.
+      Inferred: paging splits one list, so nothing may repeat or go missing.'
+    environments:
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - CATEGORY-07
+    steps:
+    - action: Unsorted pages of a category show every product once
+      expected: 'For Hand Tools without sorting, no ID appears twice across all pages. Known defect CATEGORY-DEFECT-02:
+        25 products are returned, but only 20 different ones'
+    automation_plan: planned
+  TC-0216:
+    title: Menu opens a category with its own filter
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-02: The heading and the browser title name the open category.
+
+      CATEGORY-03: The category filter offers only the open category and its subcategories.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - CATEGORY-02
+    - CATEGORY-03
+    steps:
+    - action: Menu opens a category with its own filter
+      expected: The heading and browser title name the category chosen in the menu, the filter offers
+        it and exactly its subcategories, and the list equals the shop's own response
+    automation_plan: planned
+  TC-0217:
+    title: Next page keeps the sorting and filters
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-04: Ticking subcategories shows only products in any of the ticked ones.
+
+      CATEGORY-06: Sorting by name or price orders the whole category and returns the user to the first
+      page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - CATEGORY-04
+    - CATEGORY-06
+    test_data: 'Ticked subcategories (TC-0217): tick all except the first one, waiting for each answer
+      before the next tick, so that the list has more than one page. The products left out make the defect
+      visible.
+
+      TC-0217 to TC-0220 need Hand Tools to have at least three pages, as it has on prod and preprod.
+      Check that page 3 exists first, so that a change in the data gives a clear message.'
+    steps:
+    - action: Next page keeps the sorting and filters
+      expected: 'Two cases. Sorted by price from high to low, no price on page 2 is above the last one
+        on page 1. With subcategories ticked, page 2 shows only their products. Known defect CATEGORY-DEFECT-05:
+        page 2 is unsorted and unfiltered'
+    automation_plan: planned
+  TC-0218:
+    title: Sorting a category returns to the first page
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-06: Sorting by name or price orders the whole category and returns the user
+      to the first page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - CATEGORY-06
+    test_data: TC-0217 to TC-0220 need Hand Tools to have at least three pages, as it has on prod and
+      preprod. Check that page 3 exists first, so that a change in the data gives a clear message.
+    steps:
+    - action: Sorting a category returns to the first page
+      expected: 'After sorting on page 3, the first products of the sorted category are shown and page
+        1 is marked as current. Known defect CATEGORY-DEFECT-06: the products are right, but page 3 stays
+        marked'
+    automation_plan: planned
+  TC-0219:
+    title: Another category opens at its first page
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-08: Inferred: choosing another category from the menu opens its first page.
+      Its products would otherwise look missing.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - CATEGORY-08
+    test_data: TC-0217 to TC-0220 need Hand Tools to have at least three pages, as it has on prod and
+      preprod. Check that page 3 exists first, so that a change in the data gives a clear message.
+    steps:
+    - action: Another category opens at its first page
+      expected: 'From page 3 of Hand Tools, choosing Power Tools in the menu shows the first page of its
+        products. Known defect CATEGORY-DEFECT-01: page 3 is requested and no products are shown'
+    automation_plan: planned
+  TC-0220:
+    title: Choices on screen match the list of another category
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-09: Inferred: after moving to another category, the sorting and filters on
+      screen match the list.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - CATEGORY-09
+    test_data: TC-0217 to TC-0220 need Hand Tools to have at least three pages, as it has on prod and
+      preprod. Check that page 3 exists first, so that a change in the data gives a clear message.
+    steps:
+    - action: Choices on screen match the list of another category
+      expected: 'After sorting Hand Tools by price from high to low, still on page 1, and choosing Power
+        Tools: either the sorting box is empty, or the prices are in the order it shows. Known defect
+        CATEGORY-DEFECT-03: the box keeps the sorting, but the list is unsorted'
+    automation_plan: planned
+  TC-0221:
+    title: Category prices have two decimals
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-11: Inferred: prices have two decimals, as they do on the home and product
+      pages.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - CATEGORY-11
+    test_data: 'Mocked answers (TC-0221, TC-0222): /products only, with one made-up product or none. For
+      the filter case, open the page first, then start the mock and tick the eco-friendly filter.'
+    steps:
+    - action: Category prices have two decimals
+      expected: 'A mocked product with the price 46.5 shows $46.50. Known defect CATEGORY-DEFECT-04: it
+        shows $46.5'
+    automation_plan: planned
+  TC-0222:
+    title: Category says when there are no products
+    site: toolshop
+    page: category
+    level: ui
+    description: 'CATEGORY-10: When no product matches the filters, the page says that no products were
+      found.
+
+      CATEGORY-12: An address with an unknown category lists no products.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - CATEGORY-10
+    - CATEGORY-12
+    test_data: 'Mocked answers (TC-0221, TC-0222): /products only, with one made-up product or none. For
+      the filter case, open the page first, then start the mock and tick the eco-friendly filter.'
+    steps:
+    - action: Category says when there are no products
+      expected: 'Two cases: a filter with a mocked empty answer, and the address of an unknown category.
+        No product is listed and the page says that no products were found'
+    automation_plan: planned
+  TC-0223:
+    title: Product page shows what the api returns
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-01: The page shows the name, description, category, brand, price and CO₂ rating
+      that the API returns for the product.
+
+      CATEGORY-13: Choosing a product opens its product page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - PRODUCT-01
+    - CATEGORY-13
+    steps:
+    - action: Product page shows what the api returns
+      expected: Choosing a product in a category opens its page. The name, description, category, brand,
+        price with two decimals and marked CO₂ rating equal the shop's own response
+    automation_plan: planned
+  TC-0224:
+    title: Specifications show every value with its unit
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-02: The specifications list every specification of the product with its value
+      and unit.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - edge
+    requirements:
+    - PRODUCT-02
+    test_data: 'Mocked product (TC-0224 to TC-0226): GET /products/{id} answers with a made-up product,
+      and /related with an empty list. The specifications are in the product itself, under specs; the
+      page does not call /specs.'
+    steps:
+    - action: Specifications show every value with its unit
+      expected: A mocked product with three specifications, one without a unit, shows exactly those names,
+        values and units
+    automation_plan: planned
+  TC-0225:
+    title: Only eco friendly products have the eco badge
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-03: An eco-friendly product has an ECO badge, and other products have none.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - PRODUCT-03
+    test_data: 'Mocked product (TC-0224 to TC-0226): GET /products/{id} answers with a made-up product,
+      and /related with an empty list. The specifications are in the product itself, under specs; the
+      page does not call /specs.'
+    steps:
+    - action: Only eco friendly products have the eco badge
+      expected: 'Mocked products: the eco-friendly one has the badge, the other has none'
+    automation_plan: planned
+  TC-0226:
+    title: Out of stock product cannot be added
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-04: A product that is out of stock says so, and its quantity and Add to cart
+      controls are disabled.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - negative
+    requirements:
+    - PRODUCT-04
+    test_data: 'Mocked product (TC-0224 to TC-0226): GET /products/{id} answers with a made-up product,
+      and /related with an empty list. The specifications are in the product itself, under specs; the
+      page does not call /specs.'
+    steps:
+    - action: Out of stock product cannot be added
+      expected: A mocked product without stock says "Out of stock", and the quantity, both of its buttons
+        and Add to cart are disabled
+    automation_plan: planned
+  TC-0227:
+    title: Typed quantity is kept between 1 and 99
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-05: The quantity starts at 1 and cannot go below 1. A lower or empty value becomes
+      1.
+
+      PRODUCT-06: The quantity cannot go above 99. A higher value becomes 99, with a message about the
+      limit.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    - negative
+    requirements:
+    - PRODUCT-05
+    - PRODUCT-06
+    steps:
+    - action: Typed quantity is kept between 1 and 99
+      expected: The quantity starts at 1. Empty, 0 and -3 become 1; 1 and 99 stay; 100 becomes 99 with
+        the message about the limit
+    automation_plan: planned
+  TC-0228:
+    title: Quantity buttons stop at 1 and 99
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-05: The quantity starts at 1 and cannot go below 1. A lower or empty value becomes
+      1.
+
+      PRODUCT-06: The quantity cannot go above 99. A higher value becomes 99, with a message about the
+      limit.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - PRODUCT-05
+    - PRODUCT-06
+    steps:
+    - action: Quantity buttons stop at 1 and 99
+      expected: Minus at 1 leaves 1. Plus at 98 gives 99, and once more leaves 99 with the message about
+        the limit
+    automation_plan: planned
+  TC-0229:
+    title: Adding puts the chosen quantity in the cart
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-07: Adding to the cart puts the chosen quantity in the cart, confirms it and
+      updates the cart count in the header.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - PRODUCT-07
+    test_data: 'Nothing is created except a guest cart, in TC-0229 and TC-0230. Each test has its own
+      browser session, so its own cart.
+
+      Choosing a real product: through the API, by what it must have and never by name. TC-0229 and TC-0230
+      need one in stock that is no rental; TC-0232 and TC-0233 one whose category has several products.'
+    steps:
+    - action: Adding puts the chosen quantity in the cart
+      expected: After adding 3, the page confirms it, the header count is 3, and GET /carts/{cartId} holds
+        that product once with quantity 3
+    automation_plan: planned
+  TC-0230:
+    title: Header count matches the cart after a double click
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-12: Inferred: the header count always equals the quantity in the cart, also
+      after a double click on Add to cart.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - PRODUCT-12
+    test_data: 'Nothing is created except a guest cart, in TC-0229 and TC-0230. Each test has its own
+      browser session, so its own cart.
+
+      Choosing a real product: through the API, by what it must have and never by name. TC-0229 and TC-0230
+      need one in stock that is no rental; TC-0232 and TC-0233 one whose category has several products.
+
+      Double click (TC-0230): start in a new session. Hold the first POST /carts until the second one
+      arrives, then release both, so that the result does not depend on speed. If the defect is fixed,
+      no second request comes, so wait for a limited time only. Read the cart after the header has stopped
+      at its final count: wait for as many POST /carts/{id} answers as there were clicks.'
+    steps:
+    - action: Header count matches the cart after a double click
+      expected: 'After a double click on the first addition, the header count equals the quantity in the
+        cart that the shop keeps. Known defect PRODUCT-DEFECT-01: the header shows 2 and the cart holds
+        1'
+    automation_plan: planned
+  TC-0231:
+    title: Signed out visitor cannot add a favourite
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-13: A signed-out visitor who adds a favourite is told that it is not allowed,
+      and nothing is saved.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - security
+    - negative
+    requirements:
+    - PRODUCT-13
+    steps:
+    - action: Signed out visitor cannot add a favourite
+      expected: POST /favorites gets 401, so nothing is saved, and the page says that it is not allowed
+    automation_plan: planned
+  TC-0232:
+    title: Related products are the others of the same category
+    site: toolshop
+    page: product
+    level: api
+    description: 'PRODUCT-14: Related products show the other products of the same category, without the
+      product itself, and each opens its own page.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - PRODUCT-14
+    test_data: 'Choosing a real product: through the API, by what it must have and never by name. TC-0229
+      and TC-0230 need one in stock that is no rental; TC-0232 and TC-0233 one whose category has several
+      products.'
+    steps:
+    - action: Related products are the others of the same category
+      expected: 'For a product whose category has others: at least one is returned, all are of that category,
+        every other product for sale in it is included, and the product itself is not'
+    automation_plan: planned
+  TC-0233:
+    title: Related product opens its own page
+    site: toolshop
+    page: product
+    level: ui
+    description: 'PRODUCT-14: Related products show the other products of the same category, without the
+      product itself, and each opens its own page.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - state
+    requirements:
+    - PRODUCT-14
+    test_data: 'Choosing a real product: through the API, by what it must have and never by name. TC-0229
+      and TC-0230 need one in stock that is no rental; TC-0232 and TC-0233 one whose category has several
+      products.'
+    steps:
+    - action: Related product opens its own page
+      expected: The related names equal the shop's own response. Choosing one changes the address, the
+        name, the price and the related products to those of the chosen product
+    automation_plan: planned
+  TC-0234:
+    title: Product page has no new severe accessibility problems
+    site: toolshop
+    page: product
+    level: accessibility
+    description: 'PRODUCT-17: Inferred: the product page has no serious or critical accessibility problem
+      under WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to shop.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - accessibility
+    requirements:
+    - PRODUCT-17
+    test_data: 'Accessibility scan (TC-0234): use a product with specifications and related products,
+      and wait for both before scanning.'
+    steps:
+    - action: Product page has no new severe accessibility problems
+      expected: A scan finds no serious or critical problem except HOME-DEFECT-04, whose language button
+        is on every page, and PRODUCT-DEFECT-03
+    automation_plan: planned
+  TC-0235:
+    title: Rental filter separates rentals from products for sale
+    site: toolshop
+    page: rentals
+    level: api
+    description: 'RENTALS-01: The page lists every rental product, with its name, picture and description,
+      and no products for sale.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - RENTALS-01
+    steps:
+    - action: Rental filter separates rentals from products for sale
+      expected: 'With is_rental=true there is at least one product and all are rentals. Without that parameter,
+        no page of the full list holds a rental. Do not send is_rental=false: staging reads it as true'
+    automation_plan: planned
+  TC-0236:
+    title: Rentals page lists every rental
+    site: toolshop
+    page: rentals
+    level: ui
+    description: 'RENTALS-01: The page lists every rental product, with its name, picture and description,
+      and no products for sale.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    - smoke
+    requirements:
+    - RENTALS-01
+    steps:
+    - action: Rentals page lists every rental
+      expected: The names, descriptions and pictures shown equal the shop's own response, in the same
+        order
+    automation_plan: planned
+  TC-0237:
+    title: Rental total follows the chosen hours
+    site: toolshop
+    page: rentals
+    level: ui
+    description: 'RENTALS-02: Choosing a rental opens its product page.
+
+      RENTALS-03: The product page of a rental shows the price per hour, and the total is that price times
+      the chosen hours.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - RENTALS-02
+    - RENTALS-03
+    steps:
+    - action: Rental total follows the chosen hours
+      expected: Choosing a rental opens its page with its name and price per hour. The total is that price
+        for 1 hour, and three times that price for 3 hours
+    automation_plan: planned
+  TC-0238:
+    title: Rental duration stays between 1 and 10 hours
+    site: toolshop
+    page: rentals
+    level: ui
+    description: 'RENTALS-04: The duration can be set from 1 to 10 whole hours and starts at 1.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - edge
+    requirements:
+    - RENTALS-04
+    steps:
+    - action: Rental duration stays between 1 and 10 hours
+      expected: The duration starts at 1. One step down leaves 1, one step up gives 2, and at 10 one more
+        step up leaves 10
+    automation_plan: planned
+  TC-0239:
+    title: Adding a rental puts its hours in the cart
+    site: toolshop
+    page: rentals
+    level: ui
+    description: 'RENTALS-05: Adding a rental puts the chosen number of hours in the cart as its quantity.'
+    environments:
+    - preprod
+    - prod
+    tags:
+    - happy-path
+    requirements:
+    - RENTALS-05
+    test_data: Nothing is created except a guest cart, in TC-0239.
+    steps:
+    - action: Adding a rental puts its hours in the cart
+      expected: After adding 3 hours, the header count is 3 and GET /carts/{cartId} holds that rental
+        once with quantity 3
     automation_plan: planned
   TC-0250:
     title: Reports are only for admins
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-04: Each report is given only to an admin: a signed-out request gets 401 and a
+      customer gets 403.'
     environments:
     - preprod
     tags:
@@ -2138,6 +3478,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-07: Only an admin can delete a brand, category or product: a signed-out request
+      gets 401 and a customer gets 403.'
     environments:
     - preprod
     tags:
@@ -2155,6 +3497,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-08: A brand or category that a product still uses cannot be deleted: the request
+      gets 409 and the record stays.'
     environments:
     - preprod
     tags:
@@ -2162,6 +3506,9 @@ cases:
     - state
     requirements:
     - ADMIN-08
+    test_data: 'Brands, categories and products: created by the test as an admin, with a unique name and
+      slug. A product also needs a category, a brand and an existing product_image_id, taken from GET
+      /products. TC-0252 creates its own brand and category for its product.'
     steps:
     - action: Brand or category in use cannot be deleted
       expected: 'For a brand and a category with one product: an admin''s deletion gets 409 and the record
@@ -2172,6 +3519,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-11: A new brand or category whose slug is already taken by another of its kind
+      is refused with 409 and a message about the slug.'
     environments:
     - preprod
     tags:
@@ -2188,6 +3537,9 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-09: Inferred: only an admin can create or change a brand, category or product:
+      a signed-out request gets 401 and a customer gets 403. The screens for it are in the admin area,
+      and deleting the same records needs an admin and gives these answers.'
     environments:
     - preprod
     tags:
@@ -2195,6 +3547,14 @@ cases:
     - happy-path
     requirements:
     - ADMIN-09
+    test_data: 'Cleaning up: a fixture deletes the test''s records as an admin, products first, also when
+      a check fails. In TC-0254 and TC-0261 the defect creates a record that should not exist. Register
+      the response for cleaning up before checking it.
+
+      Defect tests: in TC-0254, make every admin check before the refused request, and wrap only the status
+      check of the signed-out case. Make signed out and customer separate cases, because a known defect
+      ends the test. Whether a customer''s request is refused now was not tried; if it is not, wrap that
+      check with the same defect.'
     steps:
     - action: Only an admin can create or change the catalogue
       expected: 'For POST, PUT and PATCH on a brand, a category and a product: an admin''s request succeeds
@@ -2206,6 +3566,9 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-12: Only an admin can list or search the customers: a signed-out request gets
+      401 and a customer gets 403. The search is inferred: it returns the same personal details as the
+      list.'
     environments:
     - preprod
     tags:
@@ -2213,6 +3576,8 @@ cases:
     - happy-path
     requirements:
     - ADMIN-12
+    test_data: 'Customers: registered by the test with AccountFactory. The seeded customers are never
+      used. In TC-0255 the last name is unique, so the search returns only made-up details.'
     steps:
     - action: Only an admin can list or search customers
       expected: 'The list gives signed out 401, a customer 403 and an admin 200. Searching for another
@@ -2225,6 +3590,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-14: A customer cannot change another customer''s account and gets 403, while an
+      admin can change it.'
     environments:
     - preprod
     tags:
@@ -2242,6 +3609,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-15: Only an admin can delete an account: a signed-out request gets 401 and a customer
+      gets 403.'
     environments:
     - preprod
     tags:
@@ -2259,12 +3628,20 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-16: The order list gives an admin the orders of every customer and gives a customer
+      only their own.'
     environments:
     - preprod
     tags:
     - security
     requirements:
     - ADMIN-16
+    test_data: 'Orders (TC-0258, TC-0259): a new customer''s cart with one product, sent to POST /invoices
+      with cash on delivery and an address that the shop accepts. They cannot be deleted, so each run
+      leaves three orders and their customers.
+
+      Admin''s order list (TC-0258): it has several pages. Read them until both orders are found or the
+      pages end.'
     steps:
     - action: Order list depends on the role
       expected: Two new customers place one order each. Each customer's list holds only their own order,
@@ -2275,6 +3652,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-17: An admin can set an order to awaiting fulfilment, on hold, awaiting shipment,
+      shipped or completed.'
     environments:
     - preprod
     tags:
@@ -2282,6 +3661,12 @@ cases:
     - negative
     requirements:
     - ADMIN-17
+    test_data: 'Orders (TC-0258, TC-0259): a new customer''s cart with one product, sent to POST /invoices
+      with cash on delivery and an address that the shop accepts. They cannot be deleted, so each run
+      leaves three orders and their customers.
+
+      Order status (TC-0259): send a status message of 5 to 50 characters every time, because Q6 leaves
+      open whether it is optional. Use only the order given in the table.'
     steps:
     - action: Admin can set every order status
       expected: On hold, awaiting shipment, shipped and completed are each accepted and read back; awaiting
@@ -2292,12 +3677,14 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-18: An admin can set a contact message to new, in progress or resolved.'
     environments:
     - preprod
     tags:
     - happy-path
     requirements:
     - ADMIN-18
+    test_data: 'Message (TC-0260): sent by a new customer. It cannot be deleted, so each run leaves one.'
     steps:
     - action: Admin can set a message status
       expected: In progress, resolved and new are each accepted and read back
@@ -2307,6 +3694,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-19: Inferred: a product with a negative price is refused with 422, because a price
+      below zero would pay the customer to buy.'
     environments:
     - preprod
     tags:
@@ -2314,6 +3703,9 @@ cases:
     - edge
     requirements:
     - ADMIN-19
+    test_data: 'Cleaning up: a fixture deletes the test''s records as an admin, products first, also when
+      a check fails. In TC-0254 and TC-0261 the defect creates a record that should not exist. Register
+      the response for cleaning up before checking it.'
     steps:
     - action: Negative price is refused
       expected: 'An admin creates a product for 0.01. The same request with another name and the price
@@ -2324,6 +3716,8 @@ cases:
     site: toolshop
     page: admin
     level: api
+    description: 'ADMIN-20: When an admin deletes an account that does not exist, the answer is 404 and
+      names nothing internal.'
     environments:
     - preprod
     tags:
@@ -2331,6 +3725,8 @@ cases:
     - security
     requirements:
     - ADMIN-20
+    test_data: 'Unknown account (TC-0262): a correctly formed random ID that GET /users/{id} does not
+      find. Never a changed copy of a real ID.'
     steps:
     - action: Deleting an unknown account is not found
       expected: 'An admin gets 404 and the body names no internal class. Known defect ADMIN-DEFECT-04:
@@ -2341,6 +3737,9 @@ cases:
     site: toolshop
     page: admin
     level: ui
+    description: 'ADMIN-01: A signed-out visitor who opens an admin page is sent to the sign-in page.
+
+      ADMIN-02: A signed-in customer who opens an admin page does not see it.'
     environments:
     - preprod
     tags:
@@ -2359,6 +3758,8 @@ cases:
     site: toolshop
     page: admin
     level: ui
+    description: 'ADMIN-03: After signing in, an admin lands on the dashboard, which shows sales over
+      the years and the latest orders.'
     environments:
     - preprod
     tags:
@@ -2366,6 +3767,10 @@ cases:
     - smoke
     requirements:
     - ADMIN-03
+    test_data: 'Protecting the admin account: three wrong passwords lock it for everybody. A missing variable
+      must stop the test before any request. After one refused sign-in, no test and no parallel worker
+      may try again. Never change, sign out, delete or edit this account, and never use it in a failed
+      sign-in. TC-0264 uses the form, so it first needs the API sign-in to have worked.'
     steps:
     - action: Admin lands on the dashboard
       expected: Signing in through the form opens /admin/dashboard, with the sales over the years and
@@ -2376,12 +3781,17 @@ cases:
     site: toolshop
     page: admin
     level: ui
+    description: 'ADMIN-09: Inferred: only an admin can create or change a brand, category or product:
+      a signed-out request gets 401 and a customer gets 403. The screens for it are in the admin area,
+      and deleting the same records needs an admin and gives these answers.'
     environments:
     - preprod
     tags:
     - happy-path
     requirements:
     - ADMIN-09
+    test_data: 'Admin token: it lasts 300 seconds, so do not keep one for the whole run. TC-0265 opens
+      the shop with a token from the API instead of the form.'
     steps:
     - action: Admin can add a brand
       expected: After saving a new brand on the brands screen, the list shows its name, and the API returns
@@ -2392,6 +3802,7 @@ cases:
     site: saucedemo
     page: login
     level: ui
+    description: 'LOGIN-01: standard_user with the listed password signs in and lands on the product page.'
     environments:
     - prod
     tags:
@@ -2408,6 +3819,14 @@ cases:
     site: saucedemo
     page: login
     level: ui
+    description: 'LOGIN-02: locked_out_user with the listed password stays on the sign-in page and is
+      told that the user has been locked out.
+
+      LOGIN-03: A wrong password is refused with a message that the username and password do not match
+      any user.
+
+      LOGIN-04: Signing in with an empty username or password is refused, with a message naming the missing
+      field.'
     environments:
     - prod
     tags:
@@ -2416,6 +3835,7 @@ cases:
     - LOGIN-02
     - LOGIN-03
     - LOGIN-04
+    test_data: 'Wrong password (TC-0267): a random one for standard_user. One attempt per run.'
     steps:
     - action: Refused sign in shows the reason
       expected: 'The page stays the sign-in page and gives the reason: locked_out_user has been locked
@@ -2426,6 +3846,8 @@ cases:
     site: saucedemo
     page: login
     level: ui
+    description: 'LOGIN-05: A signed-out visitor who opens a shop page is returned to the sign-in page
+      with a message that they must be logged in.'
     environments:
     - prod
     tags:
@@ -2442,6 +3864,8 @@ cases:
     site: saucedemo
     page: login
     level: ui
+    description: 'LOGIN-06: Logging out returns to the sign-in page, and the product page can no longer
+      be opened.'
     environments:
     - prod
     tags:
@@ -2458,6 +3882,11 @@ cases:
     site: saucedemo
     page: inventory
     level: ui
+    description: 'INVENTORY-01: The list opens sorted by name from A to Z.
+
+      INVENTORY-02: The products can be sorted by name, from A to Z or from Z to A.
+
+      INVENTORY-03: The products can be sorted by price, from low to high or from high to low.'
     environments:
     - prod
     tags:
@@ -2466,6 +3895,10 @@ cases:
     - INVENTORY-01
     - INVENTORY-02
     - INVENTORY-03
+    test_data: 'Sorting (TC-0270): read the names and prices from the page and compare them with the same
+      values sorted by the test. Choose A to Z last, or the choice proves nothing: the list already opens
+      that way. Compare prices as numbers, and only the prices, because Q1 leaves the order of equal prices
+      open.'
     steps:
     - action: Products can be sorted
       expected: The list opens with the names from A to Z. Each of the four choices then puts the names
@@ -2476,6 +3909,10 @@ cases:
     site: saucedemo
     page: inventory
     level: ui
+    description: 'INVENTORY-04: Adding a product raises the number on the cart by one and turns its button
+      into a remove button.
+
+      INVENTORY-05: Removing a product from the list lowers the number on the cart by one.'
     environments:
     - prod
     tags:
@@ -2484,6 +3921,8 @@ cases:
     requirements:
     - INVENTORY-04
     - INVENTORY-05
+    test_data: 'Cart (TC-0271): the first two products on the list. The cart is kept in the browser and
+      disappears with it.'
     steps:
     - action: Cart number follows added and removed products
       expected: Adding two products shows 1 and then 2, and their buttons become remove buttons. Removing
@@ -2494,6 +3933,14 @@ cases:
     site: saucedemo
     page: cart
     level: ui
+    description: 'CART-01: The cart lists exactly the products that were added, each with its price and
+      a quantity of 1.
+
+      CART-02: Removing a product takes it off the list and lowers the number on the cart by one.
+
+      CART-03: Continuing to shop returns to the product list and keeps the cart.
+
+      CART-04: The cart is kept when the page is reloaded.'
     environments:
     - prod
     tags:
@@ -2515,6 +3962,12 @@ cases:
     site: saucedemo
     page: checkout
     level: ui
+    description: 'CHECKOUT-02: The overview lists the products in the cart, and its item total is the
+      sum of their prices.
+
+      CHECKOUT-03: The total on the overview is the item total plus the tax shown.
+
+      CHECKOUT-04: Finishing the order shows a thank-you message and empties the cart.'
     environments:
     - prod
     tags:
@@ -2524,6 +3977,8 @@ cases:
     - CHECKOUT-02
     - CHECKOUT-03
     - CHECKOUT-04
+    test_data: 'Products (TC-0273): two with different prices, read from the product list. Calculate the
+      sums with Decimal, not with floating-point numbers.'
     steps:
     - action: Order adds up and empties the cart
       expected: The overview lists the two chosen products, the item total is the sum of their prices,
@@ -2535,6 +3990,8 @@ cases:
     site: saucedemo
     page: checkout
     level: ui
+    description: 'CHECKOUT-01: First name, last name and postal code are required. Leaving one empty keeps
+      the user on the page with a message naming it.'
     environments:
     - prod
     tags:
@@ -2551,6 +4008,8 @@ cases:
     site: saucedemo
     page: checkout
     level: ui
+    description: 'CHECKOUT-06: Inferred: an order cannot be finished with an empty cart, because there
+      is nothing to buy.'
     environments:
     - prod
     tags:
@@ -2558,6 +4017,9 @@ cases:
     - edge
     requirements:
     - CHECKOUT-06
+    test_data: 'Empty cart (TC-0275): follow the steps of the defect. After pressing Finish, first wait
+      until the overview has gone. Then wrap only the check that the thank-you message is not shown. Without
+      the wait, the check could pass too early and report the defect as fixed.'
     steps:
     - action: Empty cart cannot be ordered
       expected: 'With an empty cart, going through checkout does not end with the thank-you message. Known
@@ -2731,6 +4193,8 @@ bugs:
     - preprod
     requirements:
     - CATEGORY-08
+    test_cases:
+    - TC-0219
   CATEGORY-DEFECT-02:
     title: Without sorting, products repeat and others never appear
     site: toolshop
@@ -2742,6 +4206,8 @@ bugs:
     - preprod
     requirements:
     - CATEGORY-07
+    test_cases:
+    - TC-0215
   CATEGORY-DEFECT-03:
     title: Old choices stay on screen without being applied
     site: toolshop
@@ -2753,6 +4219,8 @@ bugs:
     - preprod
     requirements:
     - CATEGORY-09
+    test_cases:
+    - TC-0220
   CATEGORY-DEFECT-04:
     title: Prices lose their last zero
     site: toolshop
@@ -2763,6 +4231,39 @@ bugs:
     - preprod
     requirements:
     - CATEGORY-11
+    test_cases:
+    - TC-0221
+  CATEGORY-DEFECT-05:
+    title: Opening another page drops the sorting and the filters, although they stay chosen on screen
+    site: toolshop
+    page: category
+    description: 'opening another page drops the sorting and the filters, although they stay chosen on
+      screen. To reproduce it, open /category/hand-tools, sort by price from high to low, then open page
+      2: it is unsorted, and Sledgehammer is on both pages. Or tick Hammer and Wrench and open page 2:
+      it shows other products too, such as Wood Saw. The request for page 2 holds only the page and the
+      category.'
+    environments:
+    - preprod
+    - prod
+    requirements:
+    - CATEGORY-04
+    - CATEGORY-06
+    test_cases:
+    - TC-0217
+  CATEGORY-DEFECT-06:
+    title: Sorting shows the first page, but the page buttons do not follow
+    site: toolshop
+    page: category
+    description: sorting shows the first page, but the page buttons do not follow. To reproduce it, open
+      page 3 of /category/hand-tools, then choose a sorting. The first products of the sorted list appear,
+      but page 3 stays marked as current. It resembles HOME-DEFECT-06 on the home page.
+    environments:
+    - preprod
+    - prod
+    requirements:
+    - CATEGORY-06
+    test_cases:
+    - TC-0218
   CHECKOUT-DEFECT-01:
     title: Confirming twice after a successful payment creates two invoices
     site: toolshop
@@ -2934,6 +4435,8 @@ bugs:
     - preprod
     requirements:
     - HOME-02
+    test_cases:
+    - TC-0210
   HOME-DEFECT-02:
     title: Without sorting, some products appear twice and others never
     site: toolshop
@@ -2945,6 +4448,8 @@ bugs:
     - preprod
     requirements:
     - HOME-19
+    test_cases:
+    - TC-0202
   HOME-DEFECT-03:
     title: A late response to an earlier filter replaces the newer list
     site: toolshop
@@ -2957,6 +4462,8 @@ bugs:
     - preprod
     requirements:
     - HOME-23
+    test_cases:
+    - TC-0211
   HOME-DEFECT-04:
     title: The language button shows the current language, but its accessible name does not contain that
       text
@@ -2971,6 +4478,7 @@ bugs:
     test_cases:
     - TC-0129
     - TC-0029
+    - TC-0234
   HOME-DEFECT-05:
     title: The three category lists contain fieldset elements directly, where only list items are allowed,
       so a screen reader may announce the lists wrongly
@@ -2984,6 +4492,33 @@ bugs:
     - HOME-26
     test_cases:
     - TC-0029
+  HOME-DEFECT-06:
+    title: Sorting shows the first page, but the page buttons do not follow
+    site: toolshop
+    page: home
+    description: sorting shows the first page, but the page buttons do not follow. To reproduce it, open
+      page 5, the last one, then choose a sorting. The first products of the sorted list appear, but page
+      5 stays marked as current and Next stays disabled. Ticking a brand resets the buttons correctly.
+    environments:
+    - preprod
+    - prod
+    requirements:
+    - HOME-20
+    test_cases:
+    - TC-0206
+  HOME-DEFECT-07:
+    title: The page buttons cannot be used with a keyboard
+    site: toolshop
+    page: home
+    description: 'the page buttons cannot be used with a keyboard. To reproduce it, press Tab through
+      the whole home page: the focus never reaches Previous, Next or a page number, because they are links
+      without an address. axe does not report it. On prod they are real buttons and work.'
+    environments:
+    - preprod
+    requirements:
+    - HOME-26
+    test_cases:
+    - TC-0213
   LOGIN-DEFECT-01:
     title: Signing out in the shop only removes the token from the browser and never calls GET /users/logout
     site: toolshop
@@ -3039,6 +4574,8 @@ bugs:
     - preprod
     requirements:
     - PRODUCT-12
+    test_cases:
+    - TC-0230
   PRODUCT-DEFECT-02:
     title: GET /products/nope/related answers 500 and includes internal file paths and a stack trace
     site: toolshop
@@ -3048,6 +4585,22 @@ bugs:
     - preprod
     requirements:
     - PRODUCT-16
+  PRODUCT-DEFECT-03:
+    title: The "More information" links of the related products are too small or too close to another
+      target, so they are hard to tap
+    site: toolshop
+    page: product
+    description: 'the "More information" links of the related products are too small or too close to another
+      target, so they are hard to tap. To reproduce it, open Combination Pliers and scan the page with
+      axe. axe rule: target-size, on the link in each related product. The scan also finds HOME-DEFECT-04,
+      because the language button is on every page.'
+    environments:
+    - preprod
+    - prod
+    requirements:
+    - PRODUCT-17
+    test_cases:
+    - TC-0234
   REGISTER-DEFECT-01:
     title: The form says a password needs at least 6 characters, although the limit is 8
     site: toolshop
