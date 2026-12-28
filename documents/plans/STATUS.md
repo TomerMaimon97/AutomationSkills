@@ -6,7 +6,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 |---|---|
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
-| 3. Thin slice: one API, UI and network test with Allure | In review |
+| 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
 | 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
@@ -38,7 +38,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - [x] A run on one site never collects the other site's tests
 - [x] Allure 3 builds a single-file report
 - [x] The same tests pass on GitHub against the private Toolshop
-- [ ] Independent review of the tests
+- [x] Independent review of the tests; both findings fixed, and a real shop defect recorded
 
 ## Changes from the plan
 
@@ -61,6 +61,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 ## Open points
 
 - Phase 5: add the Locust command to `run-suite`.
+- Phase 5: add a network test for DEFECT-01 in `documents/srs/toolshop/home.md`.
 - Phase 5: put the axe and Locust setup in `utilities/integrations/`.
 
 ## Ideas for later
