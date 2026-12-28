@@ -6,7 +6,7 @@ from resources.messages import Check
 from resources.names import Defect
 from resources.test_data.toolshop.register_page import KNOWN_VIOLATIONS, SCANNED_RULES
 from resources.types.toolshop.register_page import RegisterField
-from src.pages.toolshop.register_page import RegisterPage
+from src.pages.toolshop_pages import ToolshopPages
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
@@ -19,11 +19,11 @@ from utilities.verifications.verify import Verify
     ("rule", "defect"), SCANNED_RULES, ids=[rule or "every rule" for rule, _ in SCANNED_RULES]
 )
 def test_register_page_has_no_severe_accessibility_problems(
-    register_page: RegisterPage, axe_scanner: AxeScanner, rule: str | None, defect: Defect | None
+    toolshop: ToolshopPages, axe_scanner: AxeScanner, rule: str | None, defect: Defect | None
 ) -> None:
-    register_page.open()
-    register_page.submit()
-    Verify.element(register_page.errors, Check.FORM_ERRORS).has_count(len(RegisterField))
+    toolshop.register.open()
+    toolshop.register.submit()
+    Verify.element(toolshop.register.errors, Check.FORM_ERRORS).has_count(len(RegisterField))
 
     found = [item for item in axe_scanner.severe_violations() if rule in {None, item.rule}]
 

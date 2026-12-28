@@ -17,6 +17,7 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | Code | Place |
 |---|---|
 | Locators and page actions | `src/pages/<site>/<page>_page.py`, shared widgets in `components` |
+| Managers that give tests the pages of a site | `src/pages/<site>_pages.py`, `src/backend/pages/<site>_api.py`; add each new page there |
 | API calls and response types | `src/backend/pages/<site>/<page>_page.py`, `src/backend/types/<site>/<page>_page.py` |
 | Load scenarios | `src/pages/load/<site>/<page>_page.py`, with the path in `Scenario` in `resources/names.py` |
 | Tests | `tests/<level>/<site>/test_<page>_page.py` |

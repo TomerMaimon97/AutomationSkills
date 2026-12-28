@@ -26,10 +26,7 @@ from resources.types.toolshop.account_page import ProtectedField, RefusedChange
 from resources.types.toolshop.contact_page import MessageStatus
 from resources.types.toolshop.invoices_page import Order, OrderStatus
 from resources.types.toolshop.login_page import MockedSession
-from src.backend.pages.toolshop.favorites_page import FavoritesPage
-from src.backend.pages.toolshop.invoices_page import InvoicesPage
-from src.backend.pages.toolshop.messages_page import MessagesPage
-from src.backend.pages.toolshop.users_page import UsersPage
+from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.refusal import FieldErrors
 from src.backend.types.toolshop.favorites_page import Favorite
 from src.backend.types.toolshop.invoices_page import Invoice, InvoiceDetails, InvoiceList
@@ -61,18 +58,14 @@ def verify_understood(response: Response) -> None:
 @pytest.mark.requirement("ACCOUNT-01")
 @pytest.mark.parametrize("session", [None, VALID_SESSION], ids=["no token", "made-up token"])
 def test_account_data_needs_a_valid_token(
-    users_page: UsersPage,
-    favorites_page: FavoritesPage,
-    invoices_api_page: InvoicesPage,
-    messages_page: MessagesPage,
-    session: MockedSession | None,
+    toolshop_api: ToolshopApi, session: MockedSession | None
 ) -> None:
     token = session.token if session else None
 
-    Verify.response(users_page.me(token)).has_status(401)
-    Verify.response(favorites_page.list_own(token)).has_status(401)
-    Verify.response(invoices_api_page.list_own(token)).has_status(401)
-    Verify.response(messages_page.list_own(token)).has_status(401)
+    Verify.response(toolshop_api.users.me(token)).has_status(401)
+    Verify.response(toolshop_api.favorites.list_own(token)).has_status(401)
+    Verify.response(toolshop_api.invoices.list_own(token)).has_status(401)
+    Verify.response(toolshop_api.messages.list_own(token)).has_status(401)
 
 
 @pytest.mark.security
@@ -80,12 +73,12 @@ def test_account_data_needs_a_valid_token(
 @pytest.mark.testcase("TC-0165")
 @pytest.mark.requirement("ACCOUNT-04")
 def test_customer_reads_only_their_own_profile(
-    users_page: UsersPage, customer: SignedInCustomer, other_customer: SignedInCustomer
+    toolshop_api: ToolshopApi, customer: SignedInCustomer, other_customer: SignedInCustomer
 ) -> None:
-    own = Verify.response(users_page.read(customer.id, customer.token)).has_status(200)
+    own = Verify.response(toolshop_api.users.read(customer.id, customer.token)).has_status(200)
     Verify.value(own.fits(Profile).email, Check.EMAIL).equals(customer.account.email)
 
-    refused = users_page.read(customer.id, other_customer.token)
+    refused = toolshop_api.users.read(customer.id, other_customer.token)
 
     Verify.response(refused).has_status(404)
     Verify.items(refused.text()).excludes(customer.account.email).excludes(
@@ -99,7 +92,7 @@ def test_customer_reads_only_their_own_profile(
 @pytest.mark.requirement("ACCOUNT-04")
 @pytest.mark.parametrize("is_whole", [True, False], ids=["PUT", "PATCH"])
 def test_customer_changes_only_their_own_profile(
-    users_page: UsersPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     is_whole: bool,
@@ -107,21 +100,21 @@ def test_customer_changes_only_their_own_profile(
     def change_phone(token: str) -> Response:
         if is_whole:
             changed = replace(customer.account, phone=NEW_PHONE)
-            return users_page.replace(customer.id, changed, token)
-        return users_page.change(customer.id, {"phone": NEW_PHONE}, token)
+            return toolshop_api.users.replace(customer.id, changed, token)
+        return toolshop_api.users.change(customer.id, {"phone": NEW_PHONE}, token)
 
-    before = users_page.me(customer.token)
+    before = toolshop_api.users.me(customer.token)
     Verify.response(before).has_status(200)
 
     Verify.response(change_phone(other_customer.token)).has_status(403)
 
-    after = users_page.me(customer.token)
+    after = toolshop_api.users.me(customer.token)
     Verify.response(after).has_status(200)
     # Compared here, so that the report does not show the whole profile.
     is_unchanged = after.json() == before.json()
     Verify.value(is_unchanged, Check.PROFILE_UNCHANGED).equals(expected=True)
     Verify.response(change_phone(customer.token)).has_status(200)
-    changed = Verify.response(users_page.me(customer.token)).has_status(200).fits(Profile)
+    changed = Verify.response(toolshop_api.users.me(customer.token)).has_status(200).fits(Profile)
     Verify.value(changed.phone, Check.PHONE).equals(NEW_PHONE)
 
 
@@ -131,16 +124,16 @@ def test_customer_changes_only_their_own_profile(
 @pytest.mark.requirement("ACCOUNT-06")
 @pytest.mark.parametrize("case", REFUSED_CHANGES, ids=[case.name for case in REFUSED_CHANGES])
 def test_new_password_that_breaks_a_rule_is_refused(
-    users_page: UsersPage, customer: SignedInCustomer, case: RefusedChange
+    toolshop_api: ToolshopApi, customer: SignedInCustomer, case: RefusedChange
 ) -> None:
     change = case.change_from(customer.account.password)
 
-    refused = users_page.change_password(change, customer.token)
+    refused = toolshop_api.users.change_password(change, customer.token)
 
     refusal = Verify.response(refused).has_status(case.status).fits(FieldErrors)
     Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals(case.wrong_fields)
     Verify.items(refused.text()).includes(case.reason)
-    Verify.response(users_page.log_in(customer.account)).has_status(200).fits(AccessToken)
+    Verify.response(toolshop_api.users.log_in(customer.account)).has_status(200).fits(AccessToken)
 
 
 @pytest.mark.security
@@ -149,19 +142,21 @@ def test_new_password_that_breaks_a_rule_is_refused(
 @pytest.mark.testcase("TC-0172")
 @pytest.mark.requirement("ACCOUNT-11")
 def test_customer_reads_only_their_own_favourites(
-    favorites_page: FavoritesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     favorite: Favorite,
 ) -> None:
-    own = Verify.response(favorites_page.list_own(customer.token)).has_status(200)
+    own = Verify.response(toolshop_api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(own.fits_each(Favorite), Check.FAVORITES).equals([favorite])
-    opened = Verify.response(favorites_page.read(favorite.id, customer.token)).has_status(200)
+    opened = Verify.response(toolshop_api.favorites.read(favorite.id, customer.token)).has_status(
+        200
+    )
     Verify.value(opened.fits(Favorite), Check.FAVORITE).equals(favorite)
-    others = Verify.response(favorites_page.list_own(other_customer.token)).has_status(200)
+    others = Verify.response(toolshop_api.favorites.list_own(other_customer.token)).has_status(200)
     Verify.value(others.fits_each(Favorite), Check.FAVORITES).equals([])
 
-    answer = favorites_page.read(favorite.id, other_customer.token)
+    answer = toolshop_api.favorites.read(favorite.id, other_customer.token)
 
     verify_understood(answer)
     with KnownDefect(Defect.ACCOUNT_FAVORITE_READ):
@@ -174,14 +169,14 @@ def test_customer_reads_only_their_own_favourites(
 @pytest.mark.testcase("TC-0173")
 @pytest.mark.requirement("ACCOUNT-11")
 def test_customer_cannot_remove_another_customers_favourite(
-    favorites_page: FavoritesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     favorite: Favorite,
 ) -> None:
-    removed = favorites_page.remove(favorite.id, other_customer.token)
+    removed = toolshop_api.favorites.remove(favorite.id, other_customer.token)
 
-    left = Verify.response(favorites_page.list_own(customer.token)).has_status(200)
+    left = Verify.response(toolshop_api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(left.fits_each(Favorite), Check.FAVORITES).equals([favorite])
     # Any other answer would be a new problem, not the known one.
     Verify.items((204, 404)).includes(removed.status)
@@ -195,24 +190,24 @@ def test_customer_cannot_remove_another_customers_favourite(
 @pytest.mark.testcase("TC-0174")
 @pytest.mark.requirement("ACCOUNT-12")
 def test_customer_finds_only_their_own_invoices(
-    invoices_api_page: InvoicesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     invoice: Invoice,
 ) -> None:
     for token, expected in ((customer.token, [invoice.id]), (other_customer.token, [])):
         for found in (
-            invoices_api_page.list_own(token),
-            invoices_api_page.search(invoice.invoice_number, token),
+            toolshop_api.invoices.list_own(token),
+            toolshop_api.invoices.search(invoice.invoice_number, token),
         ):
             invoices = Verify.response(found).has_status(200).fits(InvoiceList).data
             Verify.value([listed.id for listed in invoices], Check.INVOICES).equals(expected)
 
-    own = Verify.response(invoices_api_page.read(invoice.id, customer.token)).has_status(200)
+    own = Verify.response(toolshop_api.invoices.read(invoice.id, customer.token)).has_status(200)
     Verify.value(own.fits(InvoiceDetails).invoice_number, Check.INVOICE_NUMBER).equals(
         invoice.invoice_number
     )
-    refused = invoices_api_page.read(invoice.id, other_customer.token)
+    refused = toolshop_api.invoices.read(invoice.id, other_customer.token)
     Verify.response(refused).has_status(404)
     Verify.items(refused.text()).excludes(invoice.invoice_number)
 
@@ -222,19 +217,19 @@ def test_customer_finds_only_their_own_invoices(
 @pytest.mark.testcase("TC-0175")
 @pytest.mark.requirement("ACCOUNT-13")
 def test_customer_reads_only_their_own_messages(
-    messages_page: MessagesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     message: Message,
 ) -> None:
-    own = Verify.response(messages_page.list_own(customer.token)).has_status(200)
+    own = Verify.response(toolshop_api.messages.list_own(customer.token)).has_status(200)
     Verify.value(own.fits(MessageList).data, Check.MESSAGES).equals([message])
-    opened = Verify.response(messages_page.read(message.id, customer.token)).has_status(200)
+    opened = Verify.response(toolshop_api.messages.read(message.id, customer.token)).has_status(200)
     Verify.value(opened.fits(MessageThread).message, Check.MESSAGE_TEXT).equals(message.message)
-    others = Verify.response(messages_page.list_own(other_customer.token)).has_status(200)
+    others = Verify.response(toolshop_api.messages.list_own(other_customer.token)).has_status(200)
     Verify.value(others.fits(MessageList).data, Check.MESSAGES).equals([])
 
-    answer = messages_page.read(message.id, other_customer.token)
+    answer = toolshop_api.messages.read(message.id, other_customer.token)
 
     # The API answers 200 with an empty list. Only that it reveals nothing is settled.
     verify_understood(answer)
@@ -248,19 +243,19 @@ def test_customer_reads_only_their_own_messages(
 @pytest.mark.testcase("TC-0176")
 @pytest.mark.requirement("ACCOUNT-14")
 def test_customer_cannot_reply_to_another_customers_message(
-    messages_page: MessagesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     message: Message,
 ) -> None:
     own, foreign = ContactMessageFactory().build().text, ContactMessageFactory().build().text
-    Verify.response(messages_page.reply(message.id, own, customer.token)).has_status(201)
-    before = Verify.response(messages_page.read(message.id, customer.token)).has_status(200)
+    Verify.response(toolshop_api.messages.reply(message.id, own, customer.token)).has_status(201)
+    before = Verify.response(toolshop_api.messages.read(message.id, customer.token)).has_status(200)
     Verify.value(before.fits(MessageThread).reply_texts, Check.REPLIES).equals([own])
 
-    verify_understood(messages_page.reply(message.id, foreign, other_customer.token))
+    verify_understood(toolshop_api.messages.reply(message.id, foreign, other_customer.token))
 
-    after = Verify.response(messages_page.read(message.id, customer.token)).has_status(200)
+    after = Verify.response(toolshop_api.messages.read(message.id, customer.token)).has_status(200)
     replies = after.fits(MessageThread).reply_texts
     Verify.items(([own], sorted([own, foreign]))).includes(replies)
     with KnownDefect(Defect.ACCOUNT_REPLY):
@@ -273,7 +268,7 @@ def test_customer_cannot_reply_to_another_customers_message(
 @pytest.mark.testcase("TC-0177")
 @pytest.mark.requirement("ACCOUNT-15")
 def test_customer_cannot_change_another_customers_message_status(
-    messages_page: MessagesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     message: Message,
@@ -281,10 +276,12 @@ def test_customer_cannot_change_another_customers_message_status(
     Verify.value(message.status, Check.MESSAGE_STATUS).equals(MessageStatus.NEW)
 
     verify_understood(
-        messages_page.change_status(message.id, MessageStatus.RESOLVED, other_customer.token)
+        toolshop_api.messages.change_status(
+            message.id, MessageStatus.RESOLVED, other_customer.token
+        )
     )
 
-    after = Verify.response(messages_page.read(message.id, customer.token)).has_status(200)
+    after = Verify.response(toolshop_api.messages.read(message.id, customer.token)).has_status(200)
     status = after.fits(MessageThread).status
     Verify.items((message.status, MessageStatus.RESOLVED)).includes(status)
     with KnownDefect(Defect.ACCOUNT_MESSAGE_STATUS):
@@ -298,7 +295,7 @@ def test_customer_cannot_change_another_customers_message_status(
 @pytest.mark.requirement("ACCOUNT-16")
 @pytest.mark.parametrize("is_whole", [True, False], ids=["PUT", "PATCH"])
 def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR0917 - fixtures
-    invoices_api_page: InvoicesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     order: Order,
@@ -308,22 +305,22 @@ def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR
     def change_street(token: str) -> Response:
         if is_whole:
             changed = replace(order, address=replace(order.address, street=NEW_STREET))
-            return invoices_api_page.replace(invoice.id, changed, token)
-        return invoices_api_page.change_street(invoice.id, NEW_STREET, token)
+            return toolshop_api.invoices.replace(invoice.id, changed, token)
+        return toolshop_api.invoices.change_street(invoice.id, NEW_STREET, token)
 
-    before = invoices_api_page.read(invoice.id, customer.token)
+    before = toolshop_api.invoices.read(invoice.id, customer.token)
     Verify.response(before).has_status(200)
 
     Verify.response(change_street(other_customer.token)).has_status(404)
 
-    after = invoices_api_page.read(invoice.id, customer.token)
+    after = toolshop_api.invoices.read(invoice.id, customer.token)
     Verify.response(after).has_status(200)
     # Compared here, so that the report does not show the whole invoice.
     is_unchanged = after.json() == before.json()
     Verify.value(is_unchanged, Check.INVOICE_UNCHANGED).equals(expected=True)
     # The owner's request works, so the refused one was valid.
     Verify.response(change_street(customer.token)).has_status(200)
-    changed = invoices_api_page.read(invoice.id, customer.token)
+    changed = toolshop_api.invoices.read(invoice.id, customer.token)
     details = Verify.response(changed).has_status(200).fits(InvoiceDetails)
     Verify.value(details.billing_street, Check.STREET).equals(NEW_STREET)
 
@@ -334,22 +331,22 @@ def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR
 @pytest.mark.testcase("TC-0192")
 @pytest.mark.requirement("ACCOUNT-17")
 def test_customer_cannot_change_another_customers_order_status(
-    invoices_api_page: InvoicesPage,
+    toolshop_api: ToolshopApi,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     invoice: Invoice,
 ) -> None:
-    before = Verify.response(invoices_api_page.read(invoice.id, customer.token)).has_status(200)
+    before = Verify.response(toolshop_api.invoices.read(invoice.id, customer.token)).has_status(200)
     first = before.fits(InvoiceDetails).status
     Verify.value(first, Check.ORDER_STATUS).equals(OrderStatus.AWAITING_FULFILLMENT)
 
     verify_understood(
-        invoices_api_page.change_status(
+        toolshop_api.invoices.change_status(
             invoice.id, OrderStatus.ON_HOLD, STATUS_REASON, other_customer.token
         )
     )
 
-    after = Verify.response(invoices_api_page.read(invoice.id, customer.token)).has_status(200)
+    after = Verify.response(toolshop_api.invoices.read(invoice.id, customer.token)).has_status(200)
     status = after.fits(InvoiceDetails).status
     Verify.items((first, OrderStatus.ON_HOLD)).includes(status)
     with KnownDefect(Defect.ACCOUNT_ORDER_STATUS):
@@ -363,13 +360,13 @@ def test_customer_cannot_change_another_customers_order_status(
 @pytest.mark.requirement("ACCOUNT-18")
 @pytest.mark.parametrize("field", PROTECTED_FIELDS, ids=[field.name for field in PROTECTED_FIELDS])
 def test_protected_account_fields_do_not_change_the_sign_in(
-    users_page: UsersPage, customer: SignedInCustomer, field: ProtectedField
+    toolshop_api: ToolshopApi, customer: SignedInCustomer, field: ProtectedField
 ) -> None:
-    changed = users_page.change(customer.id, {field.name: field.value}, customer.token)
+    changed = toolshop_api.users.change(customer.id, {field.name: field.value}, customer.token)
     # Whether the shop refuses or ignores the field is not settled, but it must have decided.
     Verify.items(DECIDED_STATUSES).includes(changed.status)
 
-    answer = users_page.log_in(customer.account)
+    answer = toolshop_api.users.log_in(customer.account)
 
     outcome = (answer.status, Verify.response(answer).fits(SignInOutcome).requires_totp)
     Verify.items((SIGNED_IN, field.effect)).includes(outcome)
@@ -383,13 +380,13 @@ def test_protected_account_fields_do_not_change_the_sign_in(
 @pytest.mark.testcase("TC-0194")
 @pytest.mark.requirement("ACCOUNT-18")
 def test_customer_cannot_become_an_administrator(
-    users_page: UsersPage, customer: SignedInCustomer
+    toolshop_api: ToolshopApi, customer: SignedInCustomer
 ) -> None:
-    changed = users_page.change(customer.id, ADMIN_ROLE, customer.token)
+    changed = toolshop_api.users.change(customer.id, ADMIN_ROLE, customer.token)
     Verify.items(DECIDED_STATUSES).includes(changed.status)
 
-    signed_in = Verify.response(users_page.log_in(customer.account)).has_status(200)
+    signed_in = Verify.response(toolshop_api.users.log_in(customer.account)).has_status(200)
 
     # The role is written in the token, so only a new one could carry it.
-    refused = users_page.list_all(signed_in.fits(AccessToken).access_token)
+    refused = toolshop_api.users.list_all(signed_in.fits(AccessToken).access_token)
     Verify.response(refused).has_status(403)

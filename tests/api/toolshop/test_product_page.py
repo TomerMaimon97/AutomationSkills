@@ -3,7 +3,7 @@
 import pytest
 
 from resources.messages import Check
-from src.backend.pages.toolshop.products_page import ProductsPage
+from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.products_page import RelatedProduct
 from tests.fixtures.product_catalog import ProductCatalog
 from utilities.verifications.verify import Verify
@@ -14,11 +14,11 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0232")
 @pytest.mark.requirement("PRODUCT-14")
 def test_related_products_are_the_others_of_the_same_category(
-    products_page: ProductsPage, product_catalog: ProductCatalog
+    toolshop_api: ToolshopApi, product_catalog: ProductCatalog
 ) -> None:
     product, others = product_catalog.with_others(product_catalog.read_all())
 
-    response = products_page.list_related(product.id)
+    response = toolshop_api.products.list_related(product.id)
 
     related = Verify.response(response).has_status(200).fits_each(RelatedProduct)
     Verify.items(related).all_match(

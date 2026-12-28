@@ -12,10 +12,12 @@ from resources.names import (
     DATACLASS_HOMES,
     ENCODING,
     ERROR_SUFFIX,
+    GUARDED_PAGE,
     PACKAGE_FILE,
     PAGE_FILE,
     PYTHON_FILES,
     SHARED_FILE_HOMES,
+    SITE_PAGE,
     TEST_FILE,
     TESTCASE_MARK,
     TESTS_FOLDER,
@@ -60,10 +62,10 @@ def classes(path: Path) -> list[str]:
     ]
 
 
-def imports_a_verifier(path: Path) -> bool:
-    """Return whether a file imports from the verifications without their manager."""
+def imported_modules(path: Path) -> list[str]:
+    """Return the modules that a file imports, or imports something from."""
     tree = ast.parse((ROOT / path).read_text(encoding=ENCODING))
-    modules = [
+    return [
         name
         for node in ast.walk(tree)
         if isinstance(node, ast.Import | ast.ImportFrom)
@@ -73,7 +75,21 @@ def imports_a_verifier(path: Path) -> bool:
             else [alias.name for alias in node.names]
         )
     ]
-    return any(name.startswith(VERIFICATIONS) and name != VERIFICATION_MANAGER for name in modules)
+
+
+def imports_a_verifier(path: Path) -> bool:
+    """Return whether a file imports from the verifications without their manager."""
+    return any(
+        name.startswith(VERIFICATIONS) and name != VERIFICATION_MANAGER
+        for name in imported_modules(path)
+    )
+
+
+def imports_a_page(path: Path) -> bool:
+    """Return whether a file imports a page without the manager of its site."""
+    return any(
+        re.fullmatch(SITE_PAGE, name) and name != GUARDED_PAGE for name in imported_modules(path)
+    )
 
 
 def test_dataclasses_live_in_their_own_folders() -> None:
@@ -99,6 +115,29 @@ def test_verifiers_are_used_only_through_their_manager() -> None:
     Verify.value(users).differs_from([])
     Verify.value(
         [path for path in users if imports_a_verifier(path)], Check.DIRECT_VERIFIERS
+    ).equals([])
+
+
+def test_pages_are_used_only_through_the_manager_of_their_site() -> None:
+    # Fixtures set pages up, and unit tests may test a page itself.
+    exempt = [Path(TESTS_FOLDER, folder) for folder in (Folder.FIXTURES, Folder.UNIT_TESTS)]
+    users = [
+        path
+        for path in code_files()
+        if path.is_relative_to(TESTS_FOLDER)
+        and not any(path.is_relative_to(folder) for folder in exempt)
+    ]
+
+    Verify.value(users).differs_from([])
+    Verify.value([path for path in users if imports_a_page(path)], Check.DIRECT_PAGES).equals([])
+
+
+def test_no_manager_offers_the_guarded_page() -> None:
+    sources = [path for path in code_files() if path.is_relative_to(Folder.SOURCE)]
+
+    Verify.value(sources).differs_from([])
+    Verify.value(
+        [path for path in sources if GUARDED_PAGE in imported_modules(path)], Check.GUARDED_PAGE
     ).equals([])
 
 

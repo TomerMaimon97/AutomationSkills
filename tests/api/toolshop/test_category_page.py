@@ -6,7 +6,7 @@ from resources.messages import Check
 from resources.names import Defect
 from resources.test_data.toolshop.category_page import HAND_TOOLS
 from resources.types.toolshop.products_page import FilterKind, ProductSort
-from src.backend.pages.toolshop.categories_page import CategoriesPage
+from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.categories_page import MainCategory
 from tests.fixtures.product_catalog import ProductCatalog
 from utilities.known_defect import KnownDefect
@@ -14,9 +14,11 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.fixture
-def hand_tools(categories_page: CategoriesPage) -> frozenset[str | int]:
+def hand_tools(toolshop_api: ToolshopApi) -> frozenset[str | int]:
     """Return the IDs of the subcategories of Hand Tools."""
-    tree = Verify.response(categories_page.list_tree()).has_status(200).fits_each(MainCategory)
+    tree = (
+        Verify.response(toolshop_api.categories.list_tree()).has_status(200).fits_each(MainCategory)
+    )
     (main,) = (category for category in tree if category.slug == HAND_TOOLS)
     return frozenset(category.id for category in main.sub_categories)
 

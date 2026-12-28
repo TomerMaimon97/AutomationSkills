@@ -4,7 +4,7 @@ import pytest
 
 from resources.messages import Check
 from resources.types.saucedemo.inventory_page import SortOrder
-from src.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo_pages import SauceDemoPages
 from utilities.verifications.verify import Verify
 
 
@@ -12,8 +12,9 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requires_feature("products")
 @pytest.mark.testcase("TC-0270")
 @pytest.mark.requirement("INVENTORY-01", "INVENTORY-02", "INVENTORY-03")
-def test_products_can_be_sorted(sauce_inventory_page: InventoryPage) -> None:
-    shop = sauce_inventory_page
+@pytest.mark.usefixtures("sauce_signed_in")
+def test_products_can_be_sorted(sauce: SauceDemoPages) -> None:
+    shop = sauce.inventory
     products = shop.products()
     names = sorted(product.name for product in products)
     by_price = sorted(products, key=lambda product: product.price)
@@ -44,10 +45,9 @@ def test_products_can_be_sorted(sauce_inventory_page: InventoryPage) -> None:
 @pytest.mark.requires_feature("products", "cart")
 @pytest.mark.testcase("TC-0271")
 @pytest.mark.requirement("INVENTORY-04", "INVENTORY-05")
-def test_cart_number_follows_added_and_removed_products(
-    sauce_inventory_page: InventoryPage,
-) -> None:
-    shop = sauce_inventory_page
+@pytest.mark.usefixtures("sauce_signed_in")
+def test_cart_number_follows_added_and_removed_products(sauce: SauceDemoPages) -> None:
+    shop = sauce.inventory
     first, second = shop.products()[:2]
     Verify.element(shop.cart_number, Check.CART_NUMBER).has_count(0)
 

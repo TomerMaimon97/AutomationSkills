@@ -10,13 +10,8 @@ from resources.types.toolshop.checkout_page import AddressField
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account
 from src.backend.types.toolshop.invoices_page import Invoice
-from src.pages.toolshop.account_page import AccountPage
 from src.pages.toolshop.checkout_page import CheckoutPage
-from src.pages.toolshop.home_page import HomePage
-from src.pages.toolshop.invoices_page import InvoicesPage
-from src.pages.toolshop.login_page import LoginPage
-from src.pages.toolshop.product_page import ProductPage
-from src.pages.toolshop.register_page import RegisterPage
+from src.pages.toolshop_pages import ToolshopPages
 from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
@@ -29,27 +24,26 @@ from utilities.verifications.verify import Verify
 def test_new_customer_can_register_and_buy_a_product(
     cart_builder: CartBuilder,
     new_account: Account,
-    register_page: RegisterPage,
+    toolshop: ToolshopPages,
     checkout_page: CheckoutPage,
     network: BrowserNetwork,
 ) -> None:
-    tab, header = checkout_page.page, checkout_page.header
-    register_page.open()
-    register_page.fill_in(new_account, HOUSE_NUMBER)
-    Verify.element(register_page.street, Check.STREET).has_value(new_account.address.street)
-    register_page.submit()
-    Verify.page(tab).is_at(LoginPage.path)
-    LoginPage(tab).sign_in(new_account)
-    Verify.page(tab).is_at(AccountPage.path)
+    header = checkout_page.header
+    toolshop.register.open()
+    toolshop.register.fill_in(new_account, HOUSE_NUMBER)
+    Verify.element(toolshop.register.street, Check.STREET).has_value(new_account.address.street)
+    toolshop.register.submit()
+    Verify.page(toolshop.page).is_at(toolshop.login.path)
+    toolshop.login.sign_in(new_account)
+    Verify.page(toolshop.page).is_at(toolshop.account.path)
     Verify.element(header.account_menu, Check.ACCOUNT_MENU).contains_text(new_account.full_name)
 
     (product,) = cart_builder.products(ProductKind.ORDINARY)
-    home_page = HomePage(tab)
-    home_page.open()
-    home_page.search(product.name)
-    Verify.element(home_page.search_results, Check.SEARCH_RESULTS).is_visible()
-    home_page.choose_product(product.id)
-    ProductPage(tab).buy(2)
+    toolshop.home.open()
+    toolshop.home.search(product.name)
+    Verify.element(toolshop.home.search_results, Check.SEARCH_RESULTS).is_visible()
+    toolshop.home.choose_product(product.id)
+    toolshop.product.buy(2)
     header.cart_link.click()
     Verify.element(checkout_page.cart.rows, Check.CART_LINES).has_count(1)
     total = checkout_page.cart.total.text
@@ -72,5 +66,5 @@ def test_new_customer_can_register_and_buy_a_product(
     )
     Verify.element(header.cart_badge, Check.CART_BADGE).has_count(0)
     header.open_invoices()
-    rows = Verify.element(InvoicesPage(tab).rows, Check.INVOICE_ROWS).has_count(1)
+    rows = Verify.element(toolshop.invoices.rows, Check.INVOICE_ROWS).has_count(1)
     rows.contains_text(invoice.invoice_number).contains_text(total)

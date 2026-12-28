@@ -21,8 +21,7 @@ from resources.test_data.test_runner.assistant_page import (
 )
 from resources.test_data.test_runner.runs_page import FAILED_TITLE, TITLES
 from src.backend.types.test_runner.runs_page import StoredRun
-from src.pages.test_runner.assistant_page import AssistantPage
-from src.pages.test_runner.run_page import RunPage
+from src.pages.test_runner_pages import TestRunnerPages
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
 
@@ -34,21 +33,18 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requirement("ASSIST-01", "ASSIST-02")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_answers_about_a_run(
-    network: BrowserNetwork,
-    run_page: RunPage,
-    assistant_page: AssistantPage,
-    stored_run: StoredRun,
+    network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
     network.mock_json(UrlPattern.ASSISTANT, ANSWER)
-    run_page.open_run(stored_run.id)
-    assistant_page.button.click()
+    runner_site.run.open_run(stored_run.id)
+    runner_site.assistant.button.click()
     with network.expect_request(UrlPattern.ASSISTANT) as request:
-        assistant_page.ask(SUMMARISE)
+        runner_site.assistant.ask(SUMMARISE)
 
     Verify.request(request.value).sends({"topic": "run_summary", "run_id": stored_run.id})
     # Markup that the browser had run would no longer be part of the text.
-    Verify.element(assistant_page.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
-    Verify.element(assistant_page.links, Check.LINKED_CASES).has_texts([REAL_CASE])
+    Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
+    Verify.element(runner_site.assistant.links, Check.LINKED_CASES).has_texts([REAL_CASE])
 
 
 @pytest.mark.private_only
@@ -57,21 +53,18 @@ def test_assistant_answers_about_a_run(
 @pytest.mark.requirement("ASSIST-01")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_explains_one_failed_test(
-    network: BrowserNetwork,
-    run_page: RunPage,
-    assistant_page: AssistantPage,
-    stored_run: StoredRun,
+    network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
     network.mock_json(UrlPattern.ASSISTANT, ANSWER)
-    run_page.open_run(stored_run.id)
-    assistant_page.open_for(FAILED_TITLE)
+    runner_site.run.open_run(stored_run.id)
+    runner_site.assistant.open_for(FAILED_TITLE)
     with network.expect_request(UrlPattern.ASSISTANT) as request:
-        assistant_page.ask(WHY)
+        runner_site.assistant.ask(WHY)
 
     Verify.request(request.value).sends(
         {"topic": "failure_cause", "run_id": stored_run.id, "result": FAILED_RESULT}
     )
-    Verify.element(assistant_page.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
+    Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
 
 
 @pytest.mark.private_only
@@ -80,26 +73,25 @@ def test_assistant_explains_one_failed_test(
 @pytest.mark.requirement("ASSIST-03")
 @pytest.mark.usefixtures("made_up_ai")
 def test_a_refused_question_can_be_tried_again(
-    network: BrowserNetwork,
-    run_page: RunPage,
-    assistant_page: AssistantPage,
-    stored_run: StoredRun,
+    network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
     network.mock_json(UrlPattern.ASSISTANT, LIMIT_REACHED, status=429)
-    run_page.open_run(stored_run.id)
-    assistant_page.button.click()
-    assistant_page.type_question(QUESTION_TEXT)
-    Verify.element(assistant_page.error, Check.ERROR).contains_text(ServerMessage.ASKED_ENOUGH)
+    runner_site.run.open_run(stored_run.id)
+    runner_site.assistant.button.click()
+    runner_site.assistant.type_question(QUESTION_TEXT)
+    Verify.element(runner_site.assistant.error, Check.ERROR).contains_text(
+        ServerMessage.ASKED_ENOUGH
+    )
 
     network.stop_mocking(UrlPattern.ASSISTANT)
     network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     with network.expect_request(UrlPattern.ASSISTANT) as request:
-        assistant_page.try_again.click()
+        runner_site.assistant.try_again.click()
 
     Verify.request(request.value).sends(
         {"topic": "question", "text": QUESTION_TEXT, "run_id": stored_run.id}
     )
-    Verify.element(assistant_page.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
+    Verify.element(runner_site.assistant.answer, Check.ANSWER).has_texts([ANSWER_TEXT])
 
 
 @pytest.mark.private_only
@@ -107,13 +99,10 @@ def test_a_refused_question_can_be_tried_again(
 @pytest.mark.testcase("TC-0490")
 @pytest.mark.requirement("ASSIST-04")
 def test_there_is_no_ai_button_without_a_key(
-    network: BrowserNetwork,
-    run_page: RunPage,
-    assistant_page: AssistantPage,
-    stored_run: StoredRun,
+    network: BrowserNetwork, runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
     network.mock_json(UrlPattern.SIGN_IN, WITHOUT_AI)
-    run_page.open_run(stored_run.id)
+    runner_site.run.open_run(stored_run.id)
 
-    Verify.element(run_page.tests, Check.LISTED).has_texts(TITLES)
-    Verify.element(assistant_page.any_button, Check.AI_BUTTON).has_count(0)
+    Verify.element(runner_site.run.tests, Check.LISTED).has_texts(TITLES)
+    Verify.element(runner_site.assistant.any_button, Check.AI_BUTTON).has_count(0)

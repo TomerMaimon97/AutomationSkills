@@ -12,9 +12,7 @@ from resources.test_data.saucedemo.checkout_details_page import (
     POSTAL_CODE_REQUIRED,
 )
 from resources.types.saucedemo.checkout_details_page import Customer
-from src.pages.saucedemo.cart_page import CartPage
-from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo_pages import SauceDemoPages
 from utilities.verifications.verify import Verify
 
 
@@ -30,17 +28,14 @@ from utilities.verifications.verify import Verify
         pytest.param(NO_POSTAL_CODE, POSTAL_CODE_REQUIRED, id="postal-code"),
     ],
 )
+@pytest.mark.usefixtures("sauce_signed_in")
 def test_missing_customer_detail_is_named(
-    sauce_inventory_page: InventoryPage,
-    sauce_cart_page: CartPage,
-    sauce_checkout_details_page: CheckoutDetailsPage,
-    customer: Customer,
-    reason: str,
+    sauce: SauceDemoPages, customer: Customer, reason: str
 ) -> None:
-    sauce_inventory_page.add(sauce_inventory_page.products()[0])
-    sauce_inventory_page.open_cart()
-    sauce_cart_page.checkout.click()
-    sauce_checkout_details_page.enter(customer)
+    sauce.inventory.add(sauce.inventory.products()[0])
+    sauce.inventory.open_cart()
+    sauce.cart.checkout.click()
+    sauce.checkout_details.enter(customer)
 
-    Verify.element(sauce_checkout_details_page.error, Check.ERROR).has_texts([reason])
-    Verify.page(sauce_checkout_details_page.page).is_at(CheckoutDetailsPage.path)
+    Verify.element(sauce.checkout_details.error, Check.ERROR).has_texts([reason])
+    Verify.page(sauce.page).is_at(sauce.checkout_details.path)

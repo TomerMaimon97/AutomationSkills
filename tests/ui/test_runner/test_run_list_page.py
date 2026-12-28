@@ -12,7 +12,7 @@ from resources.test_data.test_runner.runs_page import (
     OWN_ENVIRONMENT,
 )
 from src.backend.types.test_runner.runs_page import StoredRun
-from src.pages.test_runner.run_list_page import RunListPage
+from src.pages.test_runner_pages import TestRunnerPages
 from utilities.verifications.verify import Verify
 
 
@@ -21,18 +21,18 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0419")
 @pytest.mark.requirement("RUNS-08")
 def test_run_filters_are_kept_in_the_address(
-    run_list_page: RunListPage, stored_run: StoredRun
+    runner_site: TestRunnerPages, stored_run: StoredRun
 ) -> None:
-    run = run_list_page.run(stored_run.id)
-    run_list_page.open()
+    run = runner_site.run_list.run(stored_run.id)
+    runner_site.run_list.open()
     Verify.element(run, Check.LISTED).is_visible()
 
-    run_list_page.choose_environment(OTHER_ENVIRONMENT)
+    runner_site.run_list.choose_environment(OTHER_ENVIRONMENT)
     Verify.element(run, Check.LISTED).has_count(0)
-    run_list_page.choose_environment(OWN_ENVIRONMENT)
+    runner_site.run_list.choose_environment(OWN_ENVIRONMENT)
     Verify.element(run, Check.LISTED).is_visible()
 
-    run_list_page.page.reload()
+    runner_site.page.reload()
 
-    Verify.element(run_list_page.environment, Check.FILTER).contains_text(OWN_ENVIRONMENT)
+    Verify.element(runner_site.run_list.environment, Check.FILTER).contains_text(OWN_ENVIRONMENT)
     Verify.element(run, Check.LISTED).is_visible()

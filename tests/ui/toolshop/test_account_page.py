@@ -4,10 +4,9 @@ import pytest
 
 from resources.messages import Check
 from resources.names import Defect
-from src.backend.pages.toolshop.users_page import UsersPage
+from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.users_page import AccessToken
-from src.pages.toolshop.account_page import AccountPage
-from src.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop_pages import ToolshopPages
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 
@@ -16,30 +15,32 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0019")
 @pytest.mark.requirement("LOGIN-07")
-def test_account_needs_a_new_sign_in_after_signing_out(
-    signed_in_account_page: AccountPage, login_page: LoginPage
-) -> None:
-    signed_in_account_page.sign_out()
-    Verify.page(login_page.page).is_at(LoginPage.path)
+@pytest.mark.usefixtures("signed_in")
+def test_account_needs_a_new_sign_in_after_signing_out(toolshop: ToolshopPages) -> None:
+    toolshop.account.open()
+    toolshop.account.sign_out()
+    Verify.page(toolshop.page).is_at(toolshop.login.path)
 
-    signed_in_account_page.open()
+    toolshop.account.open()
 
-    Verify.page(login_page.page).is_at(LoginPage.path)
-    Verify.element(login_page.password, Check.PASSWORD_FIELD).is_visible()
+    Verify.page(toolshop.page).is_at(toolshop.login.path)
+    Verify.element(toolshop.login.password, Check.PASSWORD_FIELD).is_visible()
 
 
 @pytest.mark.security
 @pytest.mark.requires_feature("users")
 @pytest.mark.testcase("TC-0020")
 @pytest.mark.requirement("LOGIN-08")
+@pytest.mark.usefixtures("signed_in")
 def test_signing_out_in_the_shop_invalidates_the_token(
-    signed_in_account_page: AccountPage, session: AccessToken, users_page: UsersPage
+    toolshop: ToolshopPages, session: AccessToken, toolshop_api: ToolshopApi
 ) -> None:
-    Verify.response(users_page.me(session.access_token)).has_status(200)
+    toolshop.account.open()
+    Verify.response(toolshop_api.users.me(session.access_token)).has_status(200)
 
-    signed_in_account_page.sign_out()
-    Verify.page(signed_in_account_page.page).is_at(LoginPage.path)
+    toolshop.account.sign_out()
+    Verify.page(toolshop.page).is_at(toolshop.login.path)
 
-    after = users_page.me(session.access_token)
+    after = toolshop_api.users.me(session.access_token)
     with KnownDefect(Defect.LOGIN_SIGN_OUT):
         Verify.response(after).has_status(401)

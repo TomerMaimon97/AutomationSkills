@@ -1,5 +1,7 @@
 """UI tests of the SauceDemo sign-in page."""
 
+from collections.abc import Callable
+
 import pytest
 
 from resources.messages import Check
@@ -17,13 +19,8 @@ from resources.test_data.saucedemo.login_page import (
     WRONG_PASSWORD_USER,
 )
 from resources.types.saucedemo.login_page import User
-from src.pages.saucedemo.cart_page import CartPage
-from src.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
-from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.pages.saucedemo.inventory_page import InventoryPage
-from src.pages.saucedemo.login_page import LoginPage
-from src.pages.saucedemo.shop_page import ShopPage
-from utilities.integrations.playwright_utils.playwright_page import BrowserPage
+from src.pages.base.base_page import BasePage
+from src.pages.saucedemo_pages import SauceDemoPages
 from utilities.verifications.verify import Verify
 
 
@@ -32,16 +29,13 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requires_feature("login", "products")
 @pytest.mark.testcase("TC-0266")
 @pytest.mark.requirement("LOGIN-01")
-def test_standard_user_opens_the_products(
-    browser_page: BrowserPage, sauce_login_page: LoginPage
-) -> None:
-    inventory_page = InventoryPage(browser_page)
-    sauce_login_page.open()
-    sauce_login_page.sign_in(STANDARD_USER)
+def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
+    sauce.login.open()
+    sauce.login.sign_in(STANDARD_USER)
 
-    Verify.page(browser_page).is_at(InventoryPage.path)
-    Verify.element(inventory_page.title, Check.PAGE_TITLE).has_texts([INVENTORY_TITLE])
-    Verify.element(inventory_page.product_names.first, Check.PRODUCTS).is_visible()
+    Verify.page(sauce.page).is_at(sauce.inventory.path)
+    Verify.element(sauce.inventory.title, Check.PAGE_TITLE).has_texts([INVENTORY_TITLE])
+    Verify.element(sauce.inventory.product_names.first, Check.PRODUCTS).is_visible()
 
 
 @pytest.mark.prod_safe
@@ -57,14 +51,12 @@ def test_standard_user_opens_the_products(
         pytest.param(NO_PASSWORD_USER, PASSWORD_REQUIRED, id="no-password"),
     ],
 )
-def test_refused_sign_in_shows_the_reason(
-    sauce_login_page: LoginPage, user: User, reason: str
-) -> None:
-    sauce_login_page.open()
-    sauce_login_page.sign_in(user)
+def test_refused_sign_in_shows_the_reason(sauce: SauceDemoPages, user: User, reason: str) -> None:
+    sauce.login.open()
+    sauce.login.sign_in(user)
 
-    Verify.element(sauce_login_page.error, Check.ERROR).has_texts([reason])
-    Verify.page(sauce_login_page.page).is_at(LoginPage.path)
+    Verify.element(sauce.login.error, Check.ERROR).has_texts([reason])
+    Verify.page(sauce.page).is_at(sauce.login.path)
 
 
 @pytest.mark.security
@@ -73,18 +65,25 @@ def test_refused_sign_in_shows_the_reason(
 @pytest.mark.testcase("TC-0268")
 @pytest.mark.requirement("LOGIN-05")
 @pytest.mark.parametrize(
-    "shop_page",
-    [InventoryPage, CartPage, CheckoutDetailsPage, CheckoutCompletePage],
+    "choose",
+    [
+        lambda sauce: sauce.inventory,
+        lambda sauce: sauce.cart,
+        lambda sauce: sauce.checkout_details,
+        lambda sauce: sauce.checkout_complete,
+    ],
     ids=["products", "cart", "checkout-details", "checkout-complete"],
 )
 def test_shop_pages_need_a_sign_in(
-    browser_page: BrowserPage, sauce_login_page: LoginPage, shop_page: type[ShopPage]
+    sauce: SauceDemoPages, choose: Callable[[SauceDemoPages], BasePage]
 ) -> None:
-    shop_page(browser_page).open()
+    shop_page = choose(sauce)
+
+    shop_page.open()
 
     reason = SIGN_IN_REQUIRED.format(path=shop_page.path)
-    Verify.element(sauce_login_page.error, Check.ERROR).has_texts([reason])
-    Verify.page(browser_page).is_at(LoginPage.path)
+    Verify.element(sauce.login.error, Check.ERROR).has_texts([reason])
+    Verify.page(sauce.page).is_at(sauce.login.path)
 
 
 @pytest.mark.security
@@ -92,15 +91,14 @@ def test_shop_pages_need_a_sign_in(
 @pytest.mark.requires_feature("login", "products")
 @pytest.mark.testcase("TC-0269")
 @pytest.mark.requirement("LOGIN-06")
-def test_logging_out_closes_the_shop(
-    sauce_login_page: LoginPage, sauce_inventory_page: InventoryPage
-) -> None:
-    sauce_inventory_page.log_out()
-    Verify.page(sauce_login_page.page).is_at(LoginPage.path)
-    Verify.element(sauce_login_page.submit, Check.SIGN_IN_BUTTON).is_visible()
+@pytest.mark.usefixtures("sauce_signed_in")
+def test_logging_out_closes_the_shop(sauce: SauceDemoPages) -> None:
+    sauce.inventory.log_out()
+    Verify.page(sauce.page).is_at(sauce.login.path)
+    Verify.element(sauce.login.submit, Check.SIGN_IN_BUTTON).is_visible()
 
-    sauce_inventory_page.open()
+    sauce.inventory.open()
 
-    reason = SIGN_IN_REQUIRED.format(path=InventoryPage.path)
-    Verify.element(sauce_login_page.error, Check.ERROR).has_texts([reason])
-    Verify.page(sauce_login_page.page).is_at(LoginPage.path)
+    reason = SIGN_IN_REQUIRED.format(path=sauce.inventory.path)
+    Verify.element(sauce.login.error, Check.ERROR).has_texts([reason])
+    Verify.page(sauce.page).is_at(sauce.login.path)

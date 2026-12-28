@@ -1,52 +1,22 @@
-"""Fixtures for the SauceDemo pages. Their names start with the site, as Toolshop has some too."""
+"""Fixtures for the SauceDemo pages."""
 
 import pytest
 
 from resources.test_data.saucedemo.login_page import STANDARD_USER
-from src.pages.saucedemo.cart_page import CartPage
-from src.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
-from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.pages.saucedemo.checkout_overview_page import CheckoutOverviewPage
-from src.pages.saucedemo.inventory_page import InventoryPage
-from src.pages.saucedemo.login_page import LoginPage
+from src.pages.saucedemo_pages import SauceDemoPages
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
 
 
 @pytest.fixture
-def sauce_login_page(browser_page: BrowserPage) -> LoginPage:
-    """Return the sign-in page, not opened yet."""
-    return LoginPage(browser_page)
+def sauce(browser_page: BrowserPage) -> SauceDemoPages:
+    """Return the pages of SauceDemo in the test's browser tab, not opened yet."""
+    return SauceDemoPages(browser_page)
 
 
 @pytest.fixture
-def sauce_cart_page(browser_page: BrowserPage) -> CartPage:
-    """Return the cart, not opened yet."""
-    return CartPage(browser_page)
-
-
-@pytest.fixture
-def sauce_checkout_details_page(browser_page: BrowserPage) -> CheckoutDetailsPage:
-    """Return the customer details page, not opened yet."""
-    return CheckoutDetailsPage(browser_page)
-
-
-@pytest.fixture
-def sauce_checkout_overview_page(browser_page: BrowserPage) -> CheckoutOverviewPage:
-    """Return the order overview, not opened yet."""
-    return CheckoutOverviewPage(browser_page)
-
-
-@pytest.fixture
-def sauce_checkout_complete_page(browser_page: BrowserPage) -> CheckoutCompletePage:
-    """Return the order confirmation, not opened yet."""
-    return CheckoutCompletePage(browser_page)
-
-
-@pytest.fixture
-def sauce_inventory_page(browser_page: BrowserPage, sauce_login_page: LoginPage) -> InventoryPage:
-    """Return the product list, opened by signing in as the standard user."""
-    sauce_login_page.open()
-    sauce_login_page.sign_in(STANDARD_USER)
-    Verify.page(browser_page).is_at(InventoryPage.path)
-    return InventoryPage(browser_page)
+def sauce_signed_in(sauce: SauceDemoPages) -> None:
+    """Sign in as the standard user, which opens the product list."""
+    sauce.login.open()
+    sauce.login.sign_in(STANDARD_USER)
+    Verify.page(sauce.page).is_at(sauce.inventory.path)

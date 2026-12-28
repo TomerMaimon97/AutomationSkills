@@ -48,9 +48,8 @@ from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account
 from src.backend.types.toolshop.cart_page import CartEntry, FilledCart
 from src.components.money import Money
-from src.pages.toolshop.account_page import AccountPage
 from src.pages.toolshop.checkout_page import CheckoutPage
-from src.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop_pages import ToolshopPages
 from src.shared.types.environment import Availability, Environment
 from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
@@ -192,20 +191,16 @@ def test_guest_form_names_what_is_wrong(
 @pytest.mark.testcase("TC-0117")
 @pytest.mark.requirement("CHECKOUT-06")
 def test_signing_in_during_checkout_keeps_the_cart(
-    cart: FilledCart,
-    checkout_page: CheckoutPage,
-    login_page: LoginPage,
-    account_page: AccountPage,
-    account: Account,
+    cart: FilledCart, checkout_page: CheckoutPage, toolshop: ToolshopPages, account: Account
 ) -> None:
     checkout_page.open_with(cart.id)
     checkout_page.cart.proceed.click()
 
     # The checkout shows the same form as the login page.
-    login_page.sign_in(account)
+    toolshop.login.sign_in(account)
 
     Verify.element(checkout_page.sign_in.proceed, Check.PROCEED).is_visible()
-    Verify.element(account_page.menu, Check.ACCOUNT_MENU).has_texts([account.full_name])
+    Verify.element(toolshop.account.menu, Check.ACCOUNT_MENU).has_texts([account.full_name])
     Verify.page(checkout_page.page).is_at(CheckoutPage.path)
 
     checkout_page.cart_link.click()

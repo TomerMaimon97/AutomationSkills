@@ -305,6 +305,8 @@ class Check(StrEnum):
     MESSAGE_STATUS = "status of the message"
     REPLIES = "replies to the message"
     DIRECT_VERIFIERS = "files that import a verifier without Verify"
+    DIRECT_PAGES = "tests that import a page without the manager of its site"
+    GUARDED_PAGE = "modules that import the page that needs a guard"
 
 
 class Failure(StrEnum):

@@ -28,11 +28,10 @@ from resources.test_data.toolshop.contact_page import (
 )
 from resources.types.toolshop.contact_page import MessageStatus, RefusedFile
 from resources.types.toolshop.invoices_page import Guest
-from src.backend.pages.toolshop.messages_page import MessagesPage as MessagesApiPage
+from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.messages_page import GuestMessage, MessageList
 from src.backend.types.toolshop.users_page import SignedInCustomer
-from src.pages.toolshop.contact_page import ContactPage
-from src.pages.toolshop.messages_page import MessagesPage
+from src.pages.toolshop_pages import ToolshopPages
 from src.shared.types.environment import Environment
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.known_defect import KnownDefect
@@ -44,15 +43,15 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0178")
 @pytest.mark.requirement("CONTACT-01")
 def test_guest_can_send_a_message(
-    contact_page: ContactPage, network: BrowserNetwork, guest: Guest
+    toolshop: ToolshopPages, network: BrowserNetwork, guest: Guest
 ) -> None:
     message = ContactMessageFactory().build()
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(message)
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(message)
 
     with network.expect_response(UrlPattern.MESSAGES) as answer:
-        contact_page.send()
+        toolshop.contact.send()
 
     received = Verify.response(answer.value).has_status(200).fits(GuestMessage)
     Verify.value(received, Check.SENT_MESSAGE).equals(
@@ -64,7 +63,7 @@ def test_guest_can_send_a_message(
             message=message.text,
         )
     )
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
 @pytest.mark.requires_feature("users", "messages", "current_frontend")
@@ -72,27 +71,27 @@ def test_guest_can_send_a_message(
 @pytest.mark.testcase("TC-0179")
 @pytest.mark.requirement("CONTACT-02", "CONTACT-03")
 def test_signed_in_customer_finds_the_sent_message(
-    contact_page: ContactPage, messages_ui_page: MessagesPage, customer: SignedInCustomer
+    toolshop: ToolshopPages, customer: SignedInCustomer
 ) -> None:
     message = ContactMessageFactory().build()
-    contact_page.open()
+    toolshop.contact.open()
     greeting = GREETING.format(name=customer.account.full_name)
-    Verify.element(contact_page.greeting, Check.GREETING).contains_text(greeting)
-    Verify.element(contact_page.first_name, Check.NAME_FIELD).has_count(0)
-    Verify.element(contact_page.last_name, Check.NAME_FIELD).has_count(0)
-    Verify.element(contact_page.email, Check.EMAIL_FIELD).has_count(0)
+    Verify.element(toolshop.contact.greeting, Check.GREETING).contains_text(greeting)
+    Verify.element(toolshop.contact.first_name, Check.NAME_FIELD).has_count(0)
+    Verify.element(toolshop.contact.last_name, Check.NAME_FIELD).has_count(0)
+    Verify.element(toolshop.contact.email, Check.EMAIL_FIELD).has_count(0)
 
-    contact_page.enter_message(message)
-    contact_page.send()
+    toolshop.contact.enter_message(message)
+    toolshop.contact.send()
 
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
-    messages_ui_page.open()
-    Verify.element(messages_ui_page.rows, Check.MESSAGES).has_count(1)
-    Verify.element(messages_ui_page.subjects, Check.MESSAGE_SUBJECT).has_texts([message.subject])
-    Verify.element(messages_ui_page.texts, Check.MESSAGE_TEXT).contains_text(
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
+    toolshop.messages.open()
+    Verify.element(toolshop.messages.rows, Check.MESSAGES).has_count(1)
+    Verify.element(toolshop.messages.subjects, Check.MESSAGE_SUBJECT).has_texts([message.subject])
+    Verify.element(toolshop.messages.texts, Check.MESSAGE_TEXT).contains_text(
         message.text[:SHOWN_START]
     )
-    Verify.element(messages_ui_page.statuses, Check.MESSAGE_STATUS).has_texts([MessageStatus.NEW])
+    Verify.element(toolshop.messages.statuses, Check.MESSAGE_STATUS).has_texts([MessageStatus.NEW])
 
 
 @pytest.mark.prod_safe
@@ -101,23 +100,23 @@ def test_signed_in_customer_finds_the_sent_message(
 @pytest.mark.requirement("CONTACT-04", "CONTACT-05")
 @pytest.mark.parametrize("is_empty", [True, False], ids=["empty form", "badly formed email"])
 def test_form_names_the_fields_to_correct(
-    contact_page: ContactPage,
+    toolshop: ToolshopPages,
     network: BrowserNetwork,
     environment: Environment,
     guest: Guest,
     is_empty: bool,
 ) -> None:
     stopped = network.allow_only((), environment)
-    contact_page.open()
+    toolshop.contact.open()
     if not is_empty:
-        contact_page.enter_sender(replace(guest, email=BAD_EMAILS[0]))
-        contact_page.enter_message(ContactMessageFactory().build())
+        toolshop.contact.enter_sender(replace(guest, email=BAD_EMAILS[0]))
+        toolshop.contact.enter_message(ContactMessageFactory().build())
 
-    contact_page.send()
+    toolshop.contact.send()
 
     expected = ALL_MISSING if is_empty else [EMAIL_INVALID]
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts(expected)
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_texts(expected)
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
 
@@ -126,31 +125,31 @@ def test_form_names_the_fields_to_correct(
 @pytest.mark.testcase("TC-0564")
 @pytest.mark.requirement("CONTACT-06")
 def test_form_needs_a_message_of_50_characters(
-    contact_page: ContactPage, network: BrowserNetwork, environment: Environment, guest: Guest
+    toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment, guest: Guest
 ) -> None:
     stopped = network.allow_only((), environment)
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
 
-    contact_page.send()
+    toolshop.contact.send()
 
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
     # Mocked only now, because a mock would hide that the first message was sent.
     network.mock_json(UrlPattern.MESSAGES, MOCKED_MESSAGE)
     accepted = ContactMessageFactory().build(SHORTEST_TEXT)
     # A new form, because this is about the limit, and TC-0565 about correcting a message.
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(accepted)
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(accepted)
     with network.expect_request(UrlPattern.MESSAGES) as sent:
-        contact_page.send()
+        toolshop.contact.send()
 
     Verify.request(sent.value).sends(accepted.as_json())
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_count(0)
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
 
@@ -159,44 +158,44 @@ def test_form_needs_a_message_of_50_characters(
 @pytest.mark.testcase("TC-0565")
 @pytest.mark.requirement("CONTACT-01", "CONTACT-06")
 def test_corrected_message_is_sent_with_one_click(
-    contact_page: ContactPage, network: BrowserNetwork, environment: Environment, guest: Guest
+    toolshop: ToolshopPages, network: BrowserNetwork, environment: Environment, guest: Guest
 ) -> None:
     stopped = network.allow_only((), environment)
     sent = network.record_changes(environment.api_url or "")
     network.mock_json(UrlPattern.MESSAGES, MOCKED_MESSAGE)
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
-    contact_page.send()
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(ContactMessageFactory().build(SHORTEST_TEXT - 1))
+    toolshop.contact.send()
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_texts([TEXT_TOO_SHORT])
 
-    contact_page.enter_message(ContactMessageFactory().build(SHORTEST_TEXT))
-    contact_page.send()
+    toolshop.contact.enter_message(ContactMessageFactory().build(SHORTEST_TEXT))
+    toolshop.contact.send()
 
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_count(0)
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
     with KnownDefect(Defect.CONTACT_LOST_CLICK):
         Verify.value(sent, Check.SENT_CHANGES).equals([f"POST {ApiPath.MESSAGES}"])
     # Counts once the defect is gone and the block above is removed.
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
 @pytest.mark.requires_feature("messages", "current_frontend")
 @pytest.mark.testcase("TC-0184")
 @pytest.mark.requirement("CONTACT-09")
 def test_message_can_be_sent_with_an_empty_text_file(
-    contact_page: ContactPage, network: BrowserNetwork, guest: Guest
+    toolshop: ToolshopPages, network: BrowserNetwork, guest: Guest
 ) -> None:
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(ContactMessageFactory().build())
-    contact_page.attach(EMPTY_TEXT_FILE)
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(ContactMessageFactory().build())
+    toolshop.contact.attach(EMPTY_TEXT_FILE)
 
     with (
         network.expect_response(UrlPattern.MESSAGE_ATTACHMENT) as attached,
         network.expect_response(UrlPattern.MESSAGES) as sent,
     ):
-        contact_page.send()
+        toolshop.contact.send()
 
     message = Verify.response(sent.value).has_status(200).fits(GuestMessage)
     Verify.response(attached.value).has_status(200)
@@ -204,7 +203,7 @@ def test_message_can_be_sent_with_an_empty_text_file(
     Verify.items(attached.value.url).includes(
         ApiPath.MESSAGE_ATTACHMENT.format(message_id=message.id)
     )
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
 
 
 @pytest.mark.prod_safe
@@ -215,22 +214,22 @@ def test_message_can_be_sent_with_an_empty_text_file(
     "case", FILES_REFUSED_BY_SHOP, ids=[case.name for case in FILES_REFUSED_BY_SHOP]
 )
 def test_shop_refuses_a_wrong_file_before_sending(
-    contact_page: ContactPage,
+    toolshop: ToolshopPages,
     network: BrowserNetwork,
     environment: Environment,
     guest: Guest,
     case: RefusedFile,
 ) -> None:
     stopped = network.allow_only((), environment)
-    contact_page.open()
-    contact_page.enter_sender(guest)
-    contact_page.enter_message(ContactMessageFactory().build())
-    contact_page.attach(case.file)
+    toolshop.contact.open()
+    toolshop.contact.enter_sender(guest)
+    toolshop.contact.enter_message(ContactMessageFactory().build())
+    toolshop.contact.attach(case.file)
 
-    contact_page.send()
+    toolshop.contact.send()
 
-    Verify.element(contact_page.errors, Check.FORM_ERRORS).has_texts([case.reason])
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
+    Verify.element(toolshop.contact.errors, Check.FORM_ERRORS).has_texts([case.reason])
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
 
@@ -240,20 +239,20 @@ def test_shop_refuses_a_wrong_file_before_sending(
 @pytest.mark.testcase("TC-0187")
 @pytest.mark.requirement("CONTACT-12")
 def test_refused_attachment_leaves_no_message(
-    contact_page: ContactPage, messages_page: MessagesApiPage, customer: SignedInCustomer
+    toolshop: ToolshopPages, toolshop_api: ToolshopApi, customer: SignedInCustomer
 ) -> None:
     message = ContactMessageFactory().build()
-    contact_page.open()
+    toolshop.contact.open()
     greeting = GREETING.format(name=customer.account.full_name)
-    Verify.element(contact_page.greeting, Check.GREETING).contains_text(greeting)
-    contact_page.enter_message(message)
-    contact_page.attach(LOG_FILE)
+    Verify.element(toolshop.contact.greeting, Check.GREETING).contains_text(greeting)
+    toolshop.contact.enter_message(message)
+    toolshop.contact.attach(LOG_FILE)
 
-    contact_page.send()
+    toolshop.contact.send()
 
-    Verify.element(contact_page.refusal, Check.ERROR).is_visible().contains_text(ONLY_TXT)
-    Verify.element(contact_page.confirmation, Check.THANK_YOU).has_count(0)
-    listed = Verify.response(messages_page.list_own(customer.token)).has_status(200)
+    Verify.element(toolshop.contact.refusal, Check.ERROR).is_visible().contains_text(ONLY_TXT)
+    Verify.element(toolshop.contact.confirmation, Check.THANK_YOU).has_count(0)
+    listed = Verify.response(toolshop_api.messages.list_own(customer.token)).has_status(200)
     texts = [stored.message for stored in listed.fits(MessageList).data]
     # Any other list would be a new problem, not the known one.
     Verify.items(([], [message.text])).includes(texts)
