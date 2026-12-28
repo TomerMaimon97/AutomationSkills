@@ -4,7 +4,7 @@ import allure
 from playwright.sync_api import Page
 
 from resources.messages import Step
-from utilities.allure_report import attach_json
+from utilities.integrations.allure_report import attach_json
 from utilities.types.json import Json
 
 

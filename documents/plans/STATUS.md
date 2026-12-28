@@ -37,7 +37,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - [x] Each one fails when the behaviour it checks is broken
 - [x] A run on one site never collects the other site's tests
 - [x] Allure 3 builds a single-file report
-- [ ] The same tests pass on GitHub against the private Toolshop
+- [x] The same tests pass on GitHub against the private Toolshop
 - [ ] Independent review of the tests
 
 ## Changes from the plan
@@ -54,11 +54,14 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 - **Dataclasses live in `types/` folders**, one per package, at the owner's request. A unit test checks it.
 - **The Page Object Model applies everywhere**, at the owner's request. Every file is named after its page, including API code, tests, test data and requirements. `src/backend` therefore has `pages` instead of clients.
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
+- **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Allure is there now; each other tool is added in the phase that first uses it.
+- **Work happens directly on `main`** from phase 3 on, at the owner's request, instead of one branch and pull request per phase.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.
 
 ## Open points
 
 - Phase 5: add the Locust command to `run-suite`.
+- Phase 5: put the axe and Locust setup in `utilities/integrations/`.
 
 ## Ideas for later
 

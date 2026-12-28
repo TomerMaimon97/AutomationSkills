@@ -9,7 +9,7 @@ from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
 from src.shared.policy import skip_reason, too_many_workers
 from src.shared.settings import ConfigurationError, load_environment
 from src.shared.types.environment import Environment
-from utilities.allure_report import write_environment
+from utilities.integrations.allure_report import write_environment
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 

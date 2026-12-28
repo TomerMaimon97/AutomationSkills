@@ -20,7 +20,9 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 | API calls and response types | `src/backend/pages/<site>/<page>_page.py`, `src/backend/types/<site>/<page>_page.py` |
 | Tests | `tests/<level>/<site>/test_<page>_page.py` |
 | Setup and clean-up | `tests/fixtures` |
-| Reusable checks and report attachments | `utilities/verifications.py`, `utilities/allure_report.py` |
+| Reusable checks | `utilities/verifications.py` |
+| Report attachments | `utilities/integrations/allure_report.py` |
+| Connections to other outside tools | `utilities/integrations/`, one module per tool |
 | Messages, names and test data | `resources/messages.py`, `names.py`, `test_data/<site>/<page>_page.py` |
 | What is expected | The test itself, using values from `resources` |
 

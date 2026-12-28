@@ -7,7 +7,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 ## Following the plan
 
 - The approved plan is the source of truth. Before starting a phase, read its section, the related decisions and the Verification list.
-- Work on the current phase in `STATUS.md`, in order. Each phase is one branch and one pull request, which the owner merges.
+- Work on the current phase in `STATUS.md`, in order. All work happens on `main`, at the owner's request: no feature branches or pull requests for now. Push only after the checks pass, and pull first, because other sessions may push too.
 - A phase is done only when its checks have been run and pass. Record what was run; never tick an item on assumption.
 - Update `STATUS.md` in the same commit as the work, so GitHub always shows real progress.
 - If something forces a change to the plan, record it with the reason under "Changes from the plan". Ask the owner first if it affects scope, cost, security, public behaviour or a choice they made.
@@ -51,7 +51,8 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 
 - **This project follows the Page Object Model, everywhere.** Every file belongs to a page and is named after it, in every folder and not only in `pages/`: `home_page.py`, `test_home_page.py`, test data, types, requirements and test plans. Split by page, not by feature or technique. Only code that serves every page, such as settings, verifications and base classes, is named by what it does. A unit test checks the names.
 - Page objects are in `src/frontend/pages/<site>`, shared widgets in `components`. Each API resource is a page too, in `src/backend/pages/<site>`, with its data types in `src/backend/types/<site>`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
-- `utilities/` holds integrations and helpers any test can use: Allure reporting, verifications and later ones. Attach data to reports only through `utilities/allure_report.py`, which hides secrets.
+- `utilities/` holds helpers any test can use, such as verifications. Connections to outside tools go in `utilities/integrations/`, one module per tool, added when a test first needs it. Tests and load scenarios stay in `tests/`.
+- Attach data to reports only through `utilities/integrations/allure_report.py`, which hides secrets.
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.

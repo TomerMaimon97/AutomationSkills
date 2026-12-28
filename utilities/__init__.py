@@ -1,1 +1,1 @@
-"""Integrations and helpers that any test can use."""
+"""Helpers and integrations that any test can use."""
