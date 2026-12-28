@@ -1,14 +1,20 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { Button } from "@astryxdesign/core/Button";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
-import { Bug, CirclePlay, ClipboardList, LayoutDashboard, Waypoints } from "lucide-react";
+import {
+  Bug,
+  CirclePlay,
+  ClipboardList,
+  LayoutDashboard,
+  ListChecks,
+  Rocket,
+  Waypoints,
+} from "lucide-react";
 import { Suspense, ViewTransition } from "react";
 import { Outlet, useLocation } from "react-router";
 
-import { useSession } from "../api/session";
 import { SiteProvider, useSite } from "../api/site";
 import { AssistantProvider } from "./Assistant";
 import { ColorModeButton } from "./ColorModeButton";
@@ -16,9 +22,11 @@ import { SiteSwitch } from "./SiteSwitch";
 
 const PAGES = [
   { path: "/cases", label: "Test cases", icon: ClipboardList },
+  { path: "/plans", label: "Test plans", icon: ListChecks },
   { path: "/bugs", label: "Bugs", icon: Bug },
   { path: "/runs", label: "Test runs", icon: CirclePlay },
   { path: "/map", label: "Map", icon: Waypoints },
+  { path: "/launcher", label: "Launcher", icon: Rocket },
 ];
 
 /** Too narrow for the name, the pages and the switch in one row. */
@@ -36,7 +44,6 @@ export function Shell() {
 
 function Frame() {
   const { pathname } = useLocation();
-  const { isSignedIn, signOut } = useSession();
   const { onSite } = useSite();
   const isNarrow = useMediaQuery(NARROW);
   return (
@@ -71,11 +78,6 @@ function Frame() {
               <>
                 {!isNarrow && <SiteSwitch width={136} />}
                 <ColorModeButton />
-                {isSignedIn ? (
-                  <Button label="Sign out" variant="ghost" clickAction={signOut} />
-                ) : (
-                  <Button label="Sign in" variant="ghost" href="/sign-in" />
-                )}
               </>
             }
           />

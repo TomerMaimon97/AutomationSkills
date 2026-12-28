@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run report && vite",
+    "report": "node scripts/allure-report.mjs",
     "theme": "astryx theme build src/theme/source.ts",
     "types": "openapi-typescript ../../.cache/openapi.json -o src/api/schema.ts",
-    "build": "tsc --noEmit && vite build"
+    "build": "npm run report && tsc --noEmit && vite build"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",
@@ -22,6 +23,7 @@
     "react-router": "8.5.5"
   },
   "devDependencies": {
+    "@allurereport/plugin-awesome": "3.34.1",
     "@astryxdesign/cli": "0.7.36",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

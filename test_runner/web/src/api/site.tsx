@@ -7,7 +7,7 @@ import { useFilters } from "./useFilters";
 
 /** The pages about one site or all of them. Their address says which. */
 const LISTS = ["/cases", "/bugs", "/runs"];
-const PAGES = ["/", ...LISTS, "/map"];
+const PAGES = ["/", ...LISTS, "/map", "/plans"];
 const KEY = "site";
 
 type Site = SiteName | "";

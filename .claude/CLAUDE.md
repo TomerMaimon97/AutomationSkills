@@ -34,7 +34,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 
 ## Test cases and bugs
 
-Test Runner's database is the only place for them. `resources/starting_data.yaml` is its copy in Git: a new database starts from it, and unit tests check IDs against it. The website shows only what is stored, so there are no separate requirements or test plans. A requirement is its ID, such as `HOME-01`, on the cases and bugs that need it, with its text in the case's description.
+Test Runner's database is the only place for them. `resources/starting_data.yaml` is its copy in Git: a new database starts from it, and unit tests check IDs against it. The website shows only what is stored, so there are no separate requirements. The website's test plans are groups of cases, chosen by the rules in `test_runner/web/src/kinds/plans.ts`. A requirement is its ID, such as `HOME-01`, on the cases and bugs that need it, with its text in the case's description.
 
 1. Start the database and Test Runner on this computer, as under Commands.
 2. Find what exists: `curl -s "http://localhost:8000/api/cases?site=toolshop&page_name=home"`, and the same for `/api/bugs`. It answers in pages of 50; add `&page=2`.

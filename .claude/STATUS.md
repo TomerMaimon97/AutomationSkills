@@ -34,6 +34,8 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [ ] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 - [x] 7. Dashboard as the home page, a switch between the tested sites, dark colours, and AI questions about the chosen site
 - [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own. Online from the next deployment
+- [x] 9. Launcher: a page that plays a launch and makes an Allure report and a test report to download. Everything in it is simulated
+- [x] 10. Test plans: the cases of each plan and whether they are automated. Changing one is refused, to show how it would work
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -50,6 +52,9 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - A bug says which part of the site is at fault: the UI, the API, the database or the infrastructure. The first 61 were sorted by their descriptions; the owner corrects them on the site.
 - Icons come from Lucide and the map from React Flow, both open source and free. Its makers ask free users to keep the "React Flow" credit, so it stays. Charts and movement are our own CSS, without a package. Visitors who ask for less motion get none.
 - Results arrive by upload first. Starting runs from the website comes later.
+- Launcher starts nothing. Tests in the latest uploaded run of the chosen site and environment end as they did there, and the rest are made up. The page and both reports say that it is a demo. Allure's Google Analytics is left out of its report.
+- Launcher took the place of the "Sign in" button. Signing in, the forms and JWT are to be removed from the website and its server next.
+- Test plans are rules over the cases in the website's code, not records, because nobody can change them.
 
 ## Open points
 
