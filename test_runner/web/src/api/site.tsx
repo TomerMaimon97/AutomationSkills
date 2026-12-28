@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from "react-router";
 import type { SiteName } from "./client";
 
 /** The pages that show one site or all of them. Their address says which. */
-const PAGES = ["/", "/cases", "/bugs", "/runs"];
+const PAGES = ["/", "/cases", "/bugs", "/runs", "/map"];
 
 interface ChosenSite {
   /** Empty for all sites. */

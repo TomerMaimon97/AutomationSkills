@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
@@ -9,6 +10,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { CirclePlay, SearchX } from "lucide-react";
 
 import type { RunList, RunSummary } from "../api/client";
 import { useFilters } from "../api/useFilters";
@@ -69,6 +71,7 @@ export function RunListPage() {
               emptyState={
                 <EmptyState
                   headingLevel={2}
+                  icon={<Icon icon={isFiltered ? SearchX : CirclePlay} size="lg" />}
                   title={isFiltered ? "Nothing matches" : "No runs yet"}
                   description={
                     isFiltered

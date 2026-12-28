@@ -4,28 +4,25 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
-import type { PageSummary, ResultStatus, RunList, RunSummary } from "../api/client";
+import type { PageSummary, RunList, RunSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
+import { BugsChart } from "../components/BugsChart";
+import { HowItWorks } from "../components/HowItWorks";
 import { Problem } from "../components/Problem";
 import { Counts } from "../components/Result";
+import { RunsChart } from "../components/RunsChart";
 import { label } from "../components/Value";
-import { SITES, words } from "../kinds/kind";
-import { moment, target } from "../kinds/runs";
+import { counted, SITES, words } from "../kinds/kind";
+import { BAR_ORDER, moment, passTrend, resultCount, target } from "../kinds/runs";
 
 const MOST_RUNS = 8;
-/** Red never touches green, which some people cannot tell apart. The words say it as well. */
-const BAR_ORDER: ResultStatus[] = ["passed", "known_defect", "skipped", "broken", "failed"];
 
 type Totals = Pick<PageSummary, "cases" | "automated" | "open_bugs">;
 
 function add(pages: PageSummary[]): Totals {
   const sum = (field: keyof Totals) => pages.reduce((total, page) => total + page[field], 0);
   return { cases: sum("cases"), automated: sum("automated"), open_bugs: sum("open_bugs") };
-}
-
-function counted(number: number, one: string): string {
-  return `${number} ${one}${number === 1 ? "" : "s"}`;
 }
 
 /** What is tested on the chosen site, and how its latest runs ended. */
@@ -57,22 +54,29 @@ export function DashboardPage() {
       {!error && !(pages && runs.data) && <Skeleton height={320} />}
       {!error && pages && runs.data && (
         <>
-          <Figures pages={pages} run={runs.data.items[0]} />
+          <Figures pages={pages} runs={runs.data.items} />
           <div className="dashboard">
-            <LatestRuns runs={runs.data.items.slice(0, MOST_RUNS)} />
-            <Coverage pages={pages} />
+            <VStack gap={8}>
+              <RunsChart runs={runs.data.items} />
+              <LatestRuns runs={runs.data.items.slice(0, MOST_RUNS)} />
+            </VStack>
+            <VStack gap={8}>
+              <BugsChart pages={pages} />
+              <Coverage pages={pages} />
+            </VStack>
           </div>
+          <HowItWorks />
         </>
       )}
     </VStack>
   );
 }
 
-function Figures({ pages, run }: { pages: PageSummary[]; run: RunSummary | undefined }) {
+function Figures({ pages, runs }: { pages: PageSummary[]; runs: RunSummary[] }) {
+  const run = runs[0];
   const { onSite } = useSite();
   const { cases, automated, open_bugs } = add(pages);
   const withBugs = pages.filter((page) => page.open_bugs > 0).length;
-  const results = Object.values(run?.counts ?? {}).reduce((sum, count) => sum + count, 0);
   return (
     <dl className="figures">
       <Figure
@@ -94,9 +98,9 @@ function Figures({ pages, run }: { pages: PageSummary[]; run: RunSummary | undef
       />
       <Figure
         name="Passed in the latest run"
-        value={run ? `${run.counts.passed ?? 0} of ${results}` : "No runs"}
+        value={run ? `${run.counts.passed ?? 0} of ${resultCount(run)}` : "No runs"}
         {...(run && { href: `/runs/${run.id}` })}
-        note={run ? `${target(run)}, ${moment(run.started_at)}` : "None uploaded yet"}
+        note={run ? `${passTrend(run, runs)}. ${target(run)}, ${moment(run.started_at)}` : "None uploaded yet"}
       />
     </dl>
   );

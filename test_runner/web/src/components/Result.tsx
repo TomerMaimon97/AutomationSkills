@@ -1,5 +1,7 @@
 import { HStack } from "@astryxdesign/core/HStack";
+import { Icon, type IconType } from "@astryxdesign/core/Icon";
 import { Token } from "@astryxdesign/core/Token";
+import { Bug, CircleCheck, CircleMinus, CircleX, TriangleAlert } from "lucide-react";
 
 import type { ResultStatus, RunSummary } from "../api/client";
 import { words } from "../kinds/kind";
@@ -12,11 +14,20 @@ const COLORS: Partial<Record<ResultStatus, "green" | "orange" | "red">> = {
   passed: "green",
 };
 
+const ICONS: Record<ResultStatus, IconType> = {
+  failed: CircleX,
+  broken: TriangleAlert,
+  known_defect: Bug,
+  skipped: CircleMinus,
+  passed: CircleCheck,
+};
+
 export function Result({ status, count }: { status: ResultStatus; count?: number }) {
   const text = words(status);
   return (
     <Token
       size="sm"
+      icon={<Icon icon={ICONS[status]} size="xsm" color="inherit" />}
       color={COLORS[status] ?? "default"}
       label={count === undefined ? text : `${count} ${text.toLowerCase()}`}
     />

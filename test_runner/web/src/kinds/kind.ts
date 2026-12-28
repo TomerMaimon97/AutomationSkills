@@ -45,6 +45,11 @@ export function words(value: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Turn 1 and "bug" into "1 bug", and 2 into "2 bugs". */
+export function counted(number: number, one: string): string {
+  return `${number} ${one}${number === 1 ? "" : "s"}`;
+}
+
 export function options(...values: string[]): Option[] {
   return values.map((value) => ({ value, label: words(value) }));
 }

@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
@@ -12,6 +13,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { ClipboardList, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { Content, RecordList, StoredRecord } from "../api/client";
@@ -95,6 +97,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
             <Register kind={kind} data={data} withParam={withParam}>
               <EmptyState
                 headingLevel={2}
+                icon={<Icon icon={isFiltered ? SearchX : ClipboardList} size="lg" />}
                 title={isFiltered ? "Nothing matches" : `No ${kind.one}s yet`}
                 description={
                   isFiltered

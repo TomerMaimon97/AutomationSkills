@@ -32,6 +32,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
 - [ ] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 - [x] 7. Dashboard as the home page, a switch between the tested sites, dark colours, and AI questions about the chosen site
+- [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own. Online from the next deployment
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -46,6 +47,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The site is chosen once, for the dashboard and every list, and is part of the address. Colours follow the computer until the visitor chooses.
 - The log uses Python's own `logging`, behind `Logger`, instead of another package.
 - A bug says which part of the site is at fault: the UI, the API, the database or the infrastructure. The first 61 were sorted by their descriptions; the owner corrects them on the site.
+- Icons come from Lucide and the map from React Flow, both open source and free. Its makers ask free users to keep the "React Flow" credit, so it stays. Charts and movement are our own CSS, without a package. Visitors who ask for less motion get none.
 - Results arrive by upload first. Starting runs from the website comes later.
 
 ## Open points

@@ -1,10 +1,12 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
+import { Sparkles } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 
@@ -68,7 +70,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     <AskContext value={open}>
       {children}
       <div className="assistant-button">
-        <Button label="Ask AI" variant="primary" onClick={() => open(null)} />
+        <Button
+          label="Ask AI"
+          icon={<Icon icon={Sparkles} size="sm" color="inherit" />}
+          variant="primary"
+          onClick={() => open(null)}
+        />
       </div>
       <Dialog
         isOpen={isOpen}

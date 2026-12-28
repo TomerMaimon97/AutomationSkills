@@ -30,6 +30,10 @@ const SignInPage = lazy(() =>
 const RunListPage = lazy(() =>
   import("./pages/RunListPage").then((page) => ({ default: page.RunListPage })),
 );
+// Only this page needs React Flow, so only its visitors load it.
+const MapPage = lazy(() =>
+  import("./pages/MapPage").then((page) => ({ default: page.MapPage })),
+);
 const RunPage = lazy(() =>
   import("./pages/RunPage").then((page) => ({ default: page.RunPage })),
 );
@@ -57,6 +61,7 @@ createRoot(root).render(
                 <Route path="bugs/:id/edit" element={<EditPage key="bugs" kind={bugs} />} />
                 <Route path="runs" element={<RunListPage />} />
                 <Route path="runs/:id" element={<RunPage />} />
+                <Route path="map" element={<MapPage />} />
                 <Route path="sign-in" element={<SignInPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>

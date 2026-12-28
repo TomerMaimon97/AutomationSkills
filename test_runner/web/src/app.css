@@ -132,7 +132,7 @@ body {
   align-items: center;
   display: grid;
   gap: var(--spacing-2) var(--spacing-4);
-  grid-template-columns: minmax(0, 1fr) 7rem;
+  grid-template-columns: minmax(0, 1fr) 8rem;
 }
 
 .coverage > :nth-child(even) {
@@ -141,7 +141,7 @@ body {
 
 @media (min-width: 60rem) {
   .coverage {
-    grid-template-columns: 6.5rem minmax(0, 1fr) 7rem 6.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 8rem 6.5rem;
   }
 
   .coverage > .bar {
@@ -164,23 +164,316 @@ body {
   min-width: 0;
 }
 
-.bar > [data-status="automated"] {
+.bar > [data-status="automated"],
+.bar > [data-status="open"] {
   background: var(--color-text-primary);
 }
 
-.bar > [data-status="passed"] {
+:is(.bar, .column, .legend) > [data-status="passed"] {
   background: light-dark(#00702c, #198754);
 }
 
-.bar > [data-status="known_defect"] {
+:is(.bar, .column, .legend) > [data-status="known_defect"] {
   background: light-dark(#e58e00, #cf8f22);
 }
 
-.bar > [data-status="skipped"] {
+:is(.bar, .column, .legend) > [data-status="skipped"] {
   background: var(--color-border-control);
 }
 
-.bar > [data-status="failed"],
-.bar > [data-status="broken"] {
+:is(.bar, .column, .legend) > :is([data-status="failed"], [data-status="broken"]) {
   background: light-dark(#b80f2e, #dd4258);
+}
+
+/* Lucide's icons, as thin as the rules on the page. */
+.lucide {
+  stroke-width: 1.75;
+}
+
+/* The results of each run as a column. Its height is the number of tests. */
+.runs-chart {
+  border-block-end: 1px solid var(--color-text-primary);
+  border-block-start: 1px dashed var(--color-border);
+  display: flex;
+  gap: 2px;
+  height: 11rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.runs-chart > li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The whole height answers the pointer, because some columns are short. */
+.runs-chart a {
+  align-items: flex-end;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+.runs-chart a:hover {
+  background: var(--color-overlay-hover);
+}
+
+.runs-chart a:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+}
+
+.column {
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  max-width: 1.5rem;
+  overflow: hidden;
+  width: 72%;
+}
+
+/* One failure among hundreds of tests can still be seen. */
+.column > span {
+  flex-basis: 0;
+  min-height: 3px;
+}
+
+.chart-ends {
+  display: flex;
+  gap: var(--spacing-4);
+  justify-content: space-between;
+}
+
+.legend {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--spacing-2);
+}
+
+.legend > [data-status] {
+  border-radius: 2px;
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.bugs-row {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-4);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 2rem;
+}
+
+.bugs-row > :last-child {
+  text-align: end;
+}
+
+/* From a test case to a bug: four steps on one line, or under each other on a phone. */
+.how {
+  display: grid;
+  gap: var(--spacing-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.how > li {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: auto minmax(0, 1fr);
+  position: relative;
+}
+
+.how-icon {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: 50%;
+  display: grid;
+  height: 2.75rem;
+  place-items: center;
+  width: 2.75rem;
+}
+
+.how > li:not(:last-child)::before {
+  background: var(--color-border-control);
+  content: "";
+  inset-block: 2.75rem calc(-1 * var(--spacing-6));
+  inset-inline-start: 1.375rem;
+  position: absolute;
+  transform-origin: top;
+  width: 1px;
+}
+
+@media (min-width: 48rem) {
+  .how {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .how > li {
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .how > li:not(:last-child)::before {
+    height: 1px;
+    inset-block: 1.375rem auto;
+    inset-inline: 2.75rem calc(-1 * var(--spacing-6));
+    transform-origin: left;
+    width: auto;
+  }
+}
+
+/* The map, in the colours of the page. */
+.map {
+  border: 1px solid var(--color-border);
+  height: max(36rem, 78dvh);
+}
+
+.map .react-flow {
+  --xy-attribution-background-color: var(--color-background-card);
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: var(--color-background-card);
+  --xy-controls-button-background-color-hover: var(--color-background-muted);
+  --xy-controls-button-border-color: var(--color-border);
+  --xy-controls-button-color: var(--color-text-primary);
+  --xy-controls-button-color-hover: var(--color-text-primary);
+  --xy-edge-stroke: var(--color-border-control);
+}
+
+.map .react-flow__attribution a {
+  color: var(--color-text-secondary);
+}
+
+.map .react-flow__handle {
+  visibility: hidden;
+}
+
+/* The nodes cannot be selected, which would also switch off their links. */
+.map-node {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-container);
+  box-sizing: border-box;
+  height: 4.5rem;
+  padding: var(--spacing-2) var(--spacing-3);
+  pointer-events: all;
+  width: 17rem;
+}
+
+/* Larger than on the page, because the whole drawing is usually zoomed out. */
+.map-node a,
+.map-node a span {
+  font-size: 1.125rem;
+}
+
+.map-node > div {
+  font-size: 0.9375rem;
+}
+
+.map-node[data-kind="site"] {
+  background: var(--color-background-muted);
+  border-color: var(--color-text-primary);
+}
+
+.map-node:hover {
+  border-color: var(--color-text-primary);
+}
+
+/* Movement happens once and only answers people. Whoever asks for less gets none. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: grow-right 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .column {
+    animation: grow-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .how > li:not(:last-child)::before {
+    animation: draw-down 500ms ease-out backwards;
+  }
+
+  /* The line waits until someone can see it. */
+  .how:not([data-seen]) > li::before {
+    animation-play-state: paused !important;
+  }
+
+  .how > li:nth-child(2)::before {
+    animation-delay: 300ms;
+  }
+
+  .how > li:nth-child(3)::before {
+    animation-delay: 600ms;
+  }
+
+  .lucide {
+    transition: transform 160ms ease-out;
+  }
+
+  :is(a, button):hover .lucide {
+    transform: scale(1.12);
+  }
+
+  .map-node {
+    transition: border-color 160ms ease-out;
+  }
+
+  ::view-transition-old(.page-change) {
+    animation: 100ms ease-out both fade-out;
+  }
+
+  ::view-transition-new(.page-change) {
+    animation: 150ms ease-in both fade-in;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .how > li:not(:last-child)::before {
+    animation-name: draw-right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes grow-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+}
+
+@keyframes draw-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }

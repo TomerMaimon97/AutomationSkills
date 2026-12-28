@@ -1,8 +1,10 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
-import { Suspense } from "react";
+import { Bug, CirclePlay, ClipboardList, LayoutDashboard, Waypoints } from "lucide-react";
+import { Suspense, ViewTransition } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { useSession } from "../api/session";
@@ -12,9 +14,10 @@ import { ColorModeButton } from "./ColorModeButton";
 import { SiteSwitch } from "./SiteSwitch";
 
 const PAGES = [
-  { path: "/cases", label: "Test cases" },
-  { path: "/bugs", label: "Bugs" },
-  { path: "/runs", label: "Test runs" },
+  { path: "/cases", label: "Test cases", icon: ClipboardList },
+  { path: "/bugs", label: "Bugs", icon: Bug },
+  { path: "/runs", label: "Test runs", icon: CirclePlay },
+  { path: "/map", label: "Map", icon: Waypoints },
 ];
 
 export function Shell() {
@@ -40,11 +43,17 @@ function Frame() {
           heading={<TopNavHeading heading="Tomer Test Runner" headingHref={onSite("/")} />}
           startContent={
             <>
-              <TopNavItem label="Dashboard" href={onSite("/")} isSelected={pathname === "/"} />
-              {PAGES.map(({ path, label }) => (
+              <TopNavItem
+                label="Dashboard"
+                icon={<Icon icon={LayoutDashboard} size="sm" />}
+                href={onSite("/")}
+                isSelected={pathname === "/"}
+              />
+              {PAGES.map(({ path, label, icon }) => (
                 <TopNavItem
                   key={path}
                   label={label}
+                  icon={<Icon icon={icon} size="sm" />}
                   href={onSite(path)}
                   isSelected={pathname.startsWith(path)}
                 />
@@ -67,7 +76,10 @@ function Frame() {
       <div className="page">
         <SiteSwitch />
         <Suspense fallback={<Skeleton height={320} />}>
-          <Outlet />
+          {/* Fades between pages. The key leaves out filters, which change without a fade. */}
+          <ViewTransition key={pathname} default="none" enter="page-change" exit="page-change">
+            <Outlet />
+          </ViewTransition>
         </Suspense>
       </div>
     </AppShell>
