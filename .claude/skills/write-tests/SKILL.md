@@ -6,7 +6,7 @@ argument-hint: "<site>/<area> or test name"
 
 # Write tests
 
-Follow the test and code rules in `CLAUDE.md`. This skill adds the working steps.
+Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the working steps.
 
 1. Read the plan in `documents/plans/tests/<site>/<area>.md`. If there is none, use plan-tests first.
 2. Read the nearest existing test, page object or client, and match its style. Reuse fixtures from `tests/fixtures`.

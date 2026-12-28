@@ -1,13 +1,13 @@
 # Status
 
-Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
+Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
 
 | Phase | State |
 |---|---|
-| 1. Foundation | Ready to merge, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
-| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Ready to merge, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
+| 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
+| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Not started |
-| 4. Agents, skills and SRS | Agents and skills in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
+| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
 | 7. Executor website | Not started |
@@ -40,7 +40,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
 - **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
-- **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean.
+- **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean. For the same reason, `CLAUDE.md` is in `.claude/`, tool caches share `.cache/`, and the Python version is set only in `pyproject.toml`.
 
 ## Open points
 
