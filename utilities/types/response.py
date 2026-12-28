@@ -14,5 +14,8 @@ class Response(Protocol):
     def url(self) -> str:
         """Address that answered."""
 
+    def json(self) -> object:
+        """Response body, read as JSON."""
+
     def text(self) -> str:
         """Response body."""

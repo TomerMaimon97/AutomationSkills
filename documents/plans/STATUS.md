@@ -1,13 +1,13 @@
 # Status
 
-Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 3.**
+Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 4.**
 
 | Phase | State |
 |---|---|
 | 1. Foundation | Merged, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
 | 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Merged, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Done, [PR #6](https://github.com/TomerMaimon97/AutomationSkills/pull/6) |
-| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
+| 4. Agents, skills and SRS | Agents and skills merged in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS in progress |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
 | 7. Executor website | Not started |
@@ -66,6 +66,7 @@ Details are in the plan under "Release gates".
 - **GitHub runs the smoke tests against the private Toolshop**, not the live site, so checks don't depend on someone else's server.
 - **Connections to outside tools live in `utilities/integrations/`**, one module per tool, at the owner's request. Allure is there now; each other tool is added in the phase that first uses it.
 - **Work happens directly on `main`** from phase 3 on, at the owner's request, instead of one branch and pull request per phase.
+- **Behaviour lives in classes**, at the owner's request: `Settings`, `RunPolicy`, `ResponseVerifier`, `ItemsVerifier`, `AllureReport` and `BrowserNetwork`. Tests, fixtures and pytest hooks stay functions.
 - **Every test plan covers a fixed list of case kinds**, including edge cases and security, at the owner's request. Phase 3 therefore has more than three tests, so later pages have a full example to copy.
 - **New `intrusive` marker and `security` suite.** `prod_safe` protected only prod, so nothing kept attack-style tests off the public staging site.
 - **Text lives in `resources/`**, at the owner's request: messages, shared names, test data and the list of outsourced skills. Code and tests refer to it instead of repeating strings.

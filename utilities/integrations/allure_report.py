@@ -13,41 +13,43 @@ from resources.names import ENCODING, HIDDEN_VALUE, SECRET_WORDS, FileName, Repo
 from src.shared.types.environment import Environment
 from utilities.types.json import Json
 
-_SECRET = re.compile("|".join(SECRET_WORDS), re.IGNORECASE)
 
+class AllureReport:
+    """Writes to the Allure report, and keeps secrets out of it."""
 
-def hide_secrets(data: Json) -> Json:
-    """Return a copy with the values of secret-looking keys replaced."""
-    if isinstance(data, dict):
-        return {
-            key: HIDDEN_VALUE if _SECRET.search(key) else hide_secrets(value)
-            for key, value in data.items()
+    _secret = re.compile("|".join(SECRET_WORDS), re.IGNORECASE)
+
+    @classmethod
+    def hide_secrets(cls, data: Json) -> Json:
+        """Return a copy with the values of secret-looking keys replaced."""
+        if isinstance(data, dict):
+            return {
+                key: HIDDEN_VALUE if cls._secret.search(key) else cls.hide_secrets(value)
+                for key, value in data.items()
+            }
+        if isinstance(data, list):
+            return [cls.hide_secrets(item) for item in data]
+        return data
+
+    def attach_json(self, name: str, data: Json) -> None:
+        """Attach data to the current test, with secrets hidden."""
+        allure.attach(
+            json.dumps(self.hide_secrets(data), indent=2, ensure_ascii=False),
+            name=name,
+            attachment_type=allure.attachment_type.JSON,
+        )
+
+    def write_environment(self, results: Path, environment: Environment) -> None:
+        """Record which site and environment a report belongs to."""
+        details = {
+            ReportField.SITE: environment.site,
+            ReportField.ENVIRONMENT: environment.name,
+            ReportField.STATUS: environment.label,
+            ReportField.UI: environment.ui_url,
+            ReportField.API: environment.api_url,
         }
-    if isinstance(data, list):
-        return [hide_secrets(item) for item in data]
-    return data
-
-
-def attach_json(name: str, data: Json) -> None:
-    """Attach data to the current test, with secrets hidden."""
-    allure.attach(
-        json.dumps(hide_secrets(data), indent=2, ensure_ascii=False),
-        name=name,
-        attachment_type=allure.attachment_type.JSON,
-    )
-
-
-def write_environment(results: Path, environment: Environment) -> None:
-    """Record which site and environment a report belongs to."""
-    details = {
-        ReportField.SITE: environment.site,
-        ReportField.ENVIRONMENT: environment.name,
-        ReportField.STATUS: environment.label,
-        ReportField.UI: environment.ui_url,
-        ReportField.API: environment.api_url,
-    }
-    results.mkdir(parents=True, exist_ok=True)
-    (results / FileName.ALLURE_ENVIRONMENT).write_text(
-        "".join(f"{key}={value}\n" for key, value in details.items() if value is not None),
-        encoding=ENCODING,
-    )
+        results.mkdir(parents=True, exist_ok=True)
+        (results / FileName.ALLURE_ENVIRONMENT).write_text(
+            "".join(f"{key}={value}\n" for key, value in details.items() if value is not None),
+            encoding=ENCODING,
+        )

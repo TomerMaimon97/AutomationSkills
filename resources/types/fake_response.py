@@ -10,7 +10,12 @@ class FakeResponse:
     """Stands in for a Playwright API response."""
 
     status: int
+    data: object = None
     url: str = PRODUCTS_URL
+
+    def json(self) -> object:
+        """Return the response data."""
+        return self.data
 
     def text(self) -> str:
         """Return a response body."""

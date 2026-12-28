@@ -5,15 +5,15 @@ from pathlib import Path
 from resources.names import ENCODING, FileName, ReportField
 from resources.test_data.reports import SECRETS_HIDDEN, WITH_SECRETS
 from resources.test_data.shop import SHOP
-from utilities.integrations.allure_report import hide_secrets, write_environment
+from utilities.integrations.allure_report import AllureReport
 
 
 def test_hides_secrets_at_any_depth() -> None:
-    assert hide_secrets(WITH_SECRETS) == SECRETS_HIDDEN
+    assert AllureReport.hide_secrets(WITH_SECRETS) == SECRETS_HIDDEN
 
 
 def test_writes_the_target_into_the_report(tmp_path: Path) -> None:
-    write_environment(tmp_path, SHOP)
+    AllureReport().write_environment(tmp_path, SHOP)
 
     text = (tmp_path / FileName.ALLURE_ENVIRONMENT).read_text(encoding=ENCODING)
     fields = dict(line.split("=", maxsplit=1) for line in text.splitlines())

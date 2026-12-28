@@ -6,10 +6,10 @@ import pytest
 
 from resources.messages import OptionHelp
 from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
-from src.shared.policy import skip_reason, too_many_workers
+from src.shared.policy import RunPolicy
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.types.environment import Environment
-from utilities.integrations.allure_report import write_environment
+from utilities.integrations.allure_report import AllureReport
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 
@@ -34,7 +34,7 @@ def pytest_configure(config: pytest.Config) -> None:
         )
     except ConfigurationError as error:
         raise pytest.UsageError(str(error)) from error
-    problem = too_many_workers(environment, config.getoption(Option.WORKERS, None))
+    problem = RunPolicy(environment).too_many_workers(config.getoption(Option.WORKERS, None))
     if problem is not None:
         raise pytest.UsageError(problem)
     config.stash[ENVIRONMENT] = environment
@@ -51,7 +51,7 @@ def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Skip tests that must not run on the chosen environment."""
-    environment = config.stash[ENVIRONMENT]
+    policy = RunPolicy(config.stash[ENVIRONMENT])
     for item in items:
         if Folder.UNIT_TESTS in item.path.relative_to(config.rootpath).parts:
             continue
@@ -60,7 +60,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         }
         prod_safe = item.get_closest_marker(Marker.PROD_SAFE) is not None
         intrusive = item.get_closest_marker(Marker.INTRUSIVE) is not None
-        reason = skip_reason(environment, features, prod_safe=prod_safe, intrusive=intrusive)
+        reason = policy.skip_reason(features, prod_safe=prod_safe, intrusive=intrusive)
         if reason is not None:
             item.add_marker(pytest.mark.skip(reason=reason))
 
@@ -84,4 +84,4 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     results = session.config.getoption(Option.ALLURE_RESULTS, None)
     is_worker = hasattr(session.config, Option.WORKER_INPUT)
     if results and not is_worker:
-        write_environment(Path(results), session.config.stash[ENVIRONMENT])
+        AllureReport().write_environment(Path(results), session.config.stash[ENVIRONMENT])
