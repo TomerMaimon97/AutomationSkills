@@ -38,7 +38,7 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 - **The worker limit is enforced in code.** A trial showed that only a skill's wording held it.
 - **Third-party skills are installed locally and ignored by Git**, at the owner's request. A script restores the reviewed versions.
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
-
+- **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
 - **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
 
 ## Open points

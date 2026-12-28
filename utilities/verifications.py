@@ -5,11 +5,15 @@ Playwright's ``expect`` instead, because it waits and retries.
 """
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
 from types import TracebackType
-from typing import Protocol, Self
+from typing import TYPE_CHECKING, Protocol, Self
 
 import allure
-from pydantic import BaseModel, ValidationError
+from pydantic import TypeAdapter, ValidationError
+
+if TYPE_CHECKING:
+    from _typeshed import DataclassInstance
 
 _BODY_LIMIT = 500
 
@@ -39,11 +43,11 @@ def verify_status(response: Response, expected: int) -> None:
             )
 
 
-def verify_model[Model: BaseModel](model: type[Model], data: object) -> Model:
-    """Verify that data has the expected shape, and return it typed."""
+def verify_model[Model: DataclassInstance](model: type[Model], data: object) -> Model:
+    """Verify that data fits a dataclass, and return it as one."""
     with allure.step(f"Verify data matches {model.__name__}"):
         try:
-            return model.model_validate(data)
+            return TypeAdapter(model).validate_python(data)
         except ValidationError as error:
             raise AssertionError(f"data does not match {model.__name__}: {error}") from error
 
@@ -62,6 +66,7 @@ def verify_each[Item](
             )
 
 
+@dataclass(slots=True)
 class SoftVerifications:
     """Check several things, then report every failure together.
 
@@ -71,8 +76,7 @@ class SoftVerifications:
             soft.equal(product.price, 14.15, "product price")
     """
 
-    def __init__(self) -> None:
-        self._failures: list[str] = []
+    _failures: list[str] = field(default_factory=list, init=False)
 
     def equal(self, actual: object, expected: object, description: str) -> None:
         """Record a failure if the values differ, and carry on."""

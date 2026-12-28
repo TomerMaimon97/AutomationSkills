@@ -61,12 +61,15 @@ src = ["."]
 [tool.ruff.lint]
 select = [
     "A", "ANN", "ARG", "B", "C4", "C90", "D", "E", "ERA", "F", "I", "N", "PIE",
-    "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "UP", "W",
+    "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TID251", "UP", "W",
 ]
 ignore = [
     "D105", # Magic methods explain themselves.
     "D107", # The class docstring covers __init__.
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

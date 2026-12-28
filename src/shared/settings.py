@@ -1,13 +1,21 @@
 """Typed settings for the sites, environments and suites under ``config/``."""
 
 import re
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, ValidationError
-from pydantic.functional_validators import AfterValidator, model_validator
+from pydantic import (
+    AfterValidator,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    TypeAdapter,
+    ValidationError,
+    with_config,
+)
 
 CONFIG_ROOT = Path(__file__).resolve().parents[2] / "config"
 ENVIRONMENT_ORDER = ("staging", "preprod", "prod")
@@ -36,13 +44,9 @@ def _check_url(value: str) -> str:
 Url = Annotated[str, AfterValidator(_check_url)]
 
 
-class _Config(BaseModel):
-    """Base for configuration: read-only, and unknown keys are errors."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-class Environment(_Config):
+@with_config(ConfigDict(extra="forbid"))
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Environment:
     """One environment of a site under test."""
 
     site: str
@@ -53,16 +57,14 @@ class Environment(_Config):
     api_url: Url | None = None
     features: frozenset[str] = frozenset()
     suites: frozenset[str] = frozenset()
-    max_workers: int = Field(default=1, ge=1, le=16)
+    max_workers: Annotated[int, Field(ge=1, le=16)] = 1
     prod_safe_only: bool = False
     allows_load: bool = False
 
-    @model_validator(mode="after")
-    def _require_url_when_runnable(self) -> "Environment":
+    def __post_init__(self) -> None:
         if self.runnable and self.ui_url is None:
             msg = "ui_url is required unless the environment is unavailable"
             raise ValueError(msg)
-        return self
 
     @property
     def runnable(self) -> bool:
@@ -70,7 +72,9 @@ class Environment(_Config):
         return self.availability is not Availability.UNAVAILABLE
 
 
-class Suite(_Config):
+@with_config(ConfigDict(extra="forbid"))
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Suite:
     """A named set of tests that the executor is allowed to run."""
 
     description: str
@@ -102,7 +106,7 @@ def load_environment(site: str, name: str, root: Path = CONFIG_ROOT) -> Environm
         msg = f"{path} must contain a mapping"
         raise ConfigurationError(msg)
     try:
-        return Environment.model_validate({**content, "site": site, "name": name})
+        return TypeAdapter(Environment).validate_python({**content, "site": site, "name": name})
     except ValidationError as error:
         msg = f"{path} is invalid: {error}"
         raise ConfigurationError(msg) from error

@@ -38,6 +38,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 ## Code rules
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
+- Structure data and objects as standard `@dataclass` classes: settings, API models, test data, API clients, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
 - Prefer the smallest change that works, but never drop types, tests, security or accessibility to get there.
 - Secrets come only from environment variables. Add each new key to `.env.example`.

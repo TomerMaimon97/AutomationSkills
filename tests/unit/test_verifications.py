@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 
 import pytest
-from pydantic import BaseModel
 
 from utilities.verifications import (
     SoftVerifications,
@@ -25,7 +24,8 @@ class FakeResponse:
         return '{"message": "Something broke"}'
 
 
-class Product(BaseModel):
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Product:
     """A minimal product."""
 
     name: str

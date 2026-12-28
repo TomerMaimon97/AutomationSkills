@@ -59,6 +59,7 @@ def test_rejects_unknown_or_unsafe_names(tmp_path: Path, site: str, name: str) -
         (("max_workers: 2", "max_workers: 0"), "max_workers"),
         (("max_workers: 2", "max_wrokers: 2"), "max_wrokers"),
         (("ui_url: https://shop.example", ""), "ui_url"),
+        (("ui_url: https://shop.example", "ui_url: not-a-url"), "ui_url"),
     ],
 )
 def test_reports_the_field_that_is_wrong(
