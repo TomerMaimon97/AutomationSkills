@@ -15,6 +15,10 @@ ui:
 network:
   description: Mocked, slowed and captured browser traffic
   paths: [tests/network]
+security:
+  description: Access, injection and data exposure; attack-style tests need the private copy
+  paths: [tests/api, tests/ui, tests/network]
+  markers: security
 e2e:
   description: Full journeys across the UI and API
   paths: [tests/e2e]

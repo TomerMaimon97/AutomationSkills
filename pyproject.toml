@@ -49,6 +49,8 @@ cache_dir = ".cache/pytest"
 markers = [
     "smoke: small, fast set that proves the main paths work",
     "prod_safe: does not change shared data, so it may run on the live public site",
+    "security: checks access, injection, script or data-exposure risks",
+    "intrusive: sends attack-style input, so it runs only on a private copy",
     "requires_feature(*names): skip when the environment lacks any of these features",
     "requirement(*ids): SRS requirement IDs that this test covers",
 ]

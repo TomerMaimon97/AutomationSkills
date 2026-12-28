@@ -3,7 +3,7 @@
 from collections.abc import Set as AbstractSet
 
 from resources.messages import PolicyMessage
-from src.shared.types.environment import Environment
+from src.shared.types.environment import Availability, Environment
 
 
 def target_of(environment: Environment) -> str:
@@ -12,7 +12,11 @@ def target_of(environment: Environment) -> str:
 
 
 def skip_reason(
-    environment: Environment, required_features: AbstractSet[str], *, prod_safe: bool
+    environment: Environment,
+    required_features: AbstractSet[str],
+    *,
+    prod_safe: bool,
+    intrusive: bool = False,
 ) -> str | None:
     """Explain why a test must not run here, or return ``None`` if it may.
 
@@ -20,10 +24,13 @@ def skip_reason(
         environment: The environment the test would target.
         required_features: Features the test needs the site to have.
         prod_safe: Whether the test is marked as safe for a live public site.
+        intrusive: Whether the test sends attack-style input. This overrides ``prod_safe``.
     """
     target = target_of(environment)
     if not environment.runnable:
         return PolicyMessage.NOT_AVAILABLE.format(target=target)
+    if intrusive and environment.availability is not Availability.PRIVATE:
+        return PolicyMessage.PRIVATE_ONLY.format(target=target)
     if environment.prod_safe_only and not prod_safe:
         return PolicyMessage.PROD_SAFE_ONLY.format(target=target)
     missing = sorted(required_features - environment.features)

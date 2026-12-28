@@ -49,3 +49,18 @@ def test_allows_workers_up_to_the_limit(workers: int | None) -> None:
 def test_rejects_more_workers_than_the_site_allows() -> None:
     reason = too_many_workers(replace(SHOP, max_workers=2), 8)
     assert reason == PolicyMessage.TOO_MANY_WORKERS.format(target=TARGET, limit=2, workers=8)
+
+
+@pytest.mark.parametrize("prod_safe", [True, False])
+@pytest.mark.parametrize("availability", [Availability.EXISTS, Availability.STAND_IN])
+def test_intrusive_test_never_runs_on_a_public_site(
+    availability: Availability, prod_safe: bool
+) -> None:
+    environment = replace(SHOP, availability=availability)
+    reason = skip_reason(environment, set(), prod_safe=prod_safe, intrusive=True)
+    assert reason == PolicyMessage.PRIVATE_ONLY.format(target=TARGET)
+
+
+def test_intrusive_test_runs_on_a_private_copy() -> None:
+    environment = replace(SHOP, availability=Availability.PRIVATE)
+    assert skip_reason(environment, set(), prod_safe=False, intrusive=True) is None

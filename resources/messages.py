@@ -9,6 +9,7 @@ class PolicyMessage(StrEnum):
     TARGET = "{site}/{name}"
     NOT_AVAILABLE = "{target} is not available"
     PROD_SAFE_ONLY = "{target} only runs tests marked prod_safe"
+    PRIVATE_ONLY = "{target} is public, so tests marked intrusive do not run on it"
     MISSING_FEATURES = "{target} does not support: {features}"
     TOO_MANY_WORKERS = "{target} allows at most {limit} parallel workers, not {workers}"
 

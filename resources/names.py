@@ -40,6 +40,7 @@ class Marker(StrEnum):
     """Pytest markers that the code reads."""
 
     PROD_SAFE = "prod_safe"
+    INTRUSIVE = "intrusive"
     REQUIRES_FEATURE = "requires_feature"
 
 

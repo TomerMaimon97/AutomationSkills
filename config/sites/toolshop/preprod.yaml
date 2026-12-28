@@ -19,6 +19,6 @@ features:
   - sales_stream
   - totp
   - users
-suites: [smoke, api, contract, ui, network, e2e, accessibility, load]
+suites: [smoke, api, contract, ui, network, security, e2e, accessibility, load]
 max_workers: 4
 allows_load: true

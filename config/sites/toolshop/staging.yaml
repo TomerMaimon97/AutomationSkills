@@ -15,5 +15,5 @@ features:
   - products
   - reports
   - users
-suites: [smoke, api, ui, network, e2e, accessibility]
+suites: [smoke, api, ui, network, security, e2e, accessibility]
 max_workers: 2

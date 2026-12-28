@@ -59,7 +59,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             str(name) for mark in item.iter_markers(Marker.REQUIRES_FEATURE) for name in mark.args
         }
         prod_safe = item.get_closest_marker(Marker.PROD_SAFE) is not None
-        reason = skip_reason(environment, features, prod_safe=prod_safe)
+        intrusive = item.get_closest_marker(Marker.INTRUSIVE) is not None
+        reason = skip_reason(environment, features, prod_safe=prod_safe, intrusive=intrusive)
         if reason is not None:
             item.add_marker(pytest.mark.skip(reason=reason))
 
