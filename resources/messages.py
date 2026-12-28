@@ -241,6 +241,7 @@ class Check(StrEnum):
     LINKED_CASES = "test cases that the run links to"
     FILTER = "chosen filter"
     ADDRESS = "address of the page"
+    SOURCES = "sources of the bugs in the list"
     LINKED_BUGS = "linked bugs"
     ACCOUNT_MENU = "account menu"
     EMAIL_FIELD = "email field"

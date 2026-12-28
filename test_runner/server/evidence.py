@@ -30,7 +30,7 @@ ORDER BY id LIMIT 20"""
 OPEN_BUGS: Final = """
 SELECT jsonb_build_object(
     'id', id, 'title', content->'title', 'site', content->'site', 'page', content->'page',
-    'severity', content->'severity'
+    'severity', content->'severity', 'source', content->'source'
 ) AS data
 FROM test_runner.records
 WHERE kind = 'bug' AND content->>'archived' = 'false' AND content->>'status' <> 'fixed'

@@ -410,6 +410,8 @@ export interface components {
             /** @default unrated */
             severity: components["schemas"]["Severity"];
             site: components["schemas"]["SiteName"];
+            /** @default unknown */
+            source: components["schemas"]["BugSource"];
             /** @default open */
             status: components["schemas"]["BugStatus"];
             /**
@@ -425,6 +427,12 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * BugSource
+         * @description The part of the tested site that is at fault, as far as we know.
+         * @enum {string}
+         */
+        BugSource: "unknown" | "ui" | "api" | "database" | "infrastructure";
         /**
          * BugStatus
          * @description Where a bug is on its way to being solved.
@@ -958,6 +966,7 @@ export interface operations {
                 site?: components["schemas"]["SiteName"] | null;
                 page_name?: string | null;
                 severity?: components["schemas"]["Severity"] | null;
+                source?: components["schemas"]["BugSource"] | null;
                 status?: components["schemas"]["BugStatus"] | null;
                 test_case?: string | null;
                 archived?: boolean;

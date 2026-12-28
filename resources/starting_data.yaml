@@ -4527,6 +4527,26 @@ cases:
       expected: The question names SauceDemo, and the answer is shown
     status: ready
     automation_plan: planned
+  TC-0571:
+    title: The source filter narrows the list of bugs
+    site: test_runner
+    page: bugs
+    level: ui
+    description: 'BUGS-08: A bug says which part of the site is at fault: the UI, the API, the database
+      or the infrastructure. The list shows it and can be filtered by it.'
+    environments:
+    - preprod
+    tags:
+    - happy-path
+    requirements:
+    - BUGS-08
+    steps:
+    - action: Search the bug and choose another source
+      expected: Nothing matches
+    - action: Choose its own source
+      expected: The bug is listed, with its source
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message
@@ -4534,6 +4554,7 @@ bugs:
     page: account
     description: 'A can reply to B''s message. To reproduce it, send a message as B, then call POST /messages/{messageId}/reply
       as A: the answer is 201.'
+    source: api
     requirements:
     - ACCOUNT-14
     test_cases:
@@ -4544,6 +4565,7 @@ bugs:
     page: account
     description: A can set the status of B's message with PUT /messages/{messageId}/status. B then sees
       it as RESOLVED.
+    source: api
     requirements:
     - ACCOUNT-15
     test_cases:
@@ -4553,6 +4575,7 @@ bugs:
     site: toolshop
     page: account
     description: A can read B's favourite with GET /favorites/{favoriteId}, including B's user ID.
+    source: api
     requirements:
     - ACCOUNT-11
     test_cases:
@@ -4564,6 +4587,7 @@ bugs:
     description: 'Saving the profile page erases the house number, which the page does not show. To reproduce
       it, register with a house number, change the phone number on the profile page, save, then call GET
       /users/me: the house number is empty.'
+    source: ui
     requirements:
     - ACCOUNT-03
     test_cases:
@@ -4574,6 +4598,7 @@ bugs:
     page: account
     description: When A deletes B's favourite, the API answers 204 as if it had worked. The favourite
       is kept, so only the answer is wrong.
+    source: api
     requirements:
     - ACCOUNT-11
     test_cases:
@@ -4585,6 +4610,7 @@ bugs:
     page: account
     description: Changing the email through the API to one already in use answers 403 with the database
       error, including table and server names.
+    source: api
   ACCOUNT-DEFECT-07:
     title: A can change the status of B's order
     site: toolshop
@@ -4592,6 +4618,7 @@ bugs:
     description: 'A can change the status of B''s order. To reproduce it, place an order as B, then call
       PUT /invoices/{invoiceId}/status as A with the status ON_HOLD and a status message: the answer is
       200, and B then sees ON_HOLD.'
+    source: api
     requirements:
     - ACCOUNT-17
     test_cases:
@@ -4604,6 +4631,7 @@ bugs:
       /users/{userId} with one field, then sign in again. After enabled false, the sign-in gets 403 "Account
       disabled". After failed_login_attempts 5, it gets 423. After totp_enabled true, it asks for a code.
       Sending the role admin also gets 200, but does not give the role.
+    source: api
     requirements:
     - ACCOUNT-18
     test_cases:
@@ -4615,6 +4643,7 @@ bugs:
     description: Any customer can search all customers' personal details. To reproduce it, register customers
       A and B, sign in as A and call GET /users/search?q= with B's last name. The answer is 200 with B's
       email, phone, address and date of birth, instead of 403.
+    source: api
     environments:
     - preprod
     requirements:
@@ -4629,6 +4658,7 @@ bugs:
       POST /brands with a new name and slug and no token, then PUT or PATCH to /brands/{id} with another
       name. Both succeed instead of getting 401. /categories and /products do the same, so a visitor can
       change a price.
+    source: api
     environments:
     - preprod
     requirements:
@@ -4641,6 +4671,7 @@ bugs:
     page: admin
     description: A product can have a negative price. To reproduce it, send a valid product with the price
       -1 to the products API. It is accepted instead of getting 422.
+    source: api
     environments:
     - preprod
     requirements:
@@ -4653,6 +4684,7 @@ bugs:
     page: admin
     description: Deleting an account that does not exist answers 500 and names an internal class. To reproduce
       it, call DELETE /users/{id} as an admin with an ID that no account has. The answer should be 404.
+    source: api
     environments:
     - preprod
     requirements:
@@ -4666,6 +4698,7 @@ bugs:
     description: 'On the favourites page, the button that removes a favourite has no accessible name,
       so a screen reader cannot say what it does. axe rule: button-name. To reproduce it, add a product
       to the favourites and scan /account/favorites with axe.'
+    source: ui
     environments:
     - preprod
   BUG-0007:
@@ -4675,6 +4708,7 @@ bugs:
     description: 'On the messages page, the label NEW has too little contrast with its background, so
       it is hard to read. axe rule: color-contrast. To reproduce it, send a message as a signed-in customer
       and scan /account/messages with axe.'
+    source: ui
     environments:
     - preprod
   BUG-0008:
@@ -4684,6 +4718,7 @@ bugs:
     description: After the form refused a message that is too short, the first click on Send does nothing.
       The field is only checked when it loses focus, so pressing the mouse button removes the error and
       moves the button up, away from the mouse. A second click sends the message.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4704,6 +4739,7 @@ bugs:
     page: cart
     description: Likely defect. Add 1 of a product, then 99 more. Both calls succeed and the line holds
       100.
+    source: api
     requirements:
     - CART-05
   CART-DEFECT-02:
@@ -4712,6 +4748,7 @@ bugs:
     page: cart
     description: Likely defect. Change the quantity of a product that is not in the cart. The API answers
       "item added or updated", but the cart is unchanged.
+    source: api
     requirements:
     - CART-10
   CART-DEFECT-03:
@@ -4719,6 +4756,7 @@ bugs:
     site: toolshop
     page: cart
     description: POST /carts with text as lat and lng returns status 500 instead of a validation error.
+    source: api
     requirements:
     - CART-16
     test_cases:
@@ -4730,6 +4768,7 @@ bugs:
     description: The page number is carried over to the next category. To reproduce it, open /category/hand-tools,
       go to page 3, then choose Power Tools in the menu. The shop asks for page 3 and says that no products
       were found, although there are 8.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4744,6 +4783,7 @@ bugs:
     description: Without sorting, products repeat and others never appear. To reproduce it, go through
       the three pages of /category/hand-tools. Only 20 of the 25 products appear, and Sledgehammer is
       on pages 1 and 2. It resembles HOME-DEFECT-02 on the home page.
+    source: database
     environments:
     - preprod
     requirements:
@@ -4757,6 +4797,7 @@ bugs:
     description: Old choices stay on screen without being applied. To reproduce it, sort Hand Tools by
       price from high to low, tick a brand, then choose Power Tools in the menu. The sorting and the tick
       remain, but the list is unsorted and shows both brands.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4770,6 +4811,7 @@ bugs:
     page: category
     description: Prices lose their last zero. /category/power-tools shows $46.5 for Cordless Drill 12V,
       while the home page shows $46.50.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4786,6 +4828,7 @@ bugs:
       2: it is unsorted, and Sledgehammer is on both pages. Or tick Hammer and Wrench and open page 2:
       it shows other products too, such as Wood Saw. The request for page 2 holds only the page and the
       category.'
+    source: ui
     environments:
     - preprod
     - prod
@@ -4801,6 +4844,7 @@ bugs:
     description: sorting shows the first page, but the page buttons do not follow. To reproduce it, open
       page 3 of /category/hand-tools, then choose a sorting. The first products of the sorted list appear,
       but page 3 stays marked as current. It resembles HOME-DEFECT-06 on the home page.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4815,6 +4859,7 @@ bugs:
     description: Double orders. At the payment step, press Confirm once, then double-click it after "Payment
       was successful". Two invoices are created for one cart. Sending the same cart twice to POST /invoices/guest
       does the same.
+    source: api
     requirements:
     - CHECKOUT-17
     test_cases:
@@ -4826,6 +4871,7 @@ bugs:
     description: A refused order looks successful. Enter an NL address with the city Faketown, choose
       cash on delivery and press Confirm twice. The order gets a 422, but the page still says "Payment
       was successful" and shows no error.
+    source: ui
     requirements:
     - CHECKOUT-10
     test_cases:
@@ -4837,6 +4883,7 @@ bugs:
     description: The approval is not tied to the details. Get cash on delivery approved, switch to credit
       card, leave it empty and press Confirm. The page still shows the approval and sends the order, which
       fails with status 500.
+    source: ui
     requirements:
     - CHECKOUT-18
     - CHECKOUT-19
@@ -4848,6 +4895,7 @@ bugs:
     page: checkout
     description: POST /invoices/guest creates an order for an expired card, a malformed gift card or 5
       instalments.
+    source: api
     requirements:
     - CHECKOUT-18
   CHECKOUT-DEFECT-05:
@@ -4856,6 +4904,7 @@ bugs:
     page: checkout
     description: The house number is required but lost. It is missing from the order request and from
       the invoice page.
+    source: ui
     requirements:
     - CHECKOUT-07
     test_cases:
@@ -4866,6 +4915,7 @@ bugs:
     page: checkout
     description: A signed-in shopper's saved street is replaced by the lookup result when the address
       step loads.
+    source: ui
     requirements:
     - CHECKOUT-08
   CHECKOUT-DEFECT-07:
@@ -4875,6 +4925,7 @@ bugs:
     description: Confirm is available while the payment fields are untouched. Pressing it shows only "Unknown
       error". On preprod this happens for every method that needs details. On prod it happens only for
       credit cards, seen on 2026-12-28.
+    source: ui
     environments:
     - preprod
     - prod
@@ -4888,6 +4939,7 @@ bugs:
     site: toolshop
     page: checkout
     description: The invoice page of a card order shows the full card number and CVV.
+    source: api
     test_cases:
     - TC-0128
   CHECKOUT-DEFECT-09:
@@ -4896,6 +4948,7 @@ bugs:
     page: checkout
     description: Enter 1.5 as a quantity. The line total becomes $18.02 for a $12.01 product, while the
       cart total does not change.
+    source: ui
     requirements:
     - CHECKOUT-02
   CHECKOUT-DEFECT-10:
@@ -4904,6 +4957,7 @@ bugs:
     page: checkout
     description: 'The button that removes a product has no accessible name and is a link without a target.
       Confirmed with a real keyboard: Tab from the quantity field skips it.'
+    source: ui
     test_cases:
     - TC-0130
   CHECKOUT-DEFECT-11:
@@ -4914,6 +4968,7 @@ bugs:
     description: 'On the sign-in step, the "Sign in" and "Continue as Guest" tabs are not inside a proper
       tab list, so a screen reader may announce them wrongly. axe rules: aria-required-children, aria-required-parent
       and listitem.'
+    source: ui
     requirements:
     - CHECKOUT-21
     test_cases:
@@ -4926,6 +4981,7 @@ bugs:
     description: 'While the cart holds a product, the accessible name of the cart link in the header does
       not contain the text it shows. axe rule: label-content-name-mismatch. The language button in the
       header has the same problem, recorded as HOME-DEFECT-04.'
+    source: ui
     requirements:
     - CHECKOUT-21
     test_cases:
@@ -4939,6 +4995,7 @@ bugs:
       .txt, such as notes.log: the shop shows an error, but POST /messages has already succeeded. Sending
       again stores a second copy. A real .pdf file does not show the defect, because the shop refuses
       its type before sending.'
+    source: ui
     requirements:
     - CONTACT-12
     test_cases:
@@ -4950,6 +5007,7 @@ bugs:
     description: 'A guest or another signed-in customer can attach a file to a customer''s message. To
       reproduce it, send a message as a customer, then post an empty .txt file to its attach-file address
       without a token, or with another customer''s token: the answer is 200 both times.'
+    source: api
     requirements:
     - CONTACT-13
     test_cases:
@@ -4959,6 +5017,7 @@ bugs:
     site: toolshop
     page: contact
     description: Attaching a file to a message ID that does not exist answers 200 instead of 404.
+    source: api
   CONTACT-DEFECT-04:
     title: POST /messages without a token and without the email or name field answers 500 with internal
       error details
@@ -4966,6 +5025,7 @@ bugs:
     page: contact
     description: POST /messages without a token and without the email or name field answers 500 with internal
       error details. An empty email is refused correctly with 422.
+    source: api
     requirements:
     - CONTACT-14
     test_cases:
@@ -4978,6 +5038,7 @@ bugs:
       then shows unfiltered products under "Searched for: pliers". To reproduce it, delay the first /products
       response until the results are shown. HomePage.open() waits for the first list, so the current tests
       do not trigger it.'
+    source: ui
     environments:
     - preprod
     - prod
@@ -4992,6 +5053,7 @@ bugs:
     description: Without sorting, some products appear twice and others never. To reproduce it, open the
       home page and go through all pages without choosing a sorting. The list has 45 products but only
       37 different ones appear; Washers is on pages 1 and 5. With a sorting chosen, all 45 appear.
+    source: database
     environments:
     - preprod
     requirements:
@@ -5006,6 +5068,7 @@ bugs:
       hold back that /products response, tick the eco-friendly filter, then release the response. Two
       drills appear although neither is eco-friendly. It also happened once without any delay, when both
       boxes were ticked quickly. The cause looks the same as in HOME-DEFECT-01.
+    source: ui
     environments:
     - preprod
     - prod
@@ -5020,6 +5083,7 @@ bugs:
     page: home
     description: 'The language button shows the current language, but its accessible name does not contain
       that text. Someone using voice control cannot select it by the text they see. axe rule: label-content-name-mismatch.'
+    source: ui
     environments:
     - preprod
     requirements:
@@ -5036,6 +5100,7 @@ bugs:
     page: home
     description: 'The three category lists contain fieldset elements directly, where only list items are
       allowed, so a screen reader may announce the lists wrongly. axe rule: list.'
+    source: ui
     environments:
     - preprod
     requirements:
@@ -5049,6 +5114,7 @@ bugs:
     description: sorting shows the first page, but the page buttons do not follow. To reproduce it, open
       page 5, the last one, then choose a sorting. The first products of the sorted list appear, but page
       5 stays marked as current and Next stays disabled. Ticking a brand resets the buttons correctly.
+    source: ui
     environments:
     - preprod
     - prod
@@ -5063,6 +5129,7 @@ bugs:
     description: 'the page buttons cannot be used with a keyboard. To reproduce it, press Tab through
       the whole home page: the focus never reaches Previous, Next or a page number, because they are links
       without an address. axe does not report it. On prod they are real buttons and work.'
+    source: ui
     environments:
     - preprod
     requirements:
@@ -5077,6 +5144,7 @@ bugs:
       /users/logout. To reproduce it, sign in, copy auth-token from local storage, sign out, then call
       GET /users/me with it: the answer is 200 instead of 401. Calling GET /users/logout directly does
       invalidate the token.'
+    source: ui
     requirements:
     - LOGIN-08
     test_cases:
@@ -5088,6 +5156,7 @@ bugs:
     page: login
     description: After a successful password request, the shop shows the raw text key page.forgot-password.confirm
       instead of a message.
+    source: ui
     requirements:
     - LOGIN-11
     test_cases:
@@ -5098,6 +5167,7 @@ bugs:
     page: login
     description: GET /users/refresh without a token answers 500 with internal error details instead of
       401. The shop triggers it when a guest opens /account.
+    source: api
   LOGIN-DEFECT-04:
     title: A completed sign-in with a TOTP code does not set the failure count back to zero, so a later
       wrong password can lock the account too early
@@ -5109,6 +5179,7 @@ bugs:
       (200, requires_totp), the returned token with a valid code (200), a wrong password once (401), then
       the right password. The last answer is 423, "Account locked", instead of 200. The same steps work
       with only one wrong password at the start. Found by TC-0027.'
+    source: api
     requirements:
     - LOGIN-05
     test_cases:
@@ -5120,6 +5191,7 @@ bugs:
     description: A double click on the first addition creates two carts and splits the products between
       them. To reproduce it, open a product in a new session and double-click Add to cart. The header
       shows 2, also after a reload, but the cart that the shop keeps holds 1.
+    source: ui
     environments:
     - preprod
     - prod
@@ -5132,6 +5204,7 @@ bugs:
     site: toolshop
     page: product
     description: GET /products/nope/related answers 500 and includes internal file paths and a stack trace.
+    source: api
     environments:
     - preprod
     requirements:
@@ -5145,6 +5218,7 @@ bugs:
       target, so they are hard to tap. To reproduce it, open Combination Pliers and scan the page with
       axe. axe rule: target-size, on the link in each related product. The scan also finds HOME-DEFECT-04,
       because the language button is on every page.'
+    source: ui
     environments:
     - preprod
     - prod
@@ -5159,6 +5233,7 @@ bugs:
     description: 'The form says a password needs at least 6 characters, although the limit is 8. To reproduce
       it, fill the form with valid details and a 6-character password such as Aa1!ab: it is refused with
       that message.'
+    source: ui
     requirements:
     - REGISTER-10
     test_cases:
@@ -5169,6 +5244,7 @@ bugs:
     page: register
     description: A password without a symbol, such as Aa1bcdefg, is refused as having invalid characters.
       The message does not say that a symbol is missing.
+    source: ui
     requirements:
     - REGISTER-10
     test_cases:
@@ -5181,6 +5257,7 @@ bugs:
     description: 'The button that shows or hides the password has no accessible name, so a screen reader
       cannot say what it does. axe rule: button-name. To reproduce it, scan /auth/register with axe. The
       password form on /account/profile has the same problem.'
+    source: ui
     requirements:
     - REGISTER-16
     test_cases:
@@ -5193,6 +5270,7 @@ bugs:
     description: 'The list of password rules contains another list directly, where only list items are
       allowed, so a screen reader may announce it wrongly. axe rule: list. To reproduce it, scan /auth/register
       with axe. The password form on /account/profile has the same problem.'
+    source: ui
     requirements:
     - REGISTER-16
     test_cases:
@@ -5204,6 +5282,7 @@ bugs:
     description: The house number is required but lost. To reproduce it, register through the form with
       house number 1. The request to POST /users/register does not contain it, and GET /users/me returns
       an empty one.
+    source: ui
     requirements:
     - REGISTER-17
     test_cases:
@@ -5215,6 +5294,7 @@ bugs:
     description: 'The form shows nothing when the server fails. To reproduce it, answer POST /users/register
       with a simulated 500 and submit valid details: the page stays as it was, without a message, and
       the browser console shows "fieldErrors.join is not a function".'
+    source: ui
     requirements:
     - REGISTER-18
     test_cases:
@@ -5226,6 +5306,7 @@ bugs:
     description: An order can be finished with an empty cart. To reproduce it, sign in as standard_user,
       open the empty cart, press Checkout, fill in the three details, press Continue and then Finish.
       The overview shows a total of $0.00 and the shop thanks the user for the order.
+    source: ui
     environments:
     - prod
     requirements:

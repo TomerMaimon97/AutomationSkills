@@ -21,7 +21,7 @@ from test_runner.server.storage.records import (
     RecordStore,
 )
 from test_runner.server.storage.schema import CHANGES, Schema
-from test_runner.server.types.bugs_page import BugContent, BugFilter, Severity
+from test_runner.server.types.bugs_page import BugContent, BugFilter, BugSource, Severity
 from test_runner.server.types.cases_page import Automation, CaseContent, CaseFilter, Level
 from test_runner.server.types.record import Author, NumberRow, RecordKind, RecordUpdate
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
@@ -143,7 +143,12 @@ def test_bugs_are_kept_apart_and_found_by_test_case(
 
     with pytest.raises(RecordNotFoundError):
         cases.read(bug.id)
-    match = BugFilter(page_name="made-up", test_case="TC-0001", severity=Severity.HIGH)
+    match = BugFilter(
+        page_name="made-up", test_case="TC-0001", severity=Severity.HIGH, source=BugSource.API
+    )
     Verify.items(bugs.find(match.as_search()).items).includes(bug)
-    other = BugFilter(page_name="made-up", test_case="TC-0002")
-    Verify.value(bugs.find(other.as_search()).total).equals(0)
+    for other in (
+        BugFilter(page_name="made-up", test_case="TC-0002"),
+        BugFilter(page_name="made-up", source=BugSource.UI),
+    ):
+        Verify.value(bugs.find(other.as_search()).total).equals(0)

@@ -13,6 +13,7 @@ class NewBug:
     page: str
     site: str = "toolshop"
     severity: str = "high"
+    source: str = "database"
     test_cases: tuple[str, ...] = ()
     description: str = ""
 

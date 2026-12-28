@@ -8,6 +8,9 @@ PAGE_NAME = "website-test"
 SEVERITY_FILTER = "Severity"
 OWN_SEVERITY = "High"
 OTHER_SEVERITY = "Low"
+SOURCE_FILTER = "Source"
+OWN_SOURCE = "Database"
+OTHER_SOURCE = "API"
 
 
 class BugFactory:

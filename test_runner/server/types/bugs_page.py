@@ -21,6 +21,16 @@ class Severity(StrEnum):
     CRITICAL = "critical"
 
 
+class BugSource(StrEnum):
+    """The part of the tested site that is at fault, as far as we know."""
+
+    UNKNOWN = "unknown"
+    UI = "ui"
+    API = "api"
+    DATABASE = "database"
+    INFRASTRUCTURE = "infrastructure"
+
+
 class BugStatus(StrEnum):
     """Where a bug is on its way to being solved."""
 
@@ -40,6 +50,7 @@ class BugContent:
     page: Slug
     description: LongText = ""
     severity: Severity = Severity.UNRATED
+    source: BugSource = BugSource.UNKNOWN
     status: BugStatus = BugStatus.OPEN
     environments: Annotated[tuple[EnvironmentName, ...], Field(max_length=3)] = ()
     steps_to_reproduce: LongText = ""
@@ -58,6 +69,7 @@ class BugFilter:
     site: SiteName | None = None
     page_name: Slug | None = None
     severity: Severity | None = None
+    source: BugSource | None = None
     status: BugStatus | None = None
     test_case: Identifier | None = None
     archived: bool = False
@@ -69,6 +81,7 @@ class BugFilter:
             "site": self.site,
             "page": self.page_name,
             "severity": self.severity,
+            "source": self.source,
             "status": self.status,
             "test_cases": [self.test_case] if self.test_case else None,
             "archived": self.archived,

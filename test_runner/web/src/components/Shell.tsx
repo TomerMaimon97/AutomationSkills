@@ -37,7 +37,7 @@ function Frame() {
       variant="surface"
       topNav={
         <TopNav
-          heading={<TopNavHeading heading="Test Runner" headingHref={onSite("/")} />}
+          heading={<TopNavHeading heading="Tomer Test Runner" headingHref={onSite("/")} />}
           startContent={
             <>
               <TopNavItem label="Dashboard" href={onSite("/")} isSelected={pathname === "/"} />

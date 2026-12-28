@@ -81,6 +81,7 @@ BUG: Final[dict[str, Json]] = {
     "site": "toolshop",
     "page": "made-up",
     "severity": "high",
+    "source": "api",
     "test_cases": ["TC-0001"],
 }
 HOSTILE_TEXTS: Final = (
