@@ -12,7 +12,12 @@ from resources.types.toolshop.products_page import (
     ProductSort,
 )
 from src.backend.pages.toolshop.products_page import ProductsPage
-from src.backend.types.toolshop.products_page import ListedPage, ListedProduct, ProductListing
+from src.backend.types.toolshop.products_page import (
+    ListedPage,
+    ListedProduct,
+    ProductGroup,
+    ProductListing,
+)
 from utilities.verifications.verify import Verify
 
 
@@ -64,6 +69,13 @@ class ProductCatalog:
         product, *others = listing.in_categories({largest}).products
         Verify.value(others, Check.PRODUCTS).differs_from([])
         return product, others
+
+    @staticmethod
+    def largest_brand(listing: ProductListing) -> ProductGroup:
+        """Return the brand with the most products, whose list has several pages."""
+        brands = {product.brand.id: product.brand for product in listing.products}
+        ((largest, _),) = Counter(product.brand.id for product in listing.products).most_common(1)
+        return brands[largest]
 
     @staticmethod
     def choose(kind: FilterKind, listing: ProductListing) -> ProductFilter:

@@ -9,7 +9,7 @@ from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
 from src.shared.policy import RunPolicy
 from src.shared.settings import ConfigurationError, Settings
 from src.shared.source_version import SourceVersion
-from src.shared.types.environment import Environment
+from src.shared.types.environment import Availability, Environment
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.locust_utils.locust_runner import LoadRunner
 
@@ -87,6 +87,12 @@ def pytest_report_header(config: pytest.Config) -> str:
 def environment(pytestconfig: pytest.Config) -> Environment:
     """Return the environment under test."""
     return pytestconfig.stash[ENVIRONMENT]
+
+
+@pytest.fixture(scope="session")
+def on_private_copy(environment: Environment) -> bool:
+    """Return whether the site is the private copy, for defects that only its version has."""
+    return environment.availability is Availability.PRIVATE
 
 
 @pytest.fixture

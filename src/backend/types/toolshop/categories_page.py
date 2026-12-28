@@ -15,5 +15,12 @@ class Subcategory:
 class MainCategory:
     """A category of the menu, with its subcategories."""
 
+    id: str | int
+    name: str
     slug: str
     sub_categories: list[Subcategory]
+
+    @property
+    def subcategory_names(self) -> list[str]:
+        """The names of the subcategories, in the order of the API."""
+        return [category.name for category in self.sub_categories]

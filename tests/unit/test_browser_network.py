@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from resources.names import READING_METHODS
+from resources.names import READING_METHODS, UrlPattern
 from resources.test_data.guard import (
     ALLOWED_REQUESTS,
     ANALYTICS_URL,
@@ -13,9 +13,11 @@ from resources.test_data.guard import (
     STOPPED_REQUESTS,
     THIRD_PARTY_REQUESTS,
 )
+from resources.test_data.products import OTHER_ERROR
 from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
-from resources.types.fake_browser import FakeTab
+from resources.types.fake_browser import FakeRequest, FakeRoute, FakeTab
 from src.pages.toolshop.checkout_page import CheckoutPage
+from utilities.integrations.playwright_utils.playwright_errors import BrowserTimeoutError
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
@@ -101,3 +103,43 @@ def test_checkout_page_of_a_private_copy_is_free(
 ) -> None:
     Verify.value(checkout_page.path).equals(CheckoutPage.path)
     Verify.value(page.decide).equals(None)
+
+
+def test_held_request_goes_on_when_the_second_arrives() -> None:
+    tab = MagicMock()
+    first, second = (FakeRequest(method="POST", post_data=text) for text in ("1", "2"))
+    route = FakeRoute(first)
+
+    with BrowserNetwork(tab).hold_until_second(UrlPattern.CARTS):
+        tab.route.call_args.args[1](route)
+        Verify.value(route.passed_on).equals(expected=False)
+        tab.on.call_args.args[1](second)
+
+    Verify.value(route.passed_on).equals(expected=True)
+    Verify.value(tab.wait_for_event.called).equals(expected=False)
+
+
+def test_held_request_goes_on_when_no_second_arrives() -> None:
+    tab = MagicMock()
+    route = FakeRoute(FakeRequest(method="POST"))
+
+    with BrowserNetwork(tab).hold_until_second(UrlPattern.CARTS):
+        tab.route.call_args.args[1](route)
+
+    # A wait without a limit would never end.
+    Verify.value(tab.wait_for_event.call_args.kwargs["timeout"]).differs_from(None)
+    Verify.value(route.passed_on).equals(expected=True)
+
+
+def test_error_while_a_request_is_held_is_not_hidden() -> None:
+    tab = MagicMock()
+    route = FakeRoute(FakeRequest(method="POST"))
+    tab.route.side_effect = lambda _url, hold, **_: hold(route)
+
+    with (
+        pytest.raises(BrowserTimeoutError, match=OTHER_ERROR),
+        BrowserNetwork(tab).hold_until_second(UrlPattern.CARTS),
+    ):
+        raise BrowserTimeoutError(OTHER_ERROR)
+
+    Verify.value(route.passed_on).equals(expected=True)

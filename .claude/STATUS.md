@@ -1,6 +1,6 @@
 # Status
 
-**Now:** tests (track A) and Test Runner (track B), side by side.
+**Now:** Test Runner (track B). The tests (track A) are finished.
 
 ## Done
 
@@ -17,12 +17,10 @@
 - [x] Checkout browser tests, with two purchases from start to finish, reviewed: 16 cases, and a guard that stops real orders on public sites
 - [x] New customer journey, from the register page to the first invoice, reviewed: TC-0332
 - [x] Register, account and contact tests, reviewed
-- [ ] Home, category, product and rentals tests, reviewed: API tests done, browser tests to do
-- [ ] Admin tests, reviewed
+- [x] Home, category, product and rentals tests, reviewed
 - [x] SauceDemo tests, reviewed
-- [ ] Contract tests against the API specification
-- [ ] More load tests and accessibility checks
-- [ ] Smoke tests in Firefox and WebKit
+
+Finished on 2026-12-28, at the owner's request: there are enough tests for a demo of skills. Left out: tests of the admin pages, of a failing server on the category, product and rentals pages, and of the API specification, more load and accessibility tests, and Firefox and WebKit.
 
 ## Track B: Test Runner
 

@@ -1,5 +1,6 @@
 """Playwright integration: a browser tab."""
 
+import re
 from re import Pattern
 from urllib.parse import urlsplit
 
@@ -67,3 +68,8 @@ class BrowserPage:
     def should_be_at(self, path: str, description: str) -> None:
         """Fail unless the tab comes to show this path of the site under test."""
         PrivateErrors.verify(lambda: expect(self._page, description).to_have_url(path))
+
+    def should_have_title_with(self, text: str, description: str) -> None:
+        """Fail unless the browser title comes to include this text."""
+        title = re.compile(re.escape(text))
+        PrivateErrors.verify(lambda: expect(self._page, description).to_have_title(title))

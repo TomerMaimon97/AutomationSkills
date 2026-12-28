@@ -3,13 +3,14 @@
 from collections.abc import Callable
 from typing import ClassVar, NoReturn
 
-from playwright.sync_api import Error
+from playwright.sync_api import Error, TimeoutError  # noqa: A004 - Playwright's own
 
 from resources.messages import Failure
 from resources.names import HIDDEN_VALUE
 
-# Lets code outside this folder name Playwright's error without importing Playwright.
+# Let code outside this folder name Playwright's errors without importing Playwright.
 BrowserError = Error
+BrowserTimeoutError = TimeoutError
 
 
 class PrivateErrors:

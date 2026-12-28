@@ -22,3 +22,10 @@ class PageVerifier:
         with AllureReport.step(Step.EQUAL.format(description=Check.PATH, expected=path)):
             self._page.should_be_at(path, Check.PATH)
         return self
+
+    def has_title_with(self, text: str) -> Self:
+        """Verify that the browser title includes this text."""
+        step = Step.TEXT_CONTAINED.format(description=Check.PAGE_TITLE, text=text)
+        with AllureReport.step(step):
+            self._page.should_have_title_with(text, Check.PAGE_TITLE)
+        return self

@@ -20,12 +20,20 @@ class Header:
     cart_badge: Element = field(init=False)
     account_menu: Element = field(init=False)
     invoices_link: Element = field(init=False)
+    categories_menu: Element = field(init=False)
 
     def __post_init__(self) -> None:
         self.cart_link = self.page.by_test_id("nav-cart")
         self.cart_badge = self.page.by_test_id("cart-quantity")
         self.account_menu = self.page.by_test_id("nav-menu")
         self.invoices_link = self.page.by_test_id("nav-my-invoices")
+        self.categories_menu = self.page.by_test_id("nav-categories")
+
+    def open_category(self, slug: str) -> None:
+        """Choose a main category in the menu, by its name in addresses."""
+        with AllureReport.step(Step.CHOOSE_CATEGORY.format(slug=slug)):
+            self.categories_menu.click()
+            self.page.by_test_id(f"nav-{slug}").click()
 
     def open_invoices(self) -> None:
         """Go to the invoices of the signed-in customer."""

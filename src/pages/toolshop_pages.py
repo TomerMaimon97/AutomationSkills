@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from src.pages.toolshop.account_page import AccountPage
+from src.pages.toolshop.category_page import CategoryPage
 from src.pages.toolshop.contact_page import ContactPage
 from src.pages.toolshop.favorites_page import FavoritesPage
 from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
@@ -14,6 +15,7 @@ from src.pages.toolshop.messages_page import MessagesPage
 from src.pages.toolshop.product_page import ProductPage
 from src.pages.toolshop.profile_page import ProfilePage
 from src.pages.toolshop.register_page import RegisterPage
+from src.pages.toolshop.rentals_page import RentalsPage
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 
 
@@ -27,6 +29,8 @@ class ToolshopPages:
 
     page: BrowserPage
     home: HomePage = field(init=False)
+    category: CategoryPage = field(init=False)
+    rentals: RentalsPage = field(init=False)
     product: ProductPage = field(init=False)
     contact: ContactPage = field(init=False)
     login: LoginPage = field(init=False)
@@ -41,6 +45,8 @@ class ToolshopPages:
 
     def __post_init__(self) -> None:
         self.home = HomePage(self.page)
+        self.category = CategoryPage(self.page)
+        self.rentals = RentalsPage(self.page)
         self.product = ProductPage(self.page)
         self.contact = ContactPage(self.page)
         self.login = LoginPage(self.page)

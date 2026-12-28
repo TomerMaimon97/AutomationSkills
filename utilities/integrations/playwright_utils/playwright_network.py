@@ -1,15 +1,17 @@
 """Playwright integration: the network traffic of a page."""
 
-from collections.abc import Collection
-from contextlib import AbstractContextManager
+from collections.abc import Collection, Iterator
+from contextlib import AbstractContextManager, contextmanager, suppress
 
-from playwright.sync_api import Page, Request
+from playwright.sync_api import Page, Request, Route
 
 from resources.messages import Step
 from resources.names import READING_METHODS, UrlPattern
 from src.shared.types.environment import Environment
 from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.integrations.playwright_utils.playwright_errors import BrowserTimeoutError
 from utilities.integrations.playwright_utils.playwright_guard import ChangeGuard
+from utilities.integrations.playwright_utils.playwright_held_request import HeldRequest
 from utilities.types.json import Json
 from utilities.types.request import AllowedChange, AwaitedRequest
 from utilities.types.response import AwaitedResponse
@@ -17,6 +19,9 @@ from utilities.types.response import AwaitedResponse
 
 class BrowserNetwork:
     """The network traffic of one page. Set it up before the traffic starts."""
+
+    # How long a second request may take, in milliseconds. A site may rightly never send it.
+    _patience = 3000
 
     def __init__(self, page: Page) -> None:
         self._page = page
@@ -36,6 +41,49 @@ class BrowserNetwork:
         """Break the connection of matching requests."""
         with self._report.step(Step.MOCK_NO_ANSWER.format(url=url)):
             self._page.route(url, lambda route: route.abort())
+
+    def hold_first(self, url: str) -> HeldRequest:
+        """Hold back the answer to the next matching request only.
+
+        Later ones reach the mock that was set before this, or else the site.
+        """
+        held = HeldRequest(self._page)
+        with self._report.step(Step.HOLD.format(url=url)):
+            self._page.route(url, held.hold, times=1)
+        return held
+
+    @contextmanager
+    def hold_until_second(self, url: str) -> Iterator[None]:
+        """Let the first two matching requests of the ``with`` block reach the site together.
+
+        The first one waits for the second, but only for a limited time.
+        """
+        held: list[Route] = []
+        arrived: list[Request] = []
+
+        def is_second(request: Request) -> bool:
+            return any(
+                request != route.request
+                and (request.method, request.url) == (route.request.method, route.request.url)
+                for route in held
+            )
+
+        def notice(request: Request) -> None:
+            if is_second(request):
+                arrived.append(request)
+
+        with self._report.step(Step.HOLD.format(url=url)):
+            self._page.route(url, held.append, times=1)
+            self._page.on("request", notice)
+            try:
+                yield
+                if not arrived:
+                    with suppress(BrowserTimeoutError):
+                        self._page.wait_for_event("request", is_second, timeout=self._patience)
+            finally:
+                self._page.remove_listener("request", notice)
+                for route in held:
+                    route.fallback()
 
     def allow_only(self, allowed: Collection[AllowedChange], environment: Environment) -> list[str]:
         """Stop every other request that could change something, in every tab of the test.

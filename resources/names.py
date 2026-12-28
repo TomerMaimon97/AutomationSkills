@@ -90,7 +90,17 @@ class Defect(StrEnum):
     LOGIN_CONFIRMATION = "LOGIN-DEFECT-02"
     LOGIN_TOTP_COUNT = "LOGIN-DEFECT-04"
     HOME_UNSORTED_PAGES = "HOME-DEFECT-02"
+    HOME_LATE_FIRST_LIST = "HOME-DEFECT-01"
+    HOME_LATE_FILTER = "HOME-DEFECT-03"
+    HOME_SORTED_PAGE_BUTTONS = "HOME-DEFECT-06"
+    HOME_PAGES_BY_KEYBOARD = "HOME-DEFECT-07"
+    CATEGORY_CARRIED_PAGE = "CATEGORY-DEFECT-01"
     CATEGORY_UNSORTED_PAGES = "CATEGORY-DEFECT-02"
+    CATEGORY_OLD_CHOICES = "CATEGORY-DEFECT-03"
+    CATEGORY_PRICE_DECIMALS = "CATEGORY-DEFECT-04"
+    CATEGORY_NEXT_PAGE = "CATEGORY-DEFECT-05"
+    CATEGORY_SORTED_PAGE_BUTTONS = "CATEGORY-DEFECT-06"
+    PRODUCT_DOUBLE_CLICK = "PRODUCT-DEFECT-01"
     CART_LOCATION = "CART-DEFECT-03"
     CHECKOUT_REPEATED_ORDER = "CHECKOUT-DEFECT-01"
     SAUCE_EMPTY_CART = "SAUCECHECKOUT-DEFECT-01"
@@ -238,6 +248,11 @@ class UrlPattern(StrEnum):
 
     PRODUCT_SEARCH = "**/products/search*"
     REGISTER = "**/users/register"
+    # The list only, with or without a query, and none of the addresses below it.
+    PRODUCT_LIST = "**/products{,?*}"
+    PRODUCT = "**/products/{product_id}"
+    RELATED_PRODUCTS = "**/products/{product_id}/related"
+    CATEGORY_TREE = "**/categories/tree*"
     LOGIN = "**/users/login"
     REFRESH = "**/users/refresh"
     ME = "**/users/me"
@@ -260,6 +275,7 @@ class UrlPattern(StrEnum):
     PAYMENT_CHECK = "**/payment/check"
     PAYMENT_CHECK_OR_ORDER = "**/{payment/check,invoices,invoices/guest}"
     POSTCODE_LOOKUP = "**/postcode-lookup*"
+    CARTS = "**/carts"
     CART = "**/carts/{cart_id}"
     CART_QUANTITY = "**/carts/*/product/quantity"
 
@@ -270,6 +286,10 @@ class Key(StrEnum):
     TAB = "Tab"
     ENTER = "Enter"
     ESCAPE = "Escape"
+    LEFT = "ArrowLeft"
+    RIGHT = "ArrowRight"
+    PAGE_UP = "PageUp"
+    PAGE_DOWN = "PageDown"
 
 
 class StorageKey(StrEnum):

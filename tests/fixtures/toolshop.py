@@ -8,6 +8,7 @@ import pytest
 from resources.messages import Check
 from resources.names import Marker
 from resources.test_data.toolshop.cart_page import ORDINARY_ONLY
+from resources.test_data.toolshop.category_page import HAND_TOOLS
 from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
 from resources.test_data.toolshop.contact_page import ContactMessageFactory
 from resources.test_data.toolshop.invoices_page import (
@@ -22,6 +23,7 @@ from resources.types.toolshop.invoices_page import Guest, Order
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account, Address, TotpAccount
 from src.backend.pages.toolshop_api import ToolshopApi
+from src.backend.types.toolshop.categories_page import MainCategory
 from src.backend.types.toolshop.favorites_page import Favorite
 from src.backend.types.toolshop.invoices_page import Invoice
 from src.backend.types.toolshop.messages_page import Message
@@ -32,6 +34,7 @@ from src.pages.toolshop_pages import ToolshopPages
 from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
 from tests.fixtures.product_catalog import ProductCatalog
+from tests.fixtures.shown_list import ShownList
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
@@ -55,6 +58,21 @@ def toolshop(browser_page: BrowserPage) -> ToolshopPages:
 def product_catalog(toolshop_api: ToolshopApi) -> ProductCatalog:
     """Read whole product lists, through all of their pages."""
     return ProductCatalog(toolshop_api.products)
+
+
+@pytest.fixture
+def shown_list(network: BrowserNetwork) -> ShownList:
+    """Compare the product list on the page with the shop's own answer."""
+    return ShownList(network)
+
+
+@pytest.fixture
+def hand_tools_category(toolshop_api: ToolshopApi) -> MainCategory:
+    """Return the main category Hand Tools, with its subcategories."""
+    response = toolshop_api.categories.list_tree()
+    tree = Verify.response(response).has_status(200).fits_each(MainCategory)
+    (main,) = (category for category in tree if category.slug == HAND_TOOLS)
+    return main
 
 
 @pytest.fixture(scope="session")

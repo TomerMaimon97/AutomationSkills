@@ -96,9 +96,38 @@ class ListedProduct(RelatedProduct):
 class ListedPage:
     """One page of the product list, with everything that it can be filtered or sorted by."""
 
+    current_page: int
     last_page: int
     total: int
     data: list[ListedProduct]
+
+    @property
+    def names(self) -> list[str]:
+        """Product names, in the order of the list."""
+        return [product.name for product in self.data]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ProductImage:
+    """The picture of a product."""
+
+    file_name: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DetailedProduct(ListedProduct):
+    """A product with what its own page and the rentals page show."""
+
+    description: str
+    product_image: ProductImage
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RentalList:
+    """The rentals, as the rentals page asks for them."""
+
+    total: int
+    data: list[DetailedProduct]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

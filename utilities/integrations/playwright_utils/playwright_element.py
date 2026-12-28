@@ -64,6 +64,10 @@ class Element:
         """Move the keyboard focus to the element."""
         self._locator.focus()
 
+    def press(self, key: str) -> None:
+        """Move the keyboard focus to the element, and press a key there."""
+        self._locator.press(key)
+
     def click(self) -> None:
         """Click the element once it is ready."""
         self._locator.click()
@@ -100,6 +104,10 @@ class Element:
     def values(self) -> list[str]:
         """What all matching fields hold right now, without waiting for any."""
         return [field.input_value() for field in self._locator.all()]
+
+    def attributes(self, name: str) -> list[str]:
+        """Return an attribute of all matching elements right now. A missing one is empty."""
+        return [item.get_attribute(name) or "" for item in self._locator.all()]
 
     @property
     def is_enabled(self) -> bool:
