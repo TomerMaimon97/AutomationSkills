@@ -53,8 +53,8 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phases: 5 (
 ## Phase 5 checklist
 
 - [x] Admin tests cannot run on public sites
-- [x] Test plans for the Toolshop cart, checkout and admin pages, and for SauceDemo
-- [ ] Test plans for the other Toolshop pages
+- [x] Test plans for SauceDemo and for these Toolshop pages: register, account, contact, cart, checkout and admin
+- [ ] Test plans for the Toolshop home, category, product and rentals pages
 - [ ] Cart and checkout tests, with two purchases from start to finish, reviewed
 - [ ] Register, account and contact tests, reviewed
 - [ ] Home, category, product and rentals tests, reviewed
@@ -115,7 +115,7 @@ Details are in the plan under "Release gates".
 - **Archiving and undoing are ordinary updates**, and the content of a record is stored as one JSON value, checked on the way in and out. This leaves fewer addresses to attack and less code.
 - **Every class has its own file, and tests check everything through `Verify`**, at the owner's request. It constructs the verifiers in `utilities/verifications/`, so a test imports one class instead of several. Types and names stay grouped by subject. Unit tests check both rules.
 - **Tests that hit a real bug of a site are marked as known defects**, at the owner's request. They keep checking the correct behaviour, are reported as expected failures with the defect's ID, and fail once the bug is gone.
-- **New `admin` marker.** Nothing kept tests that sign in as an admin off the public staging site, so code now skips them everywhere except on a private copy.
+- **New `private_only` marker.** Nothing kept tests that sign in as an admin or place orders off the public staging site, so code now skips them everywhere except on a private copy. It also covers defects confirmed only there.
 
 ## Open points
 

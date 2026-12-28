@@ -67,7 +67,7 @@ class Marker(StrEnum):
 
     PROD_SAFE = "prod_safe"
     INTRUSIVE = "intrusive"
-    ADMIN = "admin"
+    PRIVATE_ONLY = "private_only"
     LOAD = "load"
     REQUIRES_FEATURE = "requires_feature"
     TESTCASE = "testcase"

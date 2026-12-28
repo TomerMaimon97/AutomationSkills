@@ -40,7 +40,7 @@ Covers the contact form for guests and signed-in customers, including attachment
 
 All were found on preprod on 2026-12-28.
 
-- **CONTACT-DEFECT-01** (CONTACT-12): a refused attachment still leaves the message stored. To reproduce it, send a valid message with an empty `.pdf` file: the shop shows an error, but `POST /messages` has already succeeded. Sending again stores a second copy.
+- **CONTACT-DEFECT-01** (CONTACT-12): a refused attachment still leaves the message stored. To reproduce it, send a valid message with an empty file that the browser reports as `text/plain` but whose name does not end in `.txt`, such as `notes.log`: the shop shows an error, but `POST /messages` has already succeeded. Sending again stores a second copy. A real `.pdf` file does not show the defect, because the shop refuses its type before sending.
 - **CONTACT-DEFECT-02** (CONTACT-13): a guest can attach a file to a customer's message. To reproduce it, send a message as a customer, then post an empty `.txt` file to its `attach-file` address without a token: the answer is 200.
 - **CONTACT-DEFECT-03**: attaching a file to a message ID that does not exist answers 200 instead of 404.
 - **CONTACT-DEFECT-04** (CONTACT-14): `POST /messages` without a token and without the `email` or `name` field answers 500 with internal error details. An empty `email` is refused correctly with 422.

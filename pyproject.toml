@@ -58,7 +58,7 @@ markers = [
     "prod_safe: does not change shared data, so it may run on the live public site",
     "security: checks access, injection, script or data-exposure risks",
     "intrusive: sends attack-style input, so it runs only on a private copy",
-    "admin: signs in as an admin, so it runs only on a private copy",
+    "private_only: signs in as an admin or leaves data behind, so it needs a private copy",
     "load: sends many requests at once, so it runs only where the environment allows it",
     "requires_feature(*names): skip when the environment lacks any of these features",
     "testcase(id): ID of the test case that this test automates",

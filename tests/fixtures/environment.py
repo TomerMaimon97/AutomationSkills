@@ -62,9 +62,13 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         prod_safe = item.get_closest_marker(Marker.PROD_SAFE) is not None
         intrusive = item.get_closest_marker(Marker.INTRUSIVE) is not None
         load = item.get_closest_marker(Marker.LOAD) is not None
-        admin = item.get_closest_marker(Marker.ADMIN) is not None
+        private_only = item.get_closest_marker(Marker.PRIVATE_ONLY) is not None
         reason = policy.skip_reason(
-            features, prod_safe=prod_safe, intrusive=intrusive, load=load, admin=admin
+            features,
+            prod_safe=prod_safe,
+            intrusive=intrusive,
+            load=load,
+            private_only=private_only,
         )
         if reason is not None:
             item.add_marker(pytest.mark.skip(reason=reason))

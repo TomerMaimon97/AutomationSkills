@@ -25,7 +25,7 @@ class RunPolicy:
         prod_safe: bool,
         intrusive: bool,
         load: bool = False,
-        admin: bool = False,
+        private_only: bool = False,
     ) -> str | None:
         """Explain why a test must not run here, or return ``None`` if it may.
 
@@ -34,13 +34,13 @@ class RunPolicy:
             prod_safe: Whether the test is marked as safe for a live public site.
             intrusive: Whether the test sends attack-style input. This overrides ``prod_safe``.
             load: Whether the test sends many requests at once.
-            admin: Whether the test signs in as an admin. This overrides ``prod_safe``.
+            private_only: Whether the test needs a private copy. This overrides ``prod_safe``.
         """
         environment = self._environment
         if not environment.runnable:
             return PolicyMessage.NOT_AVAILABLE.format(target=self.target)
-        if (intrusive or admin) and environment.availability is not Availability.PRIVATE:
-            marker = Marker.INTRUSIVE if intrusive else Marker.ADMIN
+        if (intrusive or private_only) and environment.availability is not Availability.PRIVATE:
+            marker = Marker.INTRUSIVE if intrusive else Marker.PRIVATE_ONLY
             return PolicyMessage.PRIVATE_ONLY.format(target=self.target, marker=marker)
         if load and not environment.allows_load:
             return PolicyMessage.NO_LOAD.format(target=self.target)

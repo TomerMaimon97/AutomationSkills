@@ -23,6 +23,9 @@ Covers the customer registration form and the API call behind it.
 | REGISTER-13 | The API refuses an email that is not a valid address. | API documentation (email format) | High | Blocked | Q3 |
 | REGISTER-14 | The shop does not send an email in the wrong format or a phone number containing letters, and names the field to correct. | `/auth/register` | Medium | Ready | |
 | REGISTER-15 | A first name over 40 characters or a last name over 20 is refused with a message naming the limit. | API documentation, `POST /users/register` | Low | Ready | |
+| REGISTER-16 | *Inferred:* the register page has no serious or critical accessibility problem under WCAG 2.2, levels A and AA. People who use a keyboard or a screen reader must be able to register. | `/auth/register` | High | Ready | |
+| REGISTER-17 | *Inferred:* the new account keeps every detail entered in the form, including the house number. The form requires it, so the customer expects it to be saved. | `/auth/register`, `GET /users/me` | High | Ready | |
+| REGISTER-18 | *Inferred:* when the server fails during a registration, the form says that it did not work. Otherwise the visitor cannot tell what happened. | `/auth/register`, seen with a simulated 500 | Medium | Partly | Q7 |
 
 ## Contradictions
 
@@ -40,6 +43,7 @@ All compare the documentation with the behaviour of the API on 2026-12-28.
 - **Q4** (REGISTER-04): which fields are required? The form requires all of them, while the API requires only names, email and password.
 - **Q5** (REGISTER-09): what should happen when the leaked-password list cannot be reached? Which list is used is not documented.
 - **Q6** (REGISTER-14): should the API refuse a phone number with letters? It accepted `abc`, and the documentation gives only a length.
+- **Q7** (REGISTER-18): what should the form say when the server fails?
 
 ## Known defects
 
@@ -47,6 +51,10 @@ Found on preprod on 2026-12-28.
 
 - **REGISTER-DEFECT-01** (REGISTER-10): the form says a password needs at least 6 characters, although the limit is 8. To reproduce it, fill the form with valid details and a 6-character password such as `Aa1!ab`: it is refused with that message.
 - **REGISTER-DEFECT-02** (REGISTER-10): a password without a symbol, such as `Aa1bcdefg`, is refused as having invalid characters. The message does not say that a symbol is missing.
+- **REGISTER-DEFECT-03** (REGISTER-16): the button that shows or hides the password has no accessible name, so a screen reader cannot say what it does. axe rule: `button-name`. To reproduce it, scan `/auth/register` with axe.
+- **REGISTER-DEFECT-04** (REGISTER-16): the list of password rules contains another list directly, where only list items are allowed, so a screen reader may announce it wrongly. axe rule: `list`. To reproduce it, scan `/auth/register` with axe.
+- **REGISTER-DEFECT-05** (REGISTER-17): the house number is required but lost. To reproduce it, register through the form with house number 1. The request to `POST /users/register` does not contain it, and `GET /users/me` returns an empty one.
+- **REGISTER-DEFECT-06** (REGISTER-18): the form shows nothing when the server fails. To reproduce it, answer `POST /users/register` with a simulated 500 and submit valid details: the page stays as it was, without a message, and the browser console shows "fieldErrors.join is not a function".
 
 ## Not covered
 

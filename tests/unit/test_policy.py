@@ -93,21 +93,23 @@ def test_intrusive_test_runs_on_a_private_copy() -> None:
 
 @pytest.mark.parametrize("prod_safe", [True, False])
 @pytest.mark.parametrize("availability", [Availability.EXISTS, Availability.STAND_IN])
-def test_admin_test_never_runs_on_a_public_site(
+def test_private_only_test_never_runs_on_a_public_site(
     availability: Availability, prod_safe: bool
 ) -> None:
     environment = replace(SHOP, availability=availability)
     reason = RunPolicy(environment).skip_reason(
-        set(), prod_safe=prod_safe, intrusive=False, admin=True
+        set(), prod_safe=prod_safe, intrusive=False, private_only=True
     )
     Verify.value(reason).equals(
-        PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.ADMIN)
+        PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.PRIVATE_ONLY)
     )
 
 
-def test_admin_test_runs_on_a_private_copy() -> None:
+def test_private_only_test_runs_on_a_private_copy() -> None:
     environment = replace(SHOP, availability=Availability.PRIVATE, ui_url=LOCAL_URL)
-    reason = RunPolicy(environment).skip_reason(set(), prod_safe=False, intrusive=False, admin=True)
+    reason = RunPolicy(environment).skip_reason(
+        set(), prod_safe=False, intrusive=False, private_only=True
+    )
     Verify.value(reason).equals(None)
 
 
