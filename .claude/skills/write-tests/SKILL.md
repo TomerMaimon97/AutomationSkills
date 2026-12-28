@@ -15,9 +15,10 @@ Follow the test and code rules in `CLAUDE.md`. This skill adds the working steps
 
 | Code | Place |
 |---|---|
-| Locators and page actions | `src/automation/frontend/pages`, shared widgets in `components` |
-| API calls and response models | `src/automation/backend/clients`, `models` |
+| Locators and page actions | `src/frontend/pages`, shared widgets in `components` |
+| API calls and response models | `src/backend/clients`, `models` |
 | Setup and clean-up | `tests/fixtures` |
+| Reusable checks and report attachments | `utilities/verifications.py`, `utilities/allure_report.py` |
 | Expected results | The test itself |
 
 5. Add `@pytest.mark.requirement("<ID>")`, plus `smoke`, `prod_safe` and `requires_feature` as the plan says.

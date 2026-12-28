@@ -14,7 +14,7 @@ MAX_FILE_LINES = 700
 MAX_FUNCTION_LINES = 50
 
 
-@dataclass
+@dataclass(slots=True)
 class Report:
     """Problems found in one or more files."""
 

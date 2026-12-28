@@ -27,15 +27,9 @@ test = [
     "pytest-xdist>=3.9",
 ]
 
-[build-system]
-requires = ["uv_build>=0.8.13,<1"]
-build-backend = "uv_build"
-
 [tool.uv]
+package = false
 default-groups = ["dev", "test"]
-
-[tool.uv.build-backend]
-module-name = "automation"
 
 [tool.pytest]
 minversion = "9.0"
@@ -53,8 +47,8 @@ markers = [
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["src", "tests", "scripts"]
-mypy_path = ["src", "."]
+files = ["src", "utilities", "tests", "scripts"]
+mypy_path = ["."]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
@@ -62,17 +56,20 @@ enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "."]
+src = ["."]
 
 [tool.ruff.lint]
 select = [
     "A", "ANN", "ARG", "B", "C4", "C90", "D", "E", "ERA", "F", "I", "N", "PIE",
-    "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "UP", "W",
+    "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TID251", "UP", "W",
 ]
 ignore = [
     "D105", # Magic methods explain themselves.
     "D107", # The class docstring covers __init__.
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

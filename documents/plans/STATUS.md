@@ -1,13 +1,13 @@
 # Status
 
-Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
+Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 2.**
 
 | Phase | State |
 |---|---|
 | 1. Foundation | Ready to merge, [PR #1](https://github.com/TomerMaimon97/AutomationSkills/pull/1) |
-| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | In progress |
+| 2. Early risk checks: private Toolshop, OpenAPI 3.2 | Ready to merge, [PR #3](https://github.com/TomerMaimon97/AutomationSkills/pull/3) |
 | 3. Thin slice: one API, UI and network test with Allure | Not started |
-| 4. Agents, skills and SRS | Agents and skills written and tried; SRS not started |
+| 4. Agents, skills and SRS | Agents and skills in [PR #2](https://github.com/TomerMaimon97/AutomationSkills/pull/2); SRS not started |
 | 5. Full test coverage | Not started |
 | 6. Executor server and runner | Not started |
 | 7. Executor website | Not started |
@@ -23,6 +23,13 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 - [x] All pre-commit hooks pass
 - [x] CI is green on GitHub (Linux and Windows)
 
+## Phase 2 checklist
+
+- [x] Schemathesis reads the OpenAPI 3.2 spec directly: all 88 operations, no conversion needed
+- [x] A private Toolshop runs in Docker with starting data, on `127.0.0.1` only
+- [x] A browser on the host can use it: shop, search and API calls work
+- [x] A browser in a container can use it, sharing the gateway container's network
+
 ## Changes from the plan
 
 - **Our agents and skills come before phase 3**, at the owner's request. They get another trial once real tests exist to copy from.
@@ -31,6 +38,9 @@ Plan: `documents/plans/2026-12-28-automation-showcase.md`. **Current phase: 1.**
 - **The worker limit is enforced in code.** A trial showed that only a skill's wording held it.
 - **Third-party skills are installed locally and ignored by Git**, at the owner's request. A script restores the reviewed versions.
 - **New `private` availability label**, so preprod is not described as either existing publicly or missing.
+- **The project is structured with dataclasses**, at the owner's request. Pydantic only validates outside data, such as YAML and API responses.
+- **The owner's folder layout is used as it is**: `src/backend`, `src/frontend`, `src/shared` and `utilities`, with no `src/automation` wrapper. `utilities` holds integrations such as Allure, and verification methods.
+- **All executor content lives in `executor/`**, including the Docker files, at the owner's request, to keep the root clean.
 
 ## Open points
 

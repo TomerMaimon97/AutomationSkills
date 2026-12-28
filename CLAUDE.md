@@ -38,13 +38,16 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 ## Code rules
 
 - Type everything; mypy runs in strict mode. Public functions and classes have docstrings.
+- Structure data and objects as standard `@dataclass` classes: settings, API models, test data, API clients, page objects and components. Data is `frozen=True, slots=True, kw_only=True`. Pydantic only checks data from outside, through `TypeAdapter` or `verify_model`; Ruff rejects `BaseModel`. Exceptions: enums, exceptions, protocols and classes a library makes us extend.
+- Keep the root clean. Everything for the executor, including Docker files, its web packages and deployment settings, goes inside `executor/`. Add a file to the root only when a tool requires it there.
 - Files: aim for 500 lines, 700 at most. Functions: 50 lines at most.
 - Prefer the smallest change that works, but never drop types, tests, security or accessibility to get there.
 - Secrets come only from environment variables. Add each new key to `.env.example`.
 
 ## Test rules
 
-- Page objects and components in `src/automation/frontend`, API clients and models in `src/automation/backend`. Tests hold the assertions.
+- Page objects and components in `src/frontend`, API clients and models in `src/backend`. Tests decide what to check, using `expect`, plain asserts or `utilities/verifications.py`.
+- `utilities/` holds integrations and helpers any test can use: Allure reporting, verifications and later ones. Attach data to reports only through `utilities/allure_report.py`, which hides secrets.
 - Use role or test-id locators and Playwright's auto-waiting `expect`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
 - Never change the seeded Toolshop accounts, and never use them for failed-login tests.

@@ -51,13 +51,13 @@ These are the example website's environments. The picker always shows all three 
 config/sites/<site>/*.yaml   one file per environment: URLs, features, allowed suites, parallel limits
 config/suites.yaml           the only suites the executor may run
 src/automation/
-  backend/{clients,models}   typed API clients, Pydantic models
+  backend/{clients,models}   typed API clients, dataclass models
   frontend/{pages/base,components}
   shared/                    settings, network, accessibility, reporting, test data
 tests/{unit,api,contract,ui,network,e2e,accessibility,stress}
 tests/fixtures/              pytest plugins loaded by tests/conftest.py
-executor/{server,runner,web}
-documents/{srs,plans}   resources/   docker/   scripts/
+executor/{server,runner,web,docker}   everything the executor needs
+documents/{srs,plans}   resources/   scripts/
 .claude/{skills,agents}   .github/workflows/   CLAUDE.md   pyproject.toml
 ```
 

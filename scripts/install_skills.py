@@ -14,7 +14,7 @@ from pathlib import Path
 TARGET = Path(__file__).resolve().parents[1] / ".claude" / "skills" / "outsource" / "skills"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Source:
     """Skills to copy from one repository at one commit."""
 

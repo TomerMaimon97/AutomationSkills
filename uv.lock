@@ -117,7 +117,7 @@ wheels = [
 [[package]]
 name = "automation-skills"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
