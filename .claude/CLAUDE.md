@@ -13,6 +13,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - Ask the owner before a change that affects scope, cost, security, public behaviour or a choice they made, and record it under "Decisions".
 - New ideas go under "Ideas for later", not into the current step.
 - Never run `git stash -u` or `git clean` here: both delete the owner's empty or untracked folders. Commit first, then switch branches.
+- Never start a GitHub pipeline, and never add a trigger to one: the minutes are for the owner's other projects. `ci.yml` starts only by hand, by the owner. The checks before a push therefore run on this computer.
 - Commit and push after each finished piece of work. Never commit secrets; the repository is public.
 
 ## Commands
