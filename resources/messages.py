@@ -170,6 +170,7 @@ class Attachment(StrEnum):
 class Check(StrEnum):
     """What a verification looks at, as named in reports."""
 
+    LOG = "log"
     VALUE = "value"
     STATUS = "status"
     PRODUCT_IDS = "product IDs"
@@ -401,11 +402,19 @@ class ServerMessage(StrEnum):
     MISSING = "{name} is not set"
     INCOMPLETE_QUESTION = "the question does not say what it is about"
     ASKED_ENOUGH = "That was the last question for today. Saved answers still work."
-    AI_PROBLEM = "The AI gave no answer: %s"
     NO_ANSWER = "The assistant has no answer right now. Try again in a minute."
     RUN_EXISTS = "This run is stored already."
     TOO_SHORT = "{name} must have at least {least} characters"
     PUBLISHABLE_KEY = "SUPABASE_KEY must be the publishable key, because browsers receive it"
+
+
+class LogMessage(StrEnum):
+    """Lines of the log."""
+
+    ANSWERED = "{method} {path} -> {status} ({duration} ms)"
+    FAILED = "{method} {path} failed after {duration} ms: {problem}"
+    DATABASE_PROBLEM = "The database does not answer: {problem}"
+    AI_PROBLEM = "The AI gave no answer: {problem}"
 
 
 class ScriptMessage(StrEnum):

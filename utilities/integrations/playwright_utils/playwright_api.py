@@ -1,11 +1,13 @@
 """Playwright integration: requests to an API."""
 
+import time
 from collections.abc import Mapping
 from typing import NoReturn
 
 from playwright.sync_api import APIRequestContext, Error, FilePayload
 
-from resources.messages import Failure
+from resources.messages import Failure, LogMessage
+from utilities.logger import Logger
 from utilities.types.json import Json
 from utilities.types.response import Response
 from utilities.types.upload import Upload
@@ -66,8 +68,9 @@ class ApiClient:
                 "file": FilePayload(name=data.name, mimeType=data.media_type, buffer=data.content)
             }
             data = None
+        started = time.perf_counter()
         try:
-            return self._request.fetch(
+            response = self._request.fetch(
                 path,
                 method=method,
                 params=dict(params) if params else None,
@@ -78,6 +81,18 @@ class ApiClient:
         except Error as error:
             # Playwright lists the headers, with the token, after the first line.
             reason = error.message.partition("\n")[0]
+        else:
+            duration = round((time.perf_counter() - started) * 1000)
+            Logger.info(
+                LogMessage.ANSWERED.format(
+                    method=method, path=path, status=response.status, duration=duration
+                )
+            )
+            return response
+        duration = round((time.perf_counter() - started) * 1000)
+        Logger.error(
+            LogMessage.FAILED.format(method=method, path=path, duration=duration, problem=reason)
+        )
         return self._fail(method, path, reason)
 
     @staticmethod

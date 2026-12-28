@@ -53,6 +53,8 @@ addopts = [
     "--screenshot=only-on-failure",
 ]
 xfail_strict = true
+log_format = "%(asctime)s %(levelname)-7s %(message)s"
+log_date_format = "%H:%M:%S"
 cache_dir = ".cache/pytest"
 markers = [
     "smoke: small, fast set that proves the main paths work",
@@ -93,6 +95,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pydantic.BaseModel".msg = "Use a dataclass, and check outside data with TypeAdapter."
+"logging".msg = "Use Logger from utilities/logger.py."
 "google".msg = "Use GeminiClient from utilities/integrations."
 "jwt".msg = "Use JwtVerifier from utilities/integrations."
 "allure".msg = "Use AllureReport from utilities/integrations."
@@ -110,4 +113,5 @@ convention = "google"
     "PLR2004", # Expected values are clearer inline.
 ]
 "scripts/**" = ["T20"] # Command-line scripts print.
+"utilities/logger.py" = ["TID251"] # The only place that may use logging itself.
 "utilities/integrations/**" = ["TID251"] # The only place that may call outside tools.

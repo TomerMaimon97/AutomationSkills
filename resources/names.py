@@ -6,7 +6,11 @@ ENCODING = "utf-8"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 HIDDEN_VALUE = "***"
 TEST_ID_ATTRIBUTE = "data-test"
-# Patterns for the keys whose values never reach a report.
+LOG_NAME = "automation"
+# pyproject.toml has the same formats for pytest.
+LOG_FORMAT = "%(asctime)s %(levelname)-7s %(message)s"
+LOG_TIME_FORMAT = "%H:%M:%S"
+# Patterns for the keys whose values never reach a report or the log.
 SECRET_WORDS = (
     "password",
     "secret",

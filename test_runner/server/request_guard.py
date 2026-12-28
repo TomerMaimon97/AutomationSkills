@@ -1,14 +1,16 @@
-"""Refuses unwanted requests, and adds headers that protect the browser."""
+"""Refuses unwanted requests, logs all, and adds headers that protect the browser."""
 
+import time
 from typing import Final
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from resources.messages import ServerMessage
+from resources.messages import LogMessage, ServerMessage
 from resources.names import ServerPath
 from test_runner.server.request_limiter import RequestLimiter
+from utilities.logger import Logger
 
 HEADERS: Final = {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
@@ -25,6 +27,8 @@ class RequestGuard:
     most_bytes = 200_000
     # A test run holds the results of many tests.
     most_run_bytes = 1_000_000
+    longest_logged_path = 200
+    first_server_error = 500
 
     def __init__(self, app: ASGIApp, limiter: RequestLimiter, address_header: str = "") -> None:
         self._app = app
@@ -36,6 +40,40 @@ class RequestGuard:
         if scope["type"] != "http":
             await self._app(scope, receive, send)
             return
+        started = time.perf_counter()
+        status = 0
+
+        async def send_noting_status(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        try:
+            await self._answer(scope, receive, send_noting_status)
+        except Exception as error:
+            # Only the kind of error, because its text can repeat what was sent.
+            self._log(scope, started, status, type(error).__name__)
+            raise
+        self._log(scope, started, status)
+
+    def _log(self, scope: Scope, started: float, status: int, problem: str = "") -> None:
+        """Record a request, without its visitor, query, headers or body."""
+        line = (LogMessage.FAILED if problem else LogMessage.ANSWERED).format(
+            method=scope["method"],
+            # Cut first: looking for secrets in a very long path would take too long.
+            path=scope["path"][: self.longest_logged_path],
+            status=status,
+            duration=round((time.perf_counter() - started) * 1000),
+            problem=problem,
+        )
+        if problem or status >= self.first_server_error:
+            Logger.error(line)
+        else:
+            Logger.info(line)
+
+    async def _answer(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Refuse a request, or pass it on."""
 
         async def send_protected(message: Message) -> None:
             if message["type"] == "http.response.start":

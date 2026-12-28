@@ -33,6 +33,8 @@ TEXTS_WITH_SECRETS = (
 )
 PRIVATE_VALUE = "made-up-token"
 PRIVATE_DATA = {"access_token": PRIVATE_VALUE}
+SECRET_WITH_LINE_BREAK = f"token={PRIVATE_VALUE}\r\n12:00:00 INFO forged"
+LOGGED_SECRET = f"token={HIDDEN_VALUE} 12:00:00 INFO forged"
 PRIVATE_BODY = '{"access_token": "made-up-token"}'
 PASSWORD_BODY = '{"Password": null}'  # noqa: S105 - holds no password
 # Nothing listens on port 1, so every connection to it is refused.

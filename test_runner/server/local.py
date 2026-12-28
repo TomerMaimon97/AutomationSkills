@@ -22,6 +22,7 @@ from test_runner.server.website import BUILT_SITE, Website
 from utilities.integrations.gemini_utils.gemini_client import GeminiClient
 from utilities.integrations.jwt_utils.jwt_issuer import JwtIssuer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.logger import Logger
 
 HOST: Final = "127.0.0.1"
 PORT: Final = 8000
@@ -62,7 +63,9 @@ class LocalServer:
 
 
 if __name__ == "__main__":
+    Logger.start()
     address = os.environ.get(EnvironmentVariable.DATABASE_URL, "")
     server = LocalServer(address, gemini_key=os.environ.get(EnvironmentVariable.GEMINI_API_KEY, ""))
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    uvicorn.run(server.app(), host=HOST, port=port)
+    # Our own log already shows each request.
+    uvicorn.run(server.app(), host=HOST, port=port, access_log=False)

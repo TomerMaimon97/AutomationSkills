@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Final
 
 from scripts.case_scanner import ROOT
-from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.secret_hider import SecretHider
 
 COLOURS: Final = re.compile(r"\x1b\[[0-9;]*m")
 CONTROL_CHARACTERS: Final = re.compile(r"[^\S\n\t ]|[\x00-\x08\x0e-\x1f\x7f-\x9f]")
@@ -25,7 +25,7 @@ class TextCleaner:
     def clean(self, text: str, longest: int) -> str:
         """Return the text without anything private, cut to this length."""
         # Before the cut, which could split a secret so that it is no longer recognised.
-        text = AllureReport.hide_secrets_in_text(COLOURS.sub("", text))
+        text = SecretHider.hide_in_text(COLOURS.sub("", text))
         text = self._home.sub("~/", self._root.sub("", text))
         text = self._computer.sub("computer", text)
         return CONTROL_CHARACTERS.sub("", text).strip()[:longest].strip()

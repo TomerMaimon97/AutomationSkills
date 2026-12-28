@@ -9,6 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
 from utilities.integrations.allure_utils.allure_report import AllureReport
+from utilities.secret_hider import SecretHider
 from utilities.types.response import Response
 from utilities.verifications.items_verifier import ItemsVerifier
 from utilities.verifications.value_verifier import ValueVerifier
@@ -134,5 +135,5 @@ class ResponseVerifier:
         """Return the start of the body, with secrets hidden."""
         text = self._response.text()
         with contextlib.suppress(json.JSONDecodeError):
-            text = json.dumps(AllureReport.hide_secrets(json.loads(text)), ensure_ascii=False)
+            text = json.dumps(SecretHider.hide(json.loads(text)), ensure_ascii=False)
         return text[: self.body_limit]

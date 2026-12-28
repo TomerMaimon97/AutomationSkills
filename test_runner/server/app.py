@@ -1,13 +1,12 @@
 """Builds the server. ``main.py`` starts it online and ``local.py`` on this computer."""
 
-import logging
 from typing import Final
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from resources.messages import ServerMessage
+from resources.messages import LogMessage, ServerMessage
 from test_runner.server.request_guard import RequestGuard
 from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.routes import (
@@ -21,6 +20,7 @@ from test_runner.server.routes import (
 from test_runner.server.storage.question_counter import TooManyQuestionsError
 from test_runner.server.storage.records import RecordConflictError, RecordNotFoundError
 from test_runner.server.types.services import Services
+from utilities.logger import Logger
 from utilities.types.answer_writer import AnswerError
 
 MOST_PROBLEMS: Final = 20
@@ -44,7 +44,8 @@ def _conflict(_: Request, error: Exception) -> JSONResponse:
     return JSONResponse({"detail": str(error)}, 409)
 
 
-def _unavailable(_: Request, _error: Exception) -> JSONResponse:
+def _unavailable(_: Request, error: Exception) -> JSONResponse:
+    Logger.error(LogMessage.DATABASE_PROBLEM.format(problem=error))
     return JSONResponse({"detail": ServerMessage.UNAVAILABLE}, 503)
 
 
@@ -53,7 +54,7 @@ def _asked_enough(_: Request, error: Exception) -> JSONResponse:
 
 
 def _no_answer(_: Request, error: Exception) -> JSONResponse:
-    logging.getLogger(__name__).warning(ServerMessage.AI_PROBLEM, error)
+    Logger.warning(LogMessage.AI_PROBLEM.format(problem=error))
     return JSONResponse({"detail": ServerMessage.NO_ANSWER}, 503)
 
 

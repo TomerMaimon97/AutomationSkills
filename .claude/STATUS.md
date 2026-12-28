@@ -9,6 +9,7 @@
 - Admin tests cannot run on public sites
 - Test Runner server: test cases and bugs, history, owner login and its protections
 - Test cases and bugs moved from documents into Test Runner
+- One log for the tests and the Test Runner server, without secrets; online from the next deployment
 
 ## Track A: tests
 
@@ -43,6 +44,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
 - The site is chosen once, for the dashboard and every list, and is part of the address. Colours follow the computer until the visitor chooses.
+- The log uses Python's own `logging`, behind `Logger`, instead of another package.
 - Results arrive by upload first. Starting runs from the website comes later.
 
 ## Open points

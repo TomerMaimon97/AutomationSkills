@@ -22,6 +22,7 @@ Python Playwright showcase that tests Toolshop (UI and API) and SauceDemo (UI). 
 - All checks: `uv run pre-commit run --all-files`
 - Unit tests: `uv run pytest tests/unit`
 - Choose a target: `uv run pytest --site toolshop --env staging`
+- Show the log while tests run: `uv run pytest --log-cli-level=INFO`. For a failed test pytest shows it anyway.
 - Load test, preprod only: `uv run pytest tests/stress --env preprod`
 - Database tests: `docker compose -f test_runner/docker/database/compose.yaml up -d --wait`, set `DATABASE_URL` as `.env.example` shows, then `uv run python -m scripts.update_database` and `uv run pytest tests/unit`. Without it they are skipped.
 - Test Runner on this computer: with the same database, `uv run python -m scripts.import_records`, then `uv run python -m test_runner.server.local`. The AI button appears only with `GEMINI_API_KEY`: `uv run --env-file .env python -m test_runner.server.local`.
@@ -81,6 +82,7 @@ These are ours and are kept in Git. Third-party skills are in `.claude/skills/ou
 - No raw `assert` and no Playwright `expect`, in any test including unit tests; Ruff rejects both. Import only `Verify` from `utilities/verifications/verify.py`: `Verify.element` and `Verify.page` for the browser, which wait and retry, and otherwise `Verify.value`, `Verify.items`, `Verify.response`, `Verify.request` or `Verify.softly`. When a check is missing, add a method to the verifier behind it. Name what is checked with `Check` in `resources/messages.py`. `pytest.raises` is fine for expected errors.
 - `utilities/` holds helpers any test can use, such as verifications. **Only `utilities/integrations/` may import an outside tool** such as Playwright or Allure, and Ruff rejects it elsewhere. Everything else uses our classes there: `ApiClient`, `BrowserPage`, `Element`, `BrowserNetwork`, `AxeScanner`, `LoadRunner`, `LoadUser`, `PostgresDatabase` and `AllureReport`. When a class lacks something, add a small method to it. Each tool has its own folder, such as `playwright_utils`, whose files start with the tool's name. Add a new tool to the banned list in `pyproject.toml`. pytest, Pydantic and PyYAML are not restricted. FastAPI is used directly, but only in `test_runner/server`, because it is that server's framework. `tests/` holds only tests and their fixtures, and a unit test checks this. Flows, such as page objects and load scenarios, are in `src/`.
 - Attach data to reports only through `utilities/integrations/allure_utils/allure_report.py`, which hides secrets.
+- Log only through `Logger` from `utilities/logger.py`; Ruff rejects `logging`. Reports include the log and are public, so never log request bodies, headers, query texts, visitors' addresses or tracebacks. Steps, API requests and server requests are logged already.
 - Reports are public. `Verify.response` hides secrets in its messages, but `Verify.element`, `Verify.value`, `Verify.items` and `Verify.softly` print what they compare, so never give them passwords, tokens or one-time codes. Give secret fields of a dataclass `field(repr=False)`, and keep them out of step names. Playwright traces hold passwords and tokens too, so never upload or publish them.
 - Use role or test-id locators and the auto-waiting `Verify.element`. No sleeps.
 - Every test creates its own data and passes alone, in any order and in parallel.
@@ -108,7 +110,7 @@ Each protection has a test or a release check. Nothing is released while one fai
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
 - **Database user:** the server connects as `test_runner_server`, which cannot delete records or change history or tables. Tests run with its rights. A new table needs its grant and policy in `schema.py`.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
-- **Leaks:** errors never show queries, addresses or tokens. API documentation pages are off. Browser keys cannot reach the tables.
+- **Leaks:** errors never show queries, addresses or tokens. The log holds only the method, path, status and duration of a request, on one line, and the cause of a failure. API documentation pages are off. Browser keys cannot reach the tables.
 - **AI:** 10 questions a day per visitor and 200 for the site, counted in the database. The server chooses what is sent, and only data that the site already shows. The AI has no tools, and its answer is shown as text. Visitors' addresses are kept only as keyed hashes.
 - **Local sign-in:** a separate start file that accepts only this computer and a local database.
 - **Before a release:** scans of dependencies and code, `/security-review`, a smoke test and a rollback that has been tried.

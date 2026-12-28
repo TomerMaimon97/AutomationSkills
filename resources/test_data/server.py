@@ -13,6 +13,10 @@ AUDIENCE: Final = "authenticated"
 OWNER: Final = "11111111-1111-4111-8111-111111111111"
 STRANGER: Final = "22222222-2222-4222-8222-222222222222"
 ADDRESS_HEADER: Final = "x-visitor-address"
+VISITOR: Final = "203.0.113.5"
+# Nothing listens on port 1.
+CLOSED_DATABASE: Final = "postgresql://made-up@127.0.0.1:1/made-up"
+DATABASE_PROBLEM: Final = "OperationalError"
 UPLOAD_TOKEN: Final = "made-up-" * 5
 
 SETTINGS: Final[dict[str, str]] = {
