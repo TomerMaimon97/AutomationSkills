@@ -1,0 +1,24 @@
+# A private Docker copy. Toolshop's licence does not allow hosting it publicly.
+label: "Not public: private copy"
+availability: private
+ui_url: http://localhost:4200
+api_url: http://localhost:8091
+features:
+  - brands
+  - carts
+  - categories
+  - favorites
+  - guest_checkout
+  - invoice_pdf
+  - invoices
+  - messages
+  - postcode_lookup
+  - product_specs
+  - products
+  - reports
+  - sales_stream
+  - totp
+  - users
+suites: [smoke, api, contract, ui, network, e2e, accessibility, load]
+max_workers: 4
+allows_load: true

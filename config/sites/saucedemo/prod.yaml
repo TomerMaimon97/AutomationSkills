@@ -1,0 +1,7 @@
+label: "Exists: live public site"
+availability: exists
+ui_url: https://www.saucedemo.com
+features: [cart, checkout, login, products]
+suites: [smoke, ui]
+max_workers: 2
+prod_safe_only: true

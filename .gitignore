@@ -1,5 +1,6 @@
 # Secrets: never commit. Document new keys in .env.example instead.
 .env
+*.env
 .env.*
 !.env.example
 *.pem
