@@ -187,10 +187,15 @@ function Register<C extends Content>(props: {
 function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const [text, setText] = useState(value);
   const [sent, setSent] = useState(value);
-  // The address changed by something else, such as Clear filters or the Back button.
-  if (value !== sent) {
-    setSent(value);
-    setText(value);
+  const [known, setKnown] = useState(value);
+  // The address follows what was typed a moment later, and must not undo newer letters. Only a
+  // change by something else, such as Clear filters or the Back button, replaces the text.
+  if (value !== known) {
+    setKnown(value);
+    if (value !== sent) {
+      setSent(value);
+      setText(value);
+    }
   }
   useEffect(() => {
     if (text === sent) return;

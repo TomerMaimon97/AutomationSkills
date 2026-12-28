@@ -12,6 +12,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
+@pytest.mark.private_only
 @pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0036")
 @pytest.mark.requirement("CASES-08")
@@ -39,6 +40,7 @@ def test_visitors_see_no_controls_for_changes(
 
 @pytest.mark.security
 @pytest.mark.intrusive
+@pytest.mark.private_only
 @pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0038")
 @pytest.mark.requirement("CASES-10")

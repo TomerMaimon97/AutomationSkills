@@ -11,6 +11,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
+@pytest.mark.intrusive
 @pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0044")
 @pytest.mark.requirement("BUGS-06")

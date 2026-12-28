@@ -10,6 +10,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.security
+@pytest.mark.intrusive
 @pytest.mark.requires_feature("cases")
 @pytest.mark.testcase("TC-0037")
 @pytest.mark.requirement("CASES-09")

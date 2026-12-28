@@ -12,6 +12,7 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
+@pytest.mark.private_only
 @pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0041")
 @pytest.mark.requirement("BUGS-03", "BUGS-04")

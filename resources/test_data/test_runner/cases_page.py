@@ -8,7 +8,12 @@ from utilities.types.json import Json
 
 PAGE_NAME = "website-test"
 LEVEL_FILTER = "Level"
+OWN_LEVEL = "UI"
 OTHER_LEVEL = "API"
+WRONG_PAGE_NAME = "Not a page"
+WRONG_FIELD = "Page:"
+# About as long as the search waits, in milliseconds, when letters were once lost.
+TYPING_PAUSE = 300
 FORGED_TOKEN = unsigned_token("local-owner")
 MARKUP = "<img src=x onerror=\"document.title='run'\"><b>bold</b>"
 UNAVAILABLE_TEXT = "The database does not answer."

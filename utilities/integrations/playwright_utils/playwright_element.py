@@ -43,9 +43,9 @@ class Element:
         """Replace the text of a field, and keep it out of the error if that fails."""
         PrivateErrors.enter(self._locator.fill, text)
 
-    def check(self) -> None:
-        """Tick a checkbox."""
-        self._locator.check()
+    def type(self, text: str, pause: int) -> None:
+        """Enter text key by key, as a person does, with a pause in milliseconds."""
+        self._locator.press_sequentially(text, delay=pause)
 
     def click(self) -> None:
         """Click the element once it is ready."""
@@ -54,6 +54,10 @@ class Element:
     def select(self, value: str) -> None:
         """Choose an option of a drop-down list by its value."""
         self._locator.select_option(value)
+
+    def double_click(self) -> None:
+        """Click the element twice, as fast as a person who doubts the first click."""
+        self._locator.dblclick()
 
     def wait_for(self) -> None:
         """Wait until the element is visible."""

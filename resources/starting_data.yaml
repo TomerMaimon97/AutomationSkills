@@ -612,8 +612,8 @@ cases:
     - CASES-02
     steps:
     - action: Search and filters narrow the list
-      expected: Signed out, a search for the new case's title shows only that case, and a filter for another
-        level shows none
+      expected: Signed out, a search for the new case's title shows only that case. A filter for another
+        level shows none, and its own level shows it again
     automation_plan: planned
   TC-0032:
     title: Filters survive a reload
@@ -718,6 +718,7 @@ cases:
     tags:
     - security
     - negative
+    - intrusive
     requirements:
     - CASES-09
     steps:
@@ -814,7 +815,7 @@ cases:
     - BUGS-02
     steps:
     - action: Severity filter narrows the list
-      expected: Signed out, the bug is listed under its own severity and not under another
+      expected: Signed out, the bug is not listed under another severity, and is listed under its own
     automation_plan: planned
   TC-0043:
     title: An archived bug leaves the list
@@ -843,6 +844,7 @@ cases:
     tags:
     - security
     - negative
+    - intrusive
     requirements:
     - BUGS-06
     steps:
@@ -4053,6 +4055,57 @@ cases:
     - action: Empty cart cannot be ordered
       expected: 'With an empty cart, going through checkout does not end with the thank-you message. Known
         defect SAUCECHECKOUT-DEFECT-01: the shop confirms an order for $0.00'
+    automation_plan: planned
+  TC-0333:
+    title: Search keeps every letter that is typed
+    site: test_runner
+    page: cases
+    level: ui
+    description: 'CASES-02: The list can be searched by ID and title, and filtered by site, page, level,
+      tag, status and automation.'
+    environments:
+    - preprod
+    tags:
+    - edge
+    requirements:
+    - CASES-02
+    steps:
+    - action: Type a title letter by letter, with a pause between letters about as long as the search
+        waits
+      expected: The search box holds the whole title, and the list shows only that case
+    automation_plan: planned
+  TC-0334:
+    title: A form with a wrong value is refused
+    site: test_runner
+    page: cases
+    level: ui
+    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
+    environments:
+    - preprod
+    tags:
+    - negative
+    requirements:
+    - CASES-04
+    steps:
+    - action: Save a new case whose page name is not valid
+      expected: The form names the field, keeps what was typed, and nothing is stored
+    automation_plan: planned
+  TC-0335:
+    title: Saving twice creates one case
+    site: test_runner
+    page: cases
+    level: ui
+    description: 'CASES-04: The owner can create a case, which gets an ID that was never used before.'
+    environments:
+    - preprod
+    tags:
+    - edge
+    - state
+    requirements:
+    - CASES-04
+    steps:
+    - action: Double-click Save on a new case
+      expected: Exactly one case with this title is stored
     automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:

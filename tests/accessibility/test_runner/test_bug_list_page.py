@@ -11,6 +11,7 @@ from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.verifications.verify import Verify
 
 
+@pytest.mark.private_only
 @pytest.mark.requires_feature("bugs")
 @pytest.mark.testcase("TC-0045")
 @pytest.mark.requirement("BUGS-07")
