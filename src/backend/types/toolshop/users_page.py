@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from pydantic import TypeAdapter
 
-from resources.types.toolshop.users_page import Account
+from resources.types.toolshop.users_page import Account, Address
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -23,6 +23,14 @@ class Profile(Customer):
     """A customer with the details that tests change."""
 
     phone: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FullProfile(Profile):
+    """A customer with everything that the profile page saves."""
+
+    dob: str
+    address: Address
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

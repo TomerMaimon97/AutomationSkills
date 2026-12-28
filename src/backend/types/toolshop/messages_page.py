@@ -15,6 +15,17 @@ class Message:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class GuestMessage:
+    """The answer to a message that a guest sent."""
+
+    id: str | int
+    name: str
+    email: str
+    subject: str
+    message: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MessageList:
     """One page of a customer's messages."""
 

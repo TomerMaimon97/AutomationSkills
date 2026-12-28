@@ -1911,7 +1911,7 @@ cases:
     - state
     requirements:
     - ACCOUNT-03
-    test_data: 'House number (TC-0164): register with one, which Address does not have yet.'
+    test_data: 'House number (TC-0164): the customer is registered with one through the API.'
     steps:
     - action: Saving the profile keeps the other details
       expected: 'After only the phone number is changed on the page, GET /users/me returns the new number
@@ -4506,6 +4506,24 @@ bugs:
     - ADMIN-20
     test_cases:
     - TC-0262
+  BUG-0006:
+    title: The button that removes a favourite has no accessible name
+    site: toolshop
+    page: account
+    description: 'On the favourites page, the button that removes a favourite has no accessible name,
+      so a screen reader cannot say what it does. axe rule: button-name. To reproduce it, add a product
+      to the favourites and scan /account/favorites with axe.'
+    environments:
+    - preprod
+  BUG-0007:
+    title: The status label of a message has too little contrast
+    site: toolshop
+    page: account
+    description: 'On the messages page, the label NEW has too little contrast with its background, so
+      it is hard to read. axe rule: color-contrast. To reproduce it, send a message as a signed-in customer
+      and scan /account/messages with axe.'
+    environments:
+    - preprod
   CART-DEFECT-01:
     title: Adding a product in two steps passes the limit of 99 (likely defect)
     site: toolshop
@@ -4980,7 +4998,8 @@ bugs:
     site: toolshop
     page: register
     description: 'The button that shows or hides the password has no accessible name, so a screen reader
-      cannot say what it does. axe rule: button-name. To reproduce it, scan /auth/register with axe.'
+      cannot say what it does. axe rule: button-name. To reproduce it, scan /auth/register with axe. The
+      password form on /account/profile has the same problem.'
     requirements:
     - REGISTER-16
     test_cases:
@@ -4992,7 +5011,7 @@ bugs:
     page: register
     description: 'The list of password rules contains another list directly, where only list items are
       allowed, so a screen reader may announce it wrongly. axe rule: list. To reproduce it, scan /auth/register
-      with axe.'
+      with axe. The password form on /account/profile has the same problem.'
     requirements:
     - REGISTER-16
     test_cases:

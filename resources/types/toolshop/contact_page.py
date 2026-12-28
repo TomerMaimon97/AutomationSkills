@@ -33,7 +33,7 @@ class ContactMessage:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RefusedFile:
-    """A file that the API must refuse, and words with which it says why."""
+    """A file that the shop or its API must refuse, and words with which it says why."""
 
     name: str
     file: Upload

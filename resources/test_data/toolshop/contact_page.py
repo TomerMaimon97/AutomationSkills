@@ -2,6 +2,11 @@
 
 import secrets
 
+from resources.test_data.toolshop.checkout_page import (
+    EMAIL_MISSING,
+    FIRST_NAME_MISSING,
+    LAST_NAME_MISSING,
+)
 from resources.types.toolshop.contact_page import ContactMessage, RefusedFile
 from utilities.types.upload import Upload
 
@@ -10,6 +15,21 @@ LONGEST_TEXT = 250
 BAD_EMAILS = ("abc", "")
 BAD_EMAIL = "valid email address"
 
+MESSAGE_SENT = "Thanks for your message! We will contact you shortly."
+GREETING = "Hello {name},"
+# The list of messages shows only the start of a text.
+SHOWN_START = 20
+
+# TC-0180
+ALL_MISSING = (
+    FIRST_NAME_MISSING,
+    LAST_NAME_MISSING,
+    EMAIL_MISSING,
+    "Subject is required",
+    "Message is required",
+)
+
+ONLY_TXT = "only accept txt files"
 EMPTY_TEXT_FILE = Upload(name="notes.txt", media_type="text/plain")
 # TC-0186
 REFUSED_FILES = (
@@ -22,9 +42,24 @@ REFUSED_FILES = (
     RefusedFile(
         name="pdf declared as text",
         file=Upload(name="notes.pdf", media_type="text/plain"),
-        reason="only accept txt files",
+        reason=ONLY_TXT,
     ),
 )
+# TC-0185. The shop refuses these itself, and judges a file by the type that the browser reports.
+FILES_REFUSED_BY_SHOP = (
+    RefusedFile(
+        name="one byte",
+        file=Upload(name="notes.txt", media_type="text/plain", content=b"x"),
+        reason="File should be empty.",
+    ),
+    RefusedFile(
+        name="pdf",
+        file=Upload(name="notes.pdf", media_type="application/pdf"),
+        reason="File should have a txt extension.",
+    ),
+)
+# TC-0187. The type passes the check of the shop, and the name fails that of the API.
+LOG_FILE = Upload(name="notes.log", media_type="text/plain")
 
 
 class ContactMessageFactory:

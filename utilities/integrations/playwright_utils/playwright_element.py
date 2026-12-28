@@ -10,6 +10,7 @@ from typing import Self
 from playwright.sync_api import Locator, expect
 
 from utilities.integrations.playwright_utils.playwright_errors import PrivateErrors
+from utilities.types.upload import Upload
 
 
 class Element:
@@ -70,6 +71,12 @@ class Element:
     def select(self, value: str) -> None:
         """Choose an option of a drop-down list by its value."""
         self._locator.select_option(value)
+
+    def choose_file(self, file: Upload) -> None:
+        """Choose a file in a file field. It exists only in memory."""
+        self._locator.set_input_files(
+            {"name": file.name, "mimeType": file.media_type, "buffer": file.content}
+        )
 
     def double_click(self) -> None:
         """Click the element twice, as fast as a person who doubts the first click."""

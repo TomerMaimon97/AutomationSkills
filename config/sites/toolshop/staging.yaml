@@ -7,6 +7,8 @@ api_url: https://api-with-bugs.practicesoftwaretesting.com
 # Checked on 2026-12-28: carts, totp, postcode_lookup, product_specs and
 # sales_stream return 404 on this version. It lacks current_catalog: its products are older,
 # without some categories and with other brand names.
+# It also lacks current_frontend: its website is older, with addresses such as /#/contact, so
+# tests written for the current pages are skipped here until they have a version for it.
 features:
   - brands
   - categories

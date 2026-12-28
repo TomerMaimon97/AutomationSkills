@@ -37,12 +37,16 @@ from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
 from src.backend.types.toolshop.users_page import AccessToken, Customer, SignedInCustomer, TotpSetup
 from src.pages.toolshop.account_page import AccountPage
 from src.pages.toolshop.checkout_page import CheckoutPage
+from src.pages.toolshop.contact_page import ContactPage
+from src.pages.toolshop.favorites_page import FavoritesPage as FavoritesUiPage
 from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
 from src.pages.toolshop.home_page import HomePage
 from src.pages.toolshop.invoice_page import InvoicePage
 from src.pages.toolshop.invoices_page import InvoicesPage
 from src.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.messages_page import MessagesPage as MessagesUiPage
 from src.pages.toolshop.product_page import ProductPage
+from src.pages.toolshop.profile_page import ProfilePage
 from src.pages.toolshop.register_page import RegisterPage
 from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
@@ -254,6 +258,37 @@ def signed_in_account_page(
     login_page.use_session(session.access_token)
     account_page.open()
     return account_page
+
+
+@pytest.fixture
+def signed_in(login_page: LoginPage, session: AccessToken) -> None:
+    """Give the browser the session of the test's new account. The next page opened uses it."""
+    login_page.open()
+    login_page.use_session(session.access_token)
+
+
+@pytest.fixture
+def profile_page(browser_page: BrowserPage) -> ProfilePage:
+    """Return the shop's profile page, not opened yet."""
+    return ProfilePage(browser_page)
+
+
+@pytest.fixture
+def favorites_ui_page(browser_page: BrowserPage) -> FavoritesUiPage:
+    """Return the shop's favourites page, not opened yet. The API's is ``favorites_page``."""
+    return FavoritesUiPage(browser_page)
+
+
+@pytest.fixture
+def messages_ui_page(browser_page: BrowserPage) -> MessagesUiPage:
+    """Return the shop's messages page, not opened yet. The API's is ``messages_page``."""
+    return MessagesUiPage(browser_page)
+
+
+@pytest.fixture
+def contact_page(browser_page: BrowserPage) -> ContactPage:
+    """Return the shop's contact page, not opened yet."""
+    return ContactPage(browser_page)
 
 
 @pytest.fixture

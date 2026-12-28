@@ -99,9 +99,11 @@ class Defect(StrEnum):
     ACCOUNT_REPLY = "ACCOUNT-DEFECT-01"
     ACCOUNT_MESSAGE_STATUS = "ACCOUNT-DEFECT-02"
     ACCOUNT_FAVORITE_READ = "ACCOUNT-DEFECT-03"
+    ACCOUNT_HOUSE_NUMBER = "ACCOUNT-DEFECT-04"
     ACCOUNT_FAVORITE_REMOVAL = "ACCOUNT-DEFECT-05"
     ACCOUNT_ORDER_STATUS = "ACCOUNT-DEFECT-07"
     ACCOUNT_PROTECTED_FIELDS = "ACCOUNT-DEFECT-08"
+    CONTACT_REFUSED_FILE = "CONTACT-DEFECT-01"
     CONTACT_ATTACHMENT = "CONTACT-DEFECT-02"
     CONTACT_MISSING_EMAIL = "CONTACT-DEFECT-04"
 
@@ -226,11 +228,17 @@ class UrlPattern(StrEnum):
     REFRESH = "**/users/refresh"
     ME = "**/users/me"
     FORGOT = "**/users/forgot-password"
+    CHANGE_PASSWORD = "**/users/change-password"  # noqa: S105 - a path, not a password
+    PROFILE_PAGE = "**/account/profile"
     CASES = "**/api/cases?*"
     SIGN_IN = "**/api/sign-in"
     ASSISTANT = "**/api/assistant"
     # The page /account/invoices ends the same way, so this names the API too.
     INVOICES = "{api}/invoices*"
+    # The same goes for the page /account/favorites.
+    FAVORITES = "{api}/favorites"
+    MESSAGES = "**/messages"
+    MESSAGE_ATTACHMENT = "**/messages/*/attach-file"
     ANY = "**/*"
     # Orders of guests and of customers.
     ORDERS = "**/invoices**"

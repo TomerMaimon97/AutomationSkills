@@ -24,6 +24,8 @@ class Address:
     state: str
     country: str
     postal_code: str
+    # Left out of a registration when there is none.
+    house_number: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -49,6 +51,7 @@ class Account:
 
     def as_profile_json(self) -> dict[str, Json]:
         """Return everything except the password, as replacing a profile expects it."""
+        house_number = self.address.house_number
         return {
             "first_name": self.first_name,
             "last_name": self.last_name,
@@ -61,6 +64,7 @@ class Account:
                 "state": self.address.state,
                 "country": self.address.country,
                 "postal_code": self.address.postal_code,
+                **({} if house_number is None else {"house_number": house_number}),
             },
         }
 

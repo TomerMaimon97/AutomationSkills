@@ -16,6 +16,15 @@ MOCKED_CUSTOMER: Json = {
 # Differs from the number that every new account gets.
 NEW_PHONE = "0201234567"
 NEW_STREET = "Changed Street 2"
+HOUSE_NUMBER = "4711"
+
+PROFILE_UPDATED = "Your profile is successfully updated!"
+PASSWORD_UPDATED = "Your password is successfully updated!"  # noqa: S105 - a message
+WRONG_CURRENT_PASSWORD = "current password does not match"  # noqa: S105 - part of a message
+
+FAVORITE_ADDED = "Product added to your favorites list."
+FAVORITE_REPEATED = "Product already in your favorites list."
+NO_FAVORITES = "There are no favorites yet."
 
 # TC-0168
 REFUSED_CHANGES = (
