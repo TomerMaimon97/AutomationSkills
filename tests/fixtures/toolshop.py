@@ -19,11 +19,11 @@ from src.backend.pages.toolshop.products_page import ProductsPage
 from src.backend.pages.toolshop.users_page import UsersPage
 from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
 from src.backend.types.toolshop.users_page import AccessToken, TotpSetup
-from src.frontend.pages.toolshop.account_page import AccountPage
-from src.frontend.pages.toolshop.forgot_password_page import ForgotPasswordPage
-from src.frontend.pages.toolshop.home_page import HomePage
-from src.frontend.pages.toolshop.invoices_page import InvoicesPage
-from src.frontend.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.account_page import AccountPage
+from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
+from src.pages.toolshop.home_page import HomePage
+from src.pages.toolshop.invoices_page import InvoicesPage
+from src.pages.toolshop.login_page import LoginPage
 from tests.fixtures.cart_builder import CartBuilder
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage

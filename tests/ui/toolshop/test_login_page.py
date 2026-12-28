@@ -8,8 +8,8 @@ from resources.test_data.toolshop.account_page import ACCOUNT_TITLE
 from resources.test_data.toolshop.login_page import INVALID_CODE, INVALID_LOGIN
 from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.users_page import Account, TotpAccount
-from src.frontend.pages.toolshop.account_page import AccountPage
-from src.frontend.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.account_page import AccountPage
+from src.pages.toolshop.login_page import LoginPage
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.totp import TotpGenerator
 from utilities.verifications.verify import Verify

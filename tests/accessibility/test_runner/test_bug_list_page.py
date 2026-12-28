@@ -4,9 +4,9 @@ import pytest
 
 from resources.messages import Check
 from src.backend.types.record import StoredRecord
-from src.frontend.pages.test_runner.bug_form_page import BugFormPage
-from src.frontend.pages.test_runner.bug_list_page import BugListPage
-from src.frontend.pages.test_runner.bug_page import BugPage
+from src.pages.test_runner.bug_form_page import BugFormPage
+from src.pages.test_runner.bug_list_page import BugListPage
+from src.pages.test_runner.bug_page import BugPage
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.verifications.verify import Verify
 

@@ -4,8 +4,8 @@ import pytest
 
 from resources.messages import Check
 from resources.types.saucedemo.inventory_page import Product
-from src.frontend.pages.saucedemo.cart_page import CartPage
-from src.frontend.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo.cart_page import CartPage
+from src.pages.saucedemo.inventory_page import InventoryPage
 from utilities.verifications.verify import Verify
 
 

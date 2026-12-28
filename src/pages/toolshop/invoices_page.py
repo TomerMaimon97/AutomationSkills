@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from typing import ClassVar
 
-from src.frontend.pages.base.base_page import BasePage
+from src.pages.base.base_page import BasePage
 from utilities.integrations.playwright_utils.playwright_element import Element
 
 

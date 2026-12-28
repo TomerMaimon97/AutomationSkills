@@ -6,8 +6,8 @@ from resources.messages import Check
 from resources.test_data.test_runner.cases_page import MARKUP, CaseFactory
 from src.backend.pages.test_runner.cases_page import CasesPage
 from src.backend.types.record import OwnerToken, StoredRecord
-from src.frontend.pages.test_runner.case_list_page import CaseListPage
-from src.frontend.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.case_list_page import CaseListPage
+from src.pages.test_runner.case_page import CasePage
 from utilities.verifications.verify import Verify
 
 

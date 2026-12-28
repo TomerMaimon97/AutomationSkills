@@ -6,8 +6,8 @@ from resources.messages import Check
 from resources.names import Defect
 from src.backend.pages.toolshop.users_page import UsersPage
 from src.backend.types.toolshop.users_page import AccessToken
-from src.frontend.pages.toolshop.account_page import AccountPage
-from src.frontend.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.account_page import AccountPage
+from src.pages.toolshop.login_page import LoginPage
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 

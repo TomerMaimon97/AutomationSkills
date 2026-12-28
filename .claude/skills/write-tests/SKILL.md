@@ -16,9 +16,9 @@ Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the worki
 
 | Code | Place |
 |---|---|
-| Locators and page actions | `src/frontend/pages/<site>/<page>_page.py`, shared widgets in `components` |
+| Locators and page actions | `src/pages/<site>/<page>_page.py`, shared widgets in `components` |
 | API calls and response types | `src/backend/pages/<site>/<page>_page.py`, `src/backend/types/<site>/<page>_page.py` |
-| Load scenarios | `src/load/pages/<site>/<page>_page.py`, with the path in `Scenario` in `resources/names.py` |
+| Load scenarios | `src/pages/load/<site>/<page>_page.py`, with the path in `Scenario` in `resources/names.py` |
 | Tests | `tests/<level>/<site>/test_<page>_page.py` |
 | Setup and clean-up | `tests/fixtures` |
 | Reusable checks | A method of the verifier in `utilities/verifications/`, called through `Verify` |

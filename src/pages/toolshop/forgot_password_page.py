@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from resources.messages import Step
-from src.frontend.pages.base.base_page import BasePage
+from src.pages.base.base_page import BasePage
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_element import Element
 

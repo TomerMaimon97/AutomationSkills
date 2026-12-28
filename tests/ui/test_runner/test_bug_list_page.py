@@ -9,8 +9,8 @@ from resources.test_data.test_runner.bugs_page import (
     SEVERITY_FILTER,
 )
 from src.backend.types.record import StoredRecord
-from src.frontend.pages.test_runner.bug_list_page import BugListPage
-from src.frontend.pages.test_runner.bug_page import BugPage
+from src.pages.test_runner.bug_list_page import BugListPage
+from src.pages.test_runner.bug_page import BugPage
 from utilities.verifications.verify import Verify
 
 

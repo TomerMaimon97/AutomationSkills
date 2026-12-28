@@ -129,7 +129,7 @@ class FileName(StrEnum):
 class Scenario(StrEnum):
     """Load scenarios, from the project root. Importing one would load Locust."""
 
-    TOOLSHOP_PRODUCTS = "src/load/pages/toolshop/products_page.py"
+    TOOLSHOP_PRODUCTS = "src/pages/load/toolshop/products_page.py"
 
 
 class ApiPath(StrEnum):

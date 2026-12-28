@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import ClassVar
 
 from resources.messages import Step
-from src.frontend.pages.saucedemo.shop_page import ShopPage
+from src.pages.saucedemo.shop_page import ShopPage
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_element import Element
 

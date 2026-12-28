@@ -6,7 +6,7 @@ from resources.messages import Check
 from resources.names import Defect, UrlPattern
 from resources.test_data.toolshop.forgot_password_page import READABLE_TEXT, REQUEST_ACCEPTED
 from resources.test_data.toolshop.users_page import AccountFactory
-from src.frontend.pages.toolshop.forgot_password_page import ForgotPasswordPage
+from src.pages.toolshop.forgot_password_page import ForgotPasswordPage
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify

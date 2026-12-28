@@ -5,9 +5,9 @@ import pytest
 from resources.messages import Check
 from resources.test_data.test_runner.bugs_page import PAGE_NAME, BugFactory
 from src.backend.types.record import StoredRecord
-from src.frontend.pages.test_runner.bug_form_page import BugFormPage
-from src.frontend.pages.test_runner.bug_page import BugPage
-from src.frontend.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.bug_form_page import BugFormPage
+from src.pages.test_runner.bug_page import BugPage
+from src.pages.test_runner.case_page import CasePage
 from utilities.verifications.verify import Verify
 
 

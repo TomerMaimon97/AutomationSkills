@@ -8,13 +8,13 @@ from src.backend.pages.test_runner.bugs_page import BugsPage
 from src.backend.pages.test_runner.cases_page import CasesPage
 from src.backend.pages.test_runner.sign_in_page import SignInPage as SignInApi
 from src.backend.types.record import OwnerToken, StoredRecord
-from src.frontend.pages.test_runner.bug_form_page import BugFormPage
-from src.frontend.pages.test_runner.bug_list_page import BugListPage
-from src.frontend.pages.test_runner.bug_page import BugPage
-from src.frontend.pages.test_runner.case_form_page import CaseFormPage
-from src.frontend.pages.test_runner.case_list_page import CaseListPage
-from src.frontend.pages.test_runner.case_page import CasePage
-from src.frontend.pages.test_runner.sign_in_page import SignInPage
+from src.pages.test_runner.bug_form_page import BugFormPage
+from src.pages.test_runner.bug_list_page import BugListPage
+from src.pages.test_runner.bug_page import BugPage
+from src.pages.test_runner.case_form_page import CaseFormPage
+from src.pages.test_runner.case_list_page import CaseListPage
+from src.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.sign_in_page import SignInPage
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify

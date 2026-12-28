@@ -3,12 +3,12 @@
 import pytest
 
 from resources.test_data.saucedemo.login_page import STANDARD_USER
-from src.frontend.pages.saucedemo.cart_page import CartPage
-from src.frontend.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
-from src.frontend.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.frontend.pages.saucedemo.checkout_overview_page import CheckoutOverviewPage
-from src.frontend.pages.saucedemo.inventory_page import InventoryPage
-from src.frontend.pages.saucedemo.login_page import LoginPage
+from src.pages.saucedemo.cart_page import CartPage
+from src.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
+from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
+from src.pages.saucedemo.checkout_overview_page import CheckoutOverviewPage
+from src.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo.login_page import LoginPage
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
 

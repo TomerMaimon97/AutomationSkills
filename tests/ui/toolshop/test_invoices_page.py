@@ -7,8 +7,8 @@ from resources.names import UrlPattern
 from resources.test_data.toolshop.account_page import MOCKED_CUSTOMER
 from resources.test_data.toolshop.invoices_page import INVOICES_TITLE, NO_INVOICES
 from resources.test_data.toolshop.login_page import EXPIRED_SESSION, VALID_SESSION
-from src.frontend.pages.toolshop.invoices_page import InvoicesPage
-from src.frontend.pages.toolshop.login_page import LoginPage
+from src.pages.toolshop.invoices_page import InvoicesPage
+from src.pages.toolshop.login_page import LoginPage
 from src.shared.types.environment import Environment
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify

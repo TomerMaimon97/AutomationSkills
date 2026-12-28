@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from src.frontend.pages.base.record_page import RecordPage
+from src.pages.base.record_page import RecordPage
 
 
 @dataclass(slots=True)

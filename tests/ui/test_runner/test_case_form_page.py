@@ -6,8 +6,8 @@ from resources.messages import Check, ServerMessage
 from resources.test_data.test_runner.cases_page import PAGE_NAME, CaseFactory
 from src.backend.pages.test_runner.cases_page import CasesPage
 from src.backend.types.record import OwnerToken, StoredRecord
-from src.frontend.pages.test_runner.case_form_page import CaseFormPage
-from src.frontend.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.case_form_page import CaseFormPage
+from src.pages.test_runner.case_page import CasePage
 from utilities.verifications.verify import Verify
 
 

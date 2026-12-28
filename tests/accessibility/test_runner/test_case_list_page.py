@@ -4,9 +4,9 @@ import pytest
 
 from resources.messages import Check
 from src.backend.types.record import StoredRecord
-from src.frontend.pages.test_runner.case_form_page import CaseFormPage
-from src.frontend.pages.test_runner.case_list_page import CaseListPage
-from src.frontend.pages.test_runner.case_page import CasePage
+from src.pages.test_runner.case_form_page import CaseFormPage
+from src.pages.test_runner.case_list_page import CaseListPage
+from src.pages.test_runner.case_page import CasePage
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.verifications.verify import Verify
 

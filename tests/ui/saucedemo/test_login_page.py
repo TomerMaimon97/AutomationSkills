@@ -17,12 +17,12 @@ from resources.test_data.saucedemo.login_page import (
     WRONG_PASSWORD_USER,
 )
 from resources.types.saucedemo.login_page import User
-from src.frontend.pages.saucedemo.cart_page import CartPage
-from src.frontend.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
-from src.frontend.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.frontend.pages.saucedemo.inventory_page import InventoryPage
-from src.frontend.pages.saucedemo.login_page import LoginPage
-from src.frontend.pages.saucedemo.shop_page import ShopPage
+from src.pages.saucedemo.cart_page import CartPage
+from src.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
+from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
+from src.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo.login_page import LoginPage
+from src.pages.saucedemo.shop_page import ShopPage
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
 

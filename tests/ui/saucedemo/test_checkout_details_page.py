@@ -12,9 +12,9 @@ from resources.test_data.saucedemo.checkout_details_page import (
     POSTAL_CODE_REQUIRED,
 )
 from resources.types.saucedemo.checkout_details_page import Customer
-from src.frontend.pages.saucedemo.cart_page import CartPage
-from src.frontend.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
-from src.frontend.pages.saucedemo.inventory_page import InventoryPage
+from src.pages.saucedemo.cart_page import CartPage
+from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
+from src.pages.saucedemo.inventory_page import InventoryPage
 from utilities.verifications.verify import Verify
 
 

@@ -11,7 +11,7 @@ from resources.test_data.test_runner.cases_page import (
     UNAVAILABLE_TEXT,
 )
 from src.backend.types.record import StoredRecord
-from src.frontend.pages.test_runner.case_list_page import CaseListPage
+from src.pages.test_runner.case_list_page import CaseListPage
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.verifications.verify import Verify
 
