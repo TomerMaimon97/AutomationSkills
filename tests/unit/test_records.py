@@ -1,13 +1,20 @@
 """Tests for saving test cases and bugs. They need a running database."""
 
-from typing import Final
+from typing import Final, LiteralString
 
 import pytest
 from pydantic import TypeAdapter
 
 from resources.messages import Check
 from resources.names import SiteName
-from resources.test_data.server import BUG, CASE, NEW_TITLE, TITLE
+from resources.test_data.server import (
+    BEYOND_THE_SERVER,
+    BUG,
+    CASE,
+    NEW_TITLE,
+    NOT_ALLOWED,
+    TITLE,
+)
 from test_runner.server.storage.records import (
     RecordConflictError,
     RecordNotFoundError,
@@ -34,9 +41,19 @@ def cases(tables: PostgresDatabase) -> RecordStore[CaseContent]:
     return RecordStore(tables, RecordKind.CASE, CaseContent)
 
 
-def test_updating_the_tables_twice_changes_nothing(tables: PostgresDatabase) -> None:
-    Verify.value(Schema(tables).update()).equals(0)
+def test_updating_the_tables_twice_changes_nothing(database: PostgresDatabase) -> None:
+    Schema(database).update()
+
+    Verify.value(Schema(database).update()).equals(0)
     Verify.value(len(CHANGES)).differs_from(0)
+
+
+@pytest.mark.parametrize("statement", BEYOND_THE_SERVER)
+def test_the_servers_own_user_cannot_destroy_anything(
+    tables: PostgresDatabase, statement: LiteralString
+) -> None:
+    with pytest.raises(Exception, match=NOT_ALLOWED):
+        tables.execute(statement)
 
 
 def test_every_table_is_closed_to_the_public_key(tables: PostgresDatabase) -> None:

@@ -93,6 +93,33 @@ CHANGES: Final[tuple[tuple[LiteralString, ...], ...]] = (
         "ALTER TABLE test_runner.assistant_questions ENABLE ROW LEVEL SECURITY",
     ),
     ("ALTER TABLE test_runner.assistant_answers ADD COLUMN basis text NOT NULL DEFAULT ''",),
+    (
+        # The server's own user can do only what the site does. It cannot delete records or
+        # change history or tables. Online it gets a password; without one it cannot connect.
+        """
+        DO $$ BEGIN
+            CREATE ROLE test_runner_server NOLOGIN;
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$""",
+        "GRANT USAGE ON SCHEMA test_runner TO test_runner_server",
+        "GRANT USAGE ON ALL SEQUENCES IN SCHEMA test_runner TO test_runner_server",
+        "GRANT SELECT, INSERT, UPDATE ON test_runner.records TO test_runner_server",
+        "GRANT SELECT, INSERT ON test_runner.record_versions TO test_runner_server",
+        "GRANT SELECT, INSERT ON test_runner.runs TO test_runner_server",
+        "GRANT SELECT, INSERT ON test_runner.run_results TO test_runner_server",
+        "GRANT SELECT, INSERT, UPDATE ON test_runner.assistant_answers TO test_runner_server",
+        """
+        GRANT SELECT, INSERT, UPDATE, DELETE ON test_runner.assistant_questions
+        TO test_runner_server""",
+        "CREATE POLICY server ON test_runner.records TO test_runner_server USING (true)",
+        "CREATE POLICY server ON test_runner.record_versions TO test_runner_server USING (true)",
+        "CREATE POLICY server ON test_runner.runs TO test_runner_server USING (true)",
+        "CREATE POLICY server ON test_runner.run_results TO test_runner_server USING (true)",
+        "CREATE POLICY server ON test_runner.assistant_answers TO test_runner_server USING (true)",
+        """
+        CREATE POLICY server ON test_runner.assistant_questions
+        TO test_runner_server USING (true)""",
+    ),
 )
 
 

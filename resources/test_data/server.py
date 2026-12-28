@@ -24,6 +24,19 @@ SETTINGS: Final[dict[str, str]] = {
 }
 
 # The fixture that uses these takes them back after each test.
+# Tests have only the rights that the server has online.
+BE_THE_SERVER: Final = "SET LOCAL ROLE test_runner_server"
+NOT_ALLOWED: Final = "permission denied|must be owner"
+BEYOND_THE_SERVER: Final = (
+    "DELETE FROM test_runner.records",
+    "DELETE FROM test_runner.runs",
+    "UPDATE test_runner.record_versions SET author = 'a'",
+    "UPDATE test_runner.run_results SET content = '{}'",
+    "TRUNCATE test_runner.assistant_questions",
+    "DROP TABLE test_runner.records",
+    "SELECT number FROM test_runner.schema_changes",
+    "CREATE TABLE test_runner.more (id integer)",
+)
 EMPTY_TABLES: Final = (
     "DELETE FROM test_runner.assistant_answers",
     "DELETE FROM test_runner.assistant_questions",

@@ -4,7 +4,14 @@ from contextlib import nullcontext
 
 import pytest
 
-from resources.test_data.server import AUDIENCE, EMPTY_TABLES, ISSUER, OWNER, UPLOAD_TOKEN
+from resources.test_data.server import (
+    AUDIENCE,
+    BE_THE_SERVER,
+    EMPTY_TABLES,
+    ISSUER,
+    OWNER,
+    UPLOAD_TOKEN,
+)
 from test_runner.server.app import create_app
 from test_runner.server.storage.schema import Schema
 from test_runner.server.types.services import Services
@@ -25,6 +32,7 @@ def tables(database: PostgresDatabase) -> PostgresDatabase:
     Schema(database).update()
     for statement in EMPTY_TABLES:
         database.execute(statement)
+    database.execute(BE_THE_SERVER)
     return database
 
 

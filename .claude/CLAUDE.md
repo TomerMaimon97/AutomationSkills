@@ -103,6 +103,7 @@ Each protection has a test or a release check. Nothing is released while one fai
 - **Login:** Google and GitHub only. The server checks each token's signature, issuer, audience and expiry, and accepts only ES256 and RS256. Tokens travel in a header, never a cookie.
 - **Writing:** one owner, matched by user ID. Without a configured owner, nobody can write. The upload token can add runs and nothing else.
 - **Injection:** queries are fixed text and values travel separately. The site shows text as text, under a strict content security policy.
+- **Database user:** the server connects as `test_runner_server`, which cannot delete records or change history or tables. Tests run with its rights. A new table needs its grant and policy in `schema.py`.
 - **Overload:** requests per address, request size, text length, page size and query time are capped. Public answers are cached.
 - **Leaks:** errors never show queries, addresses or tokens. API documentation pages are off. Browser keys cannot reach the tables.
 - **AI:** 10 questions a day per visitor and 200 for the site, counted in the database. The server chooses what is sent, and only data that the site already shows. The AI has no tools, and its answer is shown as text. Visitors' addresses are kept only as keyed hashes.
