@@ -15,7 +15,7 @@
 - Test cases and bugs moved from documents into Test Runner
 - One manager per site for the tests: `toolshop`, `runner` and `sauce`, instead of up to six fixtures per test
 - Every test has a short description, and longer ones describe their flow
-- One log for the tests and the Test Runner server, without secrets; online from the next deployment
+- One log for the tests and the Test Runner server, without secrets
 
 ## Track A: tests
 
@@ -38,14 +38,14 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 5. AI button that summarises runs and explains failures, for everyone, with daily limits
 - [x] 6. Deployed to Vercel and Supabase, with a smoke test and a tried rollback
 - [x] 7. Dashboard as the home page, a switch between the tested sites, dark colours, and AI questions about the chosen site
-- [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own. Online from the next deployment
+- [x] 8. Icons, calm movement, dashboard charts, a "How it works" drawing and a map of the sites. Checked by hand and with the existing tests; the map has no test of its own.
 - [x] 9. Launcher: a page that plays a launch and makes an Allure report and a test report to download. Everything in it is simulated
 - [x] 10. Test plans: the cases of each plan and whether they are automated. Changing one is refused, to show how it would work
-- [x] 11. Integrations: the services around an automation repository, such as Jira, Tuskr and GitHub, and their MCP servers. The map now fits the window, and the header fits its nine links. Checked by hand from 390 to 1440 pixels, with axe and with the existing browser and accessibility tests; the page has no test of its own. Online from the next deployment
-- [x] 12. Everyone can create, edit, archive and restore test cases and bugs, and change a status on the page of the record. Online from the next deployment
-- [x] 13. An animated flow at the top of the integrations page, from the plan of a test cycle to its emails, and eight more services: five from Google, Jenkins, Postman and Grafana. Checked by hand from 390 to 1440 pixels in both colours, with axe and with the existing browser and accessibility tests; it has no test of its own. Online from the next deployment
-- [x] 14. A demo of an MCP server of Test Runner, on the dashboard and the integrations page: Claude Code, Codex or another agent reviews a run, explains a failure or creates a plan. Everything in it is simulated. Checked by hand, with axe and with the existing tests; it has no test of its own. Online from the next deployment
-- [x] 15. Launcher: load and stress launches, and an accessibility, a load and a stress report, each with its own layout and the logo, which the test report has too. Checked by hand from 390 to 1440 pixels, in print and with axe, and with the existing tests; it has no test of its own. Online from the next deployment
+- [x] 11. Integrations: the services around an automation repository, such as Jira, Tuskr and GitHub, and their MCP servers. The map now fits the window, and the header fits its nine links. Checked by hand from 390 to 1440 pixels, with axe and with the existing browser and accessibility tests; the page has no test of its own.
+- [x] 12. Everyone can create, edit, archive and restore test cases and bugs, and change a status on the page of the record.
+- [x] 13. An animated flow at the top of the integrations page, from the plan of a test cycle to its emails, and eight more services: five from Google, Jenkins, Postman and Grafana. Checked by hand from 390 to 1440 pixels in both colours, with axe and with the existing browser and accessibility tests; it has no test of its own.
+- [x] 14. A demo of an MCP server of Test Runner, on the dashboard and the integrations page: Claude Code, Codex or another agent reviews a run, explains a failure or creates a plan. Everything in it is simulated. Checked by hand, with axe and with the existing tests; it has no test of its own.
+- [x] 15. Launcher: load and stress launches, and an accessibility, a load and a stress report, each with its own layout and the logo, which the test report has too. Checked by hand from 390 to 1440 pixels, in print and with axe, and with the existing tests; it has no test of its own.
 - [x] 16. A real MCP server for AI agents in `test_runner/mcp`, not switched on: 12 tools that read runs, plans, cases and bugs, explain failures, find gaps, and add cases and bugs. Checked by hand over stdio with a throwaway database, including refused input; it has no test of its own. Not in it yet: creating test plans and starting runs
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
@@ -79,7 +79,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 
 ## Open points
 
-- Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app, for reading. The smoke test passed, and a rollback and the way back were tried. Launcher, test plans and the removal of signing in are online from the next deployment. After it, the owner can delete `SUPABASE_URL`, `SUPABASE_KEY` and `OWNER_ID` in Vercel.
+- Test Runner is online since 2026-12-28 at https://automation-test-runner.vercel.app. The smoke test passed, and a rollback and the way back were tried. Everything up to step 15 is online since 2026-12-29, from commit `80007eb`, and passed the smoke test. The owner can now delete `SUPABASE_URL`, `SUPABASE_KEY` and `OWNER_ID` in Vercel.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 
