@@ -10,12 +10,13 @@ import type {
   StoredRecord,
 } from "../api/client";
 import { testTitle } from "../kinds/runs";
+import type { LoadKind, LoadPlan } from "./loadRun";
 import { schedule, type Schedule } from "./schedule";
 
 export type Case = StoredRecord<CaseContent>;
 export type Bug = StoredRecord<BugContent>;
 export type Environment = Run["environment"];
-export type Suite = "all" | "smoke" | "api" | "ui" | "accessibility";
+export type Suite = "all" | "smoke" | "api" | "ui" | "accessibility" | LoadKind;
 export type Browser = "chromium" | "firefox" | "webkit";
 
 export interface Settings {
@@ -27,6 +28,8 @@ export interface Settings {
   browser: Browser;
   workers: number;
   hasRetries: boolean;
+  /** Only a load or stress launch uses it. */
+  load: LoadPlan;
 }
 
 /** How one test of a launch ends. */
@@ -38,6 +41,8 @@ export interface LaunchResult extends RunResult {
 
 export interface Launch {
   settings: Settings;
+  /** The open bugs of the site, which explain what its accessibility scans find. */
+  bugs: Bug[];
   command: string;
   startedAt: Date;
   schedule: Schedule;
@@ -55,9 +60,25 @@ const LEVEL_TIMES: Record<string, [number, number]> = {
 const DEFECT_SHARE = 0.6;
 const FAILURE_SHARE = 0.03;
 const SECOND_TRY_SHARE = 0.5;
+/** Written as a real scan writes it, because the accessibility report reads it. */
+const NEW_PROBLEM =
+  "AssertionError: new severe accessibility problems: expected [], got [Violation(rule='color-contrast', element='.text-muted')]";
+
+export function isLoad(suite: Suite): suite is LoadKind {
+  return suite === "load" || suite === "stress";
+}
+
+/** Whether a bug is known to affect a test there. A bug without environments affects all. */
+export function affects(bug: Bug, record: Case, environment: Environment): boolean {
+  const { test_cases, environments } = bug.content;
+  return (
+    (test_cases ?? []).includes(record.id) &&
+    (!environments?.length || environments.includes(environment))
+  );
+}
 
 /** The folder of a test, such as "ui" for `tests/ui/toolshop/test_home_page.py::test_shop_opens`. */
-function folder(record: Case): string {
+export function folder(record: Case): string {
   return record.linked_test?.split("/")[1] ?? "";
 }
 
@@ -71,7 +92,9 @@ export function chosenCases(cases: Case[], settings: Settings): Case[] {
       (content.environments ?? []).includes(environment) &&
       (pages.length === 0 || pages.includes(content.page)) &&
       (suite === "all" ||
-        (suite === "smoke" ? (content.tags ?? []).includes("smoke") : folder(record) === suite))
+        (suite === "smoke"
+          ? (content.tags ?? []).includes("smoke")
+          : folder(record) === (isLoad(suite) ? "stress" : suite)))
     );
   });
 }
@@ -80,15 +103,16 @@ export function chosenCases(cases: Case[], settings: Settings): Case[] {
 export function command(cases: Case[], settings: Settings): string {
   const { site, environment, suite, pages, browser, workers, hasRetries } = settings;
   const files = new Set(cases.map((record) => record.linked_test?.split("::")[0] ?? ""));
-  const isFolder = suite !== "all" && suite !== "smoke";
   return [
     "uv run pytest",
-    ...(pages.length > 0 ? files : isFolder ? [`tests/${suite}`] : []),
+    ...(pages.length > 0 ? files : []),
     `--site ${site} --env ${environment}`,
-    ...(suite === "smoke" ? ["-m smoke"] : []),
+    // pytest takes files or a suite, never both.
+    ...(suite === "all" ? [] : pages.length === 0 ? [`--suite ${suite}`] : []),
+    ...(suite === "smoke" && pages.length > 0 ? ["-m smoke"] : []),
     ...(browser === "chromium" ? [] : [`--browser ${browser}`]),
     ...(workers > 1 ? [`-n ${workers}`] : []),
-    ...(hasRetries ? ["--reruns 1"] : []),
+    ...(hasRetries ? ["--retries 1"] : []),
   ].join(" ");
 }
 
@@ -104,19 +128,22 @@ function between([least, most]: [number, number]): number {
 }
 
 /** Makes up how a test ends that the latest run did not include. Most of them pass. */
-function madeUp(record: Case, bugs: Bug[], browser: Browser): RunResult {
+function madeUp(record: Case, bugs: Bug[], { environment, browser }: Settings): RunResult {
   const { content, linked_test } = record;
   const kind = folder(record);
   const isInBrowser = kind !== "api" && kind !== "stress";
-  const bug = bugs.find(({ content: { test_cases } }) => (test_cases ?? []).includes(record.id));
+  const bug = bugs.find((known) => affects(known, record, environment));
   let status: ResultStatus = "passed";
   if (bug && Math.random() < DEFECT_SHARE) status = "known_defect";
   else if (Math.random() < FAILURE_SHARE) status = "failed";
   const messages: Partial<Record<ResultStatus, string>> = {
     known_defect: bug?.content.title ?? "",
-    failed: isInBrowser
-      ? "AssertionError: the page did not show the expected result\nError: element(s) not found\nCall log:\n  - Expect \"to_be_visible\" with timeout 5000ms"
-      : "AssertionError: expected 200, got 503: the server is busy",
+    failed:
+      kind === "accessibility"
+        ? NEW_PROBLEM
+        : isInBrowser
+          ? "AssertionError: the page did not show the expected result\nError: element(s) not found\nCall log:\n  - Expect \"to_be_visible\" with timeout 5000ms"
+          : "AssertionError: expected 200, got 503: the server is busy",
   };
   const steps = (content.steps ?? []).map(({ action }) => ({
     name: action.slice(0, 500),
@@ -164,7 +191,7 @@ export async function prepare(
       const browser = BROWSER.exec(parameters ?? "")?.[1];
       return case_id === record.id && (!browser || browser === settings.browser);
     });
-    const own = known.length > 0 ? known : [madeUp(record, bugs, settings.browser)];
+    const own = known.length > 0 ? known : [madeUp(record, bugs, settings)];
     return own.map((first) => {
       const { result, tries } = settings.hasRetries
         ? tryAgain(first, known.length > 0)
@@ -174,6 +201,7 @@ export async function prepare(
   });
   return {
     settings,
+    bugs,
     command: command(cases, settings),
     startedAt: new Date(),
     schedule: schedule(results, settings.workers),

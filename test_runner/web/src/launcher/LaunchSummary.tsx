@@ -1,23 +1,21 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Download, RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { Problem } from "../components/Problem";
 import { Result } from "../components/Result";
 import { label } from "../components/Value";
 import { SITES, words } from "../kinds/kind";
 import { duration } from "../kinds/runs";
+import { accessibilityReport } from "./accessibilityReport";
 import { allureReport } from "./allureReport";
-import { save } from "./download";
+import { hasScans } from "./findings";
 import { verdict, type FinishedLaunch } from "./finished";
 import type { LaunchResult } from "./launch";
+import { ReportButtons, type Report } from "./ReportButtons";
 import { ResultBar, Tallies } from "./ResultBar";
 import { testReport } from "./testReport";
 
@@ -26,18 +24,15 @@ export function LaunchSummary(props: { launch: FinishedLaunch; onAgain: () => vo
   const { launch, onAgain } = props;
   const { slots, settings } = launch;
   const heading = useRef<HTMLHeadingElement>(null);
-  const [error, setError] = useState<Error>();
   useEffect(() => heading.current?.focus(), []);
 
-  const file = `${settings.site}-${settings.environment}`;
-  const download = (name: string, make: () => string | Promise<string>) => async () => {
-    setError(undefined);
-    try {
-      save(`${name}-${file}.html`, await make());
-    } catch (problem) {
-      setError(problem as Error);
-    }
-  };
+  const reports: Report[] = [
+    { name: "Allure report", make: () => allureReport(launch) },
+    { name: "Test report", make: () => testReport(launch) },
+    ...(hasScans(launch)
+      ? [{ name: "Accessibility report", make: () => accessibilityReport(launch) }]
+      : []),
+  ];
   const attention = slots
     .map(({ result }) => result)
     .filter(({ status }) => ["failed", "broken", "known_defect"].includes(status))
@@ -58,30 +53,11 @@ export function LaunchSummary(props: { launch: FinishedLaunch; onAgain: () => vo
         <ResultBar slots={slots} total={launch.schedule.slots.length} />
         <Tallies slots={slots} />
       </VStack>
-      <HStack gap={2} wrap="wrap">
-        {slots.length > 0 && (
-          <>
-            <Button
-              label="Allure report"
-              variant="primary"
-              icon={<Icon icon={Download} size="sm" color="inherit" />}
-              clickAction={download("allure-report", () => allureReport(launch))}
-            />
-            <Button
-              label="Test report"
-              icon={<Icon icon={Download} size="sm" color="inherit" />}
-              clickAction={download("test-report", () => testReport(launch))}
-            />
-          </>
-        )}
-        <Button
-          label="Launch again"
-          variant="ghost"
-          icon={<Icon icon={RotateCcw} size="sm" color="inherit" />}
-          onClick={onAgain}
-        />
-      </HStack>
-      {error && <Problem title="The report could not be made" error={error} />}
+      <ReportButtons
+        reports={slots.length > 0 ? reports : []}
+        settings={settings}
+        onAgain={onAgain}
+      />
       {attention.length > 0 && (
         <VStack gap={2}>
           <Heading level={3}>Failures and known defects</Heading>

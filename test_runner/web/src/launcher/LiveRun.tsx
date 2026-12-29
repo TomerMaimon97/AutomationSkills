@@ -4,10 +4,9 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Check, Circle, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Square } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { Result } from "../components/Result";
 import { label } from "../components/Value";
@@ -16,33 +15,11 @@ import { duration } from "../kinds/runs";
 import type { Launch } from "./launch";
 import { ResultBar, Tallies } from "./ResultBar";
 import type { Slot } from "./schedule";
+import { Stages } from "./Stages";
+import { usePlayback } from "./usePlayback";
 
-const PREPARE = 2200;
-const COLLECT = 1600;
-const REPORTS = 1800;
-/** A long run is played faster, so that nobody waits longer than this for its tests. */
-const LONGEST = 32_000;
-const TICK = 80;
 const MOST_LINES = 8;
 const MOST_FAILURES = 5;
-
-const STAGES = [
-  { name: "Prepare", doing: "Preparing the environment" },
-  { name: "Collect", doing: "Collecting tests" },
-  { name: "Run", doing: "Running tests" },
-  { name: "Report", doing: "Building the reports" },
-];
-
-/** Milliseconds since the launch, a few times a second. A hidden tab catches up when shown. */
-function useClock(): number {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const start = performance.now();
-    const timer = setInterval(() => setNow(performance.now() - start), TICK);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
 
 interface LiveRunProps {
   launch: Launch;
@@ -53,15 +30,9 @@ interface LiveRunProps {
 /** Plays a launch: at each moment it shows what the schedule says about that moment. */
 export function LiveRun({ launch, onFinish }: LiveRunProps) {
   const { schedule, settings } = launch;
-  const now = useClock();
   const heading = useRef<HTMLHeadingElement>(null);
-  const speed = Math.max(1, schedule.length / LONGEST);
-  const started = PREPARE + COLLECT;
-  const ended = started + schedule.length / speed;
-  const stage = now < PREPARE ? 0 : now < started ? 1 : now < ended ? 2 : 3;
-  const time = Math.min(schedule.length, Math.max(0, (now - started) * speed));
+  const { stage, time, isOver } = usePlayback(schedule.length);
   const finished = stage < 2 ? [] : schedule.slots.filter(({ end }) => end <= time);
-  const isOver = now >= ended + REPORTS;
 
   useEffect(() => heading.current?.focus(), []);
   useEffect(() => {
@@ -86,9 +57,6 @@ export function LiveRun({ launch, onFinish }: LiveRunProps) {
       </HStack>
 
       <Stages stage={stage} />
-      <VisuallyHidden>
-        <span role="status">{STAGES[stage]?.doing}</span>
-      </VisuallyHidden>
 
       <VStack gap={3}>
         <HStack hAlign="between" gap={4}>
@@ -139,24 +107,6 @@ export function LiveRun({ launch, onFinish }: LiveRunProps) {
         </VStack>
       </div>
     </VStack>
-  );
-}
-
-function Stages({ stage }: { stage: number }) {
-  return (
-    <ol className="stages">
-      {STAGES.map(({ name }, index) => {
-        const state = index < stage ? "done" : index === stage ? "active" : "waiting";
-        return (
-          <li key={name} data-state={state} aria-current={state === "active" ? "step" : undefined}>
-            {state === "done" && <Icon icon={Check} size="sm" color="inherit" />}
-            {state === "active" && <Spinner size="sm" aria-label="Busy" />}
-            {state === "waiting" && <Icon icon={Circle} size="sm" color="inherit" />}
-            <span>{name}</span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

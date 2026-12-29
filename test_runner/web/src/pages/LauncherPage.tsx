@@ -8,23 +8,26 @@ import { DEMO, type FinishedLaunch } from "../launcher/finished";
 import type { Launch, Settings } from "../launcher/launch";
 import { LaunchForm, startingSettings } from "../launcher/LaunchForm";
 import { LaunchSummary } from "../launcher/LaunchSummary";
+import { LiveLoad } from "../launcher/LiveLoad";
 import { LiveRun } from "../launcher/LiveRun";
+import type { LoadLaunch } from "../launcher/loadRun";
+import { LoadSummary } from "../launcher/LoadSummary";
 import type { Slot } from "../launcher/schedule";
 
 /** Sets up a launch, plays it and offers its reports. No test is started anywhere. */
 export function LauncherPage() {
   const { site } = useSite();
-  const [launch, setLaunch] = useState<Launch>();
-  const [finished, setFinished] = useState<FinishedLaunch>();
+  const [launch, setLaunch] = useState<Launch | LoadLaunch>();
+  const [finished, setFinished] = useState<FinishedLaunch | LoadLaunch>();
   const [last, setLast] = useState<Settings>();
 
   const finish = useCallback(
     (slots: Slot[], length: number) => {
-      if (launch) setFinished({ ...launch, slots, length });
+      if (launch && !("kind" in launch)) setFinished({ ...launch, slots, length });
     },
     [launch],
   );
-  const start = (next: Launch) => {
+  const start = (next: Launch | LoadLaunch) => {
     setLast(next.settings);
     setLaunch(next);
   };
@@ -41,8 +44,12 @@ export function LauncherPage() {
         <Heading level={1}>Launcher</Heading>
         <Text color="secondary">{DEMO}.</Text>
       </VStack>
-      {finished ? (
+      {finished && "kind" in finished ? (
+        <LoadSummary launch={finished} onAgain={again} />
+      ) : finished ? (
         <LaunchSummary launch={finished} onAgain={again} />
+      ) : launch && "kind" in launch ? (
+        <LiveLoad launch={launch} onFinish={setFinished} />
       ) : launch ? (
         <LiveRun launch={launch} onFinish={finish} />
       ) : (

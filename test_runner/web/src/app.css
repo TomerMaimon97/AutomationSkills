@@ -886,6 +886,16 @@ body {
   overflow-x: auto;
 }
 
+/* Seven choices take two lines on a phone, so that each can be read. */
+.wide > .choice > [role="radiogroup"] {
+  flex-wrap: wrap;
+  height: auto;
+}
+
+.wide > .choice [role="radio"] {
+  flex: none;
+}
+
 .launch-bar {
   align-items: center;
   display: flex;
@@ -989,6 +999,96 @@ body {
 
 .line > :first-child {
   justify-self: start;
+}
+
+/* The response times of a load launch: a scale beside the lines, and the time below them. */
+.response-chart {
+  display: grid;
+  gap: 0 var(--spacing-3);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+}
+
+.response-chart figcaption {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-5);
+  grid-column: 1 / -1;
+  padding-block-end: var(--spacing-4);
+}
+
+.response-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.6rem;
+  min-width: 4.5rem;
+  text-align: end;
+}
+
+.response-chart svg {
+  border-block-end: 1px solid var(--color-text-primary);
+  border-block-start: 1px solid var(--color-border);
+  display: block;
+  height: 12rem;
+  overflow: visible;
+  width: 100%;
+}
+
+.response-chart path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.response-chart path[data-line="percentile"] {
+  stroke: light-dark(#b8430f, #dd6230);
+}
+
+.response-chart path[data-line="median"] {
+  stroke: light-dark(#2f6f9f, #4a8fc4);
+}
+
+.legend > [data-line] {
+  height: 3px;
+  width: 1rem;
+}
+
+.legend > [data-line="percentile"] {
+  background: light-dark(#b8430f, #dd6230);
+}
+
+.legend > [data-line="median"] {
+  background: light-dark(#2f6f9f, #4a8fc4);
+}
+
+.response-ends {
+  grid-column: 2;
+  padding-block-start: var(--spacing-1);
+}
+
+.load-step {
+  align-items: baseline;
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-4);
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.load-step > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .load-step {
+    grid-template-columns: 7rem 10rem minmax(0, 1fr);
+  }
+
+  .load-step > :last-child {
+    grid-column: auto;
+  }
 }
 
 /* A test plan: its name, how much is automated, and its cases. */

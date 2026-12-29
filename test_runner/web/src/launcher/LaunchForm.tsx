@@ -20,6 +20,7 @@ import { ENVIRONMENTS, SITES, words, type Option } from "../kinds/kind";
 import {
   chosenCases,
   command,
+  isLoad,
   prepare,
   type Browser,
   type Bug,
@@ -29,6 +30,15 @@ import {
   type Settings,
   type Suite,
 } from "./launch";
+import { LoadFields } from "./LoadFields";
+import {
+  describePlan,
+  LOAD_HOME,
+  LOAD_START,
+  loadCommand,
+  prepareLoad,
+  type LoadLaunch,
+} from "./loadRun";
 
 const SUITES: Option[] = [
   { value: "all", label: "All" },
@@ -37,14 +47,21 @@ const SUITES: Option[] = [
   { value: "ui", label: "UI" },
   { value: "accessibility", label: "Accessibility" },
 ];
+const LOADS: Option[] = [
+  { value: "load", label: "Load" },
+  { value: "stress", label: "Stress" },
+];
 const BROWSERS: Option[] = [
   { value: "chromium", label: "Chromium" },
   { value: "firefox", label: "Firefox" },
   { value: "webkit", label: "WebKit" },
 ];
-/** Where each site can be tested. The first is chosen when the site changes. */
+/**
+ * Where each site can be tested. The first is chosen when the site changes, so it is the one
+ * where the most tests can run.
+ */
 const HOMES: Record<SiteName, Environment[]> = {
-  toolshop: ["staging", "preprod", "prod"],
+  toolshop: ["preprod", "staging", "prod"],
   saucedemo: ["prod"],
   test_runner: ["preprod"],
 };
@@ -61,12 +78,13 @@ export function startingSettings(site: SiteName | ""): Settings {
     browser: "chromium",
     workers: 2,
     hasRetries: false,
+    load: LOAD_START.load,
   };
 }
 
 interface LaunchFormProps {
   initial: Settings;
-  onLaunch: (launch: Launch) => void;
+  onLaunch: (launch: Launch | LoadLaunch) => void;
 }
 
 /** Everything that can be chosen about a launch, and what it comes down to. */
@@ -77,14 +95,33 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
   const { site, environment, suite, pages, browser, workers, hasRetries } = settings;
   const cases = useAll<Case>(`/api/cases?site=${site}&automation=automated`);
   const bugs = useAll<Bug>(`/api/bugs?site=${site}&status=open`);
+  const kind = isLoad(suite) ? suite : undefined;
   const error = cases.error ?? bugs.error;
 
   const set = (change: Partial<Settings>) => setSettings({ ...settings, ...change });
+  const chooseSuite = (next: Suite) => {
+    if (!isLoad(next)) return set({ suite: next });
+    const { environment: home } = LOAD_HOME;
+    set({
+      suite: next,
+      environment: home,
+      pages: [],
+      workers: Math.min(workers, MOST_NODES[home]),
+      load: LOAD_START[next],
+    });
+  };
   const chosen = cases.items && chosenCases(cases.items, settings);
+  // The same choices in every environment, to say how many tests this one leaves out.
+  const everywhere = new Set(
+    HOMES[site].flatMap((home) =>
+      chosenCases(cases.items ?? [], { ...settings, environment: home }),
+    ),
+  ).size;
   const names = [...new Set(cases.items?.map(({ content }) => content.page))].sort();
   const launch = async () => {
     if (!chosen || !bugs.items) return;
     setRefusal(undefined);
+    if (kind) return onLaunch(prepareLoad(kind, settings));
     try {
       onLaunch(await prepare(api, chosen, bugs.items, settings));
     } catch (problem) {
@@ -105,54 +142,72 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
           <Choice
             label="Environment"
             options={ENVIRONMENTS.filter(({ value }) =>
-              HOMES[site].includes(value as Environment),
+              kind
+                ? value === LOAD_HOME.environment
+                : HOMES[site].includes(value as Environment),
             )}
+            note={kind && "Load runs only on the private copy, never on a public site"}
             value={environment}
             onChange={(value) => {
               const next = value as Environment;
               set({ environment: next, workers: Math.min(workers, MOST_NODES[next]) });
             }}
           />
-          <Selector
-            label="Browser"
-            options={BROWSERS}
-            value={browser}
-            onChange={(value) => set({ browser: value as Browser })}
-          />
+          {!kind && (
+            <Selector
+              label="Browser"
+              options={BROWSERS}
+              value={browser}
+              onChange={(value) => set({ browser: value as Browser })}
+            />
+          )}
         </Setting>
         <Setting name="What">
           <Choice
             label="Tests"
             isWide
-            options={SUITES}
+            options={site === LOAD_HOME.site ? [...SUITES, ...LOADS] : SUITES}
             value={suite}
-            onChange={(value) => set({ suite: value as Suite })}
+            onChange={(value) => chooseSuite(value as Suite)}
           />
-          <MultiSelector
-            label="Pages"
-            placeholder="All pages"
-            hasClear
-            options={names.map((name) => ({ value: name, label: words(name) }))}
-            value={pages}
-            onChange={(value) => set({ pages: value })}
-          />
+          {!kind && (
+            <MultiSelector
+              label="Pages"
+              placeholder="All pages"
+              hasClear
+              options={names.map((name) => ({ value: name, label: words(name) }))}
+              value={pages}
+              onChange={(value) => set({ pages: value })}
+            />
+          )}
         </Setting>
         <Setting name="How">
-          <NumberInput
-            label="Nodes"
-            description={`Tests that run in parallel, at most ${MOST_NODES[environment]} on ${environment}`}
-            min={1}
-            max={MOST_NODES[environment]}
-            isIntegerOnly
-            hasNumberSteppers
-            value={workers}
-            onChange={(value) => set({ workers: value ?? 1 })}
-          />
-          <Switch
-            label="Try failed tests once more"
-            value={hasRetries}
-            onChange={(value) => set({ hasRetries: value })}
-          />
+          {kind ? (
+            <LoadFields
+              key={kind}
+              kind={kind}
+              plan={settings.load}
+              onChange={(load) => set({ load })}
+            />
+          ) : (
+            <>
+              <NumberInput
+                label="Nodes"
+                description={`Tests that run in parallel, at most ${MOST_NODES[environment]} on ${environment}`}
+                min={1}
+                max={MOST_NODES[environment]}
+                isIntegerOnly
+                hasNumberSteppers
+                value={workers}
+                onChange={(value) => set({ workers: value ?? 1 })}
+              />
+              <Switch
+                label="Try failed tests once more"
+                value={hasRetries}
+                onChange={(value) => set({ hasRetries: value })}
+              />
+            </>
+          )}
         </Setting>
       </div>
 
@@ -176,10 +231,19 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
           <VStack gap={1}>
             <div role="status">
               <Text weight="medium" hasTabularNumbers>
-                {summary(chosen)}
+                {kind && chosen.length > 0 ? describePlan(kind, settings.load) : summary(chosen)}
               </Text>
             </div>
-            {chosen.length > 0 && <code className="command">{command(chosen, settings)}</code>}
+            {!kind && everywhere > chosen.length && (
+              <Text color="secondary" hasTabularNumbers>
+                {`${everywhere - chosen.length} of the ${everywhere} matching test cases cannot run on ${environment}`}
+              </Text>
+            )}
+            {chosen.length > 0 && (
+              <code className="command">
+                {kind ? loadCommand(kind, settings.load) : command(chosen, settings)}
+              </code>
+            )}
           </VStack>
           <Button
             label="Launch"
@@ -217,8 +281,9 @@ function Choice(props: {
   value: string;
   onChange: (value: string) => void;
   isWide?: boolean;
+  note?: string;
 }) {
-  const { label, options, value, onChange, isWide = false } = props;
+  const { label, options, value, onChange, isWide = false, note } = props;
   return (
     <VStack gap={1} className={isWide ? "wide" : undefined}>
       <Text color="secondary" aria-hidden="true">
@@ -231,6 +296,7 @@ function Choice(props: {
           ))}
         </SegmentedControl>
       </HStack>
+      {note && <Text color="secondary">{note}</Text>}
     </VStack>
   );
 }

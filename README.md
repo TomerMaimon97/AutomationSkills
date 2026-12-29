@@ -211,7 +211,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
 - **Test runs** uploaded after they finish, with the result and error of every test
 - **A dashboard** that shows what is automated on each site and how the latest runs ended
 - **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated
-- **A launcher** where you choose a site, a suite and a browser, watch the launch play, and download an Allure report. It is a demo: the launch is simulated, and the page says so.
+- **A launcher** where you choose a site, a suite and a browser, or the visitors of a load or stress test, watch the launch play, and download its reports: Allure, tests, accessibility, load or stress. It is a demo: the launch is simulated, and the page says so.
 - **A map** of every site and its pages, with their cases and bugs
 - **AI summaries** of runs and failures, with daily limits. They work on a local copy and are not switched on online yet.
 
