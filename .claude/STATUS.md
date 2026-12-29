@@ -40,6 +40,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 10. Test plans: the cases of each plan and whether they are automated. Changing one is refused, to show how it would work
 - [x] 11. Integrations: the services around an automation repository, such as Jira, Tuskr and GitHub, and their MCP servers. The map now fits the window, and the header fits its nine links. Checked by hand from 390 to 1440 pixels, with axe and with the existing browser and accessibility tests; the page has no test of its own. Online from the next deployment
 - [x] 12. Everyone can create, edit, archive and restore test cases and bugs, and change a status on the page of the record. Online from the next deployment
+- [x] 13. An animated flow at the top of the integrations page, from the plan of a test cycle to its emails, and eight more services: five from Google, Jenkins, Postman and Grafana. Checked by hand from 390 to 1440 pixels in both colours, with axe and with the existing browser and accessibility tests; it has no test of its own. Online from the next deployment
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -63,6 +64,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Launcher took the place of the "Sign in" button. Signing in is gone from the website, and JWT from the server. On the owner's computer a random token replaces JWT.
 - Everyone can change test cases and bugs, without an account, because only a few reviewers use the site. A daily limit stops floods, and the history undoes any change. TC-0036, which checked that visitors see no buttons, is archived.
 - The integrations page only explains and connects to nothing. Each service is marked "Used here" or "Example", because the site is public. No official MCP server for Tuskr was found, so the page links to a community one and says so.
+- The flow on the integrations page keeps moving, at the owner's request, unlike the rest of the website. It has a pause button, and rests when it is off screen. It shows an example of a team's setup, and says that this project has no nightly run.
 - Test plans are rules over the cases in the website's code, not records, because nobody can change them.
 
 ## Open points

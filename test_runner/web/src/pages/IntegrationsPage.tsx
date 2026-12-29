@@ -7,14 +7,24 @@ import { VStack } from "@astryxdesign/core/VStack";
 import {
   Activity,
   AppWindow,
+  CalendarDays,
   ClipboardCheck,
-  Database,
-  GitPullRequest,
-  MessageSquare,
   CloudUpload,
+  Database,
+  Gauge,
+  GitPullRequest,
+  HardDrive,
+  Mail,
+  MessageSquare,
+  MessagesSquare,
+  Send,
+  Sheet,
   SquareKanban,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
+
+import { AutomationFlow } from "../components/AutomationFlow";
 
 interface Service {
   icon: LucideIcon;
@@ -38,6 +48,80 @@ const STAGES: { name: string; services: Service[] }[] = [
         server: "Playwright MCP",
         href: "https://github.com/microsoft/playwright-mcp",
       },
+      {
+        icon: Send,
+        name: "Postman",
+        text: "Keeps the API requests of the team, and tries them before they become tests.",
+        isUsed: false,
+        server: "Postman MCP",
+        href: "https://github.com/postmanlabs/postman-mcp-server",
+      },
+    ],
+  },
+  {
+    name: "Run",
+    services: [
+      {
+        icon: Workflow,
+        name: "Jenkins",
+        text: "Starts the tests after a change or every night, and keeps the log of each build.",
+        isUsed: false,
+        server: "Jenkins MCP plugin",
+        href: "https://plugins.jenkins.io/mcp-server/",
+      },
+      {
+        icon: Gauge,
+        name: "Grafana",
+        text: "Shows how the servers cope during a load test, and warns when they slow down.",
+        isUsed: false,
+        server: "Grafana MCP",
+        href: "https://github.com/grafana/mcp-grafana",
+      },
+    ],
+  },
+  {
+    name: "Report",
+    services: [
+      {
+        icon: Mail,
+        name: "Gmail",
+        text: "Emails the summary of a run to the people who need it.",
+        isUsed: false,
+        server: "Gmail MCP",
+        href: "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      },
+      {
+        icon: MessagesSquare,
+        name: "Google Chat",
+        text: "Posts the results of a run in the space of the team.",
+        isUsed: false,
+        server: "Google Chat MCP",
+        href: "https://developers.google.com/workspace/chat/api/guides/configure-mcp-server",
+      },
+      {
+        icon: MessageSquare,
+        name: "Slack",
+        text: "Tells the team which tests failed, and finds what was already said about them.",
+        isUsed: false,
+        server: "Slack MCP",
+        href: "https://docs.slack.dev/ai/slack-mcp-server/",
+      },
+      {
+        icon: Sheet,
+        name: "Google Sheets",
+        text: "Holds test data, and collects results to compare them over time.",
+        isUsed: false,
+        server: "Google Sheets MCP",
+        href: "https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server",
+      },
+      {
+        icon: HardDrive,
+        name: "Google Drive",
+        text: "Stores the reports of earlier runs, and finds them again.",
+        isUsed: false,
+        server: "Google Drive MCP",
+        href: "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      },
     ],
   },
   {
@@ -60,12 +144,12 @@ const STAGES: { name: string; services: Service[] }[] = [
         href: "https://pypi.org/project/tuskr-mcp/",
       },
       {
-        icon: MessageSquare,
-        name: "Slack",
-        text: "Tells the team which tests failed, and finds what was already said about them.",
+        icon: CalendarDays,
+        name: "Google Calendar",
+        text: "Plans test cycles and release dates, and finds a time that suits the team.",
         isUsed: false,
-        server: "Slack MCP",
-        href: "https://docs.slack.dev/ai/slack-mcp-server/",
+        server: "Google Calendar MCP",
+        href: "https://developers.google.com/workspace/calendar/api/guides/configure-mcp-server",
       },
     ],
   },
@@ -125,6 +209,7 @@ export function IntegrationsPage() {
           that this project uses the service itself, not its MCP server. The others are examples.
         </Text>
       </VStack>
+      <AutomationFlow />
       {STAGES.map(({ name, services }) => (
         <section key={name}>
           <VStack gap={2}>
