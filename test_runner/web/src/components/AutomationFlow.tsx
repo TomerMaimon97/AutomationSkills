@@ -127,7 +127,7 @@ export function AutomationFlow() {
   return (
     <section>
       <VStack gap={4}>
-        <HStack gap={4} justify="between" align="center">
+        <HStack gap={4} hAlign="between" vAlign="center">
           <Heading level={2}>How it works together</Heading>
           <div className="flow-pause">
             <IconButton

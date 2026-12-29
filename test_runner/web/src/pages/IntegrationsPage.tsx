@@ -24,6 +24,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { AgentDemo } from "../components/AgentDemo";
+import { AgentTools } from "../components/AgentTools";
 import { AutomationFlow } from "../components/AutomationFlow";
 
 interface Service {
@@ -210,6 +212,9 @@ export function IntegrationsPage() {
         </Text>
       </VStack>
       <AutomationFlow />
+      <AgentDemo>
+        <AgentTools />
+      </AgentDemo>
       {STAGES.map(({ name, services }) => (
         <section key={name}>
           <VStack gap={2}>

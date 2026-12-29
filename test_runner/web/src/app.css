@@ -522,6 +522,55 @@ body {
   }
 }
 
+/* The agent demo: how to connect, then the conversation, line by line. */
+.agent-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3) var(--spacing-6);
+}
+
+.agent {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-container);
+}
+
+.agent > .command {
+  border-block-end: 1px solid var(--color-border);
+  display: block;
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.agent-talk {
+  display: grid;
+  gap: var(--spacing-4);
+  list-style: none;
+  margin: 0;
+  padding: var(--spacing-4);
+}
+
+.agent-talk > li {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.agent-talk p {
+  max-width: 44rem;
+}
+
+.agent-tools {
+  display: grid;
+  gap: var(--spacing-6) var(--spacing-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.agent-tools code {
+  display: block;
+  font-family: var(--font-family-code);
+  font-size: 0.875rem;
+}
+
 /* The map, in the colours of the page. It fills what the header, the title and .page leave. */
 .map {
   border: 1px solid var(--color-border);
@@ -988,6 +1037,15 @@ body {
 
   .line {
     animation: arrive 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .agent-talk > li {
+    animation: arrive 300ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--line) * 700ms) backwards;
+  }
+
+  /* The conversation waits until someone can see it. */
+  .agent:not([data-seen]) > .agent-talk > li {
+    animation-play-state: paused;
   }
 }
 
