@@ -46,6 +46,9 @@ GUARDED_PAGE = "src.pages.toolshop.checkout_page"
 CODE_FOLDERS = ("resources", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
+TABLES = "*.csv"
+# A table is named after the page that it belongs to, and then after what it holds.
+PAGE_TABLE = r"(?P<page>\w+?_page)_\w+\.csv"
 PACKAGE_FILE = "__init__.py"
 INDEX_PAGE = "index.html"
 TESTS_FOLDER = "tests"

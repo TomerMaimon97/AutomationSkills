@@ -55,6 +55,7 @@ def target(tmp_path: Path) -> Path:
 
 
 def test_installs_the_pinned_version_with_its_licence(source: Source, target: Path) -> None:
+    """The reviewed version of a skill is installed with its licence, and not the newest one."""
     Verify.value(SkillInstaller(target).install(source)).equals([SKILL_NAME])
 
     installed = target / SKILL_NAME
@@ -63,6 +64,7 @@ def test_installs_the_pinned_version_with_its_licence(source: Source, target: Pa
 
 
 def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None:
+    """Installing again removes files that are no longer part of the skill."""
     stale = target / SKILL_NAME / STALE_FILE
     stale.parent.mkdir(parents=True)
     stale.touch()
@@ -73,6 +75,7 @@ def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None
 
 
 def test_every_listed_skill_is_pinned_to_a_full_commit() -> None:
+    """Every skill that we list names one exact commit."""
     sources = SkillInstaller().sources()
 
     Verify.items(sources).all_match(

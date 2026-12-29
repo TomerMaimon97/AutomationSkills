@@ -1,0 +1,27 @@
+name,method,field,value,status
+bank transfer,bank-transfer,,,200
+digit in bank name,bank-transfer,bank_name,Bank 1,422
+sign in account name,bank-transfer,account_name,Jo@Test,422
+letter in account,bank-transfer,account_number,12a,422
+missing account,bank-transfer,account_number,,422
+card with CVV of 3,credit-card,,,200
+card with CVV of 4,credit-card,cvv,1234,200
+CVV of 2,credit-card,cvv,12,422
+CVV of 5,credit-card,cvv,12345,422
+card number without hyphens,credit-card,credit_card_number,1111222233334444,422
+card number too short,credit-card,credit_card_number,1111-2222-3333-444,422
+expired,credit-card,expiration_date,{last_month},422
+month 13,credit-card,expiration_date,13/{valid_year},422
+digit in holder,credit-card,card_holder_name,Jo 1,422
+gift card,gift-card,,,200
+gift card number of 15,gift-card,gift_card_number,TEST0000TEST000,422
+gift card number of 17,gift-card,gift_card_number,TEST0000TEST00001,422
+hyphen in gift card number,gift-card,gift_card_number,TEST-000TEST0000,422
+code of 3,gift-card,validation_code,AB1,422
+code of 5,gift-card,validation_code,AB123,422
+3 instalments,buy-now-pay-later,monthly_installments,3,200
+6 instalments,buy-now-pay-later,monthly_installments,6,200
+9 instalments,buy-now-pay-later,monthly_installments,9,200
+12 instalments,buy-now-pay-later,monthly_installments,12,200
+no instalments,buy-now-pay-later,monthly_installments,,422
+cash on delivery,cash-on-delivery,,,200

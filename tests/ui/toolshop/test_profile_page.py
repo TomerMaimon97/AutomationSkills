@@ -42,6 +42,7 @@ def customer_with_house_number(toolshop: ToolshopManager) -> SignedInCustomer:
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0163")
 def test_changed_phone_number_is_kept(toolshop: ToolshopManager, account: Account) -> None:
+    """A changed phone number is still there after the page is loaded again."""
     toolshop.ui.profile.open()
     Verify.element(toolshop.ui.profile.phone, Check.PHONE).has_value(account.phone)
 
@@ -59,6 +60,10 @@ def test_changed_phone_number_is_kept(toolshop: ToolshopManager, account: Accoun
 def test_saving_the_profile_keeps_the_other_details(
     toolshop: ToolshopManager, customer_with_house_number: SignedInCustomer
 ) -> None:
+    """Saving a new phone number changes nothing else in the profile.
+
+    Flow: read the profile in the API, change the phone number on the page, read it again, compare.
+    """
     customer = customer_with_house_number
     before = (
         Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(FullProfile)
@@ -75,10 +80,12 @@ def test_saving_the_profile_keeps_the_other_details(
         [PROFILE_UPDATED]
     )
     after = Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(FullProfile)
+    # The house number has a known bug, so it is left out here and checked at the end.
     kept = replace(after, address=replace(after.address, house_number=HOUSE_NUMBER))
     Verify.value(kept, Check.PROFILE_DETAILS).equals(replace(before, phone=NEW_PHONE))
     # Any other number would be a new problem, not the known one.
     Verify.items((HOUSE_NUMBER, None, "")).includes(after.address.house_number)
+    # Known bug: saving the profile loses the house number.
     with KnownDefect(Defect.ACCOUNT_HOUSE_NUMBER):
         Verify.value(after.address.house_number, Check.HOUSE_NUMBER).equals(HOUSE_NUMBER)
 
@@ -88,6 +95,10 @@ def test_saving_the_profile_keeps_the_other_details(
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0167")
 def test_wrong_current_password_is_refused(toolshop: ToolshopManager, account: Account) -> None:
+    """A password cannot be changed without the right current one.
+
+    Flow: enter a wrong current password, check the refusal, then sign in with the old password.
+    """
     new = PasswordFactory().build()
     change = PasswordChange(current=PasswordFactory().build(), new=new, confirmation=new)
     toolshop.ui.profile.open()
@@ -100,6 +111,7 @@ def test_wrong_current_password_is_refused(toolshop: ToolshopManager, account: A
     message = Verify.element(toolshop.ui.profile.password_message, Check.ERROR).is_visible()
     message.contains_text(WRONG_CURRENT_PASSWORD)
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.profile.path)
+    # The old password still works, so nothing was changed.
     Verify.response(toolshop.api.users.log_in(account)).has_status(200).fits(AccessToken)
 
 
@@ -110,6 +122,10 @@ def test_wrong_current_password_is_refused(toolshop: ToolshopManager, account: A
 def test_only_the_new_password_signs_in_after_a_change(
     toolshop: ToolshopManager, account: Account
 ) -> None:
+    """After a password change, only the new password works.
+
+    Flow: change it on the page, wait until the shop signs out, then try both passwords in the API.
+    """
     changed = replace(account, password=PasswordFactory().build())
     change = PasswordChange(
         current=account.password, new=changed.password, confirmation=changed.password

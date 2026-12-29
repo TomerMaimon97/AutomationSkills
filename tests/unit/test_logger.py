@@ -16,6 +16,7 @@ from utilities.verifications.verify import Verify
 
 
 def test_hides_secrets_and_stays_on_one_line(caplog: pytest.LogCaptureFixture) -> None:
+    """A message with a secret and a line break is logged on one line, without the secret."""
     Logger.info(SECRET_WITH_LINE_BREAK)
 
     Verify.value(list(caplog.messages), Check.LOG).equals([LOGGED_SECRET])
@@ -24,6 +25,7 @@ def test_hides_secrets_and_stays_on_one_line(caplog: pytest.LogCaptureFixture) -
 def test_a_request_is_logged_without_its_visitor_or_query(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """The log holds the path and status of a request, but not who asked or for what."""
     services = Services(
         connect=lambda: PostgresDatabase(CLOSED_DATABASE), address_header=ADDRESS_HEADER
     )

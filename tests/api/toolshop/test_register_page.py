@@ -38,6 +38,7 @@ def verify_can_sign_in(toolshop: ToolshopManager, account: Account) -> None:
 def test_new_account_can_sign_in_and_its_password_is_not_returned(
     toolshop: ToolshopManager,
 ) -> None:
+    """A new account can sign in, and the answer to the registration does not hold its password."""
     account = AccountFactory().build()
 
     registered = toolshop.api.users.register(account)
@@ -51,6 +52,10 @@ def test_new_account_can_sign_in_and_its_password_is_not_returned(
 def test_registered_email_is_refused(
     toolshop: ToolshopManager, account: Account, in_upper_case: bool
 ) -> None:
+    """An email address can be registered only once, also when it is written in upper case.
+
+    Flow: register the address again, then check that only the first account can sign in.
+    """
     email = account.email.upper() if in_upper_case else account.email
     second = replace(AccountFactory().build(), email=email)
 
@@ -67,6 +72,7 @@ def test_registered_email_is_refused(
 def test_password_that_breaks_a_rule_is_refused(
     toolshop: ToolshopManager, broken: BrokenPassword
 ) -> None:
+    """A password that breaks a rule is refused with that rule, and no account is stored."""
     valid = AccountFactory().build()
 
     refused = toolshop.api.users.register(replace(valid, password=broken.password))
@@ -81,6 +87,7 @@ def test_password_that_breaks_a_rule_is_refused(
 def test_values_at_their_limits_are_accepted(
     toolshop: ToolshopManager, field: AccountField, length: int
 ) -> None:
+    """A value of exactly the longest or shortest allowed length is accepted and kept."""
     account = AccountFactory().with_length(AccountFactory().build(), field, length)
 
     Verify.response(toolshop.api.users.register(account)).has_status(201)
@@ -93,6 +100,7 @@ def test_values_at_their_limits_are_accepted(
 def test_name_over_its_limit_is_refused(
     toolshop: ToolshopManager, field: AccountField, limit: int
 ) -> None:
+    """A name that is one character too long is refused, and the answer states the limit."""
     account = AccountFactory().with_length(AccountFactory().build(), field, limit + 1)
 
     refused = toolshop.api.users.register(account)
@@ -104,6 +112,7 @@ def test_name_over_its_limit_is_refused(
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0158")
 def test_leaked_password_is_refused(toolshop: ToolshopManager) -> None:
+    """A password that is known from a data leak is refused."""
     account = replace(AccountFactory().build(), password=LEAKED_PASSWORD)
 
     refused = toolshop.api.users.register(account)

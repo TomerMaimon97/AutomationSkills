@@ -84,6 +84,18 @@ class BuyNowPayLater(Payment):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class PaymentRow:
+    """A valid payment with one field changed, and the status that this gives."""
+
+    name: str
+    method: PaymentMethod
+    # None changes nothing.
+    field: str | None
+    value: str | None
+    status: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class PaymentCase:
     """One row of the decision table for the payment check."""
 

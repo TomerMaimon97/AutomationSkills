@@ -15,6 +15,10 @@ pytestmark = pytest.mark.private_only
 def test_bugs_pages_have_no_severe_accessibility_problems(
     runner: TestRunnerManager, stored_bug: StoredRecord, axe_scanner: AxeScanner
 ) -> None:
+    """The list, the page and the form of bugs have no severe accessibility problems.
+
+    Flow: open each page, wait until its content is there, then scan it.
+    """
     runner.ui.bug_list.open()
     Verify.element(runner.ui.bug_list.titles.first, Check.LISTED).is_visible()
     Verify.element(runner.ui.bug_list.create, Check.NEW_LINK).is_visible()

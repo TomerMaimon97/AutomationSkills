@@ -58,6 +58,7 @@ def verify_understood(response: Response) -> None:
 def test_account_data_needs_a_valid_token(
     toolshop: ToolshopManager, session: MockedSession | None
 ) -> None:
+    """Profile, favourites, invoices and messages are all closed without a valid token."""
     token = session.token if session else None
 
     Verify.response(toolshop.api.users.me(token)).has_status(401)
@@ -71,6 +72,10 @@ def test_account_data_needs_a_valid_token(
 def test_customer_reads_only_their_own_profile(
     toolshop: ToolshopManager, customer: SignedInCustomer, other_customer: SignedInCustomer
 ) -> None:
+    """A customer can read their own profile, and nobody else can.
+
+    Flow: read it as the owner, then as another customer, whose refusal must reveal nothing.
+    """
     own = Verify.response(toolshop.api.users.read(customer.id, customer.token)).has_status(200)
     Verify.value(own.fits(Profile).email, Check.EMAIL).equals(customer.account.email)
 
@@ -91,6 +96,11 @@ def test_customer_changes_only_their_own_profile(
     other_customer: SignedInCustomer,
     is_whole: bool,
 ) -> None:
+    """Only the owner can change a profile, with either way of sending the change.
+
+    Flow: try as another customer, check that nothing changed, then do the same as the owner.
+    """
+
     def change_phone(token: str) -> Response:
         if is_whole:
             changed = replace(customer.account, phone=NEW_PHONE)
@@ -107,6 +117,7 @@ def test_customer_changes_only_their_own_profile(
     # Compared here, so that the report does not show the whole profile.
     is_unchanged = after.json() == before.json()
     Verify.value(is_unchanged, Check.PROFILE_UNCHANGED).equals(expected=True)
+    # The owner's request works, so the refused one was valid.
     Verify.response(change_phone(customer.token)).has_status(200)
     changed = Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(Profile)
     Verify.value(changed.phone, Check.PHONE).equals(NEW_PHONE)
@@ -118,6 +129,7 @@ def test_customer_changes_only_their_own_profile(
 def test_new_password_that_breaks_a_rule_is_refused(
     toolshop: ToolshopManager, customer: SignedInCustomer, case: RefusedChange
 ) -> None:
+    """A new password that breaks a rule is refused with the reason, and the old one still works."""
     change = case.change_from(customer.account.password)
 
     refused = toolshop.api.users.change_password(change, customer.token)
@@ -137,6 +149,10 @@ def test_customer_reads_only_their_own_favourites(
     other_customer: SignedInCustomer,
     favorite: Favorite,
 ) -> None:
+    """A customer finds and opens their own favourites, and never those of others.
+
+    Flow: list and open the favourite as its owner, then do the same as another customer.
+    """
     own = Verify.response(toolshop.api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(own.fits_each(Favorite), Check.FAVORITES).equals([favorite])
     opened = Verify.response(toolshop.api.favorites.read(favorite.id, customer.token)).has_status(
@@ -149,6 +165,7 @@ def test_customer_reads_only_their_own_favourites(
     answer = toolshop.api.favorites.read(favorite.id, other_customer.token)
 
     verify_understood(answer)
+    # Known bug: another customer can read the favourite, with the ID of its owner.
     with KnownDefect(Defect.ACCOUNT_FAVORITE_READ):
         Verify.items(answer.text()).excludes(favorite.user_id).excludes(favorite.product_id)
 
@@ -162,12 +179,17 @@ def test_customer_cannot_remove_another_customers_favourite(
     other_customer: SignedInCustomer,
     favorite: Favorite,
 ) -> None:
+    """A customer cannot remove a favourite of someone else, and is told so.
+
+    Flow: remove it as another customer, check that the owner still has it, then check the answer.
+    """
     removed = toolshop.api.favorites.remove(favorite.id, other_customer.token)
 
     left = Verify.response(toolshop.api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(left.fits_each(Favorite), Check.FAVORITES).equals([favorite])
     # Any other answer would be a new problem, not the known one.
     Verify.items((204, 404)).includes(removed.status)
+    # Known bug: the API answers as if it had removed the favourite.
     with KnownDefect(Defect.ACCOUNT_FAVORITE_REMOVAL):
         Verify.response(removed).has_status(404)
 
@@ -181,6 +203,10 @@ def test_customer_finds_only_their_own_invoices(
     other_customer: SignedInCustomer,
     invoice: Invoice,
 ) -> None:
+    """An invoice can be listed, found and opened only by the customer it belongs to.
+
+    Flow: list and search as both customers, then open the invoice as both.
+    """
     for token, expected in ((customer.token, [invoice.id]), (other_customer.token, [])):
         for found in (
             toolshop.api.invoices.list_own(token),
@@ -206,6 +232,10 @@ def test_customer_reads_only_their_own_messages(
     other_customer: SignedInCustomer,
     message: Message,
 ) -> None:
+    """A message can be listed and read only by the customer who sent it.
+
+    Flow: list and open the message as its sender, then do the same as another customer.
+    """
     own = Verify.response(toolshop.api.messages.list_own(customer.token)).has_status(200)
     Verify.value(own.fits(MessageList).data, Check.MESSAGES).equals([message])
     opened = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
@@ -230,6 +260,10 @@ def test_customer_cannot_reply_to_another_customers_message(
     other_customer: SignedInCustomer,
     message: Message,
 ) -> None:
+    """A customer cannot reply to a message of someone else.
+
+    Flow: reply as the sender, then as another customer, and check that only the first is stored.
+    """
     own, foreign = ContactMessageFactory().build().text, ContactMessageFactory().build().text
     Verify.response(toolshop.api.messages.reply(message.id, own, customer.token)).has_status(201)
     before = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
@@ -238,8 +272,10 @@ def test_customer_cannot_reply_to_another_customers_message(
     verify_understood(toolshop.api.messages.reply(message.id, foreign, other_customer.token))
 
     after = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
+    # Both replies or only the first: anything else would be a new problem.
     replies = after.fits(MessageThread).reply_texts
     Verify.items(([own], sorted([own, foreign]))).includes(replies)
+    # Known bug: the reply of the other customer is stored too.
     with KnownDefect(Defect.ACCOUNT_REPLY):
         Verify.value(replies, Check.REPLIES).equals([own])
 
@@ -253,6 +289,10 @@ def test_customer_cannot_change_another_customers_message_status(
     other_customer: SignedInCustomer,
     message: Message,
 ) -> None:
+    """A customer cannot change the status of a message of someone else.
+
+    Flow: try to set it to resolved as another customer, then read the status as the sender.
+    """
     Verify.value(message.status, Check.MESSAGE_STATUS).equals(MessageStatus.NEW)
 
     verify_understood(
@@ -264,6 +304,7 @@ def test_customer_cannot_change_another_customers_message_status(
     after = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
     status = after.fits(MessageThread).status
     Verify.items((message.status, MessageStatus.RESOLVED)).includes(status)
+    # Known bug: the status changes.
     with KnownDefect(Defect.ACCOUNT_MESSAGE_STATUS):
         Verify.value(status, Check.MESSAGE_STATUS).equals(MessageStatus.NEW)
 
@@ -280,6 +321,11 @@ def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR
     invoice: Invoice,
     is_whole: bool,
 ) -> None:
+    """Only the owner can change the address of an invoice, with either way of sending the change.
+
+    Flow: try as another customer, check that nothing changed, then do the same as the owner.
+    """
+
     def change_street(token: str) -> Response:
         if is_whole:
             changed = replace(order, address=replace(order.address, street=NEW_STREET))
@@ -312,6 +358,10 @@ def test_customer_cannot_change_another_customers_order_status(
     other_customer: SignedInCustomer,
     invoice: Invoice,
 ) -> None:
+    """A customer cannot change the status of an order of someone else.
+
+    Flow: read the first status, try to put the order on hold as another customer, read it again.
+    """
     before = Verify.response(toolshop.api.invoices.read(invoice.id, customer.token)).has_status(200)
     first = before.fits(InvoiceDetails).status
     Verify.value(first, Check.ORDER_STATUS).equals(OrderStatus.AWAITING_FULFILLMENT)
@@ -325,6 +375,7 @@ def test_customer_cannot_change_another_customers_order_status(
     after = Verify.response(toolshop.api.invoices.read(invoice.id, customer.token)).has_status(200)
     status = after.fits(InvoiceDetails).status
     Verify.items((first, OrderStatus.ON_HOLD)).includes(status)
+    # Known bug: the status changes.
     with KnownDefect(Defect.ACCOUNT_ORDER_STATUS):
         Verify.value(status, Check.ORDER_STATUS).equals(first)
 
@@ -336,14 +387,20 @@ def test_customer_cannot_change_another_customers_order_status(
 def test_protected_account_fields_do_not_change_the_sign_in(
     toolshop: ToolshopManager, customer: SignedInCustomer, field: ProtectedField
 ) -> None:
+    """A customer cannot change how they sign in by sending protected fields.
+
+    Flow: send one protected field with a profile change, then sign in as before.
+    """
     changed = toolshop.api.users.change(customer.id, {field.name: field.value}, customer.token)
     # Whether the shop refuses or ignores the field is not settled, but it must have decided.
     Verify.items(DECIDED_STATUSES).includes(changed.status)
 
+    # Signing in must work as before. The only other outcome allowed here is the known one.
     answer = toolshop.api.users.log_in(customer.account)
 
     outcome = (answer.status, Verify.response(answer).fits(SignInOutcome).requires_totp)
     Verify.items((SIGNED_IN, field.effect)).includes(outcome)
+    # Known bug: the field is stored, and changes the sign-in.
     with KnownDefect(Defect.ACCOUNT_PROTECTED_FIELDS):
         Verify.value(outcome, Check.SIGN_IN_ANSWER).equals(SIGNED_IN)
 
@@ -354,6 +411,10 @@ def test_protected_account_fields_do_not_change_the_sign_in(
 def test_customer_cannot_become_an_administrator(
     toolshop: ToolshopManager, customer: SignedInCustomer
 ) -> None:
+    """A customer cannot make themselves an administrator.
+
+    Flow: send the administrator role with a profile change, sign in again, ask for all customers.
+    """
     changed = toolshop.api.users.change(customer.id, ADMIN_ROLE, customer.token)
     Verify.items(DECIDED_STATUSES).includes(changed.status)
 

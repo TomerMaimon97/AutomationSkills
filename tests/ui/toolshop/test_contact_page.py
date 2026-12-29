@@ -39,6 +39,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0178")
 def test_guest_can_send_a_message(toolshop: ToolshopManager, guest: Guest) -> None:
+    """A guest can send a message, and the shop receives exactly what was typed."""
     message = ContactMessageFactory().build()
     toolshop.ui.contact.open()
     toolshop.ui.contact.enter_sender(guest)
@@ -66,8 +67,13 @@ def test_guest_can_send_a_message(toolshop: ToolshopManager, guest: Guest) -> No
 def test_signed_in_customer_finds_the_sent_message(
     toolshop: ToolshopManager, customer: SignedInCustomer
 ) -> None:
+    """A signed-in customer sends a message without typing their details, and finds it later.
+
+    Flow: check that the form knows the customer, send a message, open the list of messages.
+    """
     message = ContactMessageFactory().build()
     toolshop.ui.contact.open()
+    # The shop knows the customer, so it does not ask for a name or email address.
     greeting = GREETING.format(name=customer.account.full_name)
     Verify.element(toolshop.ui.contact.greeting, Check.GREETING).contains_text(greeting)
     Verify.element(toolshop.ui.contact.first_name, Check.NAME_FIELD).has_count(0)
@@ -78,6 +84,7 @@ def test_signed_in_customer_finds_the_sent_message(
     toolshop.ui.contact.send()
 
     Verify.element(toolshop.ui.contact.confirmation, Check.THANK_YOU).has_texts([MESSAGE_SENT])
+    # The account lists the message as new, with the start of its text.
     toolshop.ui.messages.open()
     Verify.element(toolshop.ui.messages.rows, Check.MESSAGES).has_count(1)
     Verify.element(toolshop.ui.messages.subjects, Check.MESSAGE_SUBJECT).has_texts(
@@ -98,10 +105,15 @@ def test_signed_in_customer_finds_the_sent_message(
 def test_form_names_the_fields_to_correct(
     toolshop: ToolshopManager, guest: Guest, is_empty: bool
 ) -> None:
+    """The form names each missing or badly formed field, and sends nothing.
+
+    Flow: send an empty form, or one with a bad email address, then check the errors.
+    """
+    # Stops and records every request that would change the shop.
     stopped = toolshop.network.allow_only((), toolshop.environment)
     toolshop.ui.contact.open()
     if not is_empty:
-        toolshop.ui.contact.enter_sender(replace(guest, email=BAD_EMAILS[0]))
+        toolshop.ui.contact.enter_sender(replace(guest, email=BAD_EMAILS[0].email))
         toolshop.ui.contact.enter_message(ContactMessageFactory().build())
 
     toolshop.ui.contact.send()
@@ -116,6 +128,11 @@ def test_form_names_the_fields_to_correct(
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0564")
 def test_form_needs_a_message_of_50_characters(toolshop: ToolshopManager, guest: Guest) -> None:
+    """A message of 49 characters is refused, and one of 50 is sent.
+
+    Flow: send a message that is one character too short, then one of the shortest allowed length.
+    """
+    # Stops and records every request that would change the shop.
     stopped = toolshop.network.allow_only((), toolshop.environment)
     toolshop.ui.contact.open()
     toolshop.ui.contact.enter_sender(guest)
@@ -146,6 +163,10 @@ def test_form_needs_a_message_of_50_characters(toolshop: ToolshopManager, guest:
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0565")
 def test_corrected_message_is_sent_with_one_click(toolshop: ToolshopManager, guest: Guest) -> None:
+    """After correcting a message that was too short, one click sends it.
+
+    Flow: send a message that is too short, correct it, click once more, then count what was sent.
+    """
     stopped = toolshop.network.allow_only((), toolshop.environment)
     sent = toolshop.network.record_changes(toolshop.environment.api_url or "")
     toolshop.network.mock_json(UrlPattern.MESSAGES, MOCKED_MESSAGE)
@@ -160,6 +181,7 @@ def test_corrected_message_is_sent_with_one_click(toolshop: ToolshopManager, gue
 
     Verify.element(toolshop.ui.contact.errors, Check.FORM_ERRORS).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
+    # Known bug: the click after a correction is lost, so nothing is sent.
     with KnownDefect(Defect.CONTACT_LOST_CLICK):
         Verify.value(sent, Check.SENT_CHANGES).equals([f"POST {ApiPath.MESSAGES}"])
     # Counts once the defect is gone and the block above is removed.
@@ -171,6 +193,10 @@ def test_corrected_message_is_sent_with_one_click(toolshop: ToolshopManager, gue
 def test_message_can_be_sent_with_an_empty_text_file(
     toolshop: ToolshopManager, guest: Guest
 ) -> None:
+    """An empty text file can be attached, and goes to the message it belongs to.
+
+    Flow: fill in the form, attach the file, send, then match the upload with the new message.
+    """
     toolshop.ui.contact.open()
     toolshop.ui.contact.enter_sender(guest)
     toolshop.ui.contact.enter_message(ContactMessageFactory().build())
@@ -200,6 +226,8 @@ def test_message_can_be_sent_with_an_empty_text_file(
 def test_shop_refuses_a_wrong_file_before_sending(
     toolshop: ToolshopManager, guest: Guest, case: RefusedFile
 ) -> None:
+    """The form refuses a wrong file with the reason, and sends nothing."""
+    # Stops and records every request that would change the shop.
     stopped = toolshop.network.allow_only((), toolshop.environment)
     toolshop.ui.contact.open()
     toolshop.ui.contact.enter_sender(guest)
@@ -219,8 +247,13 @@ def test_shop_refuses_a_wrong_file_before_sending(
 def test_refused_attachment_leaves_no_message(
     toolshop: ToolshopManager, customer: SignedInCustomer
 ) -> None:
+    """When the attachment is refused, no message is stored.
+
+    Flow: send a message with a log file, check the refusal, then read the messages in the API.
+    """
     message = ContactMessageFactory().build()
     toolshop.ui.contact.open()
+    # Wait until the shop knows the customer, so the message belongs to the account.
     greeting = GREETING.format(name=customer.account.full_name)
     Verify.element(toolshop.ui.contact.greeting, Check.GREETING).contains_text(greeting)
     toolshop.ui.contact.enter_message(message)
@@ -234,5 +267,6 @@ def test_refused_attachment_leaves_no_message(
     texts = [stored.message for stored in listed.fits(MessageList).data]
     # Any other list would be a new problem, not the known one.
     Verify.items(([], [message.text])).includes(texts)
+    # Known bug: the message is stored although the page reports a failure.
     with KnownDefect(Defect.CONTACT_REFUSED_FILE):
         Verify.value(texts, Check.MESSAGES).equals([])

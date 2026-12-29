@@ -27,6 +27,10 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.smoke
 @pytest.mark.testcase("TC-0566")
 def test_dashboard_adds_up_the_chosen_site(runner: TestRunnerManager) -> None:
+    """The dashboard adds up all sites at first, and only the chosen one after that.
+
+    Flow: mock the numbers, check the figures of all sites, choose one site, check its own figures.
+    """
     runner.network.mock_json(UrlPattern.DASHBOARD, SUMMARY)
     figures = runner.ui.dashboard.figures
     runner.ui.dashboard.open()
@@ -45,10 +49,15 @@ def test_dashboard_adds_up_the_chosen_site(runner: TestRunnerManager) -> None:
 def test_chosen_site_is_kept_between_pages(
     runner: TestRunnerManager, stored_case: StoredRecord
 ) -> None:
+    """The chosen site stays chosen on every page, until the visitor changes it.
+
+    Flow: choose a site on the dashboard, then follow a case of another site through the pages.
+    """
     title = stored_case.content.title
     runner.ui.dashboard.open()
     runner.ui.dashboard.choose_site(ONE_SITE)
     runner.ui.dashboard.cases_link.click()
+    # The case belongs to another site, so it is only found among all sites.
     runner.ui.case_list.search(title)
     Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
 
@@ -57,17 +66,20 @@ def test_chosen_site_is_kept_between_pages(
     Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([title])
 
     runner.ui.case.open_record(stored_case.id)
+    # On the page of one case, choosing another site opens the list of that site.
     runner.ui.dashboard.choose_site(ONE_SITE)
 
     runner.ui.case_list.search(title)
     Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
     runner.ui.case.open_record(stored_case.id)
+    # Opening the case itself does not change the choice.
     site_switch = Verify.element(runner.ui.dashboard.site_switch, Check.CHOSEN_SITE)
     site_switch.contains_text(ONE_SITE)
 
 
 @pytest.mark.testcase("TC-0568")
 def test_chosen_colours_survive_a_reload(runner: TestRunnerManager) -> None:
+    """Dark colours stay on after the page is loaded again."""
     runner.ui.dashboard.open()
     Verify.element(runner.ui.dashboard.dark_page, Check.DARK_PAGE).has_count(0)
     runner.ui.dashboard.go_dark()

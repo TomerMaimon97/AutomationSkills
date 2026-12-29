@@ -32,6 +32,11 @@ def card_invoice(
 def test_invoice_hides_the_card_details(
     toolshop: ToolshopManager, session: AccessToken, card_invoice: Invoice
 ) -> None:
+    """An invoice does not show the card details that paid for it.
+
+    Flow: order by card through the API, open the invoice as that customer, look for the details.
+    """
+    # Use the session of the customer who placed the order.
     toolshop.ui.login.open()
     toolshop.ui.login.use_session(session.access_token)
 
@@ -43,5 +48,6 @@ def test_invoice_hides_the_card_details(
     Verify.element(toolshop.ui.invoice.payment_method, Check.PAYMENT_METHOD).is_visible()
     # Only whether they are shown leaves the page object, because reports are public.
     shown = toolshop.ui.invoice.shows_card(OTHER_CVV_CARD)
+    # Known bug: the invoice shows the full card number and the security code.
     with KnownDefect(Defect.CHECKOUT_CARD_SHOWN):
         Verify.value(shown, Check.CARD_DETAILS_SHOWN).equals((False, False))

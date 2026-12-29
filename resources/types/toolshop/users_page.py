@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 
+from resources.names import Defect
 from utilities.types.json import Json
 
 
@@ -67,6 +68,41 @@ class Account:
                 **({} if house_number is None else {"house_number": house_number}),
             },
         }
+
+
+class CharacterKind(StrEnum):
+    """The kinds of characters that a password needs, as the tables name them."""
+
+    UPPERCASE = "uppercase letter"
+    LOWERCASE = "lowercase letter"
+    NUMBER = "number"
+    SYMBOL = "symbol"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NameLimit:
+    """The most characters that a name may have."""
+
+    field: AccountField
+    limit: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PasswordRecipe:
+    """How to make a password that breaks one rule, and words that name the rule."""
+
+    name: str
+    length: int
+    without: CharacterKind | None
+    rule: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FormPasswordRecipe(PasswordRecipe):
+    """A password for the form, which names another rule because of a known defect."""
+
+    wrong_text: str
+    defect: Defect
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

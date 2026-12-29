@@ -14,7 +14,12 @@ from utilities.verifications.verify import Verify
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0022")
 def test_expired_session_is_renewed_without_signing_in(toolshop: ToolshopManager) -> None:
+    """An expired session is renewed on its own, and the customer stays on the page.
+
+    Flow: start with an expired session and mocked answers, open the invoices, check the new token.
+    """
     invoices = UrlPattern.INVOICES.format(api=toolshop.environment.api_url)
+    # Every answer is mocked, so the test needs no account and no session that really expires.
     toolshop.network.mock_json(UrlPattern.REFRESH, VALID_SESSION.as_json())
     toolshop.network.mock_json(UrlPattern.ME, MOCKED_CUSTOMER)
     toolshop.network.mock_json(invoices, NO_INVOICES)

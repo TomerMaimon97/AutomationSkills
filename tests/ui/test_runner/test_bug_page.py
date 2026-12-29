@@ -17,6 +17,10 @@ pytestmark = pytest.mark.private_only
 def test_a_reported_bug_appears_on_its_case(
     runner: TestRunnerManager, owner: OwnerToken, stored_case: StoredRecord
 ) -> None:
+    """A bug that names a test case is shown on the page of that case.
+
+    Flow: report the bug through the API, open its own page, then open the page of the case.
+    """
     new = NewBug(title=BugFactory().title(), page=PAGE_NAME, test_cases=(stored_case.id,))
     answer = Verify.response(runner.api.bugs.create(new, owner.token)).has_status(201)
     runner.ui.bug.open_record(answer.fits(StoredRecord).id)

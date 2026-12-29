@@ -15,6 +15,7 @@ from utilities.verifications.verify import Verify
 def test_home_page_has_no_new_severe_accessibility_problems(
     toolshop: ToolshopManager, axe_scanner: AxeScanner
 ) -> None:
+    """The home page has no severe accessibility problem that is not already known."""
     toolshop.ui.home.open()
     # The filters load separately, and a scan without them would miss their problems.
     Verify.element(toolshop.ui.home.category_filters.first, Check.CATEGORY_FILTERS).is_visible()

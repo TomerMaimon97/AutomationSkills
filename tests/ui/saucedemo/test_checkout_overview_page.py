@@ -14,6 +14,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0273")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_order_adds_up_and_empties_the_cart(sauce: SauceDemoManager) -> None:
+    """An order adds up its products and tax, and the cart is empty afterwards.
+
+    Flow: buy two products, check the overview, finish the order, then open the cart.
+    """
     products = sauce.ui.inventory.products()[:2]
     for product in products:
         sauce.ui.inventory.add(product)
@@ -21,6 +25,7 @@ def test_order_adds_up_and_empties_the_cart(sauce: SauceDemoManager) -> None:
     sauce.ui.cart.checkout.click()
     sauce.ui.checkout_details.enter(CUSTOMER)
 
+    # The overview lists both products, and its total is their prices plus tax.
     overview = sauce.ui.checkout_overview
     names = [product.name for product in products]
     Verify.page(overview.page).is_at(sauce.ui.checkout_overview.path)
@@ -34,6 +39,7 @@ def test_order_adds_up_and_empties_the_cart(sauce: SauceDemoManager) -> None:
     complete = sauce.ui.checkout_complete
     Verify.element(complete.thank_you, Check.THANK_YOU).has_texts([THANK_YOU])
     Verify.element(complete.cart_number, Check.CART_NUMBER).has_count(0)
+    # The cart itself is empty too, not only its number in the header.
     complete.open_cart()
     Verify.element(sauce.ui.cart.checkout, Check.CHECKOUT_BUTTON).is_visible()
     Verify.element(sauce.ui.cart.product_names, Check.PRODUCT_NAMES).has_count(0)

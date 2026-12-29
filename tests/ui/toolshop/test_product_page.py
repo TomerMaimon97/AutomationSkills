@@ -52,6 +52,10 @@ def open_mocked(toolshop: ToolshopManager, mocked: MockedProduct) -> None:
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0223")
 def test_product_page_shows_what_the_api_returns(toolshop: ToolshopManager) -> None:
+    """The product page shows the same details as the API.
+
+    Flow: choose a product in a category, read the API's answer, compare every detail on the page.
+    """
     listing = toolshop.shown_list.after(
         lambda: toolshop.ui.category.open_category(HAND_TOOLS), toolshop.ui.category.product_names
     )
@@ -83,6 +87,7 @@ def test_product_page_shows_what_the_api_returns(toolshop: ToolshopManager) -> N
 @pytest.mark.requires_feature("product_specs", "current_frontend")
 @pytest.mark.testcase("TC-0224")
 def test_specifications_show_every_value_with_its_unit(toolshop: ToolshopManager) -> None:
+    """Each specification shows its name and value, and a unit only if it has one."""
     open_mocked(toolshop, MOCKED_SPECIFIED)
 
     expected = MOCKED_SPECIFIED.specifications
@@ -106,6 +111,7 @@ def test_specifications_show_every_value_with_its_unit(toolshop: ToolshopManager
 def test_only_eco_friendly_products_have_the_eco_badge(
     toolshop: ToolshopManager, mocked: MockedProduct
 ) -> None:
+    """Eco-friendly products have the badge, and other products do not."""
     open_mocked(toolshop, mocked)
 
     Verify.element(toolshop.ui.product.eco_badge, Check.ECO_BADGE).has_count(
@@ -117,6 +123,7 @@ def test_only_eco_friendly_products_have_the_eco_badge(
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0226")
 def test_out_of_stock_product_cannot_be_added(toolshop: ToolshopManager) -> None:
+    """A product that is out of stock says so, and every control for buying it is disabled."""
     open_mocked(toolshop, MOCKED_OUT_OF_STOCK)
 
     Verify.element(toolshop.ui.product.out_of_stock, Check.OUT_OF_STOCK).has_texts([OUT_OF_STOCK])
@@ -138,6 +145,7 @@ def test_out_of_stock_product_cannot_be_added(toolshop: ToolshopManager) -> None
 def test_typed_quantity_is_kept_between_1_and_99(
     toolshop: ToolshopManager, product: CatalogProduct, case: TypedQuantity
 ) -> None:
+    """A typed quantity is corrected to the range of 1 to 99, with a message where needed."""
     toolshop.ui.product.open_product(product.id)
     quantity = Verify.element(toolshop.ui.product.quantity, Check.PRODUCT_QUANTITY)
     quantity.has_value("1")
@@ -159,6 +167,10 @@ def test_typed_quantity_is_kept_between_1_and_99(
 def test_quantity_buttons_stop_at_1_and_99(
     toolshop: ToolshopManager, product: CatalogProduct
 ) -> None:
+    """The quantity buttons stop at 1 and at 99, and going above 99 shows a message.
+
+    Flow: go up and down around 1, then from 98 to 99 and one step further.
+    """
     toolshop.ui.product.open_product(product.id)
     quantity = Verify.element(toolshop.ui.product.quantity, Check.PRODUCT_QUANTITY)
     message = Verify.element(toolshop.ui.product.messages, Check.MESSAGE)
@@ -172,6 +184,7 @@ def test_quantity_buttons_stop_at_1_and_99(
 
     quantity.has_value("1")
 
+    # The upper end: 99 is still allowed, and only the step after it is refused.
     toolshop.ui.product.quantity.fill("98")
     toolshop.ui.product.more.click()
 
@@ -191,6 +204,10 @@ def test_quantity_buttons_stop_at_1_and_99(
 def test_adding_puts_the_chosen_quantity_in_the_cart(
     toolshop: ToolshopManager, product: CatalogProduct
 ) -> None:
+    """Adding a product puts the chosen quantity in the cart.
+
+    Flow: buy three, check the message and the header, then read the stored cart in the API.
+    """
     toolshop.ui.product.open_product(product.id)
 
     toolshop.ui.product.buy(3)
@@ -209,6 +226,10 @@ def test_adding_puts_the_chosen_quantity_in_the_cart(
 def test_header_count_matches_the_cart_after_a_double_click(
     toolshop: ToolshopManager, product: CatalogProduct
 ) -> None:
+    """After a double click on the add button, the header count equals the stored cart.
+
+    Flow: double click while the first request is held back, wait for every confirmation, compare.
+    """
     sent = toolshop.network.record_changes(toolshop.environment.api_url or "")
     toolshop.ui.product.open_product(product.id)
 
@@ -223,10 +244,12 @@ def test_header_count_matches_the_cart_after_a_double_click(
     Verify.element(toolshop.ui.product.messages, Check.CONFIRMATION).has_texts(
         [ADDED_TO_CART] * max(carts, additions)
     )
+    # Compare the number in the header with what the server stored.
     shown = int(toolshop.ui.product.header.cart_badge.text)
     cart_id = toolshop.ui.product.page.stored_for_tab(StorageKey.CART) or ""
     lines = toolshop.carts.read(cart_id).quantities
     Verify.items(lines).all_match(lambda line: line[0] == product.id, Check.CART_LINES)
+    # Known bug: two carts are made, and the products are split between them.
     with KnownDefect(Defect.PRODUCT_DOUBLE_CLICK):
         Verify.value(shown, Check.HEADER_COUNT).equals(sum(quantity for _, quantity in lines))
 
@@ -238,6 +261,7 @@ def test_header_count_matches_the_cart_after_a_double_click(
 def test_signed_out_visitor_cannot_add_a_favourite(
     toolshop: ToolshopManager, product: CatalogProduct
 ) -> None:
+    """A visitor who is not signed in cannot add a favourite, and is told so."""
     toolshop.ui.product.open_product(product.id)
 
     with toolshop.network.expect_response(
@@ -253,6 +277,10 @@ def test_signed_out_visitor_cannot_add_a_favourite(
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0233")
 def test_related_product_opens_its_own_page(toolshop: ToolshopManager) -> None:
+    """A related product opens its own page, with its own price and related products.
+
+    Flow: open a product, choose a related one, then check that every part of the page changed.
+    """
     product, others = toolshop.catalog.with_others(toolshop.catalog.read_all())
     # Another price, or a page that keeps the old one would pass. An eco-friendly product
     # shows its badge in its name.
@@ -276,6 +304,7 @@ def test_related_product_opens_its_own_page(toolshop: ToolshopManager) -> None:
     Verify.element(toolshop.ui.product.price, Check.PRODUCT_PRICE).has_texts(
         [f"{chosen.price:.2f}"]
     )
+    # The list is new too: it holds the first product, and not the one that is open now.
     second = Verify.response(second_answer.value).has_status(200).fits_each(RelatedProduct)
     Verify.items([item.name for item in second]).includes(product.name).excludes(chosen.name)
     names.has_texts([item.name for item in second])

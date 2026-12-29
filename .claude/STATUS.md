@@ -8,11 +8,13 @@
 - API, UI, accessibility and load tests for the Toolshop home, login and account pages, with an Allure report
 - Tests can capture the network traffic of the browser, without queries or data; used in TC-0002
 - Admin tests cannot run on public sites
+- Tables of test data for the Toolshop and SauceDemo tests are CSV files, so a new row is a new test
 - Flags for a run: `--suite`, `--testcase`, `--retries`, and `--users`, `--spawn-rate` and `--run-time` for load tests. The README has a command for each kind of test
 - README as a showcase, with animated drawings in `.github/readme`. Its numbers are typed in by hand
 - Test Runner server: test cases and bugs, history and its protections
 - Test cases and bugs moved from documents into Test Runner
 - One manager per site for the tests: `toolshop`, `runner` and `sauce`, instead of up to six fixtures per test
+- Every test has a short description, and longer ones describe their flow
 - One log for the tests and the Test Runner server, without secrets; online from the next deployment
 
 ## Track A: tests
@@ -59,6 +61,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
 - The site is chosen once, in the header, for the whole website, and is part of the address of the dashboard and the lists. On one case, bug or run, another site opens its list; a form stays open, so nothing typed is lost. Colours follow the computer until the visitor chooses.
 - Load tests allow at most 50 users and 5 minutes, set in the environment's file, because Docker and Locust share one computer. Retries are off unless asked for, at most 3, and never apply to load tests.
+- Tables of test data are CSV files in `resources/test_data`, read with pandas at the owner's request. A mistake in a file stops the run instead of losing a test. Data of unit tests stays in Python, because much of it is not text.
 - The log uses Python's own `logging`, behind `Logger`, instead of another package.
 - A bug says which part of the site is at fault: the UI, the API, the database or the infrastructure. The first 61 were sorted by their descriptions; the owner corrects them on the site.
 - Icons come from Lucide and the map from React Flow, both open source and free. Its makers ask free users to keep the "React Flow" credit, so it stays. Charts and movement are our own CSS, without a package. Visitors who ask for less motion get none.

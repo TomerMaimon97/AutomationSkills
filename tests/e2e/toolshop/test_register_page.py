@@ -19,6 +19,10 @@ from utilities.verifications.verify import Verify
 def test_new_customer_can_register_and_buy_a_product(
     toolshop: ToolshopManager, new_account: Account
 ) -> None:
+    """A new customer can register, buy a product and find the invoice in their account.
+
+    Flow: register, sign in, search, add two to the cart, pay by gift card, open the invoices.
+    """
     checkout = toolshop.checkout
     header = checkout.header
     toolshop.ui.register.open()
@@ -30,6 +34,7 @@ def test_new_customer_can_register_and_buy_a_product(
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.account.path)
     Verify.element(header.account_menu, Check.ACCOUNT_MENU).contains_text(new_account.full_name)
 
+    # Find the product through the search, as a customer does.
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     toolshop.ui.home.open()
     toolshop.ui.home.search(product.name)
@@ -51,6 +56,7 @@ def test_new_customer_can_register_and_buy_a_product(
     with toolshop.network.expect_response(UrlPattern.ORDERS) as answer:
         checkout.payment.place_order()
 
+    # The order is confirmed, and the account lists it with the total that the cart showed.
     invoice = Verify.response(answer.value).is_successful().fits(Invoice)
     Verify.value(invoice.total, Check.ORDER_TOTAL).is_near(product.price * 2, HALF_A_CENT)
     Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(

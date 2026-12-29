@@ -15,6 +15,7 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0038")
 def test_markup_in_a_case_is_shown_as_text(runner: TestRunnerManager, owner: OwnerToken) -> None:
+    """Markup in a test case is shown as text, and the browser does not run it."""
     new = CaseFactory().with_markup()
     answer = runner.api.cases.create(new, owner.token)
     stored = Verify.response(answer).has_status(201).fits(StoredRecord)

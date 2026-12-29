@@ -5,6 +5,8 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Self
 
+from utilities.types.cells import TextList
+
 
 class ProductKind(StrEnum):
     """A kind of product, as the cart's discount rules see it."""
@@ -112,7 +114,21 @@ class FilterCombination:
     """Filters that apply together, by name, because IDs differ per environment."""
 
     name: str
-    categories: tuple[str, ...]
-    prices: PriceRange
-    brand: str | None = None
-    eco_friendly: bool = False
+    categories: TextList
+    brand: str | None
+    lowest: Decimal
+    highest: Decimal
+    eco_friendly: bool
+
+    @property
+    def prices(self) -> PriceRange:
+        """The range that the prices must be in."""
+        return PriceRange(lowest=self.lowest, highest=self.highest)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class HostileText:
+    """A search that returns products or a server error if the API runs it in a query."""
+
+    name: str
+    text: str

@@ -14,6 +14,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0044")
 def test_a_made_up_token_cannot_change_bugs(runner: TestRunnerManager) -> None:
+    """A made-up token is refused, and no bug is stored."""
     new = BugFactory().build()
 
     Verify.response(runner.api.bugs.create(new, FORGED_TOKEN)).has_status(401)

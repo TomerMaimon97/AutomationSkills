@@ -1,8 +1,11 @@
 """Test data for the My account page."""
 
+from pathlib import Path
+
 from resources.test_data.toolshop.register_page import BROKEN_PASSWORDS
 from resources.test_data.toolshop.users_page import PasswordFactory
 from resources.types.toolshop.account_page import ProtectedField, RefusedChange
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.json import Json
 
 ACCOUNT_TITLE = "My account"
@@ -49,11 +52,9 @@ REFUSED_CHANGES = (
 
 # TC-0193. An untouched account gets 200, and no request for a code.
 SIGNED_IN = (200, False)
-PROTECTED_FIELDS = (
-    ProtectedField(name="enabled", value=False, effect=(403, False)),
-    ProtectedField(name="failed_login_attempts", value=5, effect=(423, False)),
-    ProtectedField(name="totp_enabled", value=True, effect=(200, True)),
-)
+PROTECTED_FIELDS = PandasTable(
+    Path(__file__).with_name("account_page_protected_fields.csv"), ProtectedField
+).rows()
 # TC-0194
 ADMIN_ROLE: dict[str, Json] = {"role": "admin"}
 

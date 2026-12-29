@@ -38,6 +38,7 @@ def records(tables: PostgresDatabase) -> None:
 
 @pytest.mark.usefixtures("records")
 def test_the_dashboard_counts_what_is_not_archived(server: ServerClient) -> None:
+    """The dashboard counts cases, automated cases and open bugs per page, without archived ones."""
     pages = Verify.response(server.send(READ)).has_status(200).fits_each(PageSummary)
 
     Verify.value(pages).equals(
@@ -49,4 +50,5 @@ def test_the_dashboard_counts_what_is_not_archived(server: ServerClient) -> None
 
 
 def test_an_empty_dashboard_has_no_pages(server: ServerClient) -> None:
+    """Without any records, the dashboard is empty and does not fail."""
     Verify.value(server.send(READ).json()).equals([])

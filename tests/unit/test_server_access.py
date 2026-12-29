@@ -53,6 +53,7 @@ def closed_server() -> ServerClient:
 
 @pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
 def test_a_wrong_token_is_refused(closed_server: ServerClient, request_: ServerRequest) -> None:
+    """Every way of writing refuses a wrong or changed token, and accepts the owner's."""
     wrong_tokens = (
         "abc",
         OWNER_TOKEN[:-1],
@@ -69,17 +70,20 @@ def test_a_wrong_token_is_refused(closed_server: ServerClient, request_: ServerR
 
 @pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
 def test_no_token_works_when_none_is_set(request_: ServerRequest) -> None:
+    """A server without an owner accepts no token at all."""
     server = ServerClient(create_app(Services(connect=no_database)))
 
     Verify.response(server.send(replace(request_, token=OWNER_TOKEN))).has_status(401)
 
 
 def test_nobody_adds_runs_without_a_token(closed_server: ServerClient) -> None:
+    """A run is refused without a token or with an empty one."""
     for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
         Verify.response(closed_server.send(replace(ADD_RUN, headers=headers))).has_status(401)
 
 
 def test_visitors_change_records_up_to_a_daily_limit(tables: PostgresDatabase) -> None:
+    """A visitor can create records without an account, up to a daily limit of their own."""
     services = Services(
         connect=lambda: nullcontext(tables),
         owner_token=OWNER_TOKEN,
@@ -104,6 +108,7 @@ def test_visitors_change_records_up_to_a_daily_limit(tables: PostgresDatabase) -
 
 
 def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None:
+    """When the database fails, the answer says only that the site is unavailable."""
     answer = closed_server.send(READ_CASES)
 
     Verify.response(answer).has_status(503)
@@ -111,6 +116,7 @@ def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None
 
 
 def test_too_many_requests_from_one_address_are_refused() -> None:
+    """Too many requests from one network are refused, while others are still answered."""
     services = Services(connect=no_database, address_header=ADDRESS_HEADER)
     server = ServerClient(create_app(services, RequestLimiter(most=2)))
     settings = ServerRequest(method="GET", path=ServerPath.SETTINGS)
@@ -126,6 +132,7 @@ def test_too_many_requests_from_one_address_are_refused() -> None:
 
 
 def test_the_request_count_starts_again_and_stays_small() -> None:
+    """After a while, an address that was refused is allowed again."""
     now = [0.0]
     limiter = RequestLimiter(most=1, clock=lambda: now[0])
     Verify.value([limiter.allows("203.0.113.5") for _ in range(2)]).equals([True, False])
@@ -135,6 +142,7 @@ def test_the_request_count_starts_again_and_stays_small() -> None:
 
 
 def test_a_large_body_is_refused_before_it_is_read(closed_server: ServerClient) -> None:
+    """A request that is too large is refused at once."""
     large = replace(WRITES[0], content=b"x" * (RequestGuard.most_bytes + 1))
 
     Verify.response(closed_server.send(large)).has_status(413)
@@ -142,6 +150,7 @@ def test_a_large_body_is_refused_before_it_is_read(closed_server: ServerClient) 
 
 @pytest.mark.parametrize("content", [b"{", b"[" * 100_000, b"\xff", b'{"title": "\\ud800"}'])
 def test_unreadable_data_is_refused(server: ServerClient, content: bytes) -> None:
+    """Data that cannot be read is refused, and does not crash the server."""
     answer = server.send(replace(WRITES[0], content=content, token=OWNER_TOKEN))
 
     Verify.items((400, 422)).includes(answer.status)
@@ -151,6 +160,7 @@ def test_unreadable_data_is_refused(server: ServerClient, content: bytes) -> Non
 def test_invalid_fields_are_refused_and_not_repeated(
     server: ServerClient, fields: dict[str, object]
 ) -> None:
+    """A case with an invalid field is refused, and the answer does not repeat what was sent."""
     data = {**CASE, **fields}
     answer = server.send(replace(WRITES[0], data=data, token=OWNER_TOKEN))  # type: ignore[arg-type]
 
@@ -160,13 +170,16 @@ def test_invalid_fields_are_refused_and_not_repeated(
 
 @pytest.mark.parametrize("params", INVALID_SEARCHES, ids=str)
 def test_invalid_searches_are_refused(server: ServerClient, params: dict[str, str | int]) -> None:
+    """A search with an invalid filter is refused."""
     Verify.response(server.send(replace(READ_CASES, params=params))).has_status(422)
 
 
 @pytest.mark.parametrize("text", HOSTILE_TEXTS)
 def test_hostile_search_text_is_only_text(server: ServerClient, text: str) -> None:
+    """Attack-style text in a search finds only the case with that title."""
     token = OWNER_TOKEN
     case = {**CASE, "title": text}
+    # Two cases, so that a search that matches everything would show.
     for data in (CASE, case):
         Verify.response(server.send(replace(WRITES[0], data=data, token=token))).has_status(201)
 
@@ -177,6 +190,7 @@ def test_hostile_search_text_is_only_text(server: ServerClient, text: str) -> No
 
 
 def test_every_answer_protects_the_browser(server: ServerClient) -> None:
+    """Every answer has its protective headers, and only public answers may be cached."""
     public = server.send(READ_CASES).headers
     private = server.send(replace(READ_CASES, token=OWNER_TOKEN)).headers
 
@@ -189,9 +203,11 @@ def test_every_answer_protects_the_browser(server: ServerClient) -> None:
 
 @pytest.mark.parametrize("url", LOCAL_DATABASES)
 def test_recognises_a_database_on_this_computer(url: str) -> None:
+    """A database on this computer is recognised, however its address is written."""
     Verify.value(PostgresDatabase.is_local(url)).equals(expected=True)
 
 
 @pytest.mark.parametrize("url", OTHER_DATABASES)
 def test_does_not_mistake_another_database_for_a_local_one(url: str) -> None:
+    """An address that only looks local is not accepted as local."""
     Verify.value(PostgresDatabase.is_local(url)).equals(expected=False)

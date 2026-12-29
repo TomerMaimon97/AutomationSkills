@@ -13,6 +13,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0037")
 def test_a_made_up_token_cannot_change_cases(runner: TestRunnerManager) -> None:
+    """A made-up token is refused, and no test case is stored."""
     new = CaseFactory().build()
 
     Verify.response(runner.api.cases.create(new, FORGED_TOKEN)).has_status(401)

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from resources.names import Defect
+
 
 class RegisterField(StrEnum):
     """Fields of the form, all required, as the page names them."""
@@ -28,3 +30,20 @@ class WrongDetail:
     field: RegisterField
     text: str
     message: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class MissingDetail:
+    """The message for a field that was left empty."""
+
+    field: RegisterField
+    message: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ScannedRule:
+    """An accessibility rule and the known defect that breaks it. Without one, every rule."""
+
+    name: str
+    rule: str | None
+    defect: Defect | None

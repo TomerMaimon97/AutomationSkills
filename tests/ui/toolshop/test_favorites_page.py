@@ -20,6 +20,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0170")
 def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
+    """A customer can add a favourite and remove it again.
+
+    Flow: mark a product, find it in the list, remove it, reload and check that the list is empty.
+    """
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     toolshop.ui.product.open_product(product.id)
 
@@ -30,6 +34,7 @@ def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
     names, empty = toolshop.ui.favorites.product_names, toolshop.ui.favorites.empty_message
     Verify.element(names, Check.FAVORITES).has_texts([product.name])
 
+    # Removed from the page at once.
     toolshop.ui.favorites.remove_only_favorite()
 
     Verify.element(empty, Check.NO_FAVORITES).contains_text(NO_FAVORITES)
@@ -51,6 +56,7 @@ def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
 def test_same_favourite_is_not_added_twice(
     toolshop: ToolshopManager, session: AccessToken, favorite: Favorite
 ) -> None:
+    """Marking a favourite again is refused, and the list keeps it only once."""
     toolshop.ui.product.open_product(favorite.product_id)
 
     toolshop.ui.product.mark_as_favorite()

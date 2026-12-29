@@ -1,0 +1,5 @@
+name,username,password,reason
+locked-out,locked_out_user,published,"Epic sadface: Sorry, this user has been locked out."
+wrong-password,standard_user,random,Epic sadface: Username and password do not match any user in this service
+no-username,<empty>,published,Epic sadface: Username is required
+no-password,standard_user,missing,Epic sadface: Password is required

@@ -43,6 +43,7 @@ def test_a_lost_connection_does_not_show_the_token(
     call: Callable[[UsersPage], Response],
     path: ApiPath,
 ) -> None:
+    """When the connection is lost, the error names the request but not its token or password."""
     with pytest.raises(ConnectionError) as caught:
         call(UsersPage(connect_api(CLOSED_ADDRESS)))
 

@@ -1,8 +1,10 @@
 """Test data for the product page."""
 
-from resources.test_data.toolshop.checkout_page import TOO_MANY
+from pathlib import Path
+
 from resources.types.toolshop.home_page import MockedProduct
 from resources.types.toolshop.product_page import MockedSpecification, TypedQuantity
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.accessibility import Violation
 
 ADDED_TO_CART = "Product added to shopping cart."
@@ -27,14 +29,9 @@ MOCKED_OUT_OF_STOCK = MockedProduct(name="Moon Wrench", in_stock=False)
 
 # TC-0227: differs from every quantity below, so that keeping it is noticed.
 OTHER_QUANTITY = 5
-QUANTITY_CASES = (
-    TypedQuantity(entered="", kept=1),
-    TypedQuantity(entered="0", kept=1),
-    TypedQuantity(entered="-3", kept=1),
-    TypedQuantity(entered="1", kept=1),
-    TypedQuantity(entered="99", kept=99),
-    TypedQuantity(entered="100", kept=99, message=TOO_MANY),
-)
+QUANTITY_CASES = PandasTable(
+    Path(__file__).with_name("product_page_quantities.csv"), TypedQuantity
+).rows()
 
 # Reviewed defects of the shop. Each one needs its ID here and in the requirements.
 KNOWN_VIOLATIONS = frozenset(

@@ -46,6 +46,7 @@ def stopped(page: FakeTab) -> list[str]:
 def test_other_changes_of_the_shop_are_stopped_and_reported(
     page: FakeTab, stopped: list[str], method: str, url: str
 ) -> None:
+    """A request that would change the shop is stopped, and reported so that the test fails."""
     route = page.send(method, url)
 
     Verify.value((route.stopped, route.passed_on, route.answered)).equals((True, False, False))
@@ -56,6 +57,7 @@ def test_other_changes_of_the_shop_are_stopped_and_reported(
 def test_changes_of_other_hosts_are_stopped_silently(
     page: FakeTab, stopped: list[str], method: str, url: str
 ) -> None:
+    """A request that would change another host is stopped, but does not fail the test."""
     route = page.send(method, url)
 
     Verify.value((route.stopped, route.passed_on, route.answered)).equals((True, False, False))
@@ -66,6 +68,7 @@ def test_changes_of_other_hosts_are_stopped_silently(
 def test_allowed_changes_get_their_answer(
     page: FakeTab, stopped: list[str], method: str, url: str
 ) -> None:
+    """A change that is allowed gets its answer."""
     route = page.send(method, url)
 
     Verify.value((route.stopped, route.answered)).equals((False, True))
@@ -76,6 +79,7 @@ def test_allowed_changes_get_their_answer(
 def test_redirect_of_an_allowed_change_is_stopped(
     page: FakeTab, stopped: list[str], status: int
 ) -> None:
+    """An allowed change that leads to another address is stopped and reported."""
     method, url = ALLOWED_REQUESTS[0]
 
     route = page.send(method, url, status)
@@ -86,6 +90,7 @@ def test_redirect_of_an_allowed_change_is_stopped(
 
 @pytest.mark.parametrize("method", sorted(READING_METHODS))
 def test_reading_is_passed_on(page: FakeTab, stopped: list[str], method: str) -> None:
+    """A request that only reads is passed on."""
     route = page.send(method, STOPPED_REQUESTS[0][1])
 
     Verify.value((route.stopped, route.passed_on)).equals((False, True))
@@ -94,6 +99,7 @@ def test_reading_is_passed_on(page: FakeTab, stopped: list[str], method: str) ->
 
 @pytest.mark.usefixtures("checkout_page")
 def test_checkout_page_is_guarded(page: FakeTab) -> None:
+    """The checkout page fixture guards the browser on a public site."""
     # A request to the shop itself would fail this test when the fixture ends.
     Verify.value(page.send("POST", ANALYTICS_URL).stopped).equals(expected=True)
 
@@ -111,11 +117,13 @@ def test_checkout_of_the_manager_is_guarded(page: FakeTab, toolshop: ToolshopMan
 def test_checkout_page_of_a_private_copy_is_free(
     page: FakeTab, checkout_page: CheckoutPage
 ) -> None:
+    """On a private copy the checkout has no guard, because orders are allowed there."""
     Verify.value(checkout_page.path).equals(CheckoutPage.path)
     Verify.value(page.decide).equals(None)
 
 
 def test_held_request_goes_on_when_the_second_arrives() -> None:
+    """A request that is held back goes on as soon as the second one arrives."""
     tab = MagicMock()
     first, second = (FakeRequest(method="POST", post_data=text) for text in ("1", "2"))
     route = FakeRoute(first)
@@ -130,6 +138,7 @@ def test_held_request_goes_on_when_the_second_arrives() -> None:
 
 
 def test_held_request_goes_on_when_no_second_arrives() -> None:
+    """A request that is held back goes on after a while, even without a second one."""
     tab = MagicMock()
     route = FakeRoute(FakeRequest(method="POST"))
 
@@ -142,6 +151,7 @@ def test_held_request_goes_on_when_no_second_arrives() -> None:
 
 
 def test_error_while_a_request_is_held_is_not_hidden() -> None:
+    """An error while a request is held back is still reported, and the request goes on."""
     tab = MagicMock()
     route = FakeRoute(FakeRequest(method="POST"))
     tab.route.side_effect = lambda _url, hold, **_: hold(route)

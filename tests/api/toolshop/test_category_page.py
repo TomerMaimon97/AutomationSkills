@@ -31,10 +31,15 @@ def hand_tools(toolshop: ToolshopManager) -> frozenset[str | int]:
 def test_category_returns_exactly_its_products(
     toolshop: ToolshopManager, hand_tools: frozenset[str | int], kind: FilterKind
 ) -> None:
+    """A category returns exactly its own products, with and without a further filter.
+
+    Flow: work out the expected products from the whole catalogue, then ask for the category.
+    """
     full = toolshop.catalog.read_all()
     in_category = full.in_categories(hand_tools)
     filters = toolshop.catalog.choose(kind, in_category)
     expected = toolshop.catalog.expect(filters, in_category)
+    # The category must be smaller than the shop, or it would prove nothing.
     Verify.value(in_category.total, Check.TOTAL).differs_from(full.total)
 
     listing = toolshop.catalog.read(filters, sort=ProductSort.NAME_UP, main_category=HAND_TOOLS)
@@ -47,10 +52,12 @@ def test_category_returns_exactly_its_products(
 def test_unsorted_pages_of_a_category_show_every_product_once(
     toolshop: ToolshopManager, hand_tools: frozenset[str | int]
 ) -> None:
+    """Without sorting, all pages of a category together show every product only once."""
     listing = toolshop.catalog.read(main_category=HAND_TOOLS)
 
     Verify.items(listing.products).all_match(
         lambda product: product.category.id in hand_tools, Check.IN_CATEGORY
     )
+    # Known bug: some products repeat, and others never appear.
     with KnownDefect(Defect.CATEGORY_UNSORTED_PAGES):
         Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])

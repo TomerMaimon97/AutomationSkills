@@ -1,10 +1,12 @@
 """Test data for the home page."""
 
 from decimal import Decimal
+from pathlib import Path
 
 from resources.test_data.toolshop.products_page import MARKUP
 from resources.types.toolshop.home_page import PAGE_SIZE, MockedProduct, MockedSearch
 from resources.types.toolshop.products_page import FilterCombination, PriceRange, ProductFilter
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.accessibility import Violation
 from utilities.types.json import Json
 
@@ -17,21 +19,10 @@ STARTING_FILTER = ProductFilter(prices=STARTING_PRICES)
 # TC-0212: the attribute in which a handle of the price slider gives its value.
 SLIDER_VALUE = "aria-valuenow"
 # TC-0204. With the shop's starting data, each of these filters removes something.
-FILTER_COMBINATIONS = (
-    FilterCombination(
-        name="categories, brand and price",
-        categories=("Hammer", "Wrench"),
-        brand="ForgeFlex Tools",
-        prices=PriceRange(lowest=Decimal(10), highest=Decimal(30)),
-    ),
-    FilterCombination(
-        name="categories, price and eco-friendly",
-        # Two have eco-friendly products in this range, and only hammers are left out for eco.
-        categories=("Safety Gear", "Tool Belts", "Hammer"),
-        prices=PriceRange(lowest=Decimal(20), highest=Decimal(88)),
-        eco_friendly=True,
-    ),
-)
+# In the eco-friendly row, two categories have such products, and only hammers are left out for it.
+FILTER_COMBINATIONS = PandasTable(
+    Path(__file__).with_name("home_page_filter_combinations.csv"), FilterCombination
+).rows()
 
 # Not in alphabetical order, so a shop that sorts or drops products is noticed.
 MOCKED_SEARCH = MockedSearch(

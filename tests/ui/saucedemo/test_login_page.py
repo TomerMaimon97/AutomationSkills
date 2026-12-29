@@ -7,18 +7,11 @@ import pytest
 from resources.messages import Check
 from resources.test_data.saucedemo.inventory_page import INVENTORY_TITLE
 from resources.test_data.saucedemo.login_page import (
-    LOCKED_OUT,
-    LOCKED_OUT_USER,
-    NO_MATCH,
-    NO_PASSWORD_USER,
-    NO_USERNAME_USER,
-    PASSWORD_REQUIRED,
+    REFUSED_SIGN_INS,
     SIGN_IN_REQUIRED,
     STANDARD_USER,
-    USERNAME_REQUIRED,
-    WRONG_PASSWORD_USER,
 )
-from resources.types.saucedemo.login_page import User
+from resources.types.saucedemo.login_page import RefusedSignIn
 from src.pages.base.base_page import BasePage
 from tests.fixtures.saucedemo_manager import SauceDemoManager
 from utilities.verifications.verify import Verify
@@ -28,6 +21,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0266")
 def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
+    """A standard user signs in and sees the products."""
     sauce.ui.login.open()
     sauce.ui.login.sign_in(STANDARD_USER)
 
@@ -38,20 +32,13 @@ def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0267")
-@pytest.mark.parametrize(
-    ("user", "reason"),
-    [
-        pytest.param(LOCKED_OUT_USER, LOCKED_OUT, id="locked-out"),
-        pytest.param(WRONG_PASSWORD_USER, NO_MATCH, id="wrong-password"),
-        pytest.param(NO_USERNAME_USER, USERNAME_REQUIRED, id="no-username"),
-        pytest.param(NO_PASSWORD_USER, PASSWORD_REQUIRED, id="no-password"),
-    ],
-)
-def test_refused_sign_in_shows_the_reason(sauce: SauceDemoManager, user: User, reason: str) -> None:
+@pytest.mark.parametrize("refused", REFUSED_SIGN_INS, ids=[case.name for case in REFUSED_SIGN_INS])
+def test_refused_sign_in_shows_the_reason(sauce: SauceDemoManager, refused: RefusedSignIn) -> None:
+    """A sign-in that is refused shows the reason, and stays on the login page."""
     sauce.ui.login.open()
-    sauce.ui.login.sign_in(user)
+    sauce.ui.login.sign_in(refused.user)
 
-    Verify.element(sauce.ui.login.error, Check.ERROR).has_texts([reason])
+    Verify.element(sauce.ui.login.error, Check.ERROR).has_texts([refused.reason])
     Verify.page(sauce.ui.page).is_at(sauce.ui.login.path)
 
 
@@ -71,6 +58,7 @@ def test_refused_sign_in_shows_the_reason(sauce: SauceDemoManager, user: User, r
 def test_shop_pages_need_a_sign_in(
     sauce: SauceDemoManager, choose: Callable[[SauceDemoManager], BasePage]
 ) -> None:
+    """A shop page that is opened without signing in leads back to the login page."""
     shop_page = choose(sauce)
 
     shop_page.open()
@@ -85,6 +73,10 @@ def test_shop_pages_need_a_sign_in(
 @pytest.mark.testcase("TC-0269")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_logging_out_closes_the_shop(sauce: SauceDemoManager) -> None:
+    """After logging out, the shop asks for a new sign-in.
+
+    Flow: log out, open the products by their address, land on the login page with the reason.
+    """
     sauce.ui.inventory.log_out()
     Verify.page(sauce.ui.page).is_at(sauce.ui.login.path)
     Verify.element(sauce.ui.login.submit, Check.SIGN_IN_BUTTON).is_visible()

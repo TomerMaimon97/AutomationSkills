@@ -11,6 +11,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0232")
 def test_related_products_are_the_others_of_the_same_category(toolshop: ToolshopManager) -> None:
+    """The related products are all others of the same category, without the product itself."""
     product, others = toolshop.catalog.with_others(toolshop.catalog.read_all())
 
     response = toolshop.api.products.list_related(product.id)

@@ -1,0 +1,5 @@
+name,text
+condition that is always true,"' OR '1'='1"
+condition and a comment,"zzqxnomatch' OR 1=1 -- "
+single quote,"'"
+wildcard,"%"

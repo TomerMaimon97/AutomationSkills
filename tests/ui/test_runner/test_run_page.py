@@ -24,6 +24,7 @@ pytestmark = pytest.mark.private_only
 def test_a_run_shows_its_failures_first(
     runner: TestRunnerManager, stored_run: StoredRun, stored_case: StoredRecord
 ) -> None:
+    """A run lists its failures first, with their error, test case and known bug."""
     runner.ui.run.open_run(stored_run.id)
 
     Verify.element(runner.ui.run.tests, Check.LISTED).has_texts(TITLES)
@@ -36,6 +37,7 @@ def test_a_run_shows_its_failures_first(
 def test_a_case_shows_its_latest_results(
     runner: TestRunnerManager, stored_run: StoredRun, stored_case: StoredRecord
 ) -> None:
+    """The page of a test case shows its latest result, which links to the run."""
     runner.ui.case.open_record(stored_case.id)
     Verify.element(runner.ui.case.runs, Check.LISTED).has_count(1)
 
@@ -49,6 +51,7 @@ def test_a_case_shows_its_latest_results(
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0432")
 def test_markup_in_an_error_is_shown_as_text(runner: TestRunnerManager, owner: OwnerToken) -> None:
+    """Markup in an error is shown as text, and the browser does not run it."""
     answer = runner.api.runs.add(RunFactory().build(error=MARKUP), owner.token)
     stored = Verify.response(answer).has_status(201).fits(StoredRun)
 

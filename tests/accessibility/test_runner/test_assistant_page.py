@@ -18,6 +18,8 @@ pytestmark = pytest.mark.private_only
 def test_assistant_works_for_everyone(
     runner: TestRunnerManager, stored_run: StoredRun, axe_scanner: AxeScanner
 ) -> None:
+    """The AI panel has no severe accessibility problems, and closes with the Escape key."""
+    # The answer is made up, because tests never ask a real AI.
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.run.open_run(stored_run.id)
     runner.ui.assistant.button.click()

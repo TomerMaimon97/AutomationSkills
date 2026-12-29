@@ -34,6 +34,11 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.testcase("TC-0487")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_answers_about_a_run(runner: TestRunnerManager, stored_run: StoredRun) -> None:
+    """The assistant summarises the open run, shows the answer as text, and links real cases.
+
+    Flow: open a run, ask for a summary, check what the page sends and then how it shows the answer.
+    """
+    # The answer is made up, because tests never ask a real AI.
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.run.open_run(stored_run.id)
     runner.ui.assistant.button.click()
@@ -51,6 +56,10 @@ def test_assistant_answers_about_a_run(runner: TestRunnerManager, stored_run: St
 def test_assistant_explains_one_failed_test(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
+    """A question that is asked at a failed test is about that test.
+
+    Flow: open the assistant from the failure, ask why it failed, check that the page sends its ID.
+    """
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.run.open_run(stored_run.id)
     runner.ui.assistant.open_for(FAILED_TITLE)
@@ -68,6 +77,10 @@ def test_assistant_explains_one_failed_test(
 def test_a_refused_question_can_be_tried_again(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
+    """A refused question can be sent again without typing it again.
+
+    Flow: mock a reached limit, ask, read the error, then mock an answer and try again.
+    """
     runner.network.mock_json(UrlPattern.ASSISTANT, LIMIT_REACHED, status=429)
     runner.ui.run.open_run(stored_run.id)
     runner.ui.assistant.button.click()
@@ -89,9 +102,11 @@ def test_a_refused_question_can_be_tried_again(
 def test_there_is_no_ai_button_without_a_key(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
+    """Without a key for the AI, the site shows no AI button."""
     runner.network.mock_json(UrlPattern.SETTINGS, WITHOUT_AI)
     runner.ui.run.open_run(stored_run.id)
 
+    # Wait for the results first, or the check below could pass before the page is there.
     Verify.element(runner.ui.run.tests, Check.LISTED).has_texts(TITLES)
     Verify.element(runner.ui.assistant.any_button, Check.AI_BUTTON).has_count(0)
 
@@ -99,6 +114,7 @@ def test_there_is_no_ai_button_without_a_key(
 @pytest.mark.testcase("TC-0570")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_answers_about_the_chosen_site(runner: TestRunnerManager) -> None:
+    """On the dashboard, a question is about the site that was chosen."""
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.dashboard.open()
     runner.ui.dashboard.choose_site(ONE_SITE)

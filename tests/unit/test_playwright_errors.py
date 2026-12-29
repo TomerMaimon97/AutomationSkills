@@ -19,6 +19,7 @@ from utilities.verifications.verify import Verify
 
 
 def test_a_failed_secret_fill_does_not_show_the_text() -> None:
+    """When a secret cannot be typed, the error does not show it."""
     field = Element(cast("Any", BrokenField()))
 
     with pytest.raises(RuntimeError) as caught:
@@ -30,6 +31,8 @@ def test_a_failed_secret_fill_does_not_show_the_text() -> None:
 
 
 def test_a_failed_page_check_does_not_show_what_was_typed() -> None:
+    """When a check of the page fails, the error does not show what was typed in its fields."""
+
     def fail() -> None:
         raise AssertionError(PAGE_ERROR)
 
@@ -41,6 +44,8 @@ def test_a_failed_page_check_does_not_show_what_was_typed() -> None:
 
 
 def test_typed_secrets_stay_hidden_when_playwright_changes_its_error() -> None:
+    """Typed secrets stay hidden even in an error of a form that we do not know."""
+
     def fail() -> None:
         raise AssertionError(RENAMED_PAGE_ERROR)
 
@@ -52,6 +57,8 @@ def test_typed_secrets_stay_hidden_when_playwright_changes_its_error() -> None:
 
 
 def test_an_empty_secret_leaves_later_errors_readable() -> None:
+    """An empty secret hides nothing in later errors."""
+
     def fail() -> None:
         raise AssertionError(PAGE_PROBLEM)
 

@@ -42,6 +42,7 @@ def cases(tables: PostgresDatabase) -> RecordStore[CaseContent]:
 
 
 def test_updating_the_tables_twice_changes_nothing(database: PostgresDatabase) -> None:
+    """A second update of the tables finds nothing to do."""
     Schema(database).update()
 
     Verify.value(Schema(database).update()).equals(0)
@@ -52,15 +53,18 @@ def test_updating_the_tables_twice_changes_nothing(database: PostgresDatabase) -
 def test_the_servers_own_user_cannot_destroy_anything(
     tables: PostgresDatabase, statement: LiteralString
 ) -> None:
+    """The database user of the server cannot delete records, or change history or tables."""
     with pytest.raises(Exception, match=NOT_ALLOWED):
         tables.execute(statement)
 
 
 def test_every_table_is_closed_to_the_public_key(tables: PostgresDatabase) -> None:
+    """Every table has row level security, so a browser key cannot read it."""
     Verify.value(tables.rows(NumberRow, UNPROTECTED), Check.PROTECTED_TABLES).equals([NumberRow(0)])
 
 
 def test_a_new_case_is_saved_with_its_first_version(cases: RecordStore[CaseContent]) -> None:
+    """A new case is saved as version 1, and its history starts with it."""
     created = cases.create(CONTENT, Author.OWNER)
 
     Verify.value(cases.read(created.id)).equals(created)
@@ -69,6 +73,7 @@ def test_a_new_case_is_saved_with_its_first_version(cases: RecordStore[CaseConte
 
 
 def test_new_ids_skip_the_ones_that_are_taken(cases: RecordStore[CaseContent]) -> None:
+    """A new case skips an ID that an import already used."""
     number = int(cases.create(CONTENT, Author.OWNER).id.removeprefix("TC-"))
     taken = f"TC-{number + 1:04}"
     cases.add(taken, CONTENT, Author.IMPORT)
@@ -77,6 +82,7 @@ def test_new_ids_skip_the_ones_that_are_taken(cases: RecordStore[CaseContent]) -
 
 
 def test_a_taken_id_is_not_overwritten(cases: RecordStore[CaseContent]) -> None:
+    """Adding a case under a taken ID changes nothing."""
     created = cases.create(CONTENT, Author.OWNER)
 
     Verify.value(cases.add(created.id, CHANGED, Author.IMPORT)).equals(None)
@@ -84,6 +90,7 @@ def test_a_taken_id_is_not_overwritten(cases: RecordStore[CaseContent]) -> None:
 
 
 def test_an_old_version_can_be_restored(cases: RecordStore[CaseContent]) -> None:
+    """Restoring an old version adds a new one, and the history keeps all three."""
     created = cases.create(CONTENT, Author.OWNER)
     cases.update(created.id, RecordUpdate(version=1, content=CHANGED), Author.CLAUDE)
     cases.update(created.id, RecordUpdate(version=2, content=CONTENT), Author.OWNER)
@@ -93,6 +100,7 @@ def test_an_old_version_can_be_restored(cases: RecordStore[CaseContent]) -> None
 
 
 def test_a_change_based_on_an_old_version_is_refused(cases: RecordStore[CaseContent]) -> None:
+    """A change is refused when someone else changed the case first."""
     created = cases.create(CONTENT, Author.OWNER)
     first = cases.update(created.id, RecordUpdate(version=1, content=CHANGED), Author.CLAUDE)
 
@@ -102,6 +110,7 @@ def test_a_change_based_on_an_old_version_is_refused(cases: RecordStore[CaseCont
 
 
 def test_unknown_ids_are_reported(cases: RecordStore[CaseContent]) -> None:
+    """Reading or changing an unknown ID is reported."""
     with pytest.raises(RecordNotFoundError):
         cases.read("TC-UNKNOWN")
     with pytest.raises(RecordNotFoundError):
@@ -111,6 +120,8 @@ def test_unknown_ids_are_reported(cases: RecordStore[CaseContent]) -> None:
 def test_filters_keep_only_what_matches(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
+    """Each filter returns exactly the cases that match it, and archived ones only on request."""
+    # Three cases that differ in every filter: automated, manual and archived.
     automated = cases.create(CONTENT, Author.OWNER).id
     tables.execute(LINK, [automated])
     other = {**CASE, "level": Level.UI, "tags": [], "title": NEW_TITLE}
@@ -138,6 +149,7 @@ def test_filters_keep_only_what_matches(
 def test_bugs_are_kept_apart_and_found_by_test_case(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
+    """A bug is no test case, and is found by its test case, severity and source."""
     bugs = RecordStore(tables, RecordKind.BUG, BugContent)
     bug = bugs.create(TypeAdapter(BugContent).validate_python(BUG), Author.OWNER)
 

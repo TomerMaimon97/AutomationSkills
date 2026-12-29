@@ -23,6 +23,7 @@ from utilities.verifications.verify import Verify
 def test_payment_check_accepts_only_valid_details(
     toolshop: ToolshopManager, case: PaymentCase
 ) -> None:
+    """The payment check accepts valid details, and names exactly the fields that are wrong."""
     response = toolshop.api.payment.check(case.payment)
 
     answer = Verify.response(response).has_status(case.status).fits(FieldErrors)
@@ -34,6 +35,10 @@ def test_payment_check_accepts_only_valid_details(
 def test_one_cart_makes_one_order(
     toolshop: ToolshopManager, billing_address: Address, guest: Guest
 ) -> None:
+    """Ordering the same cart twice does not make a second order.
+
+    Flow: place an order, send it again, then compare the invoice numbers.
+    """
     cart = toolshop.carts.fill(ORDINARY_ONLY)
     order = Order(cart_id=cart.id, address=billing_address, payment=CASH_ON_DELIVERY)
     placed = toolshop.api.invoices.place_guest_order(order, guest)
@@ -43,7 +48,9 @@ def test_one_cart_makes_one_order(
 
     # A crash is neither a refusal nor proof that the defect is gone.
     Verify.response(again).has_no_server_error()
+    # The shop may refuse the second order, or answer with the first invoice.
     is_accepted = again.status in range(200, 300)
     number = Verify.response(again).fits(Invoice).invoice_number if is_accepted else None
+    # Known bug: the second order gets an invoice of its own.
     with KnownDefect(Defect.CHECKOUT_REPEATED_ORDER):
         Verify.items({None, first.invoice_number}).includes(number)

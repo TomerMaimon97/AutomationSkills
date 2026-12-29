@@ -17,6 +17,7 @@ from utilities.verifications.verify import Verify
 
 
 def test_saved_rows_come_back_as_dataclasses(database: PostgresDatabase) -> None:
+    """Saved rows come back as typed objects, and hostile values stay plain values."""
     database.execute(CREATE_TABLE)
     for product in (PLIERS, HOSTILE_PRODUCT):
         database.execute(ADD_PRODUCT, [product.name, product.price])
@@ -28,6 +29,7 @@ def test_saved_rows_come_back_as_dataclasses(database: PostgresDatabase) -> None
 
 
 def test_a_failed_connection_does_not_show_the_address() -> None:
+    """A failed connection does not show the address or its password."""
     with pytest.raises(ConnectionError) as caught:
         PostgresDatabase(UNREADABLE_ADDRESS)
 

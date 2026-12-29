@@ -12,6 +12,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0270")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_products_can_be_sorted(sauce: SauceDemoManager) -> None:
+    """The list can be sorted by name and by price in both directions, and never loses a product.
+
+    Flow: work out each order from the list itself, choose every option once, and compare.
+    """
     shop = sauce.ui.inventory
     products = shop.products()
     names = sorted(product.name for product in products)
@@ -43,6 +47,10 @@ def test_products_can_be_sorted(sauce: SauceDemoManager) -> None:
 @pytest.mark.testcase("TC-0271")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_cart_number_follows_added_and_removed_products(sauce: SauceDemoManager) -> None:
+    """The number on the cart and the button of each product follow what is in the cart.
+
+    Flow: add two products, remove the first, and check the number and buttons after each step.
+    """
     shop = sauce.ui.inventory
     first, second = shop.products()[:2]
     Verify.element(shop.cart_number, Check.CART_NUMBER).has_count(0)

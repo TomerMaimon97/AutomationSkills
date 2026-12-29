@@ -38,12 +38,14 @@ def cases(tables: PostgresDatabase) -> RecordStore[CaseContent]:
 
 
 def test_a_written_file_is_read_back_the_same(tmp_path: Path) -> None:
+    """Records that are written to a file and read again are unchanged."""
     data = StartingData(tmp_path / FILE_NAME)
     data.write(RECORDS)
     Verify.value(data.read()).equals(RECORDS)
 
 
 def test_a_file_with_an_unknown_field_is_refused(tmp_path: Path) -> None:
+    """A field that does not exist is refused by name, and not ignored."""
     path = tmp_path / FILE_NAME
     path.write_text(UNKNOWN_FIELD, encoding=ENCODING)
     with pytest.raises(ValueError, match="owner"):
@@ -51,6 +53,7 @@ def test_a_file_with_an_unknown_field_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_projects_starting_data_is_in_its_exported_form(tmp_path: Path) -> None:
+    """The starting data in Git looks exactly as an export writes it."""
     project = StartingData()
     copy = tmp_path / FILE_NAME
     StartingData(copy).write(project.read())
@@ -60,6 +63,7 @@ def test_the_projects_starting_data_is_in_its_exported_form(tmp_path: Path) -> N
 
 
 def test_every_automated_case_is_in_the_starting_data() -> None:
+    """Every test case ID that a test uses is in the starting data."""
     Verify.value(set(CaseScanner().tests())).differs_from(set())
     Verify.value(
         set(CaseScanner().tests()) - set(StartingData().read().cases), Check.UNKNOWN_CASES
@@ -67,6 +71,7 @@ def test_every_automated_case_is_in_the_starting_data() -> None:
 
 
 def test_every_known_defect_is_in_the_starting_data() -> None:
+    """Every known defect that a test names is in the starting data."""
     Verify.value(set(Defect) - set(StartingData().read().bugs), Check.UNDOCUMENTED_DEFECTS).equals(
         set()
     )
@@ -75,6 +80,7 @@ def test_every_known_defect_is_in_the_starting_data() -> None:
 def test_importing_again_keeps_an_edit(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
+    """A second import adds nothing, and does not overwrite what someone edited."""
     importer = RecordImporter(tables, RECORDS, {FIRST_CASE: LINKED_TEST})
     Verify.value(importer.run()).equals(len(CASES) + len(BUGS))
     edited = replace(CASES[FIRST_CASE], title=NEW_TITLE)
@@ -89,6 +95,7 @@ def test_importing_again_keeps_an_edit(
 def test_only_cases_with_a_test_are_linked(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
+    """A case is linked to its test, and loses the link when the test is gone."""
     RecordImporter(tables, RECORDS, {FIRST_CASE: LINKED_TEST}).run()
     Verify.value(cases.read(FIRST_CASE).linked_test).equals(LINKED_TEST)
     Verify.value(cases.read(SECOND_CASE).linked_test).equals(None)
@@ -101,6 +108,7 @@ def test_only_cases_with_a_test_are_linked(
 def test_an_export_holds_every_record_and_its_edits(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
+    """An export holds every record with its latest changes, however many there are."""
     before = len(RecordExporter(tables).run().cases)
     RecordImporter(tables, RECORDS, {}).run()
     archived = replace(CASES[FIRST_CASE], archived=True)

@@ -10,7 +10,7 @@ import pytest
 
 from resources.messages import Check
 from resources.names import ApiPath, Defect, Key, UrlPattern
-from resources.test_data.toolshop.cart_page import LOCATED_RENTAL_WITH_ORDINARY, TWO_ECO_FRIENDLY
+from resources.test_data.toolshop.cart_page import SHOWN_BASKETS
 from resources.test_data.toolshop.checkout_page import (
     APPROVED_OR_ORDERED,
     EMAIL_INVALID,
@@ -66,14 +66,15 @@ def cart(toolshop: ToolshopManager) -> FilledCart:
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0113")
-@pytest.mark.parametrize(
-    "basket",
-    [LOCATED_RENTAL_WITH_ORDINARY, TWO_ECO_FRIENDLY],
-    ids=[LOCATED_RENTAL_WITH_ORDINARY.name, TWO_ECO_FRIENDLY.name],
-)
+@pytest.mark.parametrize("basket", SHOWN_BASKETS, ids=[basket.name for basket in SHOWN_BASKETS])
 def test_cart_step_shows_lines_discounts_and_total(
     toolshop: ToolshopManager, basket: Basket
 ) -> None:
+    """The cart step shows the right products, prices, discounts and total.
+
+    Flow: fill a cart through the API, open the checkout, check each line and then the amounts.
+    """
+    # The price of a rental depends on where it is rented.
     discount = NO_LOCATION_DISCOUNT
     if basket.location is not None:
         discount = toolshop.carts.location_discount(basket.location)
@@ -87,6 +88,7 @@ def test_cart_step_shows_lines_discounts_and_total(
         line = step.line(index)
         Verify.element(line.title, Check.PRODUCT_NAME).contains_text(entry.product.name)
         Verify.element(line.quantity, Check.PRODUCT_QUANTITY).has_value(str(entry.quantity))
+        # A line shows its price per piece and in total, and both again if there is a discount.
         unit_prices = [entry.product.price]
         if basket.location is not None:
             unit_prices.append(discount.price(entry.product.price))
@@ -96,6 +98,7 @@ def test_cart_step_shows_lines_discounts_and_total(
         for actual, expected in zip(shown, expected_prices, strict=True):
             Verify.value(actual, Check.LINE_AMOUNT).is_near(expected, SHOWN_AMOUNT)
 
+    # A discount that does not apply must not be shown at all.
     amounts = OrderAmounts.of(basket, filled.subtotal(discount))
     for element, exact, description in (
         (step.subtotal, amounts.subtotal, Check.SUBTOTAL),
@@ -115,6 +118,10 @@ def test_cart_step_shows_lines_discounts_and_total(
 def test_quantity_outside_the_range_is_corrected(
     toolshop: ToolshopManager, cart: FilledCart, case: QuantityCase
 ) -> None:
+    """A quantity outside the allowed range is corrected, on the page and in the stored cart.
+
+    Flow: enter the quantity, check the message and the corrected number, then read the cart.
+    """
     checkout = toolshop.checkout
     checkout.open_with(cart.id)
 
@@ -139,6 +146,7 @@ def test_quantity_outside_the_range_is_corrected(
 def test_removing_the_last_product_ends_the_checkout(
     toolshop: ToolshopManager, cart: FilledCart
 ) -> None:
+    """Without products, the checkout says that the cart is empty and cannot continue."""
     checkout = toolshop.checkout
     checkout.open_with(cart.id)
     Verify.element(checkout.cart.proceed, Check.PROCEED).is_visible()
@@ -155,6 +163,10 @@ def test_removing_the_last_product_ends_the_checkout(
 def test_guest_form_names_what_is_wrong(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest
 ) -> None:
+    """The guest form names each mistake, and lets the guest continue once all are corrected.
+
+    Flow: submit the form empty, then with a bad email address, then complete.
+    """
     form = toolshop.checkout.sign_in
     toolshop.checkout.open_with(cart.id)
     toolshop.checkout.go_to_guest_form()
@@ -183,6 +195,10 @@ def test_guest_form_names_what_is_wrong(
 def test_signing_in_during_checkout_keeps_the_cart(
     toolshop: ToolshopManager, cart: FilledCart, account: Account
 ) -> None:
+    """Signing in during the checkout keeps the cart, and stays on the checkout page.
+
+    Flow: open a filled cart, sign in at the second step, go back and check the product.
+    """
     checkout = toolshop.checkout
     checkout.open_with(cart.id)
     checkout.cart.proceed.click()
@@ -210,6 +226,10 @@ def test_signing_in_during_checkout_keeps_the_cart(
 def test_address_step_needs_every_required_field(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest, missing: AddressField
 ) -> None:
+    """The address step cannot be completed while a required field is empty.
+
+    Flow: fill in every field, empty one, and check that the next step is closed.
+    """
     checkout = toolshop.checkout
     # A found address would replace what the test enters, at a moment that it cannot know.
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, NO_ADDRESS_FOUND, status=404)
@@ -237,6 +257,10 @@ def test_address_step_needs_every_required_field(
 def test_postcode_and_house_number_fill_in_the_address(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest
 ) -> None:
+    """A postcode and house number fill in the street, city and state.
+
+    Flow: mock the lookup, enter the two values, check the request and then the filled fields.
+    """
     checkout = toolshop.checkout
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
     checkout.open_with(cart.id)
@@ -258,6 +282,10 @@ def test_postcode_and_house_number_fill_in_the_address(
 def test_order_contains_the_house_number(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest
 ) -> None:
+    """The order that is sent holds the whole address, with the house number.
+
+    Flow: go through the checkout with a mocked order, then read the address in the request.
+    """
     checkout = toolshop.checkout
     toolshop.network.mock_json(UrlPattern.ORDERS, MOCKED_ORDER)
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
@@ -270,6 +298,7 @@ def test_order_contains_the_house_number(
 
     address = Verify.request(order.value).sends_fields(ORDER_ADDRESS_PREFIX).values()
     Verify.items(list(address)).includes(MOCKED_ADDRESS.street)
+    # Known bug: the house number is left out of the order.
     with KnownDefect(Defect.CHECKOUT_HOUSE_NUMBER):
         Verify.items(" ".join(map(str, address))).includes(MOCKED_ADDRESS.house_number)
 
@@ -285,6 +314,10 @@ def test_order_contains_the_house_number(
 def test_untouched_payment_details_cannot_be_confirmed(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest, payment: Payment
 ) -> None:
+    """A payment cannot be confirmed before its details are filled in.
+
+    Flow: choose a method, read the state of the button, fill in the details, check both states.
+    """
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
     toolshop.checkout.open_with(cart.id)
     toolshop.checkout.go_to_payment(guest, MOCKED_ADDRESS)
@@ -310,6 +343,11 @@ def test_untouched_payment_details_cannot_be_confirmed(
 def test_another_payment_method_needs_a_new_approval(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest
 ) -> None:
+    """A payment method chosen after an approval needs an approval of its own.
+
+    Flow: approve cash on delivery, change to a gift card, confirm, then check that only the
+    payment was sent and no order.
+    """
     toolshop.network.mock_json(UrlPattern.ORDERS, MOCKED_ORDER)
     toolshop.network.mock_json(UrlPattern.PAYMENT_CHECK, PAYMENT_ACCEPTED)
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
@@ -320,6 +358,7 @@ def test_another_payment_method_needs_a_new_approval(
     step.choose(GIFT_CARD.method)
     step.enter_details(GIFT_CARD)
 
+    # From here on, another answer and a record of what the shop sends.
     toolshop.network.mock_json(UrlPattern.PAYMENT_CHECK, NEWLY_ACCEPTED)
     sent = toolshop.network.record_changes(toolshop.environment.api_url or "")
     with toolshop.network.expect_response(UrlPattern.PAYMENT_CHECK_OR_ORDER) as answer:
@@ -330,6 +369,7 @@ def test_another_payment_method_needs_a_new_approval(
     outcome = step.outcome.filter(has_text=APPROVED_OR_ORDERED)
     Verify.element(outcome, Check.PAYMENT_OUTCOME).is_visible()
     relevant = [request for request in sent if request.startswith(PAYMENT_OR_ORDER_REQUESTS)]
+    # Known bug: the old approval still counts, so the order is placed at once.
     with KnownDefect(Defect.CHECKOUT_STALE_APPROVAL):
         Verify.value(relevant, Check.SENT_REQUESTS).equals([PAYMENT_CHECK_REQUEST])
         Verify.element(step.confirmation, Check.ORDER_CONFIRMATION).has_count(0)
@@ -342,6 +382,11 @@ def test_another_payment_method_needs_a_new_approval(
 def test_refused_order_is_not_shown_as_paid(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest, refusal: RefusedOrder
 ) -> None:
+    """An order that fails is not confirmed, and the customer sees an error.
+
+    Flow: mock a failed or missing answer, place the order, then check what the page says.
+    """
+    # The server fails, or never answers at all.
     if refusal.status is None:
         toolshop.network.mock_no_answer(UrlPattern.ORDERS)
     else:
@@ -363,6 +408,7 @@ def test_refused_order_is_not_shown_as_paid(
 
     Verify.element(step.confirm, Check.CONFIRM).is_visible()
     Verify.element(step.confirmation, Check.ORDER_CONFIRMATION).has_count(0)
+    # Known bug: the page shows no error, and still says that the payment was successful.
     with KnownDefect(Defect.CHECKOUT_REFUSED_ORDER):
         Verify.element(step.error, Check.ERROR).is_visible()
 
@@ -373,6 +419,10 @@ def test_refused_order_is_not_shown_as_paid(
 def test_product_can_be_removed_with_the_keyboard(
     toolshop: ToolshopManager, cart: FilledCart
 ) -> None:
+    """A product can be removed from the cart without a mouse.
+
+    Flow: start in the quantity field, press Tab to reach the remove button, press Enter.
+    """
     checkout = toolshop.checkout
     checkout.open_with(cart.id)
     line = checkout.cart.line()
@@ -382,6 +432,7 @@ def test_product_can_be_removed_with_the_keyboard(
 
     checkout.page.press(Key.TAB)
 
+    # Known bug: the keyboard cannot reach the remove button.
     with KnownDefect(Defect.CHECKOUT_REMOVE_BY_KEYBOARD):
         Verify.element(line.remove, Check.REMOVE).is_focused()
         checkout.page.press(Key.ENTER)

@@ -15,6 +15,7 @@ pytestmark = pytest.mark.private_only
 def test_dashboard_has_no_severe_accessibility_problems(
     runner: TestRunnerManager, axe_scanner: AxeScanner
 ) -> None:
+    """The dashboard has no severe accessibility problems, in light and in dark colours."""
     runner.ui.dashboard.open()
     Verify.element(runner.ui.dashboard.runs, Check.LISTED).is_visible()
     Verify.value(axe_scanner.severe_violations(), Check.NEW_VIOLATIONS).equals([])

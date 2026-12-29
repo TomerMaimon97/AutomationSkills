@@ -271,7 +271,7 @@ The repository includes the [skills](.claude/skills) and [agents](.claude/agents
 
 | Purpose | Tools |
 |---|---|
-| Tests | Python 3.12, pytest, Playwright, axe-core, Locust, Allure |
+| Tests | Python 3.12, pytest, Playwright, axe-core, Locust, pandas, Allure |
 | Code quality | mypy, Ruff, pre-commit, Gitleaks, uv |
 | Test Runner's server | FastAPI, PostgreSQL, Pydantic, OpenRouter |
 | Test Runner's website | React, TypeScript, Vite, Astryx, React Flow |

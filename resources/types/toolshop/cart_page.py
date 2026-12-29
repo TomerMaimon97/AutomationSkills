@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Self
 
 from resources.types.toolshop.products_page import ProductKind
+from utilities.types.cells import JsonValue, TextList
 from utilities.types.json import Json
 
 
@@ -37,6 +38,27 @@ class Basket:
     location: Location | None = None
     has_rental_discount: bool = False
     has_eco_discount: bool = False
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BasketRow:
+    """A basket as its table describes it."""
+
+    name: str
+    # The kind and quantity of each line, such as ``rental:1``.
+    lines: TextList
+    is_located: bool
+    has_rental_discount: bool
+    has_eco_discount: bool
+    testcases: TextList
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InvalidQuantity:
+    """A quantity that the API must refuse. ``None`` leaves it out."""
+
+    name: str
+    quantity: JsonValue
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

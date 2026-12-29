@@ -14,6 +14,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0019")
 @pytest.mark.usefixtures("signed_in")
 def test_account_needs_a_new_sign_in_after_signing_out(toolshop: ToolshopManager) -> None:
+    """After signing out, the account page asks for a new sign-in.
+
+    Flow: sign out, open the account again, land on the login page.
+    """
     toolshop.ui.account.open()
     toolshop.ui.account.sign_out()
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.login.path)
@@ -30,12 +34,18 @@ def test_account_needs_a_new_sign_in_after_signing_out(toolshop: ToolshopManager
 def test_signing_out_in_the_shop_invalidates_the_token(
     toolshop: ToolshopManager, session: AccessToken
 ) -> None:
+    """Signing out ends the session on the server too, not only in the browser.
+
+    Flow: check that the token works, sign out on the page, then use the same token in the API.
+    """
     toolshop.ui.account.open()
+    # The token works before signing out, or a refusal later would prove nothing.
     Verify.response(toolshop.api.users.me(session.access_token)).has_status(200)
 
     toolshop.ui.account.sign_out()
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.login.path)
 
     after = toolshop.api.users.me(session.access_token)
+    # Known bug: the API still accepts the old token.
     with KnownDefect(Defect.LOGIN_SIGN_OUT):
         Verify.response(after).has_status(401)

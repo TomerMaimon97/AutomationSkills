@@ -24,6 +24,10 @@ def rental(toolshop: ToolshopManager) -> CatalogProduct:
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0236")
 def test_rentals_page_lists_every_rental(toolshop: ToolshopManager) -> None:
+    """The rentals page shows the name, description and picture of every rental.
+
+    Flow: read the API's answer while the page opens, then compare all three.
+    """
     with toolshop.network.expect_response(UrlPattern.PRODUCT_LIST) as answer:
         toolshop.ui.rentals.open()
 
@@ -37,6 +41,7 @@ def test_rentals_page_lists_every_rental(toolshop: ToolshopManager) -> None:
     Verify.element(toolshop.ui.rentals.descriptions, Check.DESCRIPTIONS).has_texts(
         [product.description for product in listed.data]
     )
+    # Only the file names, because the folder is not part of the API's answer.
     files = [source.rpartition("/")[2] for source in toolshop.ui.rentals.pictures.attributes("src")]
     Verify.value(files, Check.PICTURES).equals(
         [product.product_image.file_name for product in listed.data]
@@ -49,6 +54,10 @@ def test_rentals_page_lists_every_rental(toolshop: ToolshopManager) -> None:
 def test_rental_total_follows_the_chosen_hours(
     toolshop: ToolshopManager, rental: CatalogProduct
 ) -> None:
+    """The total of a rental is its hourly price times the chosen hours.
+
+    Flow: choose a rental, check the price of one hour, choose more hours, check the total.
+    """
     toolshop.ui.rentals.open()
 
     toolshop.ui.rentals.choose_rental(rental.id)
@@ -75,6 +84,10 @@ def test_rental_total_follows_the_chosen_hours(
 def test_rental_duration_stays_between_1_and_10_hours(
     toolshop: ToolshopManager, rental: CatalogProduct
 ) -> None:
+    """The duration of a rental cannot go below 1 or above 10 hours.
+
+    Flow: try to go below 1, move up to 10, then try to go further.
+    """
     toolshop.ui.product.open_product(rental.id)
     duration = Verify.element(toolshop.ui.product.duration, Check.DURATION)
     duration.has_texts(["1"])
@@ -83,6 +96,7 @@ def test_rental_duration_stays_between_1_and_10_hours(
 
     duration.has_texts(["1"])
 
+    # Up to 2 first, or a slider that does nothing would pass.
     toolshop.ui.product.change_duration(Key.RIGHT)
 
     duration.has_texts(["2"])
@@ -100,6 +114,10 @@ def test_rental_duration_stays_between_1_and_10_hours(
 def test_adding_a_rental_puts_its_hours_in_the_cart(
     toolshop: ToolshopManager, rental: CatalogProduct
 ) -> None:
+    """A rental is put in the cart with the chosen hours as its quantity.
+
+    Flow: choose the hours, add the rental, check the header, then read the stored cart in the API.
+    """
     toolshop.ui.product.open_product(rental.id)
     toolshop.ui.product.change_duration(Key.RIGHT, HOURS - 1)
     Verify.element(toolshop.ui.product.duration, Check.DURATION).has_texts([str(HOURS)])

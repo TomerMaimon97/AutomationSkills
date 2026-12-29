@@ -22,6 +22,7 @@ pytestmark = pytest.mark.private_only
 def test_run_filters_are_kept_in_the_address(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
+    """The filter for the environment narrows the runs, and is still there after a reload."""
     run = runner.ui.run_list.run(stored_run.id)
     runner.ui.run_list.open()
     Verify.element(run, Check.LISTED).is_visible()

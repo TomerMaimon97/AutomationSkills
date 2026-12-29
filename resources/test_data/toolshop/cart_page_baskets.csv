@@ -1,0 +1,11 @@
+name,lines,is_located,has_rental_discount,has_eco_discount,testcases
+ordinary products,ordinary:2;ordinary:3,false,false,false,TC-0109
+rental with an ordinary product,rental:1;ordinary:2,false,true,false,TC-0107;TC-0109
+two rentals,rental:1;rental:1,false,false,false,TC-0107
+two ordinary products,ordinary:1;ordinary:1,false,false,false,TC-0107
+three of one product,ordinary:3,true,false,false,TC-0112
+rental with an ordinary product and a location,rental:1;ordinary:2,true,true,false,TC-0112;TC-0113
+two eco-friendly products,eco-friendly:1;eco-friendly:1,false,false,true,TC-0109;TC-0113
+exactly half eco-friendly,eco-friendly:1;ordinary:1,false,false,false,TC-0109
+just over half eco-friendly,eco-friendly:2;ordinary:1,false,false,true,TC-0109
+rental with eco-friendly products,rental:1;eco-friendly:2,false,true,true,TC-0109

@@ -2,10 +2,12 @@
 
 import re
 from decimal import Decimal
+from pathlib import Path
 
 from resources.names import ApiPath
 from resources.test_data.toolshop.invoices_page import COUNTRY, POSTCODE
 from resources.types.toolshop.checkout_page import BillingAddress, QuantityCase, RefusedOrder
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.accessibility import Violation
 from utilities.types.json import Json
 from utilities.types.request import AllowedChange
@@ -21,7 +23,6 @@ ALLOWED_CHANGES = (
 )
 
 EMPTY_CART = "The cart is empty. Nothing to display."
-QUANTITY_UPDATED = "Product quantity updated."
 TOO_MANY = "You can order at most 99 of this product."
 # Shown amounts are rounded, so they may be exactly half a cent away, but no more.
 SHOWN_AMOUNT = Decimal("0.005001")
@@ -34,11 +35,9 @@ MALFORMED_EMAIL = "guest.example.com"
 
 # TC-0114
 STARTING_QUANTITY = 5
-QUANTITY_CASES = (
-    QuantityCase(entered="0", corrected=1, message=QUANTITY_UPDATED),
-    QuantityCase(entered="-2", corrected=1, message=QUANTITY_UPDATED),
-    QuantityCase(entered="100", corrected=99, message=TOO_MANY),
-)
+QUANTITY_CASES = PandasTable(
+    Path(__file__).with_name("checkout_page_quantities.csv"), QuantityCase
+).rows()
 
 # The house number occurs in no other field, so an order that holds it got it from there.
 MOCKED_ADDRESS = BillingAddress(
@@ -68,11 +67,9 @@ NEWLY_ACCEPTED: Json = {"message": NEW_APPROVAL}
 APPROVED_OR_ORDERED = re.compile(f"{NEW_APPROVAL}|{MOCKED_INVOICE_NUMBER}")
 
 # TC-0124
-REFUSED_ORDERS = (
-    RefusedOrder(name="refused", status=422),
-    RefusedOrder(name="server error", status=500),
-    RefusedOrder(name="no connection", status=None),
-)
+REFUSED_ORDERS = PandasTable(
+    Path(__file__).with_name("checkout_page_refused_orders.csv"), RefusedOrder
+).rows()
 
 # Reviewed defects of the shop. Each one needs its ID here and in the requirements.
 KNOWN_VIOLATIONS = frozenset(

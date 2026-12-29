@@ -15,6 +15,7 @@ pytestmark = pytest.mark.private_only
 def test_run_pages_have_no_severe_accessibility_problems(
     runner: TestRunnerManager, stored_run: StoredRun, axe_scanner: AxeScanner
 ) -> None:
+    """The list of runs and the page of one run have no severe accessibility problems."""
     runner.ui.run_list.open()
     Verify.element(runner.ui.run_list.run(stored_run.id), Check.LISTED).is_visible()
     Verify.value(axe_scanner.severe_violations(), Check.NEW_VIOLATIONS).equals([])

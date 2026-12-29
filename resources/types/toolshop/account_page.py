@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from utilities.types.cells import JsonValue
 from utilities.types.json import Json
 
 
@@ -46,6 +47,11 @@ class ProtectedField:
     """A field that only the shop may set, and what changing it does to the next sign-in."""
 
     name: str
-    value: Json
-    # The status of the sign-in, and whether it asks for a code.
-    effect: tuple[int, bool]
+    value: JsonValue
+    status: int
+    asks_for_code: bool
+
+    @property
+    def effect(self) -> tuple[int, bool]:
+        """The status of the next sign-in, and whether it asks for a code."""
+        return self.status, self.asks_for_code

@@ -30,11 +30,13 @@ def write(folder: Path, text: str) -> Path:
 
 
 def test_function_at_the_limit_passes(tmp_path: Path) -> None:
+    """A function of exactly 50 lines is accepted."""
     report = CHECKER.check(write(tmp_path, function_of(50)))
     Verify.value((report.errors, report.warnings)).equals(([], []))
 
 
 def test_function_over_the_limit_fails(tmp_path: Path) -> None:
+    """A function of 51 lines is an error that names the function and the limit."""
     path = write(tmp_path, function_of(51))
     expected = ScriptMessage.FUNCTION_TOO_LONG.format(
         path=path, line=1, name=FUNCTION_NAME, lines=51, limit=50
@@ -43,6 +45,7 @@ def test_function_over_the_limit_fails(tmp_path: Path) -> None:
 
 
 def test_long_file_warns_then_fails(tmp_path: Path) -> None:
+    """A file gets a warning above 500 lines, and an error above 700."""
     Verify.value(CHECKER.check(write(tmp_path, MODULE_LINE * 500)).warnings).equals([])
     Verify.value(len(CHECKER.check(write(tmp_path, MODULE_LINE * 501)).warnings)).equals(1)
     Verify.value(CHECKER.check(write(tmp_path, MODULE_LINE * 700)).errors).equals([])
@@ -50,5 +53,6 @@ def test_long_file_warns_then_fails(tmp_path: Path) -> None:
 
 
 def test_exit_code_reflects_errors_only(tmp_path: Path) -> None:
+    """Only errors make the check fail, and warnings do not."""
     Verify.value(CHECKER.run([write(tmp_path, MODULE_LINE * 600)])).equals(0)
     Verify.value(CHECKER.run([write(tmp_path, function_of(51))])).equals(1)

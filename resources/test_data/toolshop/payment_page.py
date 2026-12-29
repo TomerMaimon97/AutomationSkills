@@ -2,6 +2,9 @@
 
 from dataclasses import replace
 from datetime import UTC, datetime
+from http import HTTPStatus
+from pathlib import Path
+from typing import ClassVar
 
 from resources.types.toolshop.payment_page import (
     BankTransfer,
@@ -11,7 +14,10 @@ from resources.types.toolshop.payment_page import (
     GiftCard,
     Payment,
     PaymentCase,
+    PaymentMethod,
+    PaymentRow,
 )
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 
 _THIS_YEAR = datetime.now(UTC).year
 _THIS_MONTH = datetime.now(UTC).month
@@ -33,68 +39,37 @@ INSTALMENTS = BuyNowPayLater(monthly_installments="3")
 OTHER_CVV_CARD = replace(CREDIT_CARD, cvv="987")
 
 
-def _refused(name: str, payment: Payment, field: str) -> PaymentCase:
-    """Return a row whose payment breaks the rule of one field."""
-    return PaymentCase(
-        name=name,
-        payment=payment,
-        status=422,
-        wrong_fields=frozenset({f"payment_details.{field}"}),
-    )
+class PaymentCaseFactory:
+    """Makes payments from the rows of a table, each with at most one change to a valid one."""
+
+    _valid: ClassVar[dict[PaymentMethod, Payment]] = {
+        payment.method: payment
+        for payment in (BANK_TRANSFER, CREDIT_CARD, GIFT_CARD, INSTALMENTS, CASH_ON_DELIVERY)
+    }
+    # What a row may write in braces, because a fixed date would expire.
+    _dates: ClassVar[dict[str, object]] = {
+        "last_month": _LAST_MONTH,
+        "valid_year": _THIS_YEAR + 2,
+    }
+
+    def build(self, row: PaymentRow) -> PaymentCase:
+        """Return the payment of a row. A refusal must name the field that was changed."""
+        payment = self._valid[row.method]
+        if row.field is not None:
+            value = None if row.value is None else row.value.format(**self._dates)
+            payment = replace(payment, **{row.field: value})
+        is_refused = row.status == HTTPStatus.UNPROCESSABLE_ENTITY
+        wrong_fields = {f"payment_details.{row.field}"} if is_refused else set[str]()
+        return PaymentCase(
+            name=row.name,
+            payment=payment,
+            status=row.status,
+            wrong_fields=frozenset(wrong_fields),
+        )
 
 
-# TC-0121. Each refused row changes one field of the valid one.
-PAYMENT_CASES = (
-    PaymentCase(name="bank transfer", payment=BANK_TRANSFER),
-    _refused("digit in bank name", replace(BANK_TRANSFER, bank_name="Bank 1"), "bank_name"),
-    _refused(
-        "sign in account name", replace(BANK_TRANSFER, account_name="Jo@Test"), "account_name"
-    ),
-    _refused("letter in account", replace(BANK_TRANSFER, account_number="12a"), "account_number"),
-    _refused("missing account", replace(BANK_TRANSFER, account_number=None), "account_number"),
-    PaymentCase(name="card with CVV of 3", payment=CREDIT_CARD),
-    PaymentCase(name="card with CVV of 4", payment=replace(CREDIT_CARD, cvv="1234")),
-    _refused("CVV of 2", replace(CREDIT_CARD, cvv="12"), "cvv"),
-    _refused("CVV of 5", replace(CREDIT_CARD, cvv="12345"), "cvv"),
-    _refused(
-        "card number without hyphens",
-        replace(CREDIT_CARD, credit_card_number="1111222233334444"),
-        "credit_card_number",
-    ),
-    _refused(
-        "card number too short",
-        replace(CREDIT_CARD, credit_card_number="1111-2222-3333-444"),
-        "credit_card_number",
-    ),
-    _refused("expired", replace(CREDIT_CARD, expiration_date=_LAST_MONTH), "expiration_date"),
-    _refused(
-        "month 13",
-        replace(CREDIT_CARD, expiration_date=f"13/{_THIS_YEAR + 2}"),
-        "expiration_date",
-    ),
-    _refused("digit in holder", replace(CREDIT_CARD, card_holder_name="Jo 1"), "card_holder_name"),
-    PaymentCase(name="gift card", payment=GIFT_CARD),
-    _refused(
-        "gift card number of 15",
-        replace(GIFT_CARD, gift_card_number="TEST0000TEST000"),
-        "gift_card_number",
-    ),
-    _refused(
-        "gift card number of 17",
-        replace(GIFT_CARD, gift_card_number="TEST0000TEST00001"),
-        "gift_card_number",
-    ),
-    _refused(
-        "hyphen in gift card number",
-        replace(GIFT_CARD, gift_card_number="TEST-000TEST0000"),
-        "gift_card_number",
-    ),
-    _refused("code of 3", replace(GIFT_CARD, validation_code="AB1"), "validation_code"),
-    _refused("code of 5", replace(GIFT_CARD, validation_code="AB123"), "validation_code"),
-    *(
-        PaymentCase(name=f"{count} instalments", payment=BuyNowPayLater(monthly_installments=count))
-        for count in ("3", "6", "9", "12")
-    ),
-    _refused("no instalments", BuyNowPayLater(monthly_installments=None), "monthly_installments"),
-    PaymentCase(name="cash on delivery", payment=CASH_ON_DELIVERY),
+# TC-0121
+PAYMENT_CASES = tuple(
+    PaymentCaseFactory().build(row)
+    for row in PandasTable(Path(__file__).with_name("payment_page_cases.csv"), PaymentRow).rows()
 )

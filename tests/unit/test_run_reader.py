@@ -38,6 +38,7 @@ def read_one(folder: Path, **changes: Json) -> RunResult:
 
 
 def test_reads_where_when_and_what_ran(tmp_path: Path) -> None:
+    """A run holds its site, commit, time, tests and their steps."""
     run = read(tmp_path, PASSED)
     [result] = run.results
 
@@ -49,6 +50,7 @@ def test_reads_where_when_and_what_ran(tmp_path: Path) -> None:
 
 
 def test_a_known_defect_is_not_a_plain_skip(tmp_path: Path) -> None:
+    """A test that hit a known defect is stored with the ID of the bug, and not as skipped."""
     result = read_one(tmp_path, status="skipped", statusDetails={"message": KNOWN_DEFECT_MESSAGE})
 
     Verify.value((result.status, result.bug_id)).equals(
@@ -58,6 +60,7 @@ def test_a_known_defect_is_not_a_plain_skip(tmp_path: Path) -> None:
 
 
 def test_nothing_private_is_kept(tmp_path: Path) -> None:
+    """Secrets and local folders are removed from every part of a result."""
     result = read_one(
         tmp_path,
         status="failed",
@@ -75,6 +78,7 @@ def test_nothing_private_is_kept(tmp_path: Path) -> None:
 
 
 def test_long_and_coloured_errors_fit(tmp_path: Path) -> None:
+    """An error loses its colour codes, and is cut to 4000 characters."""
     message = "\x1b[31mred\x1b[0m \x00" + "x" * 5000
     result = read_one(tmp_path, status="failed", statusDetails={"message": message})
 
@@ -83,6 +87,7 @@ def test_long_and_coloured_errors_fit(tmp_path: Path) -> None:
 
 
 def test_only_the_last_attempt_and_no_unit_tests_count(tmp_path: Path) -> None:
+    """A repeated test counts once, with its last result, and unit tests are left out."""
     retry = {**PASSED, "start": START + 5000, "stop": START + 6000}
     unit = {**PASSED, "fullName": "tests.unit.test_totp#test_code"}
     run = read(tmp_path, {**PASSED, "status": "failed"}, retry, unit)
@@ -91,5 +96,6 @@ def test_only_the_last_attempt_and_no_unit_tests_count(tmp_path: Path) -> None:
 
 
 def test_an_empty_folder_is_reported(tmp_path: Path) -> None:
+    """A folder without results is reported, and not read as an empty run."""
     with pytest.raises(ValueError, match="no test results"):
         RunReader(tmp_path, {}).read()

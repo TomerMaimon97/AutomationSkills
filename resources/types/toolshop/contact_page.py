@@ -36,5 +36,20 @@ class RefusedFile:
     """A file that the shop or its API must refuse, and words with which it says why."""
 
     name: str
-    file: Upload
+    file_name: str
+    media_type: str
+    content: bytes = b""
     reason: str
+
+    @property
+    def file(self) -> Upload:
+        """The file to send."""
+        return Upload(name=self.file_name, media_type=self.media_type, content=self.content)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class BadEmail:
+    """An email address that the shop must refuse."""
+
+    name: str
+    email: str

@@ -38,6 +38,7 @@ def root(tmp_path: Path) -> Path:
 
 
 def test_loads_a_valid_environment(root: Path) -> None:
+    """A valid settings file is read with its site, status, address and features."""
     environment = Settings(root).environment(SHOP.site, SHOP.name)
 
     Verify.value((environment.site, environment.name)).equals((SHOP.site, SHOP.name))
@@ -48,6 +49,7 @@ def test_loads_a_valid_environment(root: Path) -> None:
 
 @pytest.mark.parametrize(("site", "name"), UNKNOWN_ENVIRONMENTS)
 def test_rejects_unknown_or_unsafe_names(root: Path, site: str, name: str) -> None:
+    """A site or environment name that is unknown or unsafe is refused."""
     message = ConfigMessage.UNKNOWN_ENVIRONMENT.format(site=site, name=name)
 
     with pytest.raises(ConfigurationError, match=re.escape(message)):
@@ -56,6 +58,7 @@ def test_rejects_unknown_or_unsafe_names(root: Path, site: str, name: str) -> No
 
 @pytest.mark.parametrize("change", INVALID_CHANGES, ids=str)
 def test_reports_the_field_that_is_wrong(root: Path, change: Change) -> None:
+    """A wrong value is reported with the name of its field."""
     config = yaml.safe_load(SHOP_FILE.read_text(encoding=ENCODING))
     write_environment(root, yaml.safe_dump({**config, change.field: change.value}))
 
@@ -64,6 +67,7 @@ def test_reports_the_field_that_is_wrong(root: Path, change: Change) -> None:
 
 
 def test_unavailable_environment_needs_no_url(tmp_path: Path) -> None:
+    """An environment that does not exist needs no address, and nothing can run on it."""
     config = {"label": SHOP.label, "availability": Availability.UNAVAILABLE.value}
     write_environment(tmp_path, yaml.safe_dump(config), EnvironmentName.STAGING)
 
@@ -74,16 +78,19 @@ def test_unavailable_environment_needs_no_url(tmp_path: Path) -> None:
 
 
 def test_every_known_site_is_configured() -> None:
+    """Every site in the code has settings, and there are no settings for other sites."""
     Verify.value(set(COMMITTED.sites())).equals(set(SiteName))
 
 
 def test_every_committed_site_shows_all_three_environments() -> None:
+    """Every site describes staging, preprod and prod, also those that it does not have."""
     for site in COMMITTED.sites():
         names = [environment.name for environment in COMMITTED.environments(site)]
         Verify.value(names).equals(list(EnvironmentName))
 
 
 def test_committed_environments_only_use_known_suites() -> None:
+    """No environment offers a suite that does not exist."""
     known = set(COMMITTED.suites())
     for site in COMMITTED.sites():
         for environment in COMMITTED.environments(site):
@@ -91,6 +98,7 @@ def test_committed_environments_only_use_known_suites() -> None:
 
 
 def test_load_tests_are_only_allowed_on_a_private_copy() -> None:
+    """Of all real environments, only the private Toolshop copy allows load tests."""
     allowed = {
         (site, environment.name)
         for site in COMMITTED.sites()

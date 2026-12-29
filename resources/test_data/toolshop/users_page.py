@@ -4,8 +4,16 @@ import secrets
 from dataclasses import replace
 from datetime import date
 from string import ascii_lowercase, ascii_uppercase, digits
+from typing import ClassVar
 
-from resources.types.toolshop.users_page import Account, AccountField, Address
+from resources.types.toolshop.users_page import (
+    Account,
+    AccountField,
+    Address,
+    BrokenPassword,
+    CharacterKind,
+    PasswordRecipe,
+)
 
 UNAUTHORIZED = "Unauthorized"
 LOCKED = "Account locked, too many failed attempts. Please contact the administrator."
@@ -30,15 +38,25 @@ SYMBOLS = "!#%*-_"
 class PasswordFactory:
     """Makes random passwords, with at least one character of each kind that the shop asks for."""
 
-    _kinds = (ascii_uppercase, ascii_lowercase, digits, SYMBOLS)
+    _kinds: ClassVar[dict[CharacterKind, str]] = {
+        CharacterKind.UPPERCASE: ascii_uppercase,
+        CharacterKind.LOWERCASE: ascii_lowercase,
+        CharacterKind.NUMBER: digits,
+        CharacterKind.SYMBOL: SYMBOLS,
+    }
 
-    def build(self, length: int = 20, *, without: str = "") -> str:
+    def build(self, length: int = 20, *, without: CharacterKind | None = None) -> str:
         """Return a new password. One kind can be left out, to break only that rule."""
-        kinds = [kind for kind in self._kinds if kind != without]
+        kinds = [characters for kind, characters in self._kinds.items() if kind is not without]
         characters = [secrets.choice(kind) for kind in kinds]
         characters += [secrets.choice("".join(kinds)) for _ in range(length - len(kinds))]
         secrets.SystemRandom().shuffle(characters)
         return "".join(characters)
+
+    def broken(self, recipe: PasswordRecipe) -> BrokenPassword:
+        """Return a new password that breaks the rule of a recipe."""
+        password = self.build(recipe.length, without=recipe.without)
+        return BrokenPassword(name=recipe.name, password=password, rule=recipe.rule)
 
 
 class AccountFactory:

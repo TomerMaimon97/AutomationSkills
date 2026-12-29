@@ -24,6 +24,7 @@ pytestmark = pytest.mark.private_only
 def test_severity_filter_narrows_the_list(
     runner: TestRunnerManager, stored_bug: StoredRecord
 ) -> None:
+    """The severity filter shows a bug only under its own severity."""
     runner.ui.bug_list.open()
     runner.ui.bug_list.search(stored_bug.content.title)
     runner.ui.bug_list.choose(SEVERITY_FILTER, OTHER_SEVERITY)
@@ -38,6 +39,7 @@ def test_severity_filter_narrows_the_list(
 def test_source_filter_narrows_the_list(
     runner: TestRunnerManager, stored_bug: StoredRecord
 ) -> None:
+    """The source filter shows a bug only under the part of the site that is at fault."""
     runner.ui.bug_list.open()
     runner.ui.bug_list.search(stored_bug.content.title)
     runner.ui.bug_list.choose(SOURCE_FILTER, OTHER_SOURCE)
@@ -53,6 +55,10 @@ def test_source_filter_narrows_the_list(
 def test_an_archived_bug_leaves_the_list(
     runner: TestRunnerManager, owner: OwnerToken, stored_bug: StoredRecord
 ) -> None:
+    """An archived bug leaves the list, and can still be found among the archived ones.
+
+    Flow: archive a bug through the API, search for it in the list, then in the archive.
+    """
     archived = NewBug(title=stored_bug.content.title, page=PAGE_NAME, archived=True)
     answer = runner.api.bugs.update(stored_bug.id, stored_bug.version, archived, owner.token)
     Verify.response(answer).has_status(200)

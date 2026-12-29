@@ -16,9 +16,11 @@ from resources.names import (
     MANAGER_PARTS,
     PACKAGE_FILE,
     PAGE_FILE,
+    PAGE_TABLE,
     PYTHON_FILES,
     SHARED_FILE_HOMES,
     SITE_PAGE,
+    TABLES,
     TEST_FILE,
     TESTCASE_MARK,
     TESTS_FOLDER,
@@ -27,6 +29,7 @@ from resources.names import (
     Folder,
     SiteName,
 )
+from resources.test_data.toolshop.cart_page import BasketTable
 from src.scripts.case_scanner import CaseScanner
 from utilities.verifications.verify import Verify
 
@@ -94,6 +97,7 @@ def imports_a_page(path: Path) -> bool:
 
 
 def test_dataclasses_live_in_their_own_folders() -> None:
+    """Dataclasses are only in the folders that are meant for them."""
     with_dataclasses = [path for path in code_files() if defines_dataclass(path)]
 
     Verify.value(with_dataclasses).differs_from([])
@@ -103,6 +107,7 @@ def test_dataclasses_live_in_their_own_folders() -> None:
 
 
 def test_every_class_has_its_own_file() -> None:
+    """A file holds at most one class, except where small types are grouped."""
     files = [path for path in code_files() if SHARED_FILE_HOMES.isdisjoint(path.parts)]
 
     Verify.value(files).differs_from([])
@@ -110,6 +115,7 @@ def test_every_class_has_its_own_file() -> None:
 
 
 def test_verifiers_are_used_only_through_their_manager() -> None:
+    """Code outside the verifications imports only ``Verify``."""
     package = Path(*VERIFICATIONS.split("."))
     users = [path for path in code_files() if not path.is_relative_to(package)]
 
@@ -120,6 +126,7 @@ def test_verifiers_are_used_only_through_their_manager() -> None:
 
 
 def test_pages_are_used_only_through_the_manager_of_their_site() -> None:
+    """Tests reach pages through the manager of the site, and do not import them."""
     # Fixtures set pages up, and unit tests may test a page itself.
     exempt = [Path(TESTS_FOLDER, folder) for folder in (Folder.FIXTURES, Folder.UNIT_TESTS)]
     users = [
@@ -153,6 +160,7 @@ def test_tests_ask_for_the_manager_of_a_site_and_not_for_its_parts() -> None:
 
 
 def test_no_manager_offers_the_guarded_page() -> None:
+    """No manager in ``src`` offers the checkout page, whose guard only its own fixture sets."""
     sources = [path for path in code_files() if path.is_relative_to(Folder.SOURCE)]
 
     Verify.value(sources).differs_from([])
@@ -162,6 +170,7 @@ def test_no_manager_offers_the_guarded_page() -> None:
 
 
 def test_every_file_of_a_site_is_named_after_a_page() -> None:
+    """Every file in the folder of a site is named after a page."""
     of_sites = [
         path
         for path in code_files()
@@ -172,7 +181,26 @@ def test_every_file_of_a_site_is_named_after_a_page() -> None:
     Verify.value([path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)]).equals([])
 
 
+def test_every_table_belongs_to_a_page() -> None:
+    """Every table of test data is named after a page, and lies next to its other test data."""
+    tables = list((ROOT / Folder.RESOURCES).rglob(TABLES))
+
+    Verify.items(tables).all_match(
+        lambda table: (
+            (name := re.fullmatch(PAGE_TABLE, table.name)) is not None
+            and table.with_name(f"{name['page']}.py").is_file()
+        ),
+        Check.PAGE_TABLES,
+    )
+
+
+def test_every_testcase_of_a_basket_has_a_test() -> None:
+    """Every test case that the table of baskets names has a test."""
+    Verify.value(BasketTable().testcases() - set(CaseScanner().tests())).equals(set())
+
+
 def test_tests_folder_holds_only_tests() -> None:
+    """The tests folder holds only tests and their fixtures."""
     fixtures = Path(TESTS_FOLDER, Folder.FIXTURES)
     in_tests = [
         path
@@ -188,6 +216,7 @@ def test_tests_folder_holds_only_tests() -> None:
 
 
 def test_every_test_of_a_site_has_one_testcase_id() -> None:
+    """Every test of a site has exactly one well-formed test case ID."""
     Verify.items(CaseScanner().marks().items()).all_match(
         lambda test: len(test[1]) == 1 and re.fullmatch(TESTCASE_MARK, test[1][0]) is not None,
         Check.ONE_TESTCASE,
@@ -195,6 +224,7 @@ def test_every_test_of_a_site_has_one_testcase_id() -> None:
 
 
 def test_no_testcase_id_is_used_twice() -> None:
+    """No two tests share a test case ID."""
     uses = Counter(mark for marks in CaseScanner().marks().values() for mark in marks)
 
     Verify.value(uses).differs_from(Counter())

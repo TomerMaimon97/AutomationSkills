@@ -17,6 +17,10 @@ from utilities.verifications.verify import Verify
 def test_product_page_has_no_new_severe_accessibility_problems(
     toolshop: ToolshopManager, axe_scanner: AxeScanner
 ) -> None:
+    """The product page has no severe accessibility problem that is not already known.
+
+    Flow: open a product with specifications and related products, wait for both, then scan.
+    """
     product, _ = toolshop.catalog.with_others(toolshop.catalog.read_all())
     related = UrlPattern.RELATED_PRODUCTS.format(product_id=product.id)
     with toolshop.network.expect_response(related) as answer:

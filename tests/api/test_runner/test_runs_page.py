@@ -17,6 +17,7 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0438")
 def test_only_the_owner_can_add_a_run(runner: TestRunnerManager) -> None:
+    """A run is refused without a token and with a made-up one, and is not stored."""
     new = RunFactory().build()
 
     Verify.response(runner.api.runs.add(new, None)).has_status(401)
@@ -30,6 +31,7 @@ def test_only_the_owner_can_add_a_run(runner: TestRunnerManager) -> None:
 def test_the_same_run_is_refused_the_second_time(
     runner: TestRunnerManager, owner: OwnerToken
 ) -> None:
+    """The same run can be uploaded only once, and is listed once."""
     new = RunFactory().build()
     stored = Verify.response(runner.api.runs.add(new, owner.token)).has_status(201).fits(StoredRun)
 

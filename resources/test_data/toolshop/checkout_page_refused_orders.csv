@@ -1,0 +1,4 @@
+name,status
+refused,422
+server error,500
+no connection,

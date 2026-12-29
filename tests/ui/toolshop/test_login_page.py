@@ -16,6 +16,7 @@ from utilities.verifications.verify import Verify
 @pytest.mark.smoke
 @pytest.mark.testcase("TC-0013")
 def test_signing_in_opens_my_account(toolshop: ToolshopManager, account: Account) -> None:
+    """A customer who signs in arrives at their own account."""
     toolshop.ui.login.open()
     toolshop.ui.login.sign_in(account)
 
@@ -28,6 +29,7 @@ def test_signing_in_opens_my_account(toolshop: ToolshopManager, account: Account
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0014")
 def test_failed_sign_in_shows_an_error(toolshop: ToolshopManager) -> None:
+    """Signing in with an unknown account shows an error, and stays on the login page."""
     toolshop.ui.login.open()
     with toolshop.network.expect_response(UrlPattern.LOGIN) as answer:
         toolshop.ui.login.sign_in(AccountFactory().build())
@@ -42,6 +44,10 @@ def test_failed_sign_in_shows_an_error(toolshop: ToolshopManager) -> None:
 def test_valid_totp_code_completes_the_sign_in(
     toolshop: ToolshopManager, totp_account: TotpAccount
 ) -> None:
+    """With two-step sign-in, the session starts only after a valid code.
+
+    Flow: sign in with the password, check that there is no session yet, enter the code.
+    """
     toolshop.ui.login.open()
     toolshop.ui.login.sign_in(totp_account.account)
 
@@ -59,6 +65,7 @@ def test_valid_totp_code_completes_the_sign_in(
 @pytest.mark.requires_feature("totp")
 @pytest.mark.testcase("TC-0026")
 def test_wrong_totp_code_is_refused(toolshop: ToolshopManager, totp_account: TotpAccount) -> None:
+    """A wrong code is refused, and starts no session."""
     toolshop.ui.login.open()
     toolshop.ui.login.sign_in(totp_account.account)
     toolshop.ui.login.enter_code(TotpGenerator(totp_account.secret).wrong_code())
@@ -70,6 +77,7 @@ def test_wrong_totp_code_is_refused(toolshop: ToolshopManager, totp_account: Tot
 
 @pytest.mark.testcase("TC-0028")
 def test_sign_in_works_with_the_keyboard_only(toolshop: ToolshopManager, account: Account) -> None:
+    """A customer can sign in with only the keyboard: type, Tab, type, Enter."""
     toolshop.ui.login.open()
     toolshop.ui.login.email.fill(account.email)
     Verify.element(toolshop.ui.login.email, Check.EMAIL_FIELD).is_focused()

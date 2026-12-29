@@ -18,6 +18,7 @@ from utilities.verifications.verify import Verify
 
 
 def test_a_busy_model_is_replaced_by_the_next(model_server: ModelServer) -> None:
+    """When the first AI model is busy, the next one is asked."""
     model_server.answers = {MODELS[0]: (503, OVERLOADED), MODELS[1]: (200, FULL_ANSWER)}
 
     answer = OpenRouterClient("key", model_server.address).write("rules", "{}", QUESTION_TEXT)
@@ -27,6 +28,7 @@ def test_a_busy_model_is_replaced_by_the_next(model_server: ModelServer) -> None
 
 
 def test_a_model_gets_the_rules_apart_a_limit_and_no_tools(model_server: ModelServer) -> None:
+    """The AI gets its rules apart from the data, a limit on its answer, and no tools."""
     model_server.answers = {MODELS[0]: (200, FULL_ANSWER)}
     OpenRouterClient("key", model_server.address).write("rules", "{}", QUESTION_TEXT)
 
@@ -39,6 +41,7 @@ def test_a_model_gets_the_rules_apart_a_limit_and_no_tools(model_server: ModelSe
 
 
 def test_only_free_models_are_asked() -> None:
+    """Every model that we use is free."""
     for model in MODELS:
         Verify.value(model.endswith(":free"), model).equals(expected=True)
 
@@ -46,6 +49,7 @@ def test_only_free_models_are_asked() -> None:
 def test_a_slow_model_is_not_waited_for(
     model_server: ModelServer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A model that takes too long is given up."""
     monkeypatch.setattr(OpenRouterClient, "seconds_per_model", 1)
     model_server.answers = dict.fromkeys(MODELS, (200, FULL_ANSWER))
     model_server.delay = 1.5
@@ -67,6 +71,7 @@ def test_a_slow_model_is_not_waited_for(
 def test_a_failure_does_not_repeat_what_was_sent(
     model_server: ModelServer, answer: tuple[int, object]
 ) -> None:
+    """An error of the AI does not show the question that was sent."""
     model_server.answers = dict.fromkeys(MODELS, answer)
 
     with pytest.raises(AnswerError) as caught:

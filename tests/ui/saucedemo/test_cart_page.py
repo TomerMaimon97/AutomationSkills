@@ -24,6 +24,11 @@ def verify_cart_holds(sauce: SauceDemoManager, *products: Product) -> None:
 @pytest.mark.testcase("TC-0272")
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_cart_keeps_exactly_the_chosen_products(sauce: SauceDemoManager) -> None:
+    """The cart holds exactly the chosen products, also after shopping on or loading the page again.
+
+    Flow: add two products, remove one in the cart, go back to the shop, reload, open the cart.
+    """
+    # Two different prices, so that a mix-up between them would show.
     first, second = sauce.ui.inventory.products()[:2]
     Verify.value(first.price, Check.PRODUCT_PRICES).differs_from(second.price)
     sauce.ui.inventory.add(first)

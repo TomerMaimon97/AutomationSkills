@@ -21,13 +21,20 @@ from utilities.verifications.verify import Verify
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0126")
 def test_guest_can_buy_a_product(toolshop: ToolshopManager) -> None:
+    """A guest can buy a product without an account.
+
+    Flow: add two to the cart, check the cart step, pay cash on delivery, then check the
+    invoice and that the cart is gone.
+    """
     checkout = toolshop.checkout
+    # Add the product on its own page, as a visitor does.
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     toolshop.ui.product.open_product(product.id)
     toolshop.ui.product.buy(2)
     Verify.element(toolshop.ui.product.header.cart_badge, Check.CART_BADGE).has_texts(["2"])
     cart_id = checkout.page.stored_for_tab(StorageKey.CART) or ""
 
+    # The cart step shows what was added.
     toolshop.ui.product.header.cart_link.click()
     line = checkout.cart.line()
     Verify.element(checkout.cart.rows, Check.CART_LINES).has_count(1)
@@ -46,6 +53,7 @@ def test_guest_can_buy_a_product(toolshop: ToolshopManager) -> None:
     # The answer does not list the products, so the cart step and the total stand for them.
     invoice = Verify.response(answer.value).is_successful().fits(Invoice)
     Verify.value(invoice.total, Check.ORDER_TOTAL).is_near(product.price * 2, HALF_A_CENT)
+    # The customer sees the invoice number, and the cart no longer exists.
     Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(
         invoice.invoice_number
     )
@@ -58,8 +66,14 @@ def test_guest_can_buy_a_product(toolshop: ToolshopManager) -> None:
 def test_signed_in_purchase_appears_in_the_account(
     toolshop: ToolshopManager, account: Account
 ) -> None:
+    """A customer who signs in during the checkout finds the order among their invoices.
+
+    Flow: open a filled cart, sign in, look up the address, pay by bank transfer, then compare
+    the invoice in the account with the order.
+    """
     checkout = toolshop.checkout
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    # Fill the cart through the API, because only the checkout matters here.
     cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=STARTING_QUANTITY))
     checkout.open_with(cart.id)
     total = checkout.cart.total.text
@@ -73,6 +87,7 @@ def test_signed_in_purchase_appears_in_the_account(
         checkout.address.look_up(MOCKED_ADDRESS)
     found = Verify.response(lookup.value).has_status(200).fits(FoundAddress)
     Verify.element(fields[AddressField.CITY], Check.CITY).has_value(found.city)
+    # Pay, and place the order.
     checkout.address.proceed.click()
     checkout.payment.approve(BANK_TRANSFER)
     with toolshop.network.expect_response(UrlPattern.ORDERS) as answer:
@@ -82,6 +97,7 @@ def test_signed_in_purchase_appears_in_the_account(
     Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(
         invoice.invoice_number
     )
+    # The account lists this order, with the total that the cart showed.
     toolshop.ui.invoices.open()
 
     rows = Verify.element(toolshop.ui.invoices.rows, Check.INVOICE_ROWS).has_count(1)

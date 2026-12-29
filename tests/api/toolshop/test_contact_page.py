@@ -12,7 +12,7 @@ from resources.test_data.toolshop.contact_page import (
     REFUSED_FILES,
     ContactMessageFactory,
 )
-from resources.types.toolshop.contact_page import RefusedFile
+from resources.types.toolshop.contact_page import BadEmail, RefusedFile
 from resources.types.toolshop.invoices_page import Guest
 from src.backend.types.toolshop.messages_page import AttachmentRefusal, Message, MessageList
 from src.backend.types.toolshop.users_page import SignedInCustomer
@@ -22,12 +22,13 @@ from utilities.verifications.verify import Verify
 
 
 @pytest.mark.testcase("TC-0181")
-@pytest.mark.parametrize("email", BAD_EMAILS, ids=["badly formed", "empty"])
+@pytest.mark.parametrize("bad", BAD_EMAILS, ids=[case.name for case in BAD_EMAILS])
 def test_guest_message_with_a_bad_email_is_refused(
-    toolshop: ToolshopManager, guest: Guest, email: str
+    toolshop: ToolshopManager, guest: Guest, bad: BadEmail
 ) -> None:
+    """A guest message with an empty or badly formed email address is refused with the reason."""
     refused = toolshop.api.messages.send_as_guest(
-        ContactMessageFactory().build(), guest.full_name, email
+        ContactMessageFactory().build(), guest.full_name, bad.email
     )
 
     Verify.response(refused).has_status(422).refuses_only("email", BAD_EMAIL)
@@ -39,6 +40,10 @@ def test_guest_message_with_a_bad_email_is_refused(
 def test_guest_message_without_the_email_field_is_refused(
     toolshop: ToolshopManager, guest: Guest
 ) -> None:
+    """A guest message without an email field is refused as a mistake, and does not crash the API.
+
+    Flow: send the message with an email address, then the same message without one.
+    """
     message = ContactMessageFactory().build()
     # The same message with an email works, so only the missing one can cause what follows.
     accepted = toolshop.api.messages.send_as_guest(message, guest.full_name, guest.email)
@@ -47,14 +52,20 @@ def test_guest_message_without_the_email_field_is_refused(
     refused = toolshop.api.messages.send_as_guest(message, guest.full_name, None)
 
     Verify.items((422, 500)).includes(refused.status)
+    # Counts once the defect is gone: the refusal must then name the email.
     if refused.status == 422:
         Verify.response(refused).refuses_only("email", "email")
+    # Known bug: the API answers with a server error.
     with KnownDefect(Defect.CONTACT_MISSING_EMAIL):
         Verify.response(refused).has_status(422)
 
 
 @pytest.mark.testcase("TC-0183")
 def test_message_length_limit_is_250(toolshop: ToolshopManager, customer: SignedInCustomer) -> None:
+    """A message of 250 characters is stored, and one of 251 is refused.
+
+    Flow: send both, then check that only the first is in the account.
+    """
     longest = ContactMessageFactory().build(LONGEST_TEXT)
     too_long = ContactMessageFactory().build(LONGEST_TEXT + 1)
 
@@ -73,6 +84,7 @@ def test_message_length_limit_is_250(toolshop: ToolshopManager, customer: Signed
 def test_api_refuses_a_wrong_file(
     toolshop: ToolshopManager, customer: SignedInCustomer, message: Message, case: RefusedFile
 ) -> None:
+    """The API itself refuses a wrong file with the reason, without help from the shop's form."""
     refused = toolshop.api.messages.attach(message.id, case.file, customer.token)
 
     refusal = Verify.response(refused).has_status(400).fits(AttachmentRefusal)
@@ -90,6 +102,10 @@ def test_only_the_sender_can_attach_a_file(
     message: Message,
     is_guest: bool,
 ) -> None:
+    """Only the sender of a message can attach a file to it.
+
+    Flow: attach a file as the sender, then try as a guest or as another customer.
+    """
     own = toolshop.api.messages.attach(message.id, EMPTY_TEXT_FILE, customer.token)
     Verify.response(own).has_status(200)
 
@@ -98,5 +114,6 @@ def test_only_the_sender_can_attach_a_file(
 
     # Any other answer, such as an ended session, would say nothing about the access rule.
     Verify.items((200, 401, 403, 404) if is_guest else (200, 403, 404)).includes(attached.status)
+    # Known bug: the file is accepted from anyone.
     with KnownDefect(Defect.CONTACT_ATTACHMENT):
         Verify.response(attached).is_refused()
