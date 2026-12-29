@@ -43,6 +43,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 13. An animated flow at the top of the integrations page, from the plan of a test cycle to its emails, and eight more services: five from Google, Jenkins, Postman and Grafana. Checked by hand from 390 to 1440 pixels in both colours, with axe and with the existing browser and accessibility tests; it has no test of its own. Online from the next deployment
 - [x] 14. A demo of an MCP server of Test Runner, on the dashboard and the integrations page: Claude Code, Codex or another agent reviews a run, explains a failure or creates a plan. Everything in it is simulated. Checked by hand, with axe and with the existing tests; it has no test of its own. Online from the next deployment
 - [x] 15. Launcher: load and stress launches, and an accessibility, a load and a stress report, each with its own layout and the logo, which the test report has too. Checked by hand from 390 to 1440 pixels, in print and with axe, and with the existing tests; it has no test of its own. Online from the next deployment
+- [x] 16. A real MCP server for AI agents in `test_runner/mcp`, not switched on: 12 tools that read runs, plans, cases and bugs, explain failures, find gaps, and add cases and bugs. Checked by hand over stdio with a throwaway database, including refused input; it has no test of its own. Not in it yet: creating test plans and starting runs
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -68,7 +69,8 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Everyone can change test cases and bugs, without an account, because only a few reviewers use the site. A daily limit stops floods, and the history undoes any change. TC-0036, which checked that visitors see no buttons, is archived.
 - The integrations page only explains and connects to nothing. Each service is marked "Used here" or "Example", because the site is public. No official MCP server for Tuskr was found, so the page links to a community one and says so.
 - The flow on the integrations page keeps moving, at the owner's request, unlike the rest of the website. It has a pause button, and rests when it is off screen. It shows an example of a team's setup, and says that this project has no nightly run.
-- The MCP server of Test Runner is a mock, at the owner's request: the website plays made-up conversations, and says so. Its address ends in `.example`, which can never exist, so nobody connects by mistake.
+- The website only plays made-up conversations with the MCP server, and says so. The address there ends in `.example`, which can never exist, so nobody connects by mistake.
+- The real MCP server exists but is not switched on, at the owner's request: no agent is set up to start it, and it is not online. It runs only on this computer, without a port, with a local database. The rules of the test plans moved to `plans.json`, which the website and this server share.
 - Test plans are rules over the cases in the website's code, not records, because nobody can change them.
 
 ## Open points

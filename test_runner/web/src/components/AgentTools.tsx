@@ -7,31 +7,34 @@ const GROUPS = [
     name: "Review",
     tools: [
       { name: "list_runs", text: "Finds the latest runs of a site." },
+      { name: "read_run", text: "Shows what did not pass in a run, and the recorded bugs." },
       { name: "list_test_plans", text: "Shows each plan and how much of it is automated." },
-      { name: "list_test_cases", text: "Finds cases by site, page or tag." },
+      { name: "list_test_cases", text: "Finds cases by title, site, page or level." },
+      { name: "read_test_case", text: "Shows one case with its steps." },
       { name: "list_bugs", text: "Finds the bugs of a page or a test case." },
+      { name: "read_bug", text: "Shows one bug and how to reproduce it." },
     ],
   },
   {
     name: "Analyse",
     tools: [
-      { name: "analyse_failure", text: "Says whether the site, the test or the environment failed." },
-      { name: "compare_runs", text: "Shows what is new since an earlier run." },
+      { name: "analyse_failure", text: "Collects what is known about a failed test." },
+      { name: "compare_runs", text: "Shows what is new since the run before." },
       { name: "find_gaps", text: "Lists requirements that no test covers." },
     ],
   },
   {
     name: "Create",
     tools: [
-      { name: "create_test_plan", text: "Groups cases into a new plan." },
       { name: "create_test_case", text: "Adds a case with its steps." },
       { name: "create_bug", text: "Records a defect, linked to its cases." },
-      { name: "start_run", text: "Runs a plan on a chosen environment." },
+      { name: "create_test_plan", text: "Planned: groups cases into a new plan." },
+      { name: "start_run", text: "Planned: runs a plan on a chosen environment." },
     ],
   },
 ];
 
-/** What an agent could do through the MCP server of the demo. */
+/** The tools of the MCP server in test_runner/mcp, and the two that it does not have yet. */
 export function AgentTools() {
   return (
     <div className="agent-tools">

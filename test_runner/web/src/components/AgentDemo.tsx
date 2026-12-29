@@ -31,8 +31,8 @@ const TASKS = {
     label: "Review run",
     lines: [
       { by: "you", text: "Review the latest Toolshop run. Can we release?" },
-      { by: "tool", text: 'list_runs(site: "toolshop", limit: 2)' },
-      { by: "tool", text: "compare_runs(run: 42, with: 41)" },
+      { by: "tool", text: 'list_runs(site: "toolshop")' },
+      { by: "tool", text: "compare_runs(run_id: 42)" },
       {
         by: "agent",
         text: "Not yet. One test that passed in run 41 now fails: TC-0125, on the checkout page. The other failures are known defects.",
@@ -43,7 +43,7 @@ const TASKS = {
     label: "Explain failure",
     lines: [
       { by: "you", text: "Why does TC-0125 fail?" },
-      { by: "tool", text: 'analyse_failure(run: 42, test_case: "TC-0125")' },
+      { by: "tool", text: 'analyse_failure(run_id: 42, case_id: "TC-0125")' },
       { by: "tool", text: 'list_bugs(test_case: "TC-0125")' },
       {
         by: "agent",
@@ -55,7 +55,7 @@ const TASKS = {
     label: "Create plan",
     lines: [
       { by: "you", text: "Make a test plan for the checkout before Friday’s release." },
-      { by: "tool", text: 'list_test_cases(site: "toolshop", page: "checkout")' },
+      { by: "tool", text: 'list_test_cases(site: "toolshop", page_name: "checkout")' },
       { by: "tool", text: 'create_test_plan(name: "Checkout release")' },
       {
         by: "agent",
@@ -67,7 +67,7 @@ const TASKS = {
 
 type Task = keyof typeof TASKS;
 
-/** A played conversation between an AI agent and an MCP server of Test Runner. None exists yet. */
+/** A played conversation between an AI agent and the MCP server in test_runner/mcp, which is not switched on. */
 export function AgentDemo({ children }: { children?: ReactNode }) {
   const [agent, setAgent] = useState<Agent>("claude");
   const [task, setTask] = useState<Task>("review");
@@ -97,8 +97,8 @@ export function AgentDemo({ children }: { children?: ReactNode }) {
           </HStack>
           <Text as="p" color="secondary" className="intro">
             Through an MCP server, an AI agent could review test runs, explain failures and create
-            test plans here, while it works on your code. This one is simulated: the server does not
-            exist yet, and the conversations are made up.
+            test plans here, while it works on your code. The server is part of this project’s code,
+            but it is not switched on: the address and these conversations are made up.
           </Text>
         </VStack>
         <div className="agent-choices">
