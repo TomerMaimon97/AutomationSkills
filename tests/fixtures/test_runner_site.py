@@ -10,24 +10,23 @@ from resources.test_data.test_runner.runs_page import RunFactory
 from src.backend.pages.test_runner_api import TestRunnerApi
 from src.backend.types.record import OwnerToken, StoredRecord
 from src.backend.types.test_runner.runs_page import StoredRun
-from src.pages.test_runner_pages import TestRunnerPages
 from src.shared.types.environment import Environment
+from tests.fixtures.test_runner_manager import TestRunnerManager
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
-from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 from utilities.verifications.verify import Verify
 
 
 @pytest.fixture(scope="session")
 def runner_api(api: ApiClient) -> TestRunnerApi:
-    """Return the pages of Test Runner's API."""
+    """Return the pages of Test Runner's API. Tests use ``runner.api``."""
     return TestRunnerApi(api)
 
 
 @pytest.fixture
-def runner_site(browser_page: BrowserPage) -> TestRunnerPages:
-    """Return the pages of Test Runner in the test's browser tab, not opened yet."""
-    return TestRunnerPages(browser_page)
+def runner(request: pytest.FixtureRequest) -> TestRunnerManager:
+    """Return everything of the running Test Runner."""
+    return TestRunnerManager(request)
 
 
 @pytest.fixture

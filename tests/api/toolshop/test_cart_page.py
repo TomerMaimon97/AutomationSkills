@@ -25,11 +25,10 @@ from resources.types.toolshop.cart_page import Basket, OrderAmounts
 from resources.types.toolshop.invoices_page import Guest, Order
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Address
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.refusal import FieldErrors
 from src.backend.types.toolshop.cart_page import CartEntry
 from src.backend.types.toolshop.invoices_page import Invoice
-from tests.fixtures.cart_builder import CartBuilder
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
 from utilities.types.json import Json
 from utilities.types.response import Response
@@ -58,10 +57,10 @@ def verify_amounts(response: Response, expected: OrderAmounts) -> None:
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0100")
-def test_new_cart_is_empty(cart_builder: CartBuilder) -> None:
-    first, second = cart_builder.empty(), cart_builder.empty()
+def test_new_cart_is_empty(toolshop: ToolshopManager) -> None:
+    first, second = toolshop.carts.empty(), toolshop.carts.empty()
 
-    cart = cart_builder.read(first)
+    cart = toolshop.carts.read(first)
     Verify.value(cart.id, Check.CART_ID).equals(first).differs_from(second)
     Verify.value(cart.quantities, Check.CART_LINES).equals([])
 
@@ -69,16 +68,14 @@ def test_new_cart_is_empty(cart_builder: CartBuilder) -> None:
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0101")
-def test_adding_a_product_again_raises_its_quantity(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder
-) -> None:
-    repeated, other = cart_builder.products(ProductKind.ORDINARY, 2)
-    cart_id = cart_builder.empty()
+def test_adding_a_product_again_raises_its_quantity(toolshop: ToolshopManager) -> None:
+    repeated, other = toolshop.carts.products(ProductKind.ORDINARY, 2)
+    cart_id = toolshop.carts.empty()
 
     for product, quantity in ((repeated, 2), (repeated, 3), (other, 1)):
-        Verify.response(toolshop_api.cart.add(cart_id, product.id, quantity)).has_status(200)
+        Verify.response(toolshop.api.cart.add(cart_id, product.id, quantity)).has_status(200)
 
-    Verify.value(cart_builder.read(cart_id).quantities, Check.CART_LINES).equals(
+    Verify.value(toolshop.carts.read(cart_id).quantities, Check.CART_LINES).equals(
         sorted([(repeated.id, 5), (other.id, 1)])
     )
 
@@ -87,16 +84,14 @@ def test_adding_a_product_again_raises_its_quantity(
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0102")
 @pytest.mark.parametrize("quantity", [1, 99])
-def test_changing_a_quantity_replaces_it(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder, quantity: int
-) -> None:
-    (product,) = cart_builder.products(ProductKind.ORDINARY)
-    cart = cart_builder.fill_with(CartEntry(product=product, quantity=5))
+def test_changing_a_quantity_replaces_it(toolshop: ToolshopManager, quantity: int) -> None:
+    (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=5))
 
-    changed = toolshop_api.cart.change_quantity(cart.id, product.id, quantity)
+    changed = toolshop.api.cart.change_quantity(cart.id, product.id, quantity)
 
     Verify.response(changed).has_status(200)
-    Verify.value(cart_builder.read(cart.id).quantities, Check.CART_LINES).equals(
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(
         [(product.id, quantity)]
     )
 
@@ -105,15 +100,13 @@ def test_changing_a_quantity_replaces_it(
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0103")
 @pytest.mark.parametrize("quantity", INVALID_QUANTITIES)
-def test_invalid_quantity_is_refused(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder, quantity: Json
-) -> None:
-    (product,) = cart_builder.products(ProductKind.ORDINARY)
-    cart = cart_builder.fill_with(CartEntry(product=product, quantity=2))
+def test_invalid_quantity_is_refused(toolshop: ToolshopManager, quantity: Json) -> None:
+    (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=2))
 
-    for send in (toolshop_api.cart.add, toolshop_api.cart.change_quantity):
+    for send in (toolshop.api.cart.add, toolshop.api.cart.change_quantity):
         verify_refused(send(cart.id, product.id, quantity), "quantity")
-        Verify.value(cart_builder.read(cart.id).quantities, Check.CART_LINES).equals(
+        Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(
             cart.quantities
         )
 
@@ -121,13 +114,13 @@ def test_invalid_quantity_is_refused(
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0104")
-def test_unknown_product_is_refused(toolshop_api: ToolshopApi, cart_builder: CartBuilder) -> None:
-    (product,) = cart_builder.products(ProductKind.ORDINARY)
-    cart = cart_builder.fill_with(CartEntry(product=product, quantity=2))
+def test_unknown_product_is_refused(toolshop: ToolshopManager) -> None:
+    (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=2))
 
-    for send in (toolshop_api.cart.add, toolshop_api.cart.change_quantity):
+    for send in (toolshop.api.cart.add, toolshop.api.cart.change_quantity):
         verify_refused(send(cart.id, UNKNOWN_PRODUCT_ID, 1), "product_id")
-        Verify.value(cart_builder.read(cart.id).quantities, Check.CART_LINES).equals(
+        Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(
             cart.quantities
         )
 
@@ -135,31 +128,29 @@ def test_unknown_product_is_refused(toolshop_api: ToolshopApi, cart_builder: Car
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0105")
-def test_removing_a_product_leaves_the_others(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder
-) -> None:
-    removed, kept = cart_builder.products(ProductKind.ORDINARY, 2)
-    cart = cart_builder.fill_with(
+def test_removing_a_product_leaves_the_others(toolshop: ToolshopManager) -> None:
+    removed, kept = toolshop.carts.products(ProductKind.ORDINARY, 2)
+    cart = toolshop.carts.fill_with(
         CartEntry(product=removed, quantity=1), CartEntry(product=kept, quantity=3)
     )
 
-    Verify.response(toolshop_api.cart.remove(cart.id, removed.id)).has_status(204)
+    Verify.response(toolshop.api.cart.remove(cart.id, removed.id)).has_status(204)
 
-    Verify.value(cart_builder.read(cart.id).quantities, Check.CART_LINES).equals([(kept.id, 3)])
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals([(kept.id, 3)])
 
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0106")
-def test_deleted_cart_cannot_be_used(toolshop_api: ToolshopApi, cart_builder: CartBuilder) -> None:
-    (product,) = cart_builder.products(ProductKind.ORDINARY)
-    cart = cart_builder.fill_with(CartEntry(product=product, quantity=1))
+def test_deleted_cart_cannot_be_used(toolshop: ToolshopManager) -> None:
+    (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=1))
 
-    Verify.response(toolshop_api.cart.delete(cart.id)).has_status(204)
+    Verify.response(toolshop.api.cart.delete(cart.id)).has_status(204)
 
-    Verify.response(toolshop_api.cart.read(cart.id)).has_status(404)
-    Verify.response(toolshop_api.cart.add(cart.id, product.id)).has_status(404)
-    Verify.response(toolshop_api.cart.delete(cart.id)).has_status(404)
+    Verify.response(toolshop.api.cart.read(cart.id)).has_status(404)
+    Verify.response(toolshop.api.cart.add(cart.id, product.id)).has_status(404)
+    Verify.response(toolshop.api.cart.delete(cart.id)).has_status(404)
 
 
 @pytest.mark.prod_safe
@@ -171,11 +162,11 @@ def test_deleted_cart_cannot_be_used(toolshop_api: ToolshopApi, cart_builder: Ca
     ids=[RENTAL_WITH_ORDINARY.name, RENTALS_ONLY.name, ORDINARY_ONLY.name],
 )
 def test_only_a_mixed_cart_gets_the_rental_discount(
-    cart_builder: CartBuilder, basket: Basket, percentage: Decimal | None
+    toolshop: ToolshopManager, basket: Basket, percentage: Decimal | None
 ) -> None:
-    filled = cart_builder.fill(basket)
+    filled = toolshop.carts.fill(basket)
 
-    cart = cart_builder.read(filled.id)
+    cart = toolshop.carts.read(filled.id)
     Verify.value(cart.quantities, Check.CART_LINES).equals(filled.quantities)
     Verify.value(cart.additional_discount_percentage, Check.CART_DISCOUNT).equals(percentage)
 
@@ -184,19 +175,17 @@ def test_only_a_mixed_cart_gets_the_rental_discount(
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0108")
 @pytest.mark.parametrize("removed", [0, 1], ids=["rental removed", "other product removed"])
-def test_rental_discount_ends_when_the_mix_ends(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder, removed: int
-) -> None:
-    filled = cart_builder.fill(RENTAL_WITH_ORDINARY)
-    mixed = cart_builder.read(filled.id)
+def test_rental_discount_ends_when_the_mix_ends(toolshop: ToolshopManager, removed: int) -> None:
+    filled = toolshop.carts.fill(RENTAL_WITH_ORDINARY)
+    mixed = toolshop.carts.read(filled.id)
     Verify.value(mixed.additional_discount_percentage, Check.CART_DISCOUNT).equals(
         RENTAL_PERCENTAGE
     )
 
-    response = toolshop_api.cart.remove(filled.id, filled.entries[removed].product.id)
+    response = toolshop.api.cart.remove(filled.id, filled.entries[removed].product.id)
 
     Verify.response(response).has_status(204)
-    left = cart_builder.read(filled.id)
+    left = toolshop.carts.read(filled.id)
     Verify.value(len(left.cart_items), Check.CART_LINES).equals(1)
     Verify.value(left.additional_discount_percentage, Check.CART_DISCOUNT).equals(None)
 
@@ -205,16 +194,12 @@ def test_rental_discount_ends_when_the_mix_ends(
 @pytest.mark.testcase("TC-0109")
 @pytest.mark.parametrize("basket", ORDER_BASKETS, ids=[basket.name for basket in ORDER_BASKETS])
 def test_order_total_follows_the_discounts(
-    cart_builder: CartBuilder,
-    toolshop_api: ToolshopApi,
-    billing_address: Address,
-    guest: Guest,
-    basket: Basket,
+    toolshop: ToolshopManager, billing_address: Address, guest: Guest, basket: Basket
 ) -> None:
-    cart = cart_builder.fill(basket)
+    cart = toolshop.carts.fill(basket)
     order = Order(cart_id=cart.id, address=billing_address, payment=CASH_ON_DELIVERY)
 
-    response = toolshop_api.invoices.place_guest_order(order, guest)
+    response = toolshop.api.invoices.place_guest_order(order, guest)
 
     verify_amounts(response, OrderAmounts.of(basket, cart.subtotal()))
 
@@ -222,13 +207,13 @@ def test_order_total_follows_the_discounts(
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0110")
-def test_location_discount_applies_to_each_unit_price(cart_builder: CartBuilder) -> None:
+def test_location_discount_applies_to_each_unit_price(toolshop: ToolshopManager) -> None:
     # Without rounding, most prices would give the same answer and prove nothing about it.
-    discount = cart_builder.location_discount(AMSTERDAM)
-    filled = cart_builder.fill_rounded(LOCATED_RENTAL_WITH_ORDINARY, discount)
+    discount = toolshop.carts.location_discount(AMSTERDAM)
+    filled = toolshop.carts.fill_rounded(LOCATED_RENTAL_WITH_ORDINARY, discount)
     prices = {entry.product.id: entry.product.price for entry in filled.entries}
 
-    lines = cart_builder.read(filled.id).cart_items
+    lines = toolshop.carts.read(filled.id).cart_items
     Verify.value(sorted(line.product_id for line in lines), Check.PRODUCT_IDS).equals(
         sorted(prices)
     )
@@ -238,8 +223,8 @@ def test_location_discount_applies_to_each_unit_price(cart_builder: CartBuilder)
             discount.price(prices[line.product_id])
         )
 
-    plain = cart_builder.fill_with(*filled.entries)
-    plain_lines = cart_builder.read(plain.id).cart_items
+    plain = toolshop.carts.fill_with(*filled.entries)
+    plain_lines = toolshop.carts.read(plain.id).cart_items
     Verify.value(
         [(line.discount_percentage, line.discounted_price) for line in plain_lines],
         Check.LINE_DISCOUNTS,
@@ -248,12 +233,10 @@ def test_location_discount_applies_to_each_unit_price(cart_builder: CartBuilder)
 
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0111")
-def test_location_that_is_not_a_number_is_refused(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder
-) -> None:
-    cart_builder.empty(AMSTERDAM)
+def test_location_that_is_not_a_number_is_refused(toolshop: ToolshopManager) -> None:
+    toolshop.carts.empty(AMSTERDAM)
 
-    response = toolshop_api.cart.create(TEXT_LOCATION)
+    response = toolshop.api.cart.create(TEXT_LOCATION)
 
     # Accepting the text would be another defect than the known crash.
     Verify.value(response.status, Check.STATUS).differs_from(201)
@@ -265,16 +248,12 @@ def test_location_that_is_not_a_number_is_refused(
 @pytest.mark.testcase("TC-0112")
 @pytest.mark.parametrize("basket", LOCATED_BASKETS, ids=[basket.name for basket in LOCATED_BASKETS])
 def test_order_total_with_a_location_discount(
-    cart_builder: CartBuilder,
-    toolshop_api: ToolshopApi,
-    billing_address: Address,
-    guest: Guest,
-    basket: Basket,
+    toolshop: ToolshopManager, billing_address: Address, guest: Guest, basket: Basket
 ) -> None:
-    discount = cart_builder.location_discount(AMSTERDAM)
-    cart = cart_builder.fill_rounded(basket, discount)
+    discount = toolshop.carts.location_discount(AMSTERDAM)
+    cart = toolshop.carts.fill_rounded(basket, discount)
     order = Order(cart_id=cart.id, address=billing_address, payment=CASH_ON_DELIVERY)
 
-    response = toolshop_api.invoices.place_guest_order(order, guest)
+    response = toolshop.api.invoices.place_guest_order(order, guest)
 
     verify_amounts(response, OrderAmounts.of(basket, cart.subtotal(discount)))

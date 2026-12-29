@@ -10,42 +10,35 @@ from resources.test_data.toolshop.account_page import (
     NO_FAVORITES,
 )
 from resources.types.toolshop.products_page import ProductKind
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.favorites_page import Favorite
 from src.backend.types.toolshop.users_page import AccessToken
-from src.pages.toolshop_pages import ToolshopPages
-from src.shared.types.environment import Environment
-from tests.fixtures.cart_builder import CartBuilder
-from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.verifications.verify import Verify
 
 
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0170")
-def test_favourite_can_be_added_and_removed(
-    cart_builder: CartBuilder,
-    toolshop: ToolshopPages,
-    network: BrowserNetwork,
-    environment: Environment,
-) -> None:
-    (product,) = cart_builder.products(ProductKind.ORDINARY)
-    toolshop.product.open_product(product.id)
+def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
+    (product,) = toolshop.carts.products(ProductKind.ORDINARY)
+    toolshop.ui.product.open_product(product.id)
 
-    toolshop.product.mark_as_favorite()
+    toolshop.ui.product.mark_as_favorite()
 
-    Verify.element(toolshop.product.messages, Check.MESSAGE).has_texts([FAVORITE_ADDED])
-    toolshop.favorites.open()
-    names, empty = toolshop.favorites.product_names, toolshop.favorites.empty_message
+    Verify.element(toolshop.ui.product.messages, Check.MESSAGE).has_texts([FAVORITE_ADDED])
+    toolshop.ui.favorites.open()
+    names, empty = toolshop.ui.favorites.product_names, toolshop.ui.favorites.empty_message
     Verify.element(names, Check.FAVORITES).has_texts([product.name])
 
-    toolshop.favorites.remove_only_favorite()
+    toolshop.ui.favorites.remove_only_favorite()
 
     Verify.element(empty, Check.NO_FAVORITES).contains_text(NO_FAVORITES)
     Verify.element(names, Check.FAVORITES).has_count(0)
     # The page also says so while its list loads, so the list itself must be seen to be empty.
-    with network.expect_response(UrlPattern.FAVORITES.format(api=environment.api_url)) as listed:
-        toolshop.page.reload()
+    with toolshop.network.expect_response(
+        UrlPattern.FAVORITES.format(api=toolshop.environment.api_url)
+    ) as listed:
+        toolshop.ui.page.reload()
     favorites = Verify.response(listed.value).has_status(200).fits_each(Favorite)
     Verify.value(favorites, Check.FAVORITES).equals([])
     Verify.element(empty, Check.NO_FAVORITES).contains_text(NO_FAVORITES)
@@ -56,12 +49,12 @@ def test_favourite_can_be_added_and_removed(
 @pytest.mark.usefixtures("signed_in")
 @pytest.mark.testcase("TC-0171")
 def test_same_favourite_is_not_added_twice(
-    toolshop_api: ToolshopApi, toolshop: ToolshopPages, session: AccessToken, favorite: Favorite
+    toolshop: ToolshopManager, session: AccessToken, favorite: Favorite
 ) -> None:
-    toolshop.product.open_product(favorite.product_id)
+    toolshop.ui.product.open_product(favorite.product_id)
 
-    toolshop.product.mark_as_favorite()
+    toolshop.ui.product.mark_as_favorite()
 
-    Verify.element(toolshop.product.messages, Check.MESSAGE).has_texts([FAVORITE_REPEATED])
-    listed = Verify.response(toolshop_api.favorites.list_own(session.access_token)).has_status(200)
+    Verify.element(toolshop.ui.product.messages, Check.MESSAGE).has_texts([FAVORITE_REPEATED])
+    listed = Verify.response(toolshop.api.favorites.list_own(session.access_token)).has_status(200)
     Verify.value(listed.fits_each(Favorite), Check.FAVORITES).equals([favorite])

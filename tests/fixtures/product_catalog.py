@@ -25,9 +25,9 @@ class ProductCatalog:
     """Reads every page of the product list, and works out what filters must leave of it.
 
     Example:
-        full = product_catalog.read_all()
-        filters = product_catalog.choose(FilterKind.BRAND, full)
-        expected = product_catalog.expect(filters, full)
+        full = toolshop.catalog.read_all()
+        filters = toolshop.catalog.choose(FilterKind.BRAND, full)
+        expected = toolshop.catalog.expect(filters, full)
     """
 
     def __init__(self, products_page: ProductsPage) -> None:

@@ -14,16 +14,16 @@ from resources.test_data.toolshop.products_page import (
     TWO_WORD_TEXT,
     UNKNOWN_TEXT,
 )
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.products_page import ProductList
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.verifications.verify import Verify
 
 
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0001")
-def test_search_returns_only_matching_products(toolshop_api: ToolshopApi) -> None:
-    response = toolshop_api.products.search(SEARCH_TEXT)
+def test_search_returns_only_matching_products(toolshop: ToolshopManager) -> None:
+    response = toolshop.api.products.search(SEARCH_TEXT)
 
     names = [
         product.name for product in Verify.response(response).has_status(200).fits(ProductList).data
@@ -35,9 +35,9 @@ def test_search_returns_only_matching_products(toolshop_api: ToolshopApi) -> Non
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0004")
-def test_search_ignores_upper_and_lower_case(toolshop_api: ToolshopApi) -> None:
-    lower = Verify.response(toolshop_api.products.search(SEARCH_TEXT.lower())).fits(ProductList)
-    upper = Verify.response(toolshop_api.products.search(SEARCH_TEXT.upper())).fits(ProductList)
+def test_search_ignores_upper_and_lower_case(toolshop: ToolshopManager) -> None:
+    lower = Verify.response(toolshop.api.products.search(SEARCH_TEXT.lower())).fits(ProductList)
+    upper = Verify.response(toolshop.api.products.search(SEARCH_TEXT.upper())).fits(ProductList)
 
     Verify.value(lower.data, Check.PRODUCTS).differs_from([])
     Verify.value({product.id for product in upper.data}, Check.PRODUCT_IDS).equals(
@@ -47,8 +47,8 @@ def test_search_ignores_upper_and_lower_case(toolshop_api: ToolshopApi) -> None:
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0005")
-def test_search_for_two_words_matches_the_whole_text(toolshop_api: ToolshopApi) -> None:
-    response = toolshop_api.products.search(TWO_WORD_TEXT)
+def test_search_for_two_words_matches_the_whole_text(toolshop: ToolshopManager) -> None:
+    response = toolshop.api.products.search(TWO_WORD_TEXT)
 
     names = [
         product.name for product in Verify.response(response).has_status(200).fits(ProductList).data
@@ -60,8 +60,8 @@ def test_search_for_two_words_matches_the_whole_text(toolshop_api: ToolshopApi) 
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0006")
-def test_search_without_a_match_returns_an_empty_list(toolshop_api: ToolshopApi) -> None:
-    response = toolshop_api.products.search(UNKNOWN_TEXT)
+def test_search_without_a_match_returns_an_empty_list(toolshop: ToolshopManager) -> None:
+    response = toolshop.api.products.search(UNKNOWN_TEXT)
 
     products = Verify.response(response).has_status(200).fits(ProductList)
     Verify.value(products.total, Check.TOTAL).equals(0)
@@ -70,9 +70,9 @@ def test_search_without_a_match_returns_an_empty_list(toolshop_api: ToolshopApi)
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0007")
-def test_page_after_the_last_is_empty_and_keeps_the_total(toolshop_api: ToolshopApi) -> None:
-    first = Verify.response(toolshop_api.products.search(SEARCH_TEXT)).fits(ProductList)
-    response = toolshop_api.products.search(SEARCH_TEXT, page=first.last_page + 1)
+def test_page_after_the_last_is_empty_and_keeps_the_total(toolshop: ToolshopManager) -> None:
+    first = Verify.response(toolshop.api.products.search(SEARCH_TEXT)).fits(ProductList)
+    response = toolshop.api.products.search(SEARCH_TEXT, page=first.last_page + 1)
 
     after_last = Verify.response(response).has_status(200).fits(ProductList)
     Verify.value(first.total, Check.TOTAL).differs_from(0)
@@ -84,8 +84,8 @@ def test_page_after_the_last_is_empty_and_keeps_the_total(toolshop_api: Toolshop
 @pytest.mark.intrusive
 @pytest.mark.testcase("TC-0011")
 @pytest.mark.parametrize("text", HOSTILE_TEXTS)
-def test_search_treats_hostile_text_as_plain_text(toolshop_api: ToolshopApi, text: str) -> None:
-    response = toolshop_api.products.search(text)
+def test_search_treats_hostile_text_as_plain_text(toolshop: ToolshopManager, text: str) -> None:
+    response = toolshop.api.products.search(text)
 
     products = Verify.response(response).has_status(200).fits(ProductList)
     Verify.value(products.total, Check.TOTAL).equals(0)

@@ -41,7 +41,7 @@ VERIFICATIONS = "utilities.verifications"
 VERIFICATION_MANAGER = "utilities.verifications.verify"
 # The modules of single pages. The managers of pages are one level higher.
 SITE_PAGE = r"src\.(backend\.)?pages\.(saucedemo|test_runner|toolshop)\.\w+"
-# Its fixture stops real orders on public sites, so no manager may offer it.
+# Its fixture stops real orders on public sites, so only that fixture may construct it.
 GUARDED_PAGE = "src.pages.toolshop.checkout_page"
 CODE_FOLDERS = ("resources", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
@@ -132,6 +132,39 @@ class Defect(StrEnum):
     REGISTER_NESTED_LIST = "REGISTER-DEFECT-04"
     REGISTER_HOUSE_NUMBER = "REGISTER-DEFECT-05"
     REGISTER_SERVER_ERROR = "REGISTER-DEFECT-06"
+
+
+class Fixture(StrEnum):
+    """Fixtures that the managers of the sites, or the code, ask for by name."""
+
+    ENVIRONMENT = "environment"
+    NETWORK = "network"
+    BROWSER_PAGE = "browser_page"
+    BROWSER_NAME = "browser_name"
+    TOOLSHOP_API = "toolshop_api"
+    CART_BUILDER = "cart_builder"
+    CHECKOUT_PAGE = "checkout_page"
+    RUNNER_API = "runner_api"
+    SAUCE = "sauce"
+    TOOLSHOP = "toolshop"
+    RUNNER = "runner"
+
+
+# Each site's one way in. A test asks for its manager, and not for the manager's parts.
+SITE_MANAGERS = frozenset({Fixture.SAUCE, Fixture.TOOLSHOP, Fixture.RUNNER})
+MANAGER_PARTS = frozenset(
+    {
+        Fixture.ENVIRONMENT,
+        Fixture.NETWORK,
+        Fixture.BROWSER_PAGE,
+        Fixture.TOOLSHOP_API,
+        Fixture.CART_BUILDER,
+        Fixture.CHECKOUT_PAGE,
+        Fixture.RUNNER_API,
+    }
+)
+# The folders of the tests that use a browser.
+BROWSER_TESTS = frozenset({"accessibility", "e2e", "ui"})
 
 
 class Option(StrEnum):

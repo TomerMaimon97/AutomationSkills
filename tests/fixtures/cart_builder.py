@@ -18,7 +18,7 @@ class CartBuilder:
     """Makes carts through the API, with products chosen by kind and never by ID.
 
     Example:
-        cart = cart_builder.fill(RENTAL_WITH_ORDINARY)
+        cart = toolshop.carts.fill(RENTAL_WITH_ORDINARY)
     """
 
     def __init__(self, products_page: ProductsPage, cart_page: CartPage) -> None:

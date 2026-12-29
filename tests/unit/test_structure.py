@@ -13,6 +13,7 @@ from resources.names import (
     ENCODING,
     ERROR_SUFFIX,
     GUARDED_PAGE,
+    MANAGER_PARTS,
     PACKAGE_FILE,
     PAGE_FILE,
     PYTHON_FILES,
@@ -130,6 +131,25 @@ def test_pages_are_used_only_through_the_manager_of_their_site() -> None:
 
     Verify.value(users).differs_from([])
     Verify.value([path for path in users if imports_a_page(path)], Check.DIRECT_PAGES).equals([])
+
+
+def test_tests_ask_for_the_manager_of_a_site_and_not_for_its_parts() -> None:
+    """Tests take the manager of a site as their fixture, and never one of its parts."""
+    exempt = [Path(TESTS_FOLDER, folder) for folder in (Folder.FIXTURES, Folder.UNIT_TESTS)]
+    requests = [
+        (path.as_posix(), function.name, argument.arg)
+        for path in code_files()
+        if path.is_relative_to(TESTS_FOLDER)
+        and not any(path.is_relative_to(folder) for folder in exempt)
+        for function in ast.walk(ast.parse((ROOT / path).read_text(encoding=ENCODING)))
+        if isinstance(function, ast.FunctionDef)
+        for argument in function.args.args
+    ]
+
+    Verify.value(requests).differs_from([])
+    Verify.value(
+        [request for request in requests if request[-1] in MANAGER_PARTS], Check.DIRECT_PARTS
+    ).equals([])
 
 
 def test_no_manager_offers_the_guarded_page() -> None:

@@ -12,7 +12,7 @@ from resources.test_data.saucedemo.checkout_details_page import (
     POSTAL_CODE_REQUIRED,
 )
 from resources.types.saucedemo.checkout_details_page import Customer
-from src.pages.saucedemo_pages import SauceDemoPages
+from tests.fixtures.saucedemo_manager import SauceDemoManager
 from utilities.verifications.verify import Verify
 
 
@@ -28,12 +28,12 @@ from utilities.verifications.verify import Verify
 )
 @pytest.mark.usefixtures("sauce_signed_in")
 def test_missing_customer_detail_is_named(
-    sauce: SauceDemoPages, customer: Customer, reason: str
+    sauce: SauceDemoManager, customer: Customer, reason: str
 ) -> None:
-    sauce.inventory.add(sauce.inventory.products()[0])
-    sauce.inventory.open_cart()
-    sauce.cart.checkout.click()
-    sauce.checkout_details.enter(customer)
+    sauce.ui.inventory.add(sauce.ui.inventory.products()[0])
+    sauce.ui.inventory.open_cart()
+    sauce.ui.cart.checkout.click()
+    sauce.ui.checkout_details.enter(customer)
 
-    Verify.element(sauce.checkout_details.error, Check.ERROR).has_texts([reason])
-    Verify.page(sauce.page).is_at(sauce.checkout_details.path)
+    Verify.element(sauce.ui.checkout_details.error, Check.ERROR).has_texts([reason])
+    Verify.page(sauce.ui.page).is_at(sauce.ui.checkout_details.path)

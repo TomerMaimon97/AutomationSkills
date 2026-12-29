@@ -23,7 +23,7 @@ from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 class ToolshopPages:
     """Constructs the pages of the shop, which share one browser tab. None is opened yet.
 
-    The checkout is missing on purpose. Tests get it only from the ``checkout_page`` fixture,
+    The checkout is missing on purpose. Tests get it only as ``toolshop.checkout``,
     which stops real orders on public sites.
     """
 

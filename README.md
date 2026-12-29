@@ -187,13 +187,13 @@ The result is a test that reads like its test case:
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0266")
-def test_standard_user_opens_the_products(sauce: SauceDemoPages) -> None:
-    sauce.login.open()
-    sauce.login.sign_in(STANDARD_USER)
+def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
+    sauce.ui.login.open()
+    sauce.ui.login.sign_in(STANDARD_USER)
 
-    Verify.page(sauce.page).is_at(sauce.inventory.path)
-    Verify.element(sauce.inventory.title, Check.PAGE_TITLE).has_texts([INVENTORY_TITLE])
-    Verify.element(sauce.inventory.product_names.first, Check.PRODUCTS).is_visible()
+    Verify.page(sauce.ui.page).is_at(sauce.ui.inventory.path)
+    Verify.element(sauce.ui.inventory.title, Check.PAGE_TITLE).has_texts([INVENTORY_TITLE])
+    Verify.element(sauce.ui.inventory.product_names.first, Check.PRODUCTS).is_visible()
 ```
 
 ## Tomer Test Runner

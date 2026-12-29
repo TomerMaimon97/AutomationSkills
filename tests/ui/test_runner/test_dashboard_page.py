@@ -18,8 +18,7 @@ from resources.test_data.test_runner.dashboard_page import (
     SUMMARY,
 )
 from src.backend.types.record import StoredRecord
-from src.pages.test_runner_pages import TestRunnerPages
-from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
+from tests.fixtures.test_runner_manager import TestRunnerManager
 from utilities.verifications.verify import Verify
 
 pytestmark = pytest.mark.private_only
@@ -27,56 +26,54 @@ pytestmark = pytest.mark.private_only
 
 @pytest.mark.smoke
 @pytest.mark.testcase("TC-0566")
-def test_dashboard_adds_up_the_chosen_site(
-    network: BrowserNetwork, runner_site: TestRunnerPages
-) -> None:
-    network.mock_json(UrlPattern.DASHBOARD, SUMMARY)
-    figures = runner_site.dashboard.figures
-    runner_site.dashboard.open()
+def test_dashboard_adds_up_the_chosen_site(runner: TestRunnerManager) -> None:
+    runner.network.mock_json(UrlPattern.DASHBOARD, SUMMARY)
+    figures = runner.ui.dashboard.figures
+    runner.ui.dashboard.open()
     for number, figure in enumerate(FIGURES_OF_ALL):
         Verify.element(figures.nth(number), Check.FIGURES).has_texts([figure])
-    Verify.element(runner_site.dashboard.names, Check.COVERAGE).has_texts(SITES)
+    Verify.element(runner.ui.dashboard.names, Check.COVERAGE).has_texts(SITES)
 
-    runner_site.dashboard.choose_site(ONE_SITE)
+    runner.ui.dashboard.choose_site(ONE_SITE)
 
     for number, figure in enumerate(FIGURES_OF_ONE):
         Verify.element(figures.nth(number), Check.FIGURES).has_texts([figure])
-    Verify.element(runner_site.dashboard.names, Check.COVERAGE).has_texts(PAGES_OF_ONE)
+    Verify.element(runner.ui.dashboard.names, Check.COVERAGE).has_texts(PAGES_OF_ONE)
 
 
 @pytest.mark.testcase("TC-0567")
 def test_chosen_site_is_kept_between_pages(
-    runner_site: TestRunnerPages, stored_case: StoredRecord
+    runner: TestRunnerManager, stored_case: StoredRecord
 ) -> None:
     title = stored_case.content.title
-    runner_site.dashboard.open()
-    runner_site.dashboard.choose_site(ONE_SITE)
-    runner_site.dashboard.cases_link.click()
-    runner_site.case_list.search(title)
-    Verify.element(runner_site.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
+    runner.ui.dashboard.open()
+    runner.ui.dashboard.choose_site(ONE_SITE)
+    runner.ui.dashboard.cases_link.click()
+    runner.ui.case_list.search(title)
+    Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
 
-    runner_site.dashboard.choose_site(ALL_SITES)
+    runner.ui.dashboard.choose_site(ALL_SITES)
 
-    Verify.element(runner_site.case_list.titles, Check.LISTED).has_texts([title])
+    Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([title])
 
-    runner_site.case.open_record(stored_case.id)
-    runner_site.dashboard.choose_site(ONE_SITE)
+    runner.ui.case.open_record(stored_case.id)
+    runner.ui.dashboard.choose_site(ONE_SITE)
 
-    runner_site.case_list.search(title)
-    Verify.element(runner_site.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
-    runner_site.case.open_record(stored_case.id)
-    site_switch = Verify.element(runner_site.dashboard.site_switch, Check.CHOSEN_SITE)
+    runner.ui.case_list.search(title)
+    Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
+    runner.ui.case.open_record(stored_case.id)
+    site_switch = Verify.element(runner.ui.dashboard.site_switch, Check.CHOSEN_SITE)
     site_switch.contains_text(ONE_SITE)
 
 
 @pytest.mark.testcase("TC-0568")
-def test_chosen_colours_survive_a_reload(runner_site: TestRunnerPages) -> None:
-    runner_site.dashboard.open()
-    Verify.element(runner_site.dashboard.dark_page, Check.DARK_PAGE).has_count(0)
-    runner_site.dashboard.go_dark()
-    Verify.element(runner_site.dashboard.dark_page, Check.DARK_PAGE).has_count(1)
+def test_chosen_colours_survive_a_reload(runner: TestRunnerManager) -> None:
+    runner.ui.dashboard.open()
+    Verify.element(runner.ui.dashboard.dark_page, Check.DARK_PAGE).has_count(0)
+    runner.ui.dashboard.go_dark()
+    Verify.element(runner.ui.dashboard.dark_page, Check.DARK_PAGE).has_count(1)
 
-    runner_site.page.reload()
+    runner.ui.page.reload()
 
-    Verify.element(runner_site.dashboard.use_light, Check.DARK_PAGE).is_visible()
-    Verify.element(runner_site.dashboard.dark_page, Check.DARK_PAGE).has_count(1)
+    Verify.element(runner.ui.dashboard.use_light, Check.DARK_PAGE).is_visible()
+    Verify.element(runner.ui.dashboard.dark_page, Check.DARK_PAGE).has_count(1)

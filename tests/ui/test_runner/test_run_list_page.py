@@ -12,7 +12,7 @@ from resources.test_data.test_runner.runs_page import (
     OWN_ENVIRONMENT,
 )
 from src.backend.types.test_runner.runs_page import StoredRun
-from src.pages.test_runner_pages import TestRunnerPages
+from tests.fixtures.test_runner_manager import TestRunnerManager
 from utilities.verifications.verify import Verify
 
 pytestmark = pytest.mark.private_only
@@ -20,18 +20,18 @@ pytestmark = pytest.mark.private_only
 
 @pytest.mark.testcase("TC-0419")
 def test_run_filters_are_kept_in_the_address(
-    runner_site: TestRunnerPages, stored_run: StoredRun
+    runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
-    run = runner_site.run_list.run(stored_run.id)
-    runner_site.run_list.open()
+    run = runner.ui.run_list.run(stored_run.id)
+    runner.ui.run_list.open()
     Verify.element(run, Check.LISTED).is_visible()
 
-    runner_site.run_list.choose_environment(OTHER_ENVIRONMENT)
+    runner.ui.run_list.choose_environment(OTHER_ENVIRONMENT)
     Verify.element(run, Check.LISTED).has_count(0)
-    runner_site.run_list.choose_environment(OWN_ENVIRONMENT)
+    runner.ui.run_list.choose_environment(OWN_ENVIRONMENT)
     Verify.element(run, Check.LISTED).is_visible()
 
-    runner_site.page.reload()
+    runner.ui.page.reload()
 
-    Verify.element(runner_site.run_list.environment, Check.FILTER).contains_text(OWN_ENVIRONMENT)
+    Verify.element(runner.ui.run_list.environment, Check.FILTER).contains_text(OWN_ENVIRONMENT)
     Verify.element(run, Check.LISTED).is_visible()

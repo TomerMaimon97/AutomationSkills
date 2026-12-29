@@ -7,7 +7,7 @@ from resources.names import Defect
 from resources.test_data.toolshop.home_page import FILTER_COMBINATIONS, STARTING_FILTER
 from resources.types.toolshop.products_page import FilterCombination, FilterKind, ProductSort
 from src.backend.types.toolshop.products_page import ProductListing
-from tests.fixtures.product_catalog import ProductCatalog
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 
@@ -31,8 +31,8 @@ def verify_order(listing: ProductListing, sort: ProductSort) -> None:
         ProductSort.PRICE_DOWN,
     ],
 )
-def test_sorting_orders_the_whole_list(product_catalog: ProductCatalog, sort: ProductSort) -> None:
-    listing = product_catalog.read(STARTING_FILTER, sort=sort)
+def test_sorting_orders_the_whole_list(toolshop: ToolshopManager, sort: ProductSort) -> None:
+    listing = toolshop.catalog.read(STARTING_FILTER, sort=sort)
 
     verify_order(listing, sort)
     Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])
@@ -42,16 +42,16 @@ def test_sorting_orders_the_whole_list(product_catalog: ProductCatalog, sort: Pr
 @pytest.mark.testcase("TC-0201")
 @pytest.mark.parametrize("sort", [ProductSort.CO2_UP, ProductSort.CO2_DOWN])
 def test_sorting_by_co2_rating_orders_the_whole_list(
-    product_catalog: ProductCatalog, sort: ProductSort
+    toolshop: ToolshopManager, sort: ProductSort
 ) -> None:
     # Repeated products are left out on purpose: many share a rating, and prod repeats them.
-    verify_order(product_catalog.read(STARTING_FILTER, sort=sort), sort)
+    verify_order(toolshop.catalog.read(STARTING_FILTER, sort=sort), sort)
 
 
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0202")
-def test_unsorted_pages_show_every_product_once(product_catalog: ProductCatalog) -> None:
-    listing = product_catalog.read(STARTING_FILTER)
+def test_unsorted_pages_show_every_product_once(toolshop: ToolshopManager) -> None:
+    listing = toolshop.catalog.read(STARTING_FILTER)
 
     Verify.items(listing.products).all_match(
         lambda product: product.matches(STARTING_FILTER), Check.IN_PRICE_RANGE
@@ -67,13 +67,13 @@ def test_unsorted_pages_show_every_product_once(product_catalog: ProductCatalog)
     [FilterKind.CATEGORIES, FilterKind.BRAND, FilterKind.PRICES, FilterKind.ECO_FRIENDLY],
 )
 def test_filter_returns_exactly_the_matching_products(
-    product_catalog: ProductCatalog, kind: FilterKind
+    toolshop: ToolshopManager, kind: FilterKind
 ) -> None:
-    full = product_catalog.read_all()
-    filters = product_catalog.choose(kind, full)
-    expected = product_catalog.expect(filters, full)
+    full = toolshop.catalog.read_all()
+    filters = toolshop.catalog.choose(kind, full)
+    expected = toolshop.catalog.expect(filters, full)
 
-    listing = product_catalog.read(filters, sort=ProductSort.NAME_UP)
+    listing = toolshop.catalog.read(filters, sort=ProductSort.NAME_UP)
 
     Verify.value(listing.labels, Check.PRODUCT_IDS).equals(expected.labels)
 
@@ -87,12 +87,12 @@ def test_filter_returns_exactly_the_matching_products(
     ids=[combination.name for combination in FILTER_COMBINATIONS],
 )
 def test_filters_of_different_kinds_apply_together(
-    product_catalog: ProductCatalog, combination: FilterCombination
+    toolshop: ToolshopManager, combination: FilterCombination
 ) -> None:
-    full = product_catalog.read_all()
-    filters = product_catalog.combine(combination, full)
-    expected = product_catalog.expect(filters, full)
+    full = toolshop.catalog.read_all()
+    filters = toolshop.catalog.combine(combination, full)
+    expected = toolshop.catalog.expect(filters, full)
 
-    listing = product_catalog.read(filters, sort=ProductSort.NAME_UP)
+    listing = toolshop.catalog.read(filters, sort=ProductSort.NAME_UP)
 
     Verify.value(listing.labels, Check.PRODUCT_IDS).equals(expected.labels)

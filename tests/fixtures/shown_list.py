@@ -14,7 +14,7 @@ class ShownList:
     """Does something that loads a product list, and compares the page with the shop's answer.
 
     Example:
-        listing = shown_list.after(lambda: home_page.pagination.open(3), home_page.product_names)
+        listing = toolshop.shown_list.after(lambda: pagination.open(3), product_names)
     """
 
     def __init__(self, network: BrowserNetwork) -> None:

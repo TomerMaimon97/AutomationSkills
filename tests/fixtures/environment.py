@@ -5,7 +5,16 @@ from pathlib import Path
 import pytest
 
 from resources.messages import OptionHelp, SelectionMessage
-from resources.names import EnvironmentName, Folder, Marker, Option, SiteName
+from resources.names import (
+    BROWSER_TESTS,
+    SITE_MANAGERS,
+    EnvironmentName,
+    Fixture,
+    Folder,
+    Marker,
+    Option,
+    SiteName,
+)
 from src.scripts.case_scanner import CaseScanner
 from src.shared.policy import RunPolicy
 from src.shared.run_selection import RunSelection
@@ -85,6 +94,20 @@ def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool 
     site = config.stash[ENVIRONMENT].site
     is_other_site = collection_path.is_dir() and collection_path.name in set(SiteName) - {site}
     return True if is_other_site else None
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
+    """Run browser tests once per chosen browser, and name the browser in their results.
+
+    A manager opens the browser only when it is used, so pytest-playwright cannot see that these
+    tests need one. It does the rest once the name is there.
+    """
+    names = metafunc.fixturenames
+    folders = metafunc.definition.path.relative_to(metafunc.config.rootpath).parts
+    uses_browser = not (SITE_MANAGERS.isdisjoint(names) or BROWSER_TESTS.isdisjoint(folders))
+    if uses_browser and Fixture.BROWSER_NAME not in names:
+        names.append(Fixture.BROWSER_NAME)
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:

@@ -14,9 +14,9 @@ from resources.test_data.toolshop.contact_page import (
 )
 from resources.types.toolshop.contact_page import RefusedFile
 from resources.types.toolshop.invoices_page import Guest
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.messages_page import AttachmentRefusal, Message, MessageList
 from src.backend.types.toolshop.users_page import SignedInCustomer
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
 
@@ -24,9 +24,9 @@ from utilities.verifications.verify import Verify
 @pytest.mark.testcase("TC-0181")
 @pytest.mark.parametrize("email", BAD_EMAILS, ids=["badly formed", "empty"])
 def test_guest_message_with_a_bad_email_is_refused(
-    toolshop_api: ToolshopApi, guest: Guest, email: str
+    toolshop: ToolshopManager, guest: Guest, email: str
 ) -> None:
-    refused = toolshop_api.messages.send_as_guest(
+    refused = toolshop.api.messages.send_as_guest(
         ContactMessageFactory().build(), guest.full_name, email
     )
 
@@ -37,14 +37,14 @@ def test_guest_message_with_a_bad_email_is_refused(
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0182")
 def test_guest_message_without_the_email_field_is_refused(
-    toolshop_api: ToolshopApi, guest: Guest
+    toolshop: ToolshopManager, guest: Guest
 ) -> None:
     message = ContactMessageFactory().build()
     # The same message with an email works, so only the missing one can cause what follows.
-    accepted = toolshop_api.messages.send_as_guest(message, guest.full_name, guest.email)
+    accepted = toolshop.api.messages.send_as_guest(message, guest.full_name, guest.email)
     Verify.response(accepted).has_status(200)
 
-    refused = toolshop_api.messages.send_as_guest(message, guest.full_name, None)
+    refused = toolshop.api.messages.send_as_guest(message, guest.full_name, None)
 
     Verify.items((422, 500)).includes(refused.status)
     if refused.status == 422:
@@ -54,15 +54,15 @@ def test_guest_message_without_the_email_field_is_refused(
 
 
 @pytest.mark.testcase("TC-0183")
-def test_message_length_limit_is_250(toolshop_api: ToolshopApi, customer: SignedInCustomer) -> None:
+def test_message_length_limit_is_250(toolshop: ToolshopManager, customer: SignedInCustomer) -> None:
     longest = ContactMessageFactory().build(LONGEST_TEXT)
     too_long = ContactMessageFactory().build(LONGEST_TEXT + 1)
 
-    Verify.response(toolshop_api.messages.send(longest, customer.token)).has_status(200)
-    refused = toolshop_api.messages.send(too_long, customer.token)
+    Verify.response(toolshop.api.messages.send(longest, customer.token)).has_status(200)
+    refused = toolshop.api.messages.send(too_long, customer.token)
 
     Verify.response(refused).has_status(422).refuses_only("message", str(LONGEST_TEXT))
-    listed = Verify.response(toolshop_api.messages.list_own(customer.token)).has_status(200)
+    listed = Verify.response(toolshop.api.messages.list_own(customer.token)).has_status(200)
     texts = [message.message for message in listed.fits(MessageList).data]
     Verify.value(texts, Check.MESSAGES).equals([longest.text])
 
@@ -71,9 +71,9 @@ def test_message_length_limit_is_250(toolshop_api: ToolshopApi, customer: Signed
 @pytest.mark.testcase("TC-0186")
 @pytest.mark.parametrize("case", REFUSED_FILES, ids=[case.name for case in REFUSED_FILES])
 def test_api_refuses_a_wrong_file(
-    toolshop_api: ToolshopApi, customer: SignedInCustomer, message: Message, case: RefusedFile
+    toolshop: ToolshopManager, customer: SignedInCustomer, message: Message, case: RefusedFile
 ) -> None:
-    refused = toolshop_api.messages.attach(message.id, case.file, customer.token)
+    refused = toolshop.api.messages.attach(message.id, case.file, customer.token)
 
     refusal = Verify.response(refused).has_status(400).fits(AttachmentRefusal)
     Verify.items(" ".join(refusal.errors)).includes(case.reason)
@@ -84,17 +84,17 @@ def test_api_refuses_a_wrong_file(
 @pytest.mark.testcase("TC-0188")
 @pytest.mark.parametrize("is_guest", [True, False], ids=["guest", "another customer"])
 def test_only_the_sender_can_attach_a_file(
-    toolshop_api: ToolshopApi,
+    toolshop: ToolshopManager,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     message: Message,
     is_guest: bool,
 ) -> None:
-    own = toolshop_api.messages.attach(message.id, EMPTY_TEXT_FILE, customer.token)
+    own = toolshop.api.messages.attach(message.id, EMPTY_TEXT_FILE, customer.token)
     Verify.response(own).has_status(200)
 
     token = None if is_guest else other_customer.token
-    attached = toolshop_api.messages.attach(message.id, EMPTY_TEXT_FILE, token)
+    attached = toolshop.api.messages.attach(message.id, EMPTY_TEXT_FILE, token)
 
     # Any other answer, such as an ended session, would say nothing about the access rule.
     Verify.items((200, 401, 403, 404) if is_guest else (200, 403, 404)).includes(attached.status)

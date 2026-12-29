@@ -15,16 +15,16 @@ from resources.test_data.toolshop.register_page import (
 )
 from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.users_page import Account, AccountField, BrokenPassword
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.users_page import AccessToken, Customer
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.verifications.verify import Verify
 
 
-def verify_can_sign_in(toolshop_api: ToolshopApi, account: Account) -> None:
+def verify_can_sign_in(toolshop: ToolshopManager, account: Account) -> None:
     """Verify that an account signs in, and shows the name and email it was registered with."""
-    session = Verify.response(toolshop_api.users.log_in(account)).has_status(200).fits(AccessToken)
+    session = Verify.response(toolshop.api.users.log_in(account)).has_status(200).fits(AccessToken)
     own = (
-        Verify.response(toolshop_api.users.me(session.access_token)).has_status(200).fits(Customer)
+        Verify.response(toolshop.api.users.me(session.access_token)).has_status(200).fits(Customer)
     )
     with Verify.softly() as soft:
         soft.equal(own.first_name, account.first_name, Check.FIRST_NAME)
@@ -36,66 +36,66 @@ def verify_can_sign_in(toolshop_api: ToolshopApi, account: Account) -> None:
 @pytest.mark.security
 @pytest.mark.testcase("TC-0151")
 def test_new_account_can_sign_in_and_its_password_is_not_returned(
-    toolshop_api: ToolshopApi,
+    toolshop: ToolshopManager,
 ) -> None:
     account = AccountFactory().build()
 
-    registered = toolshop_api.users.register(account)
+    registered = toolshop.api.users.register(account)
 
     Verify.response(registered).has_status(201).hides_password(account.password)
-    verify_can_sign_in(toolshop_api, account)
+    verify_can_sign_in(toolshop, account)
 
 
 @pytest.mark.testcase("TC-0153")
 @pytest.mark.parametrize("in_upper_case", [False, True], ids=["same email", "in upper case"])
 def test_registered_email_is_refused(
-    toolshop_api: ToolshopApi, account: Account, in_upper_case: bool
+    toolshop: ToolshopManager, account: Account, in_upper_case: bool
 ) -> None:
     email = account.email.upper() if in_upper_case else account.email
     second = replace(AccountFactory().build(), email=email)
 
-    refused = toolshop_api.users.register(second)
+    refused = toolshop.api.users.register(second)
 
     Verify.response(refused).has_status(409).refuses_only("email", EMAIL_TAKEN)
-    Verify.response(toolshop_api.users.log_in(account)).has_status(200).fits(AccessToken)
-    Verify.response(toolshop_api.users.log_in(second)).has_status(401)
+    Verify.response(toolshop.api.users.log_in(account)).has_status(200).fits(AccessToken)
+    Verify.response(toolshop.api.users.log_in(second)).has_status(401)
 
 
 @pytest.mark.security
 @pytest.mark.testcase("TC-0155")
 @pytest.mark.parametrize("broken", BROKEN_PASSWORDS, ids=[case.name for case in BROKEN_PASSWORDS])
 def test_password_that_breaks_a_rule_is_refused(
-    toolshop_api: ToolshopApi, broken: BrokenPassword
+    toolshop: ToolshopManager, broken: BrokenPassword
 ) -> None:
     valid = AccountFactory().build()
 
-    refused = toolshop_api.users.register(replace(valid, password=broken.password))
+    refused = toolshop.api.users.register(replace(valid, password=broken.password))
 
     Verify.response(refused).has_status(422).refuses_only(AccountField.PASSWORD, broken.rule)
     # The email is still free, so the refused account was not stored.
-    Verify.response(toolshop_api.users.register(valid)).has_status(201)
+    Verify.response(toolshop.api.users.register(valid)).has_status(201)
 
 
 @pytest.mark.testcase("TC-0156")
 @pytest.mark.parametrize(("field", "length"), ACCEPTED_LENGTHS)
 def test_values_at_their_limits_are_accepted(
-    toolshop_api: ToolshopApi, field: AccountField, length: int
+    toolshop: ToolshopManager, field: AccountField, length: int
 ) -> None:
     account = AccountFactory().with_length(AccountFactory().build(), field, length)
 
-    Verify.response(toolshop_api.users.register(account)).has_status(201)
+    Verify.response(toolshop.api.users.register(account)).has_status(201)
 
-    verify_can_sign_in(toolshop_api, account)
+    verify_can_sign_in(toolshop, account)
 
 
 @pytest.mark.testcase("TC-0157")
 @pytest.mark.parametrize(("field", "limit"), NAME_LIMITS)
 def test_name_over_its_limit_is_refused(
-    toolshop_api: ToolshopApi, field: AccountField, limit: int
+    toolshop: ToolshopManager, field: AccountField, limit: int
 ) -> None:
     account = AccountFactory().with_length(AccountFactory().build(), field, limit + 1)
 
-    refused = toolshop_api.users.register(account)
+    refused = toolshop.api.users.register(account)
 
     Verify.response(refused).has_status(422).refuses_only(field, str(limit))
 
@@ -103,10 +103,10 @@ def test_name_over_its_limit_is_refused(
 @pytest.mark.security
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0158")
-def test_leaked_password_is_refused(toolshop_api: ToolshopApi) -> None:
+def test_leaked_password_is_refused(toolshop: ToolshopManager) -> None:
     account = replace(AccountFactory().build(), password=LEAKED_PASSWORD)
 
-    refused = toolshop_api.users.register(account)
+    refused = toolshop.api.users.register(account)
 
     # A 201 here can mean that the API has no internet, because it asks a public list.
     Verify.response(refused).has_status(422).refuses_only(

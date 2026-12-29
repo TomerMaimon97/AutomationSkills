@@ -3,20 +3,17 @@
 import pytest
 
 from resources.messages import Check
-from src.backend.pages.toolshop_api import ToolshopApi
 from src.backend.types.toolshop.products_page import RelatedProduct
-from tests.fixtures.product_catalog import ProductCatalog
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.verifications.verify import Verify
 
 
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0232")
-def test_related_products_are_the_others_of_the_same_category(
-    toolshop_api: ToolshopApi, product_catalog: ProductCatalog
-) -> None:
-    product, others = product_catalog.with_others(product_catalog.read_all())
+def test_related_products_are_the_others_of_the_same_category(toolshop: ToolshopManager) -> None:
+    product, others = toolshop.catalog.with_others(toolshop.catalog.read_all())
 
-    response = toolshop_api.products.list_related(product.id)
+    response = toolshop.api.products.list_related(product.id)
 
     related = Verify.response(response).has_status(200).fits_each(RelatedProduct)
     Verify.items(related).all_match(

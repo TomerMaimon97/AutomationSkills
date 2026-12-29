@@ -17,6 +17,7 @@ from resources.test_data.products import OTHER_ERROR
 from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
 from resources.types.fake_browser import FakeRequest, FakeRoute, FakeTab
 from src.pages.toolshop.checkout_page import CheckoutPage
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.integrations.playwright_utils.playwright_errors import BrowserTimeoutError
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
@@ -94,6 +95,15 @@ def test_reading_is_passed_on(page: FakeTab, stopped: list[str], method: str) ->
 @pytest.mark.usefixtures("checkout_page")
 def test_checkout_page_is_guarded(page: FakeTab) -> None:
     # A request to the shop itself would fail this test when the fixture ends.
+    Verify.value(page.send("POST", ANALYTICS_URL).stopped).equals(expected=True)
+
+
+def test_checkout_of_the_manager_is_guarded(page: FakeTab, toolshop: ToolshopManager) -> None:
+    """The checkout of the site's manager gets its guard when it is first used."""
+    Verify.value(page.decide).equals(None)
+
+    Verify.value(toolshop.checkout.path).equals(CheckoutPage.path)
+
     Verify.value(page.send("POST", ANALYTICS_URL).stopped).equals(expected=True)
 
 

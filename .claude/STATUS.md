@@ -12,6 +12,7 @@
 - README as a showcase, with animated drawings in `.github/readme`. Its numbers are typed in by hand
 - Test Runner server: test cases and bugs, history and its protections
 - Test cases and bugs moved from documents into Test Runner
+- One manager per site for the tests: `toolshop`, `runner` and `sauce`, instead of up to six fixtures per test
 - One log for the tests and the Test Runner server, without secrets; online from the next deployment
 
 ## Track A: tests
@@ -52,7 +53,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - Vercel hosts the website and its server; Supabase holds the database.
 - Test Runner replaces the requirements and test plan documents. Requirements remain as IDs on cases and bugs, with their text in the case's description. The `documents` folder is gone; its last version is in Git history at `707b6d0`.
 - Anyone may use the AI button, within a limit per visitor and one for the whole site.
-- Each site has one manager for its pages and one for its API, so a test needs one import and one fixture instead of one per page. The Toolshop checkout stays outside, because its own fixture stops real orders on public sites.
+- Each site has one manager, at the owner's request, with its pages, API, network and test setup. A test takes that and its data, nothing else of the site. The Toolshop checkout is part of it since 2026-12-29, but still comes only from its own fixture, whose guard stops real orders on public sites. `axe_scanner` stays separate, because it must stop animations before a page opens.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
 - The command-line scripts are in `src/scripts`, to keep the root clean.
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.

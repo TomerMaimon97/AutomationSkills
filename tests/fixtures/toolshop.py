@@ -30,11 +30,9 @@ from src.backend.types.toolshop.messages_page import Message
 from src.backend.types.toolshop.postcode_lookup_page import FoundAddress
 from src.backend.types.toolshop.users_page import AccessToken, Customer, SignedInCustomer, TotpSetup
 from src.pages.toolshop.checkout_page import CheckoutPage
-from src.pages.toolshop_pages import ToolshopPages
 from src.shared.types.environment import Environment
 from tests.fixtures.cart_builder import CartBuilder
-from tests.fixtures.product_catalog import ProductCatalog
-from tests.fixtures.shown_list import ShownList
+from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
@@ -44,26 +42,14 @@ from utilities.verifications.verify import Verify
 
 @pytest.fixture(scope="session")
 def toolshop_api(api: ApiClient) -> ToolshopApi:
-    """Return the pages of the shop's API."""
+    """Return the pages of the shop's API. Tests use ``toolshop.api``."""
     return ToolshopApi(api)
 
 
 @pytest.fixture
-def toolshop(browser_page: BrowserPage) -> ToolshopPages:
-    """Return the shop's pages in the test's browser tab, not opened yet. See ``checkout_page``."""
-    return ToolshopPages(browser_page)
-
-
-@pytest.fixture
-def product_catalog(toolshop_api: ToolshopApi) -> ProductCatalog:
-    """Read whole product lists, through all of their pages."""
-    return ProductCatalog(toolshop_api.products)
-
-
-@pytest.fixture
-def shown_list(network: BrowserNetwork) -> ShownList:
-    """Compare the product list on the page with the shop's own answer."""
-    return ShownList(network)
+def toolshop(request: pytest.FixtureRequest) -> ToolshopManager:
+    """Return everything of the shop."""
+    return ToolshopManager(request)
 
 
 @pytest.fixture
@@ -77,7 +63,7 @@ def hand_tools_category(toolshop_api: ToolshopApi) -> MainCategory:
 
 @pytest.fixture(scope="session")
 def cart_builder(toolshop_api: ToolshopApi) -> CartBuilder:
-    """Make carts with products of a chosen kind. It is shared, so products are listed once."""
+    """Make carts with products of a chosen kind. Shared, so products are listed once."""
     return CartBuilder(toolshop_api.products, toolshop_api.cart)
 
 
@@ -177,10 +163,10 @@ def totp_account(toolshop_api: ToolshopApi, account: Account, session: AccessTok
 
 
 @pytest.fixture
-def signed_in(toolshop: ToolshopPages, session: AccessToken) -> None:
+def signed_in(toolshop: ToolshopManager, session: AccessToken) -> None:
     """Give the browser the session of the test's new account. The next page opened uses it."""
-    toolshop.login.open()
-    toolshop.login.use_session(session.access_token)
+    toolshop.ui.login.open()
+    toolshop.ui.login.use_session(session.access_token)
 
 
 @pytest.fixture
@@ -204,6 +190,6 @@ def order_guard(
 def checkout_page(browser_page: BrowserPage, order_guard: None) -> CheckoutPage:  # noqa: ARG001
     """Return the shop's checkout page, not opened yet, and guarded against real orders.
 
-    It is not part of ``toolshop``, where a test could use it without the guard.
+    Tests use ``toolshop.checkout``, which always comes from here, so never without the guard.
     """
     return CheckoutPage(browser_page)
