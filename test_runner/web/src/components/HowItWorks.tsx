@@ -1,4 +1,3 @@
-import { Heading } from "@astryxdesign/core/Heading";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
@@ -20,25 +19,20 @@ export function HowItWorks() {
   const { ref, isSeen } = useSeen<HTMLOListElement>();
   const { onSite } = useSite();
   return (
-    <section>
-      <VStack gap={4}>
-        <Heading level={2}>How it works</Heading>
-        <ol ref={ref} className="how" data-seen={isSeen || undefined}>
-          {STEPS.map(({ icon, name, path, text }) => (
-            <li key={name}>
-              <span className="how-icon">
-                <Icon icon={icon} />
-              </span>
-              <VStack gap={0}>
-                <Link color="primary" weight="medium" href={onSite(path)}>
-                  {name}
-                </Link>
-                <Text color="secondary">{text}</Text>
-              </VStack>
-            </li>
-          ))}
-        </ol>
-      </VStack>
-    </section>
+    <ol ref={ref} className="how" data-seen={isSeen || undefined}>
+      {STEPS.map(({ icon, name, path, text }) => (
+        <li key={name}>
+          <span className="how-icon">
+            <Icon icon={icon} />
+          </span>
+          <VStack gap={0}>
+            <Link color="primary" weight="medium" href={onSite(path)}>
+              {name}
+            </Link>
+            <Text color="secondary">{text}</Text>
+          </VStack>
+        </li>
+      ))}
+    </ol>
   );
 }
