@@ -27,6 +27,8 @@ type MapNode = Node<{ name: string; note: string; href: string; kind: "site" | "
 // The size of a node is also in app.css.
 const WIDTH = 272;
 const HEIGHT = 72;
+// Without it React Flow hides every node to measure it again whenever one is pointed at.
+const MEASURED = { width: WIDTH, height: HEIGHT };
 const ROW = HEIGHT + 12;
 const PAGES_AT = WIDTH + 64;
 const NEXT_COLUMN = PAGES_AT + WIDTH + 64;
@@ -59,6 +61,7 @@ function draw(pages: PageSummary[], isStacked: boolean): { nodes: MapNode[]; edg
     nodes.push({
       id: site,
       type: "box",
+      measured: MEASURED,
       position: { x: left, y: top + ((own.length - 1) * ROW) / 2 },
       data: {
         name,
@@ -72,6 +75,7 @@ function draw(pages: PageSummary[], isStacked: boolean): { nodes: MapNode[]; edg
       nodes.push({
         id,
         type: "box",
+        measured: MEASURED,
         position: { x: left + PAGES_AT, y: top + index * ROW },
         data: {
           name: words(page.page),
