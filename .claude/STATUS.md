@@ -122,6 +122,7 @@ A showcase of penetration testing, asked for by the owner as an exception to "en
 - Step 24 is online since 2026-12-31, from commit `10b3685`, deployment `automation-test-runner-lzokg9ado-tomermaimon97.vercel.app`, and passed the smoke test. To go back to the version before: `vercel rollback automation-test-runner-9yvh2o1dj-tomermaimon97.vercel.app`.
 - Step 25 is online since 2026-12-31, from commit `793fa94`, deployment `automation-test-runner-5qoo4woba-tomermaimon97.vercel.app`, and passed the smoke test. To go back to step 24: `vercel rollback automation-test-runner-lzokg9ado-tomermaimon97.vercel.app`.
 - Steps 26 to 28 are online since 2026-12-31, from commit `8654e5a`, deployment `automation-test-runner-mbhirpp24-tomermaimon97.vercel.app`, and passed the smoke test. To go back to step 25: `vercel rollback automation-test-runner-5qoo4woba-tomermaimon97.vercel.app`.
+- Step 29, with everything before it, is online since 2026-12-31, from commit `1937951`, deployment `automation-test-runner-3vo2yfnrc-tomermaimon97.vercel.app`, and passed the smoke test. To go back to step 28: `vercel rollback automation-test-runner-mbhirpp24-tomermaimon97.vercel.app`.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 
