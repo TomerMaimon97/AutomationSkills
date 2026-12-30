@@ -21,6 +21,6 @@ features:
   - sales_stream
   - totp
   - users
-suites: [smoke, api, ui, security, accessibility]
+suites: [smoke, api, ui, security, cyber_security, accessibility]
 max_workers: 2
 prod_safe_only: true
