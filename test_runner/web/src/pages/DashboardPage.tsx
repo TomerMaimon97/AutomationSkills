@@ -7,7 +7,6 @@ import { VStack } from "@astryxdesign/core/VStack";
 import type { PageSummary, RunList, RunSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
-import { AgentDemo } from "../components/AgentDemo";
 import { BugsChart } from "../components/BugsChart";
 import { HowItWorks } from "../components/HowItWorks";
 import { Problem } from "../components/Problem";
@@ -56,9 +55,6 @@ export function DashboardPage() {
       {!error && pages && runs.data && (
         <>
           <Figures pages={pages} runs={runs.data.items} />
-          <AgentDemo>
-            <Link href="/integrations">What agents can do, and the other integrations</Link>
-          </AgentDemo>
           <div className="dashboard">
             <VStack gap={8}>
               <RunsChart runs={runs.data.items} />

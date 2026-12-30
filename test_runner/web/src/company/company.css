@@ -1,0 +1,338 @@
+/* The company flow: the map, the controls below it, and what the current step carries. */
+.company {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-container);
+  overflow: hidden;
+}
+
+.company-map {
+  height: 22rem;
+}
+
+@media (min-width: 60rem) {
+  .company-map {
+    height: auto;
+    /* As the drawing itself, so that it fills the width. */
+    aspect-ratio: 1656 / 620;
+  }
+}
+
+.company-map .react-flow {
+  --xy-attribution-background-color: var(--color-background-card);
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: var(--color-background-card);
+  --xy-controls-button-background-color-hover: var(--color-background-muted);
+  --xy-controls-button-border-color: var(--color-border);
+  --xy-controls-button-color: var(--color-text-primary);
+  --xy-controls-button-color-hover: var(--color-text-primary);
+}
+
+.company-map .react-flow__attribution a {
+  color: var(--color-text-secondary);
+}
+
+.company-map .react-flow__handle {
+  visibility: hidden;
+}
+
+/* Larger than on the page, because the whole drawing is usually zoomed out. */
+.company-tool {
+  align-items: center;
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-container);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: 4.25rem;
+  line-height: 1.3;
+  padding: 0 0.875rem;
+  pointer-events: all;
+  text-align: start;
+  width: 12.75rem;
+}
+
+.company-tool[data-tool="agent"] {
+  background: var(--color-background-muted);
+  justify-content: center;
+  grid-template-columns: auto auto;
+  width: var(--full-width);
+}
+
+.company-tool strong {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.company-note {
+  color: var(--color-text-secondary);
+  display: block;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-tool:hover,
+.company-tool[data-state="reached"] {
+  border-color: var(--color-text-primary);
+}
+
+.company-tool[data-state="active"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+/* Faded by its border and not by its text, which stays readable. */
+.company-tool[data-state="faded"] {
+  border-color: var(--color-border);
+}
+
+.company-tool:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 4px;
+}
+
+.company-heading {
+  color: var(--color-text-secondary);
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+.company-line path {
+  fill: none;
+  stroke: var(--color-border-control);
+  stroke-width: 1.5;
+}
+
+.company-line[data-agent] > path:first-child {
+  stroke-dasharray: 5 5;
+}
+
+.company-line[data-state="reached"] > path:first-child {
+  stroke: var(--color-text-primary);
+}
+
+.company-line[data-state="active"] > path:first-child {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.company-line[data-state="faded"] > path:first-child {
+  opacity: 0.35;
+}
+
+.company-line .company-pulse {
+  display: none;
+  stroke: var(--color-accent);
+  stroke-dasharray: 18 200;
+  stroke-dashoffset: 18;
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+
+.company-controls {
+  align-items: center;
+  border-block: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.company-steps {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The target is larger than the mark in it. */
+.company-steps button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  height: 1.5rem;
+  padding: 0;
+  place-items: center;
+  width: 1.5rem;
+}
+
+.company-steps button::before {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: "";
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.company-steps button[data-past]::before {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+}
+
+.company-steps button[aria-current]::before {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.company-steps button:hover::before {
+  border-color: var(--color-accent);
+}
+
+.company-steps button:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--focus-outline-color);
+}
+
+/* As tall as its longest step, so that the page below never jumps. */
+.company-panel {
+  align-content: start;
+  display: grid;
+  gap: var(--spacing-4) var(--spacing-8);
+  min-height: 25.5rem;
+  padding: var(--spacing-4);
+}
+
+.company-way {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  gap: var(--spacing-1) var(--spacing-2);
+  margin: 0;
+}
+
+.company-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.company-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+}
+
+.company-item {
+  align-content: start;
+  background: var(--color-background-muted);
+  border-radius: var(--radius-container);
+  display: grid;
+  gap: var(--spacing-1);
+  overflow-wrap: anywhere;
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.company-kind {
+  align-items: center;
+  color: var(--color-text-secondary);
+  display: flex;
+  font-size: 0.875rem;
+  gap: var(--spacing-2);
+}
+
+.company-item:is([data-kind="bug"], [data-kind="error"]) > .company-kind {
+  color: light-dark(#b80f2e, #ff8a9a);
+}
+
+.company-ends {
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-4);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+}
+
+.company-ends dt {
+  color: var(--color-text-secondary);
+}
+
+.company-ends dd {
+  margin: 0;
+}
+
+.legend > .company-key {
+  border-block-start: 2px solid var(--color-text-secondary);
+  width: 1.75rem;
+}
+
+.legend > .company-key[data-agent] {
+  border-block-start-style: dashed;
+}
+
+@media (min-width: 48rem) {
+  .company-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 13.5rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .company-panel {
+    min-height: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .company-tool,
+  .company-line > path:first-child {
+    transition:
+      border-color 300ms ease-out,
+      box-shadow 300ms ease-out,
+      stroke 300ms ease-out,
+      opacity 300ms ease-out;
+  }
+
+  .company-note,
+  .company-item {
+    animation: arrive 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .company-line .company-pulse {
+    animation: company-pulse 1.4s ease-in-out both;
+    display: block;
+  }
+
+  .company-line .company-pulse[data-looping] {
+    animation-iteration-count: infinite;
+  }
+
+  .company-steps button::before {
+    transition:
+      background-color 200ms ease-out,
+      height 200ms ease-out,
+      width 200ms ease-out;
+  }
+}
+
+@keyframes company-pulse {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Below the header, which stays on top. */
+#company-flow {
+  scroll-margin-block-start: 6rem;
+}
+
+#company-flow:focus {
+  outline: none;
+}
