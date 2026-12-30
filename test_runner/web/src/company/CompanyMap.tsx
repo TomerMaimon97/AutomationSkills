@@ -148,6 +148,8 @@ function draw({ playing, chosen, onChoose }: Props): {
   const nodes = (Object.keys(SERVICES) as ToolId[]).map<ToolNode>((tool) => ({
     id: tool,
     type: "tool",
+    // Without it React Flow hides every tool to measure it again at each step.
+    measured: { width: tool === "agent" ? FULL_WIDTH : WIDTH, height: HEIGHT },
     position: place(tool),
     data: {
       tool,

@@ -3,7 +3,6 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { VStack } from "@astryxdesign/core/VStack";
 import {
   AppWindow,
@@ -122,6 +121,7 @@ function startsAt(seconds: number): CSSProperties {
 export function AutomationFlow({ onTool }: { onTool: (tool: ToolId) => void }) {
   const { ref, isVisible } = useSeen<HTMLDivElement>();
   const [isPaused, setIsPaused] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   const label = isPaused ? "Play the animation" : "Pause the animation";
   return (
     <section>
@@ -141,7 +141,7 @@ export function AutomationFlow({ onTool }: { onTool: (tool: ToolId) => void }) {
         <div ref={ref} className="flow" data-moving={(isVisible && !isPaused) || undefined}>
           <ol className="flow-stages">
             {STAGES.map((stage) => (
-              <FlowStage key={stage.name} {...stage} onTool={onTool} />
+              <FlowStage key={stage.name} {...stage} onTool={onTool} onPoint={setDetail} />
             ))}
           </ol>
           <div className="flow-back">
@@ -153,6 +153,10 @@ export function AutomationFlow({ onTool }: { onTool: (tool: ToolId) => void }) {
             </Text>
           </div>
         </div>
+        {/* Not a tooltip, which would cover the steps beside it. */}
+        <p className="flow-detail" role="status">
+          {detail ?? "Point at a step to read what it does."}
+        </p>
         <Text as="p" color="secondary" className="intro">
           This is an example of a team’s setup. In this project the pipeline is started by hand, and
           there is no nightly run. Choose a step to find its tool in the bigger flow below.
@@ -162,9 +166,18 @@ export function AutomationFlow({ onTool }: { onTool: (tool: ToolId) => void }) {
   );
 }
 
-function FlowStage(props: Stage & { onTool: (tool: ToolId) => void }) {
-  const { name, at, steps, lines, onTool } = props;
+interface FlowStageProps extends Stage {
+  onTool: (tool: ToolId) => void;
+  onPoint: (detail: string | null) => void;
+}
+
+function FlowStage(props: FlowStageProps) {
+  const { name, at, steps, lines, onTool, onPoint } = props;
   const [pointed, setPointed] = useState<number | null>(null);
+  const point = (index: number | null) => {
+    setPointed(index);
+    onPoint(index === null ? null : (steps[index]?.detail ?? null));
+  };
   // The lines that join belong to every step, and those that split each belong to one.
   const joining = steps.length === 1 ? lines.length : lines.length - ROWS.length;
   const isLit = (line: number) =>
@@ -190,25 +203,23 @@ function FlowStage(props: Stage & { onTool: (tool: ToolId) => void }) {
           </svg>
         )}
         <ul className="flow-steps">
-          {steps.map(({ icon, name: step, text, tool, detail }, index) => (
+          {steps.map(({ icon, name: step, text, tool }, index) => (
             <li key={step}>
-              <Tooltip content={detail}>
-                <button
-                  type="button"
-                  className="flow-step"
-                  onClick={() => onTool(tool)}
-                  onPointerEnter={() => setPointed(index)}
-                  onPointerLeave={() => setPointed(null)}
-                  onFocus={() => setPointed(index)}
-                  onBlur={() => setPointed(null)}
-                >
-                  <Icon icon={icon} size="sm" />
-                  <Text weight="medium">{step}</Text>
-                  <Text size="sm" color="secondary">
-                    {text}
-                  </Text>
-                </button>
-              </Tooltip>
+              <button
+                type="button"
+                className="flow-step"
+                onClick={() => onTool(tool)}
+                onPointerEnter={() => point(index)}
+                onPointerLeave={() => point(null)}
+                onFocus={() => point(index)}
+                onBlur={() => point(null)}
+              >
+                <Icon icon={icon} size="sm" />
+                <Text weight="medium">{step}</Text>
+                <Text size="sm" color="secondary">
+                  {text}
+                </Text>
+              </button>
             </li>
           ))}
         </ul>

@@ -507,6 +507,15 @@ button.legend[aria-pressed="false"] > [data-status] {
   display: none;
 }
 
+/* Room for two lines on a phone, so that nothing below it moves. */
+.flow-detail {
+  border-inline-start: 2px solid var(--color-accent);
+  line-height: 1.5;
+  margin: 0;
+  min-height: 3em;
+  padding-inline-start: var(--spacing-3);
+}
+
 .flow-pause {
   display: none;
 }
@@ -553,6 +562,10 @@ button.legend[aria-pressed="false"] > [data-status] {
 
   .flow-back > span {
     display: block;
+  }
+
+  .flow-detail {
+    min-height: 1.5em;
   }
 
   .flow-back > :nth-child(1) {
