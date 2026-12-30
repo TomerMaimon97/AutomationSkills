@@ -5,7 +5,6 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BriefcaseBusiness, Download, GraduationCap, UserRound, Wrench } from "lucide-react";
-import type { ComponentProps } from "react";
 
 import "../about/about.css";
 import { Experience } from "../about/Experience";
@@ -13,6 +12,7 @@ import { BACKGROUND, CV, EMAIL, FIGURES, GITHUB, LINKEDIN } from "../about/profi
 import { SkillExplorer } from "../about/SkillExplorer";
 import { skillNamed } from "../about/skills";
 import { useFilters } from "../api/useFilters";
+import { FileLink } from "../components/FileLink";
 import { Sections } from "../sections/Sections";
 
 const SKILL = "skill";
@@ -53,11 +53,6 @@ export function AboutPage() {
       </section>
     </Sections>
   );
-}
-
-/** A file, which the router would take for a page of the website. */
-function FileLink(props: ComponentProps<"a">) {
-  return <a {...props} download />;
 }
 
 function Profile() {

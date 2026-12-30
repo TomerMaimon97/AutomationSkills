@@ -16,8 +16,9 @@ export function Introduction() {
         Tomer’s test automation, on display
       </Heading>
       <Text as="p" type="large" weight="normal" className="intro">
-        Automated tests open real web shops, search, log in and fill carts, much as a careful
-        customer would. See what they check, what they find and what they save.
+        Tomer Maimon is a test automation and infrastructure engineer. This website shows Tomer’s own
+        project at work: tests that use real web shops as a careful customer would, the bugs they
+        find, and the code behind them.
       </Text>
       <HStack gap={2} wrap="wrap">
         <Button label="See the code on GitHub" variant="primary" href={REPOSITORY} />

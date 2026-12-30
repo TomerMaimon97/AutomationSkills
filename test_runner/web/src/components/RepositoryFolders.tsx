@@ -6,7 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { REPOSITORY } from "../repository";
 
 const FOLDERS = [
-  { name: "tests", text: "What to check: UI, API, end-to-end, accessibility and load tests." },
+  { name: "tests", text: "What to check: UI, API, end-to-end, accessibility, security and load tests." },
   { name: "src", text: "How each page and API works, in one class per page." },
   { name: "utilities", text: "The shared checks, and the only code that touches outside tools." },
   { name: "resources", text: "Test data, and a copy of every test case and bug." },

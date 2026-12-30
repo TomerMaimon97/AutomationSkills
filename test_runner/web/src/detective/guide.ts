@@ -23,7 +23,7 @@ const GUIDES: Guide[] = [
     id: "dashboard",
     paths: ["/"],
     name: "Dashboard",
-    text: "The case at a glance: what the tests save, what they cover, where the bugs are and how the latest runs ended. The menu jumps to a part. Choose a site at the top to look at that one only, and move the sliders to try your own estimate.",
+    text: "The case at a glance: who built this, how the code is designed, what the tests save, what they cover, where the bugs are and how the latest runs ended. The menu jumps to a part. Choose a site at the top to look at that one only, and move the sliders to try your own estimate.",
     questions: [EXPLAIN, LAST_RUN, OPEN_BUGS, AUTOMATED],
   },
   {

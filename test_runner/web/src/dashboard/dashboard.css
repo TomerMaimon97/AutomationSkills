@@ -72,6 +72,112 @@
   }
 }
 
+/* Who Tomer is, beside the figures of the career. */
+.creator {
+  display: grid;
+  gap: var(--spacing-8) var(--spacing-10);
+}
+
+.creator-figures {
+  align-content: center;
+  border-block: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0;
+}
+
+@media (min-width: 60rem) {
+  .creator {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+
+  .creator-figures {
+    border-inline-start: 1px solid var(--color-border);
+    padding-inline-start: var(--spacing-10);
+  }
+}
+
+.companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3) var(--spacing-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.companies > li {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.companies img {
+  border-radius: var(--radius-container);
+}
+
+.shown-skill {
+  align-items: baseline;
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-6);
+}
+
+@media (min-width: 48rem) {
+  .shown-skill {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+}
+
+/* Cards that open the code behind them. */
+.cards {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--card, 15rem), 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Six cards make two rows of three, without gaps at the end. */
+.cards:has(> :nth-child(6):last-child) {
+  --card: 20rem;
+}
+
+.card {
+  align-content: start;
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  display: grid;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  position: relative;
+}
+
+.card:hover {
+  border-color: var(--color-text-primary);
+}
+
+/* The whole card answers, although only the name is the link. */
+.card a {
+  font: inherit;
+  position: static;
+}
+
+.card a span {
+  font: inherit;
+}
+
+.card a::after {
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.card:has(a:focus-visible) {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
 /* The estimate: its result, then the chart beside what the visitor can change. */
 .benefit {
   font-family: var(--font-family-heading);
@@ -375,6 +481,7 @@
   }
 
   /* They wait until someone can see them. */
+  .cards:not([data-seen]) > .card,
   .break-even:not([data-seen]) :is(svg, .break-even-mark),
   .tiles:not([data-seen]) > .coverage::before {
     animation-play-state: paused;
