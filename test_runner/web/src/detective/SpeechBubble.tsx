@@ -30,13 +30,18 @@ function remember(id: string) {
   }
 }
 
-/** Whether the bubble is open. It opens by itself on the first visit to each kind of page. */
-export function useBubble(guide: Guide) {
+/**
+ * Whether the bubble is open. It opens by itself on the first visit to each kind of page.
+ * A page counts as explained only when the bubble can be seen.
+ */
+export function useBubble(guide: Guide, isSeen: boolean) {
   const [shown, setShown] = useState({ id: "", isOpen: false });
   if (shown.id !== guide.id) {
     setShown({ id: guide.id, isOpen: !explained().includes(guide.id) });
   }
-  useEffect(() => remember(guide.id), [guide.id]);
+  useEffect(() => {
+    if (isSeen) remember(guide.id);
+  }, [guide.id, isSeen]);
   return { isOpen: shown.isOpen, close: () => setShown({ id: guide.id, isOpen: false }) };
 }
 

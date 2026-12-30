@@ -2,8 +2,16 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Pause, Play } from "lucide-react";
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { Minimize2, Pause, Play } from "lucide-react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocation } from "react-router";
 
 import { useSession } from "../api/session";
@@ -12,23 +20,29 @@ import { Chat } from "./Chat";
 import "./detective.css";
 import { guideFor } from "./guide";
 import { Owl } from "./Owl";
+import { putInside } from "./place";
 import { SpeechBubble, useBubble } from "./SpeechBubble";
+import { useCarry } from "./useCarry";
 import { useWalk } from "./useWalk";
 
 const NAME = "Inspector Hoot";
-const KEY = "detective-rests";
+const RESTS = "detective-rests";
+const SMALL = "detective-is-small";
+/** How long it stands still first, in milliseconds. A bubble needs time to be read. */
+const PATIENCE = { silent: 1200, speaking: 6000 };
 
-function wasResting(): boolean {
+/** A choice that was made in this browser before. */
+function wasChosen(key: string): boolean {
   try {
-    return localStorage.getItem(KEY) === "yes";
+    return localStorage.getItem(key) === "yes";
   } catch {
     return false; // The browser blocks storage.
   }
 }
 
-function keep(isResting: boolean) {
+function keep(key: string, isChosen: boolean) {
   try {
-    localStorage.setItem(KEY, isResting ? "yes" : "no");
+    localStorage.setItem(key, isChosen ? "yes" : "no");
   } catch {
     // The choice then lasts until the page is loaded again.
   }
@@ -46,18 +60,25 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
   const { hasAssistant } = useSession();
   const { pathname, key: visit } = useLocation();
   const guide = guideFor(pathname);
-  const bubble = useBubble(guide);
   const owl = useRef<HTMLDivElement>(null);
   const [chat, setChat] = useState<{ on: string; failure: Failure | null } | null>(null);
   const [isWaiting, setIsWaiting] = useState(false);
-  const [isResting, setIsResting] = useState(wasResting);
+  const [isResting, setIsResting] = useState(() => wasChosen(RESTS));
+  const [isSmall, setIsSmall] = useState(() => wasChosen(SMALL));
+  const wasResized = useRef(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const circle = useRef<HTMLButtonElement>(null);
+  const bubble = useBubble(guide, !isSmall);
   const [isWatched, setIsWatched] = useState(false);
   const wantsCalm = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   // A link in an answer opens another page or list, which should then be in view.
   const isChatting = chat?.on === visit;
-  const mayMove = !(wantsCalm || isResting || isWatched || isChatting || bubble.isOpen);
-  const { pose, facesLeft } = useWalk(owl, mayMove);
+  const [facesLeft, setFacesLeft] = useState(true);
+  const { carried, endedDrag, handlers } = useCarry(owl, wantsCalm, setFacesLeft);
+  const isBusy = wantsCalm || isSmall || isResting || isWatched || isChatting || carried !== null;
+  const patience = bubble.isOpen ? PATIENCE.speaking : PATIENCE.silent;
+  const walkingPose = useWalk(owl, !isBusy, patience, setFacesLeft);
 
   const open = (failure: Failure | null) => {
     bubble.close();
@@ -66,9 +87,21 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
   };
   const close = useCallback(() => setChat(null), []);
   const rest = () => {
-    keep(!isResting);
+    keep(RESTS, !isResting);
     setIsResting(!isResting);
   };
+  const resize = (toSmall: boolean) => {
+    keep(SMALL, toSmall);
+    wasResized.current = true;
+    setIsWatched(false);
+    setIsSmall(toSmall);
+  };
+  useLayoutEffect(() => {
+    if (!wasResized.current || !owl.current) return;
+    // He steps out of the circle, so he starts at the left. The focus follows for the keyboard.
+    if (!isSmall) putInside(owl.current, "--walked", Infinity);
+    (isSmall ? circle : button).current?.focus();
+  }, [isSmall]);
   const restLabel = isResting ? `Let ${NAME} walk` : `Let ${NAME} rest`;
   return (
     <AskContext value={hasAssistant ? open : null}>
@@ -77,34 +110,62 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
         <div
           className="detective"
           ref={owl}
+          hidden={isSmall}
           onPointerEnter={() => setIsWatched(true)}
           onPointerLeave={() => setIsWatched(false)}
-          onFocus={() => setIsWatched(true)}
+          // Only for the keyboard: a click also leaves the focus here, and he should then walk on.
+          onKeyUp={(event) => event.key === "Tab" && setIsWatched(true)}
           onBlur={() => setIsWatched(false)}
         >
-          {bubble.isOpen && (
+          {bubble.isOpen && !isSmall && carried !== "held" && carried !== "fall" && (
             <SpeechBubble guide={guide} onClose={bubble.close} onAsk={() => open(null)} />
           )}
           <button
             type="button"
+            ref={button}
             className="detective-button"
             aria-label={`Ask ${NAME}`}
             data-faces-left={facesLeft || undefined}
-            onClick={() => open(null)}
+            onClick={(event) => !endedDrag(event.detail) && open(null)}
+            {...handlers}
           >
-            <Owl pose={pose} />
+            <Owl pose={carried ?? walkingPose} />
           </button>
-          <div className="detective-pause">
-            <IconButton
-              size="sm"
-              variant="ghost"
-              label={restLabel}
-              tooltip={restLabel}
-              icon={<Icon icon={isResting ? Play : Pause} size="xsm" />}
-              onClick={rest}
-            />
+          <div className="detective-tools">
+            <div className="detective-tool">
+              <IconButton
+                size="sm"
+                variant="ghost"
+                label={`Shrink ${NAME}`}
+                tooltip={`Shrink ${NAME}`}
+                icon={<Icon icon={Minimize2} size="xsm" />}
+                onClick={() => resize(true)}
+              />
+            </div>
+            <div className="detective-tool detective-pause">
+              <IconButton
+                size="sm"
+                variant="ghost"
+                label={restLabel}
+                tooltip={restLabel}
+                icon={<Icon icon={isResting ? Play : Pause} size="xsm" />}
+                onClick={rest}
+              />
+            </div>
           </div>
         </div>
+        {isSmall && (
+          <button
+            type="button"
+            ref={circle}
+            className="detective-circle"
+            aria-label={`Bring ${NAME} back`}
+            title={`Bring ${NAME} back`}
+            onClick={() => resize(false)}
+          >
+            <Owl pose="rest" />
+          </button>
+        )}
       </div>
       <Dialog
         isOpen={isChatting}

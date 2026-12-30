@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export type Pose = "rest" | "walk" | "inspect" | "think";
+export type Pose = "rest" | "walk" | "inspect" | "think" | "held" | "fall" | "land";
 
 /** Inspector Hoot: an owl robot in a deerstalker and a caped coat. The styles move its parts. */
 export function Owl({ pose }: { pose: Pose }) {
@@ -15,6 +15,7 @@ export function Owl({ pose }: { pose: Pose }) {
           <path className="owl-stripe" d="M0 9h12M9 0v12" />
         </pattern>
       </defs>
+      <path className="owl-dust" d="M26 126l-12-6M22 132H8M92 126l12-6M96 132h14" />
       <g className="owl-foot owl-foot-left">
         <path className="owl-signal" d="M46 120v8M37 131q9-8 18 0M46 125v6" />
       </g>
