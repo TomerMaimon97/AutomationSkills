@@ -24,6 +24,24 @@ SECRET_WORDS = (
     "^totp$",
     "qr_?code",
 )
+# Signs that an answer leaked how the server is built: a stack trace, a query or a path.
+# A penetration test fails when it finds one of these in a body.
+INTERNAL_LEAK_SIGNS = frozenset(
+    {
+        "Traceback (most recent call last)",
+        "Stack trace:",
+        "SQLSTATE",
+        "SQL syntax",
+        "syntax error at or near",
+        "PDOException",
+        "QueryException",
+        "Illuminate\\",
+        "psycopg",
+        "sqlalchemy",
+        ".php on line",
+        "/var/www",
+    }
+)
 # The WCAG rules that axe checks, and the impacts that fail a test.
 WCAG_TAGS = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")
 SEVERE_IMPACTS = frozenset({"serious", "critical"})

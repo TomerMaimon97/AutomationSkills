@@ -25,7 +25,24 @@ from resources.test_data.products import (
     WRONG_FIELD,
     WRONG_PRICE,
 )
-from resources.test_data.reports import PASSWORD_BODY, PRIVATE_BODY, PRIVATE_DATA, PRIVATE_VALUE
+from resources.test_data.reports import (
+    ALLOW_ORIGIN_HEADER,
+    CLEAN_BODY,
+    COOKIE_HEADER,
+    FOREIGN_ORIGIN,
+    LEAKED_SIGN,
+    LEAKY_BODY,
+    OPEN_HEADERS,
+    PASSWORD_BODY,
+    PRIVATE_BODY,
+    PRIVATE_DATA,
+    PRIVATE_VALUE,
+    PROTECTED_HEADERS,
+    PROTECTIVE_HEADER,
+    PROTECTIVE_VALUE,
+    REFLECTED_HEADERS,
+    SECRET_IN_HEADER,
+)
 from resources.types.fake_browser import FakeRequest
 from resources.types.fake_response import FakeResponse
 from resources.types.product import Product
@@ -305,3 +322,53 @@ def test_soft_verifications_do_not_hide_another_error() -> None:
 
     with pytest.raises(ValueError, match=OTHER_ERROR):
         fail_midway()
+
+
+def test_present_header_passes_and_can_require_a_value() -> None:
+    """A header that is present passes, and its value can be checked for a text."""
+    response = FakeResponse(200, headers=PROTECTED_HEADERS)
+
+    Verify.response(response).has_header(PROTECTIVE_HEADER)
+    Verify.response(response).has_header(PROTECTIVE_HEADER, contains=PROTECTIVE_VALUE)
+
+
+def test_missing_or_wrong_header_fails() -> None:
+    """A header that is absent, or whose value lacks the text, fails."""
+    with pytest.raises(AssertionError, match=PROTECTIVE_HEADER):
+        Verify.response(FakeResponse(200)).has_header(PROTECTIVE_HEADER)
+    with pytest.raises(AssertionError, match=FOREIGN_ORIGIN):
+        Verify.response(FakeResponse(200, headers=PROTECTED_HEADERS)).has_header(
+            PROTECTIVE_HEADER, contains=FOREIGN_ORIGIN
+        )
+
+
+def test_unwanted_header_fails_without_showing_its_secret() -> None:
+    """A header that should be absent fails, and the message hides any secret in its value."""
+    response = FakeResponse(200, headers=SECRET_IN_HEADER)
+
+    Verify.response(FakeResponse(200)).lacks_header(COOKIE_HEADER)
+    with pytest.raises(AssertionError) as caught:
+        Verify.response(response).lacks_header(COOKIE_HEADER)
+
+    Verify.items(str(caught.value)).includes(HIDDEN_VALUE).excludes(PRIVATE_VALUE)
+
+
+def test_header_reflecting_a_foreign_origin_fails() -> None:
+    """An open or absent allow-origin passes, but one that echoes the attacker's origin fails."""
+    Verify.response(FakeResponse(200, headers=OPEN_HEADERS)).header_excludes(
+        ALLOW_ORIGIN_HEADER, FOREIGN_ORIGIN
+    )
+    Verify.response(FakeResponse(200)).header_excludes(ALLOW_ORIGIN_HEADER, FOREIGN_ORIGIN)
+    with pytest.raises(AssertionError, match=FOREIGN_ORIGIN):
+        Verify.response(FakeResponse(200, headers=REFLECTED_HEADERS)).header_excludes(
+            ALLOW_ORIGIN_HEADER, FOREIGN_ORIGIN
+        )
+
+
+def test_leaked_internals_are_noticed() -> None:
+    """A body with a query, a stack trace or a path fails, naming what it found."""
+    Verify.response(FakeResponse(200, body=CLEAN_BODY)).hides_internals()
+    with pytest.raises(AssertionError) as caught:
+        Verify.response(FakeResponse(500, body=LEAKY_BODY)).hides_internals()
+
+    Verify.items(str(caught.value)).includes(LEAKED_SIGN)
