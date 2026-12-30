@@ -22,7 +22,7 @@ interface RecordFormProps<C extends Content> {
   onReload?: () => void;
 }
 
-/** The form that creates and edits a record. The server checks what is entered. */
+/** The form that creates and edits a record. What is entered is checked when it is saved. */
 export function RecordForm<C extends Content>(props: RecordFormProps<C>) {
   const { kind, initial, cancelHref, onSave, onReload } = props;
   const [content, setContent] = useState(initial);

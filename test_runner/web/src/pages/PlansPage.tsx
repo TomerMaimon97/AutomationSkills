@@ -1,51 +1,64 @@
-import { Banner } from "@astryxdesign/core/Banner";
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
-import { MultiSelector } from "@astryxdesign/core/MultiSelector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Switch } from "@astryxdesign/core/Switch";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Lock, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { CaseContent, StoredRecord } from "../api/client";
+import { useSession } from "../api/session";
 import { useSite } from "../api/site";
 import { useAll } from "../api/useAll";
+import { useChanges } from "../api/useChanges";
 import { Bar } from "../components/Bar";
+import { AddCases, PlanForm } from "../components/PlanDialogs";
 import { Problem } from "../components/Problem";
 import { label } from "../components/Value";
-import { SITES, words } from "../kinds/kind";
-import { PLANS, type Plan } from "../kinds/plans";
+import { VisitorNote } from "../components/VisitorNote";
+import { counted, SITES, words } from "../kinds/kind";
+import { plansWith, withoutCase, type Plan } from "../kinds/plans";
 
 type Case = StoredRecord<CaseContent>;
 type Row = Case & Record<string, unknown>;
 
-/** Every plan with its test cases. Visitors can try to change one, which is refused. */
+/** Every plan with its test cases. What visitors change stays in their browser. */
 export function PlansPage() {
   const { site, onSite } = useSite();
   const { items, error, reload } = useAll<Case>(onSite("/api/cases"));
   const [isOnlyManual, setIsOnlyManual] = useState(false);
-  const plans = PLANS.map((plan) => ({
-    plan,
-    cases: items?.filter(({ content }) => plan.includes(content)) ?? [],
-  })).filter(({ cases }) => cases.length > 0);
+  const [isCreating, setIsCreating] = useState(false);
+  const { plans: changes } = useChanges();
+  const plans = plansWith(changes)
+    .map((plan) => ({ plan, cases: items?.filter(plan.includes) ?? [] }))
+    // Another site has its own plans. A plan that the visitor made or changed never hides.
+    .filter(({ plan, cases }) => plan.isChanged || cases.length > 0);
   return (
     <VStack gap={6}>
-      <VStack gap={1}>
-        <Heading level={1}>Test plans</Heading>
-        <Text color="secondary">
-          The test cases that belong together, and how many of them are automated.
-        </Text>
-      </VStack>
+      <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
+        <VStack gap={1}>
+          <Heading level={1}>Test plans</Heading>
+          <Text color="secondary">
+            The test cases that belong together, and how many of them are automated.
+          </Text>
+        </VStack>
+        <Button
+          label="New test plan"
+          variant="primary"
+          isDisabled={!items}
+          onClick={() => setIsCreating(true)}
+        />
+      </HStack>
+      <VisitorNote onUndone={reload} />
       {error && (
         <Problem
           title="The test plans could not be loaded"
@@ -67,7 +80,6 @@ export function PlansPage() {
       {items &&
         plans.map(({ plan, cases }, index) => (
           <PlanBox
-            // Another site shows other cases, so an earlier refusal goes.
             key={`${plan.id} ${site}`}
             plan={plan}
             cases={cases}
@@ -76,6 +88,7 @@ export function PlansPage() {
             isOnlyManual={isOnlyManual}
           />
         ))}
+      {isCreating && items && <PlanForm cases={items} onClose={() => setIsCreating(false)} />}
     </VStack>
   );
 }
@@ -91,8 +104,19 @@ interface PlanBoxProps {
 }
 
 function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
-  const [isAdding, setIsAdding] = useState(false);
-  const [refused, setRefused] = useState("");
+  const { api } = useSession();
+  const [open, setOpen] = useState<"add" | "edit" | "remove" | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const close = () => setOpen(null);
+  const attempt = (change: () => void) => {
+    close();
+    try {
+      change();
+      setError(null);
+    } catch (problem) {
+      setError(problem as Error);
+    }
+  };
   const automated = cases.filter((record) => record.linked_test).length;
   const shown = isOnlyManual ? cases.filter((record) => !record.linked_test) : cases;
   return (
@@ -113,51 +137,66 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
             <span style={{ flexGrow: cases.length - automated }} />
           </Bar>
         </VStack>
-        <Button
-          label={`Add test cases to ${plan.name}`}
-          icon={<Icon icon={Plus} size="sm" color="inherit" />}
-          onClick={() => setIsAdding(true)}
-        >
-          Add test cases
-        </Button>
+        <HStack gap={1} vAlign="center" wrap="wrap">
+          <Button
+            label={`Add test cases to ${plan.name}`}
+            icon={<Icon icon={Plus} size="sm" color="inherit" />}
+            onClick={() => setOpen("add")}
+          >
+            Add test cases
+          </Button>
+          <IconButton
+            variant="ghost"
+            label={`Edit ${plan.name}`}
+            icon={<Icon icon={Pencil} size="sm" color="inherit" />}
+            onClick={() => setOpen("edit")}
+          />
+          <IconButton
+            variant="ghost"
+            label={`Remove ${plan.name}`}
+            icon={<Icon icon={Trash2} size="sm" color="inherit" />}
+            onClick={() => setOpen("remove")}
+          />
+        </HStack>
       </div>
-      {refused && <Refusal what={refused} onDismiss={() => setRefused("")} />}
+      {error && <Problem title="Nothing was changed" error={error} />}
       <Collapsible
         defaultIsOpen={isFirst}
         chevronPosition="start"
         trigger={<Text>
-            {shown.length === 0
-              ? "All automated"
-              : shown.length === 1
-                ? "1 test case"
-                : `${shown.length} test cases`}
+            {cases.length === 0
+              ? "No test cases"
+              : shown.length === 0
+                ? "All automated"
+                : counted(shown.length, "test case")}
           </Text>}
       >
         {shown.length > 0 ? (
           <Cases
             cases={shown}
-            onRemove={({ id }) => setRefused(`${id} is still in ${plan.name}.`)}
+            onRemove={({ id }) =>
+              attempt(() => api.changes.changePlan(plan.id, (old) => withoutCase(old, id)))
+            }
           />
         ) : (
-          <Text color="secondary">Every case in this plan is automated.</Text>
+          <Text color="secondary">
+            {cases.length === 0
+              ? "This plan has no test cases here yet. Choose Add test cases."
+              : "Every case in this plan is automated."}
+          </Text>
         )}
       </Collapsible>
-      {isAdding && <AddCases plan={plan} others={others} onClose={() => setIsAdding(false)} />}
-    </section>
-  );
-}
-
-function Refusal({ what, onDismiss }: { what: string; onDismiss?: () => void }) {
-  return (
-    <div role="alert">
-      <Banner
-        status="warning"
-        icon={<Icon icon={Lock} size="sm" color="inherit" />}
-        title="You do not have permission to change test plans"
-        description={`Only the owner of this site can. ${what}`}
-        {...(onDismiss && { isDismissable: true, onDismiss })}
+      {open === "add" && <AddCases plan={plan} others={others} onClose={close} />}
+      {open === "edit" && <PlanForm plan={plan} cases={[]} onClose={close} />}
+      <AlertDialog
+        isOpen={open === "remove"}
+        onOpenChange={close}
+        title={`Remove ${plan.name}?`}
+        description="The plan disappears only in this browser. Its test cases stay. A plan that you added yourself is gone for good."
+        actionLabel="Remove"
+        onAction={() => attempt(() => api.changes.removePlan(plan.id))}
       />
-    </div>
+    </section>
   );
 }
 
@@ -221,44 +260,5 @@ function Cases({ cases, onRemove }: { cases: Case[]; onRemove: (record: Case) =>
         ]}
       />
     </div>
-  );
-}
-
-function AddCases(props: { plan: Plan; others: Case[]; onClose: () => void }) {
-  const { plan, others, onClose } = props;
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [isRefused, setIsRefused] = useState(false);
-  const add = chosen.length === 1 ? "Add 1 test case" : `Add ${chosen.length} test cases`;
-  return (
-    <Dialog isOpen onOpenChange={onClose} purpose="form" width={560}>
-      <VStack gap={4}>
-        <DialogHeader title={`Add test cases to ${plan.name}`} onOpenChange={onClose} />
-        <MultiSelector
-          label="Test cases"
-          placeholder="Choose test cases"
-          hasSearch
-          hasClear
-          options={others.map((record) => ({
-            value: record.id,
-            label: `${record.id} ${record.content.title}`,
-          }))}
-          value={chosen}
-          onChange={(value) => {
-            setChosen(value);
-            setIsRefused(false);
-          }}
-        />
-        {isRefused && <Refusal what="Nothing was added." />}
-        <HStack gap={2} hAlign="end">
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
-          <Button
-            label={chosen.length === 0 ? "Add test cases" : add}
-            variant="primary"
-            isDisabled={chosen.length === 0}
-            onClick={() => setIsRefused(true)}
-          />
-        </HStack>
-      </VStack>
-    </Dialog>
   );
 }

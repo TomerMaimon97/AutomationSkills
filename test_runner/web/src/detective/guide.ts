@@ -30,7 +30,7 @@ const GUIDES: Guide[] = [
     id: "case-form",
     paths: ["/cases/new", "/cases/:id/edit"],
     name: "Test case form",
-    text: "Write down what to check. A title and a page are enough to start. Then add steps, each with the result that you expect. Save keeps every earlier version, so nothing gets lost.",
+    text: "Write down what to check. A title and a page are enough to start. Then add steps, each with the result that you expect. Save keeps it in your own browser, so try anything you like.",
     questions: [EXPLAIN, "How do I undo a change?"],
   },
   {
@@ -72,8 +72,8 @@ const GUIDES: Guide[] = [
     id: "plans",
     paths: ["/plans"],
     name: "Test plans",
-    text: "Groups of test cases for one goal, such as a quick check before a release. Open a plan to see its cases and how many are automated. Plans follow fixed rules, so nobody can change them here.",
-    questions: [EXPLAIN, AUTOMATED],
+    text: "Groups of test cases for one goal, such as a quick check before a release. Open a plan to see its cases and how many are automated. Choose New test plan to make your own, or change these. It all stays in your browser.",
+    questions: [EXPLAIN, AUTOMATED, "How do I add a test plan?"],
   },
   {
     id: "run",

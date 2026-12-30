@@ -210,13 +210,13 @@ def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
 - **Test cases and bugs** with search, filters and a full history of changes
 - **Test runs** uploaded after they finish, with the result and error of every test
 - **A dashboard** that shows what is automated on each site and how the latest runs ended
-- **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated
+- **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated. You can add your own
 - **A launcher** where you choose a site, a suite and a browser, or the visitors of a load or stress test, watch the launch play, and download its reports: Allure, tests, accessibility, load or stress. It is a demo: the launch is simulated, and the page says so.
 - **A map** of every site and its pages, with their cases and bugs
 - **Inspector Hoot**, an owl detective who walks along every page, can be picked up and dropped, explains the page, and answers questions about cases, bugs and runs without AI.
 - **AI summaries** of runs and failures, with daily limits.
 
-The site online is open to everyone: you can edit test cases and change the status of bugs without an account. Every version is kept, so any change can be undone. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
+The site online is open to everyone, without an account. You can add, edit and remove test cases, bugs and test plans. It is an example, so your changes stay in your own browser: nobody else sees them, and one button undoes them all. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
 
 ## How we manage our tests
 

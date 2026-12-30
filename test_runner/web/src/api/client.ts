@@ -1,4 +1,9 @@
+import { ApiError, type FieldProblem } from "./apiError";
 import type { components } from "./schema";
+import { VisitorChanges } from "./visitorChanges";
+import { VisitorRecords } from "./visitorRecords";
+
+export { ApiError };
 
 type Schemas = components["schemas"];
 
@@ -36,55 +41,36 @@ export interface Revision<C extends Content>
 
 interface Refusal {
   detail?: string;
-  fields?: { field: string; problem: string }[];
+  fields?: FieldProblem[];
 }
 
-/** An answer other than success, with a text for people. */
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-    readonly fields: { field: string; problem: string }[] = [],
-  ) {
-    super(message);
-  }
-}
-
-const LAST_CHANGE = "last-change";
-
-/** When this tab last saved something. */
-function lastChange(): string | null {
-  try {
-    return sessionStorage.getItem(LAST_CHANGE);
-  } catch {
-    return null; // The browser blocks storage.
-  }
-}
-
-/** Sends requests to our server. Everyone can read, change records and ask the assistant. */
+/**
+ * Reads from our server, and asks its assistant. What visitors change stays in their browser, and
+ * every answer already includes it.
+ */
 export class ApiClient {
-  private changed = lastChange();
+  readonly changes = new VisitorChanges();
+  private readonly records = new VisitorRecords(this.changes, (path, signal) =>
+    this.send("GET", path, undefined, signal),
+  );
 
-  /**
-   * The network keeps public answers for half a minute. After a change, a new address makes
-   * sure that this tab reads what it saved.
-   */
   get<T>(path: string, signal?: AbortSignal): Promise<T> {
-    const mark = path.includes("?") ? "&" : "?";
-    const fresh = this.changed ? `${path}${mark}changed=${this.changed}` : path;
-    return this.send("GET", fresh, undefined, signal);
+    return this.records.get(path, signal);
   }
 
-  /** Save a new record, or a new version of one. */
-  async save<T>(method: "POST" | "PUT", path: string, data: unknown): Promise<T> {
-    const answer = await this.send<T>(method, path, data);
-    this.changed = String(Date.now());
-    try {
-      sessionStorage.setItem(LAST_CHANGE, this.changed);
-    } catch {
-      // It then counts until the page is loaded again.
-    }
-    return answer;
+  /** Read every page of a list of test cases or bugs. */
+  all<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+    return this.records.all(path, signal);
+  }
+
+  /** Save a new test case or bug, or a new version of one. Nothing is sent. */
+  async save<T>(path: string, data: unknown): Promise<T> {
+    return (await this.records.save(path, data)) as T;
+  }
+
+  /** Remove a test case or bug from what this visitor sees. */
+  remove(path: string): void {
+    this.records.remove(path);
   }
 
   post<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {

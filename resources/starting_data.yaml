@@ -637,7 +637,8 @@ cases:
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that no shared case has. It
+      is saved only in their browser.'
     environments:
     - preprod
     tags:
@@ -647,18 +648,19 @@ cases:
     - CASES-04
     steps:
     - action: A visitor creates a case
-      expected: The page of the new case opens with an ID and the title, and the API returns the same
-        title
+      expected: The page of the new case opens with an ID and the title, also after a reload, and the
+        API does not have it
     automation_plan: planned
   TC-0034:
     title: An edit can be undone
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-05: A visitor can edit a case. The earlier content stays in its history, with
-      the author and time.
+    description: 'CASES-05: A visitor can edit a case in their own browser. The earlier content stays
+      in its history, with the author and time.
 
-      CASES-06: A visitor can bring back an earlier version, which is saved as a new version.'
+      CASES-06: A visitor can bring back an earlier version, which is saved as a new version in their
+      browser.'
     environments:
     - preprod
     tags:
@@ -4117,7 +4119,8 @@ cases:
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that no shared case has. It
+      is saved only in their browser.'
     environments:
     - preprod
     tags:
@@ -4133,7 +4136,8 @@ cases:
     site: test_runner
     page: cases
     level: ui
-    description: 'CASES-04: A visitor can create a case, which gets an ID that was never used before.'
+    description: 'CASES-04: A visitor can create a case, which gets an ID that no shared case has. It
+      is saved only in their browser.'
     environments:
     - preprod
     tags:
@@ -4143,7 +4147,7 @@ cases:
     - CASES-04
     steps:
     - action: Double-click Save on a new case
-      expected: Exactly one case with this title is stored
+      expected: The list shows exactly one case with this title
     automation_plan: planned
   TC-0413:
     title: A run shows its failures first

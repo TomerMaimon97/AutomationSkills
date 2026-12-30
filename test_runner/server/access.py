@@ -8,8 +8,6 @@ from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from resources.messages import ServerMessage
-from test_runner.server.storage.change_counter import ChangeCounter
-from test_runner.server.types.record import Author
 from test_runner.server.types.services import Services
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -64,27 +62,6 @@ def allow_caching(response: Response, credentials: Credentials) -> None:
 # "function" saves the changes before the answer is sent, so a failure is reported.
 Database = Annotated[PostgresDatabase, Depends(database, scope="function")]
 
-
-def author(shared: SharedServices, credentials: Credentials) -> Author:
-    """Return who is changing a record. Everyone may, but a wrong token is refused."""
-    if credentials is None:
-        return Author.VISITOR
-    require_owner(shared, credentials)
-    return Author.OWNER
-
-
-ChangeAuthor = Annotated[Author, Depends(author)]
-
-
-def count_change(
-    who: ChangeAuthor, shared: SharedServices, connection: Database, request: Request
-) -> None:
-    """Refuse a visitor who made too many changes today."""
-    if who is Author.VISITOR:
-        counter = ChangeCounter(connection, shared.visitor_key, shared.most_changes)
-        counter.count(request.state.visitor)
-
-
-Counted = Depends(count_change)
+OwnerOnly = Depends(require_owner)
 UploaderOnly = Depends(require_uploader)
 Cached = Depends(allow_caching)

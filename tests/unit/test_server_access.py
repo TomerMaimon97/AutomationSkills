@@ -1,6 +1,6 @@
 """Tests that Test Runner refuses the wrong people and hostile requests."""
 
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager
 from dataclasses import replace
 
 import pytest
@@ -16,10 +16,8 @@ from resources.test_data.server import (
     INVALID_SEARCHES,
     LOCAL_DATABASES,
     OTHER_DATABASES,
-    OTHER_VISITOR,
     OWNER_TOKEN,
     UPLOAD_TOKEN,
-    VISITOR,
     WRITES,
     unsigned_token,
 )
@@ -82,29 +80,10 @@ def test_nobody_adds_runs_without_a_token(closed_server: ServerClient) -> None:
         Verify.response(closed_server.send(replace(ADD_RUN, headers=headers))).has_status(401)
 
 
-def test_visitors_change_records_up_to_a_daily_limit(tables: PostgresDatabase) -> None:
-    """A visitor can create records without an account, up to a daily limit of their own."""
-    services = Services(
-        connect=lambda: nullcontext(tables),
-        owner_token=OWNER_TOKEN,
-        address_header=ADDRESS_HEADER,
-        most_changes=2,
-    )
-    server = ServerClient(create_app(services))
-    visitor = replace(WRITES[0], headers={ADDRESS_HEADER: VISITOR})
-
-    created = server.send(visitor)
-    Verify.response(created).has_status(201)
-    Verify.value(created.json()["created_by"], Check.ANSWER).equals("visitor")  # type: ignore[index]
-    Verify.response(server.send(visitor)).has_status(201)
-
-    refused = server.send(visitor)
-    Verify.response(refused).has_status(429)
-    Verify.value(refused.json(), Check.ANSWER).equals({"detail": ServerMessage.CHANGED_ENOUGH})
-    # The limit is for one visitor, and not for the owner.
-    other = replace(visitor, headers={ADDRESS_HEADER: OTHER_VISITOR})
-    for allowed in (other, replace(visitor, token=OWNER_TOKEN)):
-        Verify.response(server.send(allowed)).has_status(201)
+@pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
+def test_visitors_cannot_write(closed_server: ServerClient, request_: ServerRequest) -> None:
+    """Nothing can be written without a token, because visitors' changes stay in their browser."""
+    Verify.response(closed_server.send(request_)).has_status(401)
 
 
 def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None:

@@ -1,3 +1,4 @@
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -10,7 +11,7 @@ import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useRef, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import type {
   BugContent,
@@ -27,6 +28,7 @@ import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Result } from "../components/Result";
 import { automation, FieldValue, label, read } from "../components/Value";
+import { VisitorNote } from "../components/VisitorNote";
 import { words, type Field, type Kind } from "../kinds/kind";
 import { moment, target } from "../kinds/runs";
 
@@ -39,6 +41,8 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
   const history = useLoaded<Revision<C>[]>(`${address}/history`);
   const [refusal, setRefusal] = useState<Error | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const navigate = useNavigate();
 
   const status = useRef<HTMLDivElement>(null);
 
@@ -49,7 +53,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   };
   const save = async (content: C) => {
     try {
-      await api.save("PUT", address, { version: record?.version, content });
+      await api.save(address, { version: record?.version, content });
       refresh();
       // Lights up what was saved, without drawing it anew, which would lose the focus.
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -57,6 +61,16 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           [{ boxShadow: "0 0 0 3px var(--color-accent)" }, { boxShadow: "0 0 0 3px transparent" }],
           { duration: 900, easing: "ease-out" },
         );
+    } catch (problem) {
+      setRefusal(problem as Error);
+    }
+  };
+
+  const remove = () => {
+    setIsRemoving(false);
+    try {
+      api.remove(address);
+      void navigate(onSite(`/${kind.path}`));
     } catch (problem) {
       setRefusal(problem as Error);
     }
@@ -108,7 +122,9 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
             label={content.archived ? "Bring back" : "Archive"}
             clickAction={() => save({ ...content, archived: !content.archived })}
           />
+          <Button label="Remove" variant="ghost" onClick={() => setIsRemoving(true)} />
         </HStack>
+        <VisitorNote />
       </VStack>
       {refusal && (
         <Problem
@@ -117,6 +133,15 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           action={{ label: "Reload", onClick: refresh }}
         />
       )}
+
+      <AlertDialog
+        isOpen={isRemoving}
+        onOpenChange={setIsRemoving}
+        title={`Remove ${record.id}?`}
+        description={`It disappears only in this browser. To bring it back, choose Undo all my changes in the list of ${kind.many.toLowerCase()}, which undoes your other changes too. A ${kind.one} that you added yourself is gone for good.`}
+        actionLabel="Remove"
+        onAction={remove}
+      />
 
       <Facts fields={facts} record={record} />
       {texts.map((field) => (

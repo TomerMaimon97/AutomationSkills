@@ -434,7 +434,6 @@ class ServerMessage(StrEnum):
     INCOMPLETE_QUESTION = "the question does not say what it is about"
     ASKED_ENOUGH = "That was the last question for today. Saved answers still work."
     NO_ANSWER = "The assistant has no answer right now. Try again in a minute."
-    CHANGED_ENOUGH = "That was the last change for today. Try again tomorrow."
     RUN_EXISTS = "This run is stored already."
     TOO_SHORT = "{name} must have at least {least} characters"
 

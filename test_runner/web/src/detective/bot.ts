@@ -90,33 +90,40 @@ export class Bot {
     {
       when: /\b(undo|restore|earlier version|older version|history)\b/,
       answer: say(
-        "Open the test case or bug and go to History at the bottom. Restore brings an older version back. Every version is kept, so you can always return.",
+        "Open the test case or bug and go to History at the bottom. Restore brings an older version back. To go back to how everything was, choose Undo all my changes in the list. Your changes are only in this browser.",
       ),
     },
     {
       when: /\b(archive|delete|remove|bring back)\b/,
       answer: say(
-        "Nothing is ever deleted here. Open the test case or bug and choose Archive to hide it from the list. To find it again, switch on Archived only, open it and choose Bring back.",
+        "Open the test case or bug and choose Remove, or Archive to only put it away. For an archived one, switch on Archived only, open it and choose Bring back. Test plans have a Remove button too. It all happens only in your browser, and Undo all my changes brings back what was here before.",
       ),
     },
     {
       when: /\b(add|create|new|write|report)\b.*\b(bug|defect)/,
       answer: say(
-        "Open Bugs and choose Report a bug. Give it a title and a page, describe the steps to repeat it, then choose Save. Everyone can do this, without an account.",
+        "Open Bugs and choose Report a bug. Give it a title and a page, describe the steps to repeat it, then choose Save. It is saved only in your browser.",
         { label: "Report a bug", href: "/bugs/new" },
+      ),
+    },
+    {
+      when: /\b(add|create|new|write|make)\b.*\bplans?\b/,
+      answer: say(
+        "Open Test plans and choose New test plan. Give it a name, choose its test cases, then choose Save. You can change the other plans too. It is saved only in your browser.",
+        { label: "Open test plans", href: "/plans" },
       ),
     },
     {
       when: /\b(add|create|new|write)\b.*\b(case|test|check)/,
       answer: say(
-        "Open Test cases and choose New case. Give it a title and a page, add the steps with their expected results, then choose Save. Everyone can do this, without an account.",
+        "Open Test cases and choose New case. Give it a title and a page, add the steps with their expected results, then choose Save. It is saved only in your browser.",
         { label: "New test case", href: "/cases/new" },
       ),
     },
     {
       when: /\b(edit|change|update)\b/,
       answer: say(
-        "Open the test case or bug and choose Edit. You can change its status without that, on its own page. The history keeps every earlier version.",
+        "Open the test case or bug and choose Edit. You can change its status without that, on its own page. The history keeps the earlier versions, and your changes stay in this browser.",
       ),
     },
     { when: /\b(fail|failed|failing|fails|broke|broken)\b/, answer: (q) => this.failures(q) },

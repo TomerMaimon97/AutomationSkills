@@ -11,7 +11,6 @@ from utilities.types.server import ServerRequest
 OWNER_TOKEN: Final = "made-up-owner-" * 3
 ADDRESS_HEADER: Final = "x-visitor-address"
 VISITOR: Final = "203.0.113.5"
-OTHER_VISITOR: Final = "203.0.113.6"
 # Nothing listens on port 1.
 CLOSED_DATABASE: Final = "postgresql://made-up@127.0.0.1:1/made-up"
 DATABASE_PROBLEM: Final = "OperationalError"

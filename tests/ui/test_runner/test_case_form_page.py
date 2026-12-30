@@ -19,14 +19,16 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.smoke
 @pytest.mark.testcase("TC-0033")
 def test_a_visitor_creates_a_case(runner: TestRunnerManager) -> None:
-    """A visitor can create a test case without an account, and it is stored."""
+    """A visitor can create a test case, which stays in their browser and never reaches us."""
     title = CaseFactory().title()
     runner.ui.case_form.open()
     runner.ui.case_form.save(title, PAGE_NAME)
 
     Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
-    answer = Verify.response(runner.api.cases.read(runner.ui.case.record_id)).has_status(200)
-    Verify.value(answer.fits(StoredRecord).content.title, Check.TITLE).equals(title)
+    runner.ui.page.reload()
+    Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
+    found = Verify.response(runner.api.cases.find(title)).has_status(200).fits(StoredList)
+    Verify.value(found.total, Check.TOTAL).equals(0)
 
 
 @pytest.mark.testcase("TC-0034")
@@ -96,5 +98,6 @@ def test_saving_twice_creates_one_case(runner: TestRunnerManager) -> None:
     runner.ui.case_form.submit.double_click()
 
     Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
-    found = Verify.response(runner.api.cases.find(title)).has_status(200).fits(StoredList)
-    Verify.value(found.total, Check.TOTAL).equals(1)
+    runner.ui.case_list.open()
+    runner.ui.case_list.search(title)
+    Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([title])

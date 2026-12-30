@@ -5,10 +5,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from resources.names import ServerPath
-from test_runner.server.access import Cached, ChangeAuthor, Counted, Database
+from test_runner.server.access import Cached, Database, OwnerOnly
 from test_runner.server.storage.records import RecordStore
 from test_runner.server.types.cases_page import CaseContent, CaseFilter
 from test_runner.server.types.record import (
+    Author,
     Record,
     RecordKind,
     RecordList,
@@ -46,15 +47,15 @@ def read_case_history(record_id: Identifier, cases: Cases) -> list[Revision[Case
     return cases.history(record_id)
 
 
-@router.post(ServerPath.CASES, status_code=201, dependencies=[Counted])
-def create_case(content: CaseContent, cases: Cases, who: ChangeAuthor) -> Record[CaseContent]:
+@router.post(ServerPath.CASES, status_code=201, dependencies=[OwnerOnly])
+def create_case(content: CaseContent, cases: Cases) -> Record[CaseContent]:
     """Save a new test case, and give it an ID."""
-    return cases.create(content, who)
+    return cases.create(content, Author.OWNER)
 
 
-@router.put(ServerPath.CASE, dependencies=[Counted])
+@router.put(ServerPath.CASE, dependencies=[OwnerOnly])
 def update_case(
-    record_id: Identifier, update: RecordUpdate[CaseContent], cases: Cases, who: ChangeAuthor
+    record_id: Identifier, update: RecordUpdate[CaseContent], cases: Cases
 ) -> Record[CaseContent]:
     """Replace the content of one test case. This also archives it and undoes changes."""
-    return cases.update(record_id, update, who)
+    return cases.update(record_id, update, Author.OWNER)

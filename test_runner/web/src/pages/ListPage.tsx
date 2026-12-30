@@ -22,6 +22,7 @@ import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Cell } from "../components/Value";
+import { VisitorNote } from "../components/VisitorNote";
 import type { Kind } from "../kinds/kind";
 
 const TYPING_PAUSE = 300;
@@ -47,6 +48,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
         </VStack>
         <Button label={kind.create} variant="primary" href={`/${kind.path}/new`} />
       </HStack>
+      <VisitorNote onUndone={reload} />
 
       <HStack gap={3} wrap="wrap" vAlign="end">
         <SearchBox value={params.get("search") ?? ""} onChange={(text) => change("search", text)} />
@@ -100,7 +102,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
                 description={
                   isFiltered
                     ? "Try fewer filters or another word."
-                    : "They appear here once the owner adds them."
+                    : "Add the first one, and it appears here."
                 }
                 actions={isFiltered && <Button label="Clear filters" onClick={clear} />}
               />
