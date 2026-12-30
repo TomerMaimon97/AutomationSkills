@@ -27,12 +27,9 @@ def test_search_returns_only_matching_products(toolshop: ToolshopManager) -> Non
     """A search returns the known product, and only products with a matching name."""
     response = toolshop.api.products.search(SEARCH_TEXT)
 
-    names = [
-        product.name for product in Verify.response(response).has_status(200).fits(ProductList).data
-    ]
-    Verify.items(names).includes(KNOWN_PRODUCT).all_match(
-        lambda name: MATCHING_NAME.search(name) is not None, MATCH_RULE
-    )
+    products = Verify.response(response).has_status(200).fits(ProductList).data
+    names = [product.name for product in products]
+    Verify.items(names).includes(KNOWN_PRODUCT).all_match(MATCHING_NAME, MATCH_RULE)
 
 
 @pytest.mark.prod_safe
@@ -54,12 +51,9 @@ def test_search_for_two_words_matches_the_whole_text(toolshop: ToolshopManager) 
     """A search for two words finds only names that match the whole text."""
     response = toolshop.api.products.search(TWO_WORD_TEXT)
 
-    names = [
-        product.name for product in Verify.response(response).has_status(200).fits(ProductList).data
-    ]
-    Verify.items(names).all_match(
-        lambda name: TWO_WORD_NAME.search(name) is not None, TWO_WORD_RULE
-    )
+    products = Verify.response(response).has_status(200).fits(ProductList).data
+    names = [product.name for product in products]
+    Verify.items(names).all_match(TWO_WORD_NAME, TWO_WORD_RULE)
 
 
 @pytest.mark.prod_safe
@@ -78,10 +72,11 @@ def test_search_without_a_match_returns_an_empty_list(toolshop: ToolshopManager)
 def test_page_after_the_last_is_empty_and_keeps_the_total(toolshop: ToolshopManager) -> None:
     """The page after the last one is empty, and still reports the right total."""
     first = Verify.response(toolshop.api.products.search(SEARCH_TEXT)).fits(ProductList)
+    Verify.value(first.total, Check.TOTAL).differs_from(0)
+
     response = toolshop.api.products.search(SEARCH_TEXT, page=first.last_page + 1)
 
     after_last = Verify.response(response).has_status(200).fits(ProductList)
-    Verify.value(first.total, Check.TOTAL).differs_from(0)
     Verify.value(after_last.total, Check.TOTAL).equals(first.total)
     Verify.value(after_last.data, Check.PRODUCTS).equals([])
 

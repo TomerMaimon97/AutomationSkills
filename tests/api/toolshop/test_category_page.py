@@ -55,8 +55,8 @@ def test_unsorted_pages_of_a_category_show_every_product_once(
     """Without sorting, all pages of a category together show every product only once."""
     listing = toolshop.catalog.read(main_category=HAND_TOOLS)
 
-    Verify.items(listing.products).all_match(
-        lambda product: product.category.id in hand_tools, Check.IN_CATEGORY
+    Verify.items([product.category.id for product in listing.products]).all_in(
+        hand_tools, Check.IN_CATEGORY
     )
     # Known bug: some products repeat, and others never appear.
     with KnownDefect(Defect.CATEGORY_UNSORTED_PAGES):

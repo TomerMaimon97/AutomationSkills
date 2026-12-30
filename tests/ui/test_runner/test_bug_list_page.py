@@ -24,7 +24,10 @@ pytestmark = pytest.mark.private_only
 def test_severity_filter_narrows_the_list(
     runner: TestRunnerManager, stored_bug: StoredRecord
 ) -> None:
-    """The severity filter shows a bug only under its own severity."""
+    """The severity filter shows a bug only under its own severity.
+
+    Flow: search for the bug, choose another severity, then choose its own.
+    """
     runner.ui.bug_list.open()
     runner.ui.bug_list.search(stored_bug.content.title)
     runner.ui.bug_list.choose(SEVERITY_FILTER, OTHER_SEVERITY)
@@ -39,7 +42,10 @@ def test_severity_filter_narrows_the_list(
 def test_source_filter_narrows_the_list(
     runner: TestRunnerManager, stored_bug: StoredRecord
 ) -> None:
-    """The source filter shows a bug only under the part of the site that is at fault."""
+    """The source filter shows a bug only under the part of the site that is at fault.
+
+    Flow: search for the bug, choose another source, then choose its own.
+    """
     runner.ui.bug_list.open()
     runner.ui.bug_list.search(stored_bug.content.title)
     runner.ui.bug_list.choose(SOURCE_FILTER, OTHER_SOURCE)

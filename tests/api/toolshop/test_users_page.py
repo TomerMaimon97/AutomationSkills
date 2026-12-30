@@ -129,9 +129,11 @@ def test_password_alone_does_not_open_an_account_with_totp(
 
     challenge = Verify.response(response).has_status(200).fits(TotpChallenge)
     Verify.value(challenge.requires_totp, Check.REQUIRES_TOTP).equals(expected=True)
+
     refused = toolshop.api.users.me(challenge.access_token)
     Verify.response(refused).has_status(401)
     Verify.items(refused.text()).excludes(totp_account.account.email)
+
     # The token is real: with a code, it completes the sign-in.
     code = TotpGenerator(totp_account.secret).code()
     completed = toolshop.api.users.log_in_with_code(challenge.access_token, code)
@@ -158,8 +160,8 @@ def test_totp_sign_in_resets_the_failure_count(
     code = TotpGenerator(totp_account.secret).code()
     completed = toolshop.api.users.log_in_with_code(challenge.access_token, code)
     Verify.response(completed).has_status(200).fits(AccessToken)
-    Verify.response(toolshop.api.users.log_in(wrong)).has_status(401)
 
+    Verify.response(toolshop.api.users.log_in(wrong)).has_status(401)
     signed_in = toolshop.api.users.log_in(account)
     # Known bug: the earlier failures still count, so the account is locked.
     with KnownDefect(Defect.LOGIN_TOTP_COUNT):

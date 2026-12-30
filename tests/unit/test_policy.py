@@ -37,6 +37,7 @@ def test_runs_when_nothing_blocks_it() -> None:
 def test_skips_and_names_only_the_missing_features() -> None:
     """A skipped test names the features that are missing, and not the ones that exist."""
     reason = RunPolicy(SHOP).skip_reason(SUPPORTED | UNSUPPORTED, prod_safe=True, intrusive=False)
+
     Verify.value(reason).equals(
         PolicyMessage.MISSING_FEATURES.format(target=TARGET, features=UNSUPPORTED_TEXT)
     )
@@ -47,6 +48,7 @@ def test_unmarked_test_cannot_run_on_prod() -> None:
     reason = RunPolicy(replace(SHOP, prod_safe_only=True)).skip_reason(
         set(), prod_safe=False, intrusive=False
     )
+
     Verify.value(reason).equals(PolicyMessage.PROD_SAFE_ONLY.format(target=TARGET))
 
 
@@ -55,6 +57,7 @@ def test_marked_test_runs_on_prod() -> None:
     reason = RunPolicy(replace(SHOP, prod_safe_only=True)).skip_reason(
         set(), prod_safe=True, intrusive=False
     )
+
     Verify.value(reason).equals(None)
 
 
@@ -63,6 +66,7 @@ def test_unavailable_environment_blocks_everything(prod_safe: bool) -> None:
     """Nothing runs on an environment that does not exist, whatever its marks."""
     environment = replace(SHOP, availability=Availability.UNAVAILABLE)
     reason = RunPolicy(environment).skip_reason(set(), prod_safe=prod_safe, intrusive=False)
+
     Verify.value(reason).equals(PolicyMessage.NOT_AVAILABLE.format(target=TARGET))
 
 
@@ -75,6 +79,7 @@ def test_allows_workers_up_to_the_limit(workers: int | None) -> None:
 def test_rejects_more_workers_than_the_site_allows() -> None:
     """Too many parallel workers are refused, and the message states the limit."""
     reason = RunPolicy(replace(SHOP, max_workers=2)).too_many_workers(8)
+
     Verify.value(reason).equals(
         PolicyMessage.TOO_MANY_WORKERS.format(target=TARGET, limit=2, workers=8)
     )
@@ -88,6 +93,7 @@ def test_intrusive_test_never_runs_on_a_public_site(
     """A test with attack-style input is skipped on a public site, even if it is marked as safe."""
     environment = replace(SHOP, availability=availability)
     reason = RunPolicy(environment).skip_reason(set(), prod_safe=prod_safe, intrusive=True)
+
     Verify.value(reason).equals(
         PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.INTRUSIVE)
     )
@@ -111,6 +117,7 @@ def test_private_only_test_never_runs_on_a_public_site(
     reason = RunPolicy(environment).skip_reason(
         set(), prod_safe=prod_safe, intrusive=False, private_only=True
     )
+
     Verify.value(reason).equals(
         PolicyMessage.PRIVATE_ONLY.format(target=TARGET, marker=Marker.PRIVATE_ONLY)
     )
@@ -122,6 +129,7 @@ def test_private_only_test_runs_on_a_private_copy() -> None:
     reason = RunPolicy(environment).skip_reason(
         set(), prod_safe=False, intrusive=False, private_only=True
     )
+
     Verify.value(reason).equals(None)
 
 

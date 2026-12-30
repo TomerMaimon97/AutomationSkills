@@ -41,6 +41,7 @@ def test_function_over_the_limit_fails(tmp_path: Path) -> None:
     expected = ScriptMessage.FUNCTION_TOO_LONG.format(
         path=path, line=1, name=FUNCTION_NAME, lines=51, limit=50
     )
+
     Verify.value(CHECKER.check(path).errors).equals([expected])
 
 

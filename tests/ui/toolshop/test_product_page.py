@@ -39,14 +39,6 @@ def product(toolshop: ToolshopManager) -> CatalogProduct:
     return product
 
 
-def open_mocked(toolshop: ToolshopManager, mocked: MockedProduct) -> None:
-    """Open the page of a made-up product without related products, and wait for its name."""
-    toolshop.network.mock_json(UrlPattern.PRODUCT.format(product_id=MOCKED_ID), mocked.as_json())
-    toolshop.network.mock_json(UrlPattern.RELATED_PRODUCTS.format(product_id=MOCKED_ID), [])
-    toolshop.ui.product.open_product(MOCKED_ID)
-    Verify.element(toolshop.ui.product.name, Check.PRODUCT_NAME).contains_text(mocked.name)
-
-
 @pytest.mark.smoke
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("current_frontend")
@@ -56,9 +48,9 @@ def test_product_page_shows_what_the_api_returns(toolshop: ToolshopManager) -> N
 
     Flow: choose a product in a category, read the API's answer, compare every detail on the page.
     """
-    listing = toolshop.shown_list.after(
-        lambda: toolshop.ui.category.open_category(HAND_TOOLS), toolshop.ui.category.product_names
-    )
+    with toolshop.network.expect_response(UrlPattern.PRODUCT_LIST) as answer:
+        toolshop.ui.category.open_category(HAND_TOOLS)
+    listing = toolshop.shown_list.read(answer.value, toolshop.ui.category.product_names)
     # The name of an eco-friendly product holds its badge too.
     chosen = next(product for product in listing.data if not product.is_eco_friendly)
 
@@ -72,23 +64,37 @@ def test_product_page_shows_what_the_api_returns(toolshop: ToolshopManager) -> N
     Verify.page(toolshop.ui.product.page).is_at(
         toolshop.ui.product.path.format(product_id=chosen.id)
     )
-    for element, expected, description in (
-        (toolshop.ui.product.name, product.name, Check.PRODUCT_NAME),
-        (toolshop.ui.product.description, product.description, Check.DESCRIPTION),
-        (toolshop.ui.product.category, product.category.name, Check.PRODUCT_CATEGORY),
-        (toolshop.ui.product.brand, product.brand.name, Check.PRODUCT_BRAND),
-        (toolshop.ui.product.price, f"{product.price:.2f}", Check.PRODUCT_PRICE),
-        (toolshop.ui.product.co2_rating, product.co2_rating, Check.CO2_RATING),
-    ):
-        Verify.element(element, description).has_texts([expected])
+
+    Verify.element(toolshop.ui.product.name, Check.PRODUCT_NAME).has_texts([product.name])
+    Verify.element(toolshop.ui.product.description, Check.DESCRIPTION).has_texts(
+        [product.description]
+    )
+    Verify.element(toolshop.ui.product.category, Check.PRODUCT_CATEGORY).has_texts(
+        [product.category.name]
+    )
+    Verify.element(toolshop.ui.product.brand, Check.PRODUCT_BRAND).has_texts([product.brand.name])
+    Verify.element(toolshop.ui.product.price, Check.PRODUCT_PRICE).has_texts(
+        [f"{product.price:.2f}"]
+    )
+    Verify.element(toolshop.ui.product.co2_rating, Check.CO2_RATING).has_texts([product.co2_rating])
 
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("product_specs", "current_frontend")
 @pytest.mark.testcase("TC-0224")
 def test_specifications_show_every_value_with_its_unit(toolshop: ToolshopManager) -> None:
-    """Each specification shows its name and value, and a unit only if it has one."""
-    open_mocked(toolshop, MOCKED_SPECIFIED)
+    """Each specification shows its name and value, and a unit only if it has one.
+
+    Flow: open a made-up product with specifications, then check them row by row.
+    """
+    toolshop.network.mock_json(
+        UrlPattern.PRODUCT.format(product_id=MOCKED_ID), MOCKED_SPECIFIED.as_json()
+    )
+    toolshop.network.mock_json(UrlPattern.RELATED_PRODUCTS.format(product_id=MOCKED_ID), [])
+    toolshop.ui.product.open_product(MOCKED_ID)
+    Verify.element(toolshop.ui.product.name, Check.PRODUCT_NAME).contains_text(
+        MOCKED_SPECIFIED.name
+    )
 
     expected = MOCKED_SPECIFIED.specifications
     rows = toolshop.ui.product.specifications
@@ -97,43 +103,51 @@ def test_specifications_show_every_value_with_its_unit(toolshop: ToolshopManager
         row = SpecificationRow(rows.nth(index))
         Verify.element(row.name, Check.SPECIFICATION_NAME).has_texts([specification.name])
         Verify.element(row.value, Check.SPECIFICATION_VALUE).has_texts([specification.value])
-        Verify.element(row.unit, Check.SPECIFICATION_UNIT).has_texts(
-            [specification.unit] if specification.unit else []
-        )
+        Verify.element(row.unit, Check.SPECIFICATION_UNIT).has_texts(specification.units)
 
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0225")
 @pytest.mark.parametrize(
-    "mocked", [MOCKED_ECO_FRIENDLY, MOCKED_ORDINARY], ids=["eco-friendly", "ordinary"]
+    ("mocked", "badges"),
+    [(MOCKED_ECO_FRIENDLY, 1), (MOCKED_ORDINARY, 0)],
+    ids=["eco-friendly", "ordinary"],
 )
 def test_only_eco_friendly_products_have_the_eco_badge(
-    toolshop: ToolshopManager, mocked: MockedProduct
+    toolshop: ToolshopManager, mocked: MockedProduct, badges: int
 ) -> None:
     """Eco-friendly products have the badge, and other products do not."""
-    open_mocked(toolshop, mocked)
+    toolshop.network.mock_json(UrlPattern.PRODUCT.format(product_id=MOCKED_ID), mocked.as_json())
+    toolshop.network.mock_json(UrlPattern.RELATED_PRODUCTS.format(product_id=MOCKED_ID), [])
+    toolshop.ui.product.open_product(MOCKED_ID)
+    Verify.element(toolshop.ui.product.name, Check.PRODUCT_NAME).contains_text(mocked.name)
 
-    Verify.element(toolshop.ui.product.eco_badge, Check.ECO_BADGE).has_count(
-        1 if mocked.is_eco_friendly else 0
-    )
+    Verify.element(toolshop.ui.product.eco_badge, Check.ECO_BADGE).has_count(badges)
 
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0226")
 def test_out_of_stock_product_cannot_be_added(toolshop: ToolshopManager) -> None:
-    """A product that is out of stock says so, and every control for buying it is disabled."""
-    open_mocked(toolshop, MOCKED_OUT_OF_STOCK)
+    """A product that is out of stock says so, and every control for buying it is disabled.
+
+    Flow: open a made-up product that is out of stock, then check the message and each control.
+    """
+    toolshop.network.mock_json(
+        UrlPattern.PRODUCT.format(product_id=MOCKED_ID), MOCKED_OUT_OF_STOCK.as_json()
+    )
+    toolshop.network.mock_json(UrlPattern.RELATED_PRODUCTS.format(product_id=MOCKED_ID), [])
+    toolshop.ui.product.open_product(MOCKED_ID)
+    Verify.element(toolshop.ui.product.name, Check.PRODUCT_NAME).contains_text(
+        MOCKED_OUT_OF_STOCK.name
+    )
 
     Verify.element(toolshop.ui.product.out_of_stock, Check.OUT_OF_STOCK).has_texts([OUT_OF_STOCK])
-    for element, description in (
-        (toolshop.ui.product.quantity, Check.PRODUCT_QUANTITY),
-        (toolshop.ui.product.less, Check.LESS_BUTTON),
-        (toolshop.ui.product.more, Check.MORE_BUTTON),
-        (toolshop.ui.product.add_to_cart, Check.ADD_BUTTON),
-    ):
-        Verify.element(element, description).is_disabled()
+    Verify.element(toolshop.ui.product.quantity, Check.PRODUCT_QUANTITY).is_disabled()
+    Verify.element(toolshop.ui.product.less, Check.LESS_BUTTON).is_disabled()
+    Verify.element(toolshop.ui.product.more, Check.MORE_BUTTON).is_disabled()
+    Verify.element(toolshop.ui.product.add_to_cart, Check.ADD_BUTTON).is_disabled()
 
 
 @pytest.mark.prod_safe
@@ -156,9 +170,7 @@ def test_typed_quantity_is_kept_between_1_and_99(
     toolshop.ui.product.quantity.fill(case.entered)
 
     quantity.has_value(str(case.kept))
-    Verify.element(toolshop.ui.product.messages, Check.MESSAGE).has_texts(
-        [case.message] if case.message else []
-    )
+    Verify.element(toolshop.ui.product.messages, Check.MESSAGE).has_texts(case.messages)
 
 
 @pytest.mark.prod_safe
@@ -244,11 +256,12 @@ def test_header_count_matches_the_cart_after_a_double_click(
     Verify.element(toolshop.ui.product.messages, Check.CONFIRMATION).has_texts(
         [ADDED_TO_CART] * max(carts, additions)
     )
+
     # Compare the number in the header with what the server stored.
     shown = int(toolshop.ui.product.header.cart_badge.text)
     cart_id = toolshop.ui.product.page.stored_for_tab(StorageKey.CART) or ""
     lines = toolshop.carts.read(cart_id).quantities
-    Verify.items(lines).all_match(lambda line: line[0] == product.id, Check.CART_LINES)
+    Verify.items([product_id for product_id, _ in lines]).all_equal(product.id, Check.CART_LINES)
     # Known bug: two carts are made, and the products are split between them.
     with KnownDefect(Defect.PRODUCT_DOUBLE_CLICK):
         Verify.value(shown, Check.HEADER_COUNT).equals(sum(quantity for _, quantity in lines))

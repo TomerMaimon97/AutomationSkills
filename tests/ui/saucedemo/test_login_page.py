@@ -1,18 +1,16 @@
 """UI tests of the SauceDemo sign-in page."""
 
-from collections.abc import Callable
-
 import pytest
 
 from resources.messages import Check
 from resources.test_data.saucedemo.inventory_page import INVENTORY_TITLE
 from resources.test_data.saucedemo.login_page import (
+    PROTECTED_PATHS,
     REFUSED_SIGN_INS,
     SIGN_IN_REQUIRED,
     STANDARD_USER,
 )
 from resources.types.saucedemo.login_page import RefusedSignIn
-from src.pages.base.base_page import BasePage
 from tests.fixtures.saucedemo_manager import SauceDemoManager
 from utilities.verifications.verify import Verify
 
@@ -45,25 +43,12 @@ def test_refused_sign_in_shows_the_reason(sauce: SauceDemoManager, refused: Refu
 @pytest.mark.security
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0268")
-@pytest.mark.parametrize(
-    "choose",
-    [
-        lambda sauce: sauce.ui.inventory,
-        lambda sauce: sauce.ui.cart,
-        lambda sauce: sauce.ui.checkout_details,
-        lambda sauce: sauce.ui.checkout_complete,
-    ],
-    ids=["products", "cart", "checkout-details", "checkout-complete"],
-)
-def test_shop_pages_need_a_sign_in(
-    sauce: SauceDemoManager, choose: Callable[[SauceDemoManager], BasePage]
-) -> None:
+@pytest.mark.parametrize("path", PROTECTED_PATHS.values(), ids=list(PROTECTED_PATHS))
+def test_shop_pages_need_a_sign_in(sauce: SauceDemoManager, path: str) -> None:
     """A shop page that is opened without signing in leads back to the login page."""
-    shop_page = choose(sauce)
+    sauce.ui.login.open_protected(path)
 
-    shop_page.open()
-
-    reason = SIGN_IN_REQUIRED.format(path=shop_page.path)
+    reason = SIGN_IN_REQUIRED.format(path=path)
     Verify.element(sauce.ui.login.error, Check.ERROR).has_texts([reason])
     Verify.page(sauce.ui.page).is_at(sauce.ui.login.path)
 

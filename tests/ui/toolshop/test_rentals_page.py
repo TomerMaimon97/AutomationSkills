@@ -32,15 +32,19 @@ def test_rentals_page_lists_every_rental(toolshop: ToolshopManager) -> None:
         toolshop.ui.rentals.open()
 
     listed = Verify.response(answer.value).has_status(200).fits(RentalList)
-    Verify.items(listed.data).all_match(lambda product: product.is_rental, Check.IS_RENTAL)
+    Verify.value(listed.data, Check.PRODUCTS).differs_from([])
+    not_rented = [product.name for product in listed.data if not product.is_rental]
+    Verify.value(not_rented, Check.IS_RENTAL).equals([])
     # The page has no page buttons, so one answer must hold them all.
     Verify.value(len(listed.data), Check.PRODUCT_COUNT).equals(listed.total)
+
     Verify.element(toolshop.ui.rentals.names, Check.PRODUCT_NAMES).has_texts(
         [product.name for product in listed.data]
     )
     Verify.element(toolshop.ui.rentals.descriptions, Check.DESCRIPTIONS).has_texts(
         [product.description for product in listed.data]
     )
+
     # Only the file names, because the folder is not part of the API's answer.
     files = [source.rpartition("/")[2] for source in toolshop.ui.rentals.pictures.attributes("src")]
     Verify.value(files, Check.PICTURES).equals(

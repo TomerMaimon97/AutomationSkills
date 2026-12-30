@@ -4,19 +4,15 @@ Tests marked ``prod_safe`` send nothing: every request that could change the sho
 and fails the test.
 """
 
-from dataclasses import replace
-
 import pytest
 
 from resources.messages import Check
 from resources.names import ApiPath, Defect, UrlPattern
-from resources.test_data.toolshop.checkout_page import EMAIL_INVALID
 from resources.test_data.toolshop.contact_page import (
-    ALL_MISSING,
-    BAD_EMAILS,
     EMPTY_TEXT_FILE,
     FILES_REFUSED_BY_SHOP,
     GREETING,
+    INCORRECT_FORMS,
     LOG_FILE,
     MESSAGE_SENT,
     MOCKED_MESSAGE,
@@ -26,7 +22,7 @@ from resources.test_data.toolshop.contact_page import (
     TEXT_TOO_SHORT,
     ContactMessageFactory,
 )
-from resources.types.toolshop.contact_page import MessageStatus, RefusedFile
+from resources.types.toolshop.contact_page import IncorrectForm, MessageStatus, RefusedFile
 from resources.types.toolshop.invoices_page import Guest
 from src.backend.types.toolshop.messages_page import GuestMessage, MessageList
 from src.backend.types.toolshop.users_page import SignedInCustomer
@@ -39,7 +35,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0178")
 def test_guest_can_send_a_message(toolshop: ToolshopManager, guest: Guest) -> None:
-    """A guest can send a message, and the shop receives exactly what was typed."""
+    """A guest can send a message, and the shop receives exactly what was typed.
+
+    Flow: fill in the form, send it, compare the answer of the shop with what was typed.
+    """
     message = ContactMessageFactory().build()
     toolshop.ui.contact.open()
     toolshop.ui.contact.enter_sender(guest)
@@ -101,10 +100,8 @@ def test_signed_in_customer_finds_the_sent_message(
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("current_frontend")
 @pytest.mark.testcase("TC-0180")
-@pytest.mark.parametrize("is_empty", [True, False], ids=["empty form", "badly formed email"])
-def test_form_names_the_fields_to_correct(
-    toolshop: ToolshopManager, guest: Guest, is_empty: bool
-) -> None:
+@pytest.mark.parametrize("form", INCORRECT_FORMS, ids=[form.name for form in INCORRECT_FORMS])
+def test_form_names_the_fields_to_correct(toolshop: ToolshopManager, form: IncorrectForm) -> None:
     """The form names each missing or badly formed field, and sends nothing.
 
     Flow: send an empty form, or one with a bad email address, then check the errors.
@@ -112,14 +109,11 @@ def test_form_names_the_fields_to_correct(
     # Stops and records every request that would change the shop.
     stopped = toolshop.network.allow_only((), toolshop.environment)
     toolshop.ui.contact.open()
-    if not is_empty:
-        toolshop.ui.contact.enter_sender(replace(guest, email=BAD_EMAILS[0].email))
-        toolshop.ui.contact.enter_message(ContactMessageFactory().build())
+    toolshop.ui.contact.enter(form.entered)
 
     toolshop.ui.contact.send()
 
-    expected = ALL_MISSING if is_empty else [EMAIL_INVALID]
-    Verify.element(toolshop.ui.contact.errors, Check.FORM_ERRORS).has_texts(expected)
+    Verify.element(toolshop.ui.contact.errors, Check.FORM_ERRORS).has_texts(form.errors)
     Verify.element(toolshop.ui.contact.confirmation, Check.THANK_YOU).has_count(0)
     Verify.value(stopped, Check.STOPPED_CHANGES).equals([])
 
@@ -226,7 +220,10 @@ def test_message_can_be_sent_with_an_empty_text_file(
 def test_shop_refuses_a_wrong_file_before_sending(
     toolshop: ToolshopManager, guest: Guest, case: RefusedFile
 ) -> None:
-    """The form refuses a wrong file with the reason, and sends nothing."""
+    """The form refuses a wrong file with the reason, and sends nothing.
+
+    Flow: fill in a correct form, attach the wrong file, send it, check the only error.
+    """
     # Stops and records every request that would change the shop.
     stopped = toolshop.network.allow_only((), toolshop.environment)
     toolshop.ui.contact.open()

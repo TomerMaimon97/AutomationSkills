@@ -86,7 +86,7 @@ class RequestGuard:
         # For routes that have a limit of their own.
         visitor = self._limiter.network(address)
         scope["state"] = {**scope.get("state", {}), "visitor": visitor}
-        if not self._limiter.allows(address):
+        if not self._limiter.allows(address, time.monotonic()):
             refusal = JSONResponse({"detail": ServerMessage.TOO_MANY}, 429, {"Retry-After": "60"})
             await refusal(scope, receive, send_protected)
             return

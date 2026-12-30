@@ -6,18 +6,9 @@ from resources.messages import Check
 from resources.names import Defect
 from resources.test_data.toolshop.home_page import FILTER_COMBINATIONS, STARTING_FILTER
 from resources.types.toolshop.products_page import FilterCombination, FilterKind, ProductSort
-from src.backend.types.toolshop.products_page import ProductListing
 from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
 from utilities.verifications.verify import Verify
-
-
-def verify_order(listing: ProductListing, sort: ProductSort) -> None:
-    """Verify that all pages together are in order."""
-    values = listing.values(sort)
-    # Equal values would be in order however the shop sorts.
-    Verify.value(values[0], Check.SORTED_VALUES).differs_from(values[-1])
-    Verify.value(values, Check.SORTED_VALUES).equals(sorted(values, reverse=sort.is_descending))
 
 
 @pytest.mark.prod_safe
@@ -35,7 +26,10 @@ def test_sorting_orders_the_whole_list(toolshop: ToolshopManager, sort: ProductS
     """Sorting by name or price orders all pages together, and repeats no product."""
     listing = toolshop.catalog.read(STARTING_FILTER, sort=sort)
 
-    verify_order(listing, sort)
+    values = listing.values(sort)
+    # Equal values would be in order however the shop sorts.
+    Verify.value(values[0], Check.SORTED_VALUES).differs_from(values[-1])
+    Verify.value(values, Check.SORTED_VALUES).equals(sorted(values, reverse=sort.is_descending))
     Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])
 
 
@@ -47,7 +41,11 @@ def test_sorting_by_co2_rating_orders_the_whole_list(
 ) -> None:
     """Sorting by CO2 rating orders all pages together."""
     # Repeated products are left out on purpose: many share a rating, and prod repeats them.
-    verify_order(toolshop.catalog.read(STARTING_FILTER, sort=sort), sort)
+    values = toolshop.catalog.read(STARTING_FILTER, sort=sort).values(sort)
+
+    # Equal values would be in order however the shop sorts.
+    Verify.value(values[0], Check.SORTED_VALUES).differs_from(values[-1])
+    Verify.value(values, Check.SORTED_VALUES).equals(sorted(values, reverse=sort.is_descending))
 
 
 @pytest.mark.private_only
@@ -56,9 +54,10 @@ def test_unsorted_pages_show_every_product_once(toolshop: ToolshopManager) -> No
     """Without sorting, all pages together show every product only once."""
     listing = toolshop.catalog.read(STARTING_FILTER)
 
-    Verify.items(listing.products).all_match(
-        lambda product: product.matches(STARTING_FILTER), Check.IN_PRICE_RANGE
-    )
+    Verify.value(listing.products, Check.PRODUCTS).differs_from([])
+    outside = [item.name for item in listing.products if not item.matches(STARTING_FILTER)]
+    Verify.value(outside, Check.IN_PRICE_RANGE).equals([])
+
     # Known bug: some products repeat, and others never appear.
     with KnownDefect(Defect.HOME_UNSORTED_PAGES):
         Verify.value(listing.repeated, Check.REPEATED_PRODUCTS).equals([])

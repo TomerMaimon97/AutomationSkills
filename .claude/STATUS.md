@@ -16,6 +16,7 @@
 - One manager per site for the tests: `toolshop`, `runner` and `sauce`, instead of up to six fixtures per test
 - Every test has a short description, and longer ones describe their flow
 - One log for the tests and the Test Runner server, without secrets
+- Every test reads from top to bottom like the accessibility test of the bug pages, in short blocks that act and then check
 
 ## Track A: tests
 
@@ -66,6 +67,8 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The detective keeps moving, at the owner's request. It has a pause button, stands still when pointed at, and does not walk for visitors who ask for less motion. The pause and shrink buttons show only on hover, at the owner's request, and also for the keyboard; a touch screen has no hover, so there they always show. A new bubble stands still for six seconds before it walks along.
 - Each site has one manager, at the owner's request, with its pages, API, network and test setup. A test takes that and its data, nothing else of the site. The Toolshop checkout is part of it since 2026-12-29, but still comes only from its own fixture, whose guard stops real orders on public sites. `axe_scanner` stays separate, because it must stop animations before a page opens.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
+- Functions take values and objects, never other functions, at the owner's request; only a library may demand one. A unit test checks it. The React code of the website is exempt, because React passes click handlers as functions.
+- Tests that follow two paths, such as TC-0217, TC-0222 and TC-0124, stay one test each, because splitting them needs new test cases.
 - The command-line scripts are in `src/scripts`, to keep the root clean.
 - Tests carry only marks that select them, protect a site or do work. Requirement IDs are on the cases in Test Runner, not on the tests.
 - The site is chosen once, in the header, for the whole website, and is part of the address of the dashboard and the lists. On one case, bug or run, another site opens its list; a form stays open, so nothing typed is lost. Colours follow the computer until the visitor chooses.

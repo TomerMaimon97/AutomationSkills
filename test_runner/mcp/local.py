@@ -13,6 +13,7 @@ from resources.names import EnvironmentVariable
 from test_runner.mcp.agent_tools import AgentTools
 from utilities.integrations.mcp_utils.mcp_server import McpServer
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.integrations.postgres_utils.postgres_source import PostgresSource
 
 NAME: Final = "test-runner"
 
@@ -28,7 +29,7 @@ class LocalMcpServer:
         if not PostgresDatabase.is_local(database):
             name = EnvironmentVariable.DATABASE_URL
             raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
-        self._tools = AgentTools(lambda: PostgresDatabase(database))
+        self._tools = AgentTools(PostgresSource(database))
 
     def server(self) -> McpServer:
         """Return the server with its tools."""

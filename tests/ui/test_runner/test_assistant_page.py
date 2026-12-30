@@ -125,7 +125,10 @@ def test_the_bot_answers_without_an_ai_key(
 @pytest.mark.testcase("TC-0570")
 @pytest.mark.usefixtures("made_up_ai")
 def test_assistant_answers_about_the_chosen_site(runner: TestRunnerManager) -> None:
-    """On the dashboard, a question is about the site that was chosen."""
+    """On the dashboard, a question is about the site that was chosen.
+
+    Flow: choose a site, ask the AI, check that the question names the site.
+    """
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.dashboard.open()
     runner.ui.dashboard.choose_site(ONE_SITE)

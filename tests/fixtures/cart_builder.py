@@ -2,10 +2,14 @@
 
 from collections import Counter
 from decimal import Decimal
-from functools import cache
 
 from resources.messages import Check, Failure
-from resources.types.toolshop.cart_page import Basket, Location, LocationDiscount
+from resources.types.toolshop.cart_page import (
+    NO_LOCATION_DISCOUNT,
+    Basket,
+    Location,
+    LocationDiscount,
+)
 from resources.types.toolshop.products_page import ProductKind
 from src.backend.pages.toolshop.cart_page import CartPage
 from src.backend.pages.toolshop.products_page import ProductsPage
@@ -25,7 +29,7 @@ class CartBuilder:
         self._products_page = products_page
         self._cart_page = cart_page
         # Listing products is slow, and tests never change them.
-        self._list = cache(self._load)
+        self._listed: dict[ProductKind, list[CatalogProduct]] = {}
 
     def products(self, kind: ProductKind, count: int = 1) -> list[CatalogProduct]:
         """Return this many different products of a kind, or fail if the shop has too few."""
@@ -36,8 +40,10 @@ class CartBuilder:
             )
         return suitable[:count]
 
-    def location_discount(self, location: Location) -> LocationDiscount:
+    def location_discount(self, location: Location | None) -> LocationDiscount:
         """Return the discount that the shop gives a location. No rule for it is documented."""
+        if location is None:
+            return NO_LOCATION_DISCOUNT
         (product,) = self.products(ProductKind.ORDINARY)
         cart = self.fill_with(CartEntry(product=product, quantity=1), location=location)
         (line,) = self.read(cart.id).cart_items
@@ -93,6 +99,9 @@ class CartBuilder:
         """Read a cart back."""
         return Verify.response(self._cart_page.read(cart_id)).has_status(200).fits(Cart)
 
-    def _load(self, kind: ProductKind) -> list[CatalogProduct]:
-        listed = Verify.response(self._products_page.list_kind(kind)).has_status(200)
-        return [product for product in listed.fits(Catalog).data if product.suits(kind)]
+    def _list(self, kind: ProductKind) -> list[CatalogProduct]:
+        if kind not in self._listed:
+            answer = Verify.response(self._products_page.list_kind(kind)).has_status(200)
+            products = answer.fits(Catalog).data
+            self._listed[kind] = [product for product in products if product.suits(kind)]
+        return self._listed[kind]

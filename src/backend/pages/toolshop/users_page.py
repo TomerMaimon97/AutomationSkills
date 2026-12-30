@@ -86,6 +86,14 @@ class UsersPage:
         ):
             return self.api.patch(ApiPath.USER.format(user_id=user_id), fields, token=token)
 
+    def change_phone(
+        self, user_id: str | int, account: Account, token: str, *, is_whole: bool
+    ) -> Response:
+        """Save the phone number of this account, by sending its whole profile or only the phone."""
+        if is_whole:
+            return self.replace(user_id, account, token)
+        return self.change(user_id, {"phone": account.phone}, token)
+
     def change_password(self, change: PasswordChange, token: str) -> Response:
         """Change the password of the customer that the token belongs to."""
         with AllureReport.step(Step.CHANGE_PASSWORD):

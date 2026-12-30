@@ -21,6 +21,8 @@ from src.scripts.install_skills import SkillInstaller
 from src.scripts.types.source import Source
 from utilities.verifications.verify import Verify
 
+FULL_COMMIT = re.compile(r"\A[0-9a-f]{40}\Z")
+
 
 def git(folder: Path, *arguments: str) -> str:
     """Run Git in a folder and return its output."""
@@ -76,8 +78,6 @@ def test_replaces_an_older_copy_completely(source: Source, target: Path) -> None
 
 def test_every_listed_skill_is_pinned_to_a_full_commit() -> None:
     """Every skill that we list names one exact commit."""
-    sources = SkillInstaller().sources()
+    commits = [source.commit for source in SkillInstaller().sources()]
 
-    Verify.items(sources).all_match(
-        lambda source: re.fullmatch(r"[0-9a-f]{40}", source.commit) is not None, Check.PINNED
-    )
+    Verify.items(commits).all_match(FULL_COMMIT, Check.PINNED)

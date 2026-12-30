@@ -80,9 +80,13 @@ def test_every_known_defect_is_in_the_starting_data() -> None:
 def test_importing_again_keeps_an_edit(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
-    """A second import adds nothing, and does not overwrite what someone edited."""
+    """A second import adds nothing, and does not overwrite what someone edited.
+
+    Flow: import, edit a case, then import again and read the case and a bug.
+    """
     importer = RecordImporter(tables, RECORDS, {FIRST_CASE: LINKED_TEST})
     Verify.value(importer.run()).equals(len(CASES) + len(BUGS))
+
     edited = replace(CASES[FIRST_CASE], title=NEW_TITLE)
     cases.update(FIRST_CASE, RecordUpdate(version=1, content=edited), Author.OWNER)
 
@@ -108,7 +112,10 @@ def test_only_cases_with_a_test_are_linked(
 def test_an_export_holds_every_record_and_its_edits(
     tables: PostgresDatabase, cases: RecordStore[CaseContent]
 ) -> None:
-    """An export holds every record with its latest changes, however many there are."""
+    """An export holds every record with its latest changes, however many there are.
+
+    Flow: import records, archive one, add more than fit on a page, then export them all.
+    """
     before = len(RecordExporter(tables).run().cases)
     RecordImporter(tables, RECORDS, {}).run()
     archived = replace(CASES[FIRST_CASE], archived=True)

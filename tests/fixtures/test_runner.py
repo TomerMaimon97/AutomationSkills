@@ -1,7 +1,5 @@
 """Fixtures for the Test Runner server and website."""
 
-from contextlib import nullcontext
-
 import pytest
 
 from resources.test_data.server import (
@@ -13,6 +11,7 @@ from resources.test_data.server import (
 from test_runner.server.app import create_app
 from test_runner.server.storage.schema import Schema
 from test_runner.server.types.services import Services
+from tests.fixtures.shared_database import SharedDatabase
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -31,7 +30,7 @@ def tables(database: PostgresDatabase) -> PostgresDatabase:
 def server(tables: PostgresDatabase) -> ServerClient:
     """Start a server inside the test. Its changes disappear with the test."""
     services = Services(
-        connect=lambda: nullcontext(tables),
+        database=SharedDatabase(tables),
         owner_token=OWNER_TOKEN,
         upload_token=UPLOAD_TOKEN,
     )

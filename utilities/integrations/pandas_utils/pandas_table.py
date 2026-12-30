@@ -80,7 +80,7 @@ class PandasTable[Row]:
         except ValidationError as error:
             problems = "; ".join(
                 Failure.FIELD.format(
-                    field=".".join(map(str, problem["loc"])), problem=problem["msg"]
+                    field=".".join(str(part) for part in problem["loc"]), problem=problem["msg"]
                 )
                 for problem in error.errors(include_input=False)
             )

@@ -20,31 +20,29 @@ from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.verifications.verify import Verify
 
 
-def verify_can_sign_in(toolshop: ToolshopManager, account: Account) -> None:
-    """Verify that an account signs in, and shows the name and email it was registered with."""
-    session = Verify.response(toolshop.api.users.log_in(account)).has_status(200).fits(AccessToken)
-    own = (
-        Verify.response(toolshop.api.users.me(session.access_token)).has_status(200).fits(Customer)
-    )
-    with Verify.softly() as soft:
-        soft.equal(own.first_name, account.first_name, Check.FIRST_NAME)
-        soft.equal(own.last_name, account.last_name, Check.LAST_NAME)
-        soft.equal(own.email, account.email, Check.EMAIL)
-
-
 @pytest.mark.smoke
 @pytest.mark.security
 @pytest.mark.testcase("TC-0151")
 def test_new_account_can_sign_in_and_its_password_is_not_returned(
     toolshop: ToolshopManager,
 ) -> None:
-    """A new account can sign in, and the answer to the registration does not hold its password."""
+    """A new account can sign in, and the answer to the registration does not hold its password.
+
+    Flow: register, look for the password in the answer, sign in, compare the account.
+    """
     account = AccountFactory().build()
 
     registered = toolshop.api.users.register(account)
 
     Verify.response(registered).has_status(201).hides_password(account.password)
-    verify_can_sign_in(toolshop, account)
+
+    signed_in = Verify.response(toolshop.api.users.log_in(account)).has_status(200)
+    token = signed_in.fits(AccessToken).access_token
+    own = Verify.response(toolshop.api.users.me(token)).has_status(200).fits(Customer)
+    with Verify.softly() as soft:
+        soft.equal(own.first_name, account.first_name, Check.FIRST_NAME)
+        soft.equal(own.last_name, account.last_name, Check.LAST_NAME)
+        soft.equal(own.email, account.email, Check.EMAIL)
 
 
 @pytest.mark.testcase("TC-0153")
@@ -62,6 +60,7 @@ def test_registered_email_is_refused(
     refused = toolshop.api.users.register(second)
 
     Verify.response(refused).has_status(409).refuses_only("email", EMAIL_TAKEN)
+
     Verify.response(toolshop.api.users.log_in(account)).has_status(200).fits(AccessToken)
     Verify.response(toolshop.api.users.log_in(second)).has_status(401)
 
@@ -78,6 +77,7 @@ def test_password_that_breaks_a_rule_is_refused(
     refused = toolshop.api.users.register(replace(valid, password=broken.password))
 
     Verify.response(refused).has_status(422).refuses_only(AccountField.PASSWORD, broken.rule)
+
     # The email is still free, so the refused account was not stored.
     Verify.response(toolshop.api.users.register(valid)).has_status(201)
 
@@ -87,12 +87,21 @@ def test_password_that_breaks_a_rule_is_refused(
 def test_values_at_their_limits_are_accepted(
     toolshop: ToolshopManager, field: AccountField, length: int
 ) -> None:
-    """A value of exactly the longest or shortest allowed length is accepted and kept."""
+    """A value of exactly the longest or shortest allowed length is accepted and kept.
+
+    Flow: register with the value, sign in, compare the account.
+    """
     account = AccountFactory().with_length(AccountFactory().build(), field, length)
 
     Verify.response(toolshop.api.users.register(account)).has_status(201)
 
-    verify_can_sign_in(toolshop, account)
+    signed_in = Verify.response(toolshop.api.users.log_in(account)).has_status(200)
+    token = signed_in.fits(AccessToken).access_token
+    own = Verify.response(toolshop.api.users.me(token)).has_status(200).fits(Customer)
+    with Verify.softly() as soft:
+        soft.equal(own.first_name, account.first_name, Check.FIRST_NAME)
+        soft.equal(own.last_name, account.last_name, Check.LAST_NAME)
+        soft.equal(own.email, account.email, Check.EMAIL)
 
 
 @pytest.mark.testcase("TC-0157")

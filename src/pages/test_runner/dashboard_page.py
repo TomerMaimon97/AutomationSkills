@@ -12,7 +12,9 @@ from utilities.integrations.playwright_utils.playwright_element import Element
 class DashboardPage(BasePage):
     """The figures, and the switches for the site and the colours that other pages share."""
 
-    figures: Element = field(init=False)
+    cases: Element = field(init=False)
+    automated: Element = field(init=False)
+    open_bugs: Element = field(init=False)
     names: Element = field(init=False)
     runs: Element = field(init=False)
     cases_link: Element = field(init=False)
@@ -22,7 +24,10 @@ class DashboardPage(BasePage):
     dark_page: Element = field(init=False)
 
     def __post_init__(self) -> None:
-        self.figures = self.page.by_css("dd.figure")
+        figures = self.page.by_css("dd.figure")
+        self.cases = figures.nth(0)
+        self.automated = figures.nth(1)
+        self.open_bugs = figures.nth(2)
         self.names = self.page.by_css("li.coverage > a")
         self.runs = self.page.by_role("heading", "Latest runs")
         self.cases_link = self.page.by_css("nav a[href^='/cases']")

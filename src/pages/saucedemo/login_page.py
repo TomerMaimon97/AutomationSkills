@@ -26,6 +26,11 @@ class LoginPage(BasePage):
         self.submit = self.page.by_test_id("login-button")
         self.error = self.page.by_test_id("error")
 
+    def open_protected(self, path: str) -> None:
+        """Open a page of the shop by its address, which leads here without a sign-in."""
+        with AllureReport.step(Step.OPEN_PAGE.format(path=path)):
+            self.page.open(path)
+
     def sign_in(self, user: User) -> None:
         """Send the user's name and password."""
         with AllureReport.step(Step.SIGN_IN_AS.format(username=user.username)):

@@ -103,8 +103,9 @@ class RunStore:
         Raises:
             RecordConflictError: If it is stored already.
         """
-        order = list(ResultStatus)
-        results = sorted(run.results, key=lambda result: order.index(result.status))
+        results = [
+            result for status in ResultStatus for result in run.results if result.status == status
+        ]
         added = self._database.rows(
             NumberRow,
             ADD,

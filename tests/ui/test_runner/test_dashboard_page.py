@@ -32,17 +32,18 @@ def test_dashboard_adds_up_the_chosen_site(runner: TestRunnerManager) -> None:
     Flow: mock the numbers, check the figures of all sites, choose one site, check its own figures.
     """
     runner.network.mock_json(UrlPattern.DASHBOARD, SUMMARY)
-    figures = runner.ui.dashboard.figures
-    runner.ui.dashboard.open()
-    for number, figure in enumerate(FIGURES_OF_ALL):
-        Verify.element(figures.nth(number), Check.FIGURES).has_texts([figure])
-    Verify.element(runner.ui.dashboard.names, Check.COVERAGE).has_texts(SITES)
+    dashboard = runner.ui.dashboard
+    dashboard.open()
+    Verify.element(dashboard.cases, Check.FIGURES).has_texts([FIGURES_OF_ALL.cases])
+    Verify.element(dashboard.automated, Check.FIGURES).has_texts([FIGURES_OF_ALL.automated])
+    Verify.element(dashboard.open_bugs, Check.FIGURES).has_texts([FIGURES_OF_ALL.open_bugs])
+    Verify.element(dashboard.names, Check.COVERAGE).has_texts(SITES)
 
-    runner.ui.dashboard.choose_site(ONE_SITE)
-
-    for number, figure in enumerate(FIGURES_OF_ONE):
-        Verify.element(figures.nth(number), Check.FIGURES).has_texts([figure])
-    Verify.element(runner.ui.dashboard.names, Check.COVERAGE).has_texts(PAGES_OF_ONE)
+    dashboard.choose_site(ONE_SITE)
+    Verify.element(dashboard.cases, Check.FIGURES).has_texts([FIGURES_OF_ONE.cases])
+    Verify.element(dashboard.automated, Check.FIGURES).has_texts([FIGURES_OF_ONE.automated])
+    Verify.element(dashboard.open_bugs, Check.FIGURES).has_texts([FIGURES_OF_ONE.open_bugs])
+    Verify.element(dashboard.names, Check.COVERAGE).has_texts(PAGES_OF_ONE)
 
 
 @pytest.mark.testcase("TC-0567")
@@ -57,22 +58,22 @@ def test_chosen_site_is_kept_between_pages(
     runner.ui.dashboard.open()
     runner.ui.dashboard.choose_site(ONE_SITE)
     runner.ui.dashboard.cases_link.click()
+
     # The case belongs to another site, so it is only found among all sites.
     runner.ui.case_list.search(title)
     Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
 
     runner.ui.dashboard.choose_site(ALL_SITES)
-
     Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([title])
 
-    runner.ui.case.open_record(stored_case.id)
     # On the page of one case, choosing another site opens the list of that site.
+    runner.ui.case.open_record(stored_case.id)
     runner.ui.dashboard.choose_site(ONE_SITE)
-
     runner.ui.case_list.search(title)
     Verify.element(runner.ui.case_list.nothing_matches, Check.NO_RESULTS).is_visible()
-    runner.ui.case.open_record(stored_case.id)
+
     # Opening the case itself does not change the choice.
+    runner.ui.case.open_record(stored_case.id)
     site_switch = Verify.element(runner.ui.dashboard.site_switch, Check.CHOSEN_SITE)
     site_switch.contains_text(ONE_SITE)
 

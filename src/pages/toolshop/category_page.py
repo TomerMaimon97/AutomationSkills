@@ -1,10 +1,12 @@
 """The Toolshop page of one main category."""
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import ClassVar
 
 from resources.messages import Step
 from src.components.header import Header
+from src.components.money import Money
 from src.components.pagination import Pagination
 from src.components.product_filters import ProductFilters
 from src.pages.base.base_page import BasePage
@@ -33,6 +35,11 @@ class CategoryPage(BasePage):
         self.product_names = self.page.by_test_id("product-name")
         self.prices = self.page.by_test_id("product-price")
         self.empty_message = self.page.by_test_id("category-empty")
+
+    @property
+    def amounts(self) -> list[Decimal]:
+        """The prices on the page as numbers, in the order of the list, read once."""
+        return [Money.read(text) for text in self.prices.texts]
 
     def open_category(self, slug: str) -> None:
         """Open the page of this category, by its name in addresses."""

@@ -84,7 +84,7 @@ class ProductFilter:
         """Return the filters as the API expects them, without the ones that are not set."""
         query: dict[str, str] = {}
         if self.category_ids:
-            query["by_category"] = ",".join(map(str, self.category_ids))
+            query["by_category"] = ",".join(str(category_id) for category_id in self.category_ids)
         if self.brand_id is not None:
             query["by_brand"] = str(self.brand_id)
         if self.prices is not None:

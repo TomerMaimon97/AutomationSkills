@@ -30,6 +30,11 @@ class InvoiceList:
 
     data: list[ListedInvoice]
 
+    @property
+    def ids(self) -> list[str]:
+        """The IDs of the invoices, in the order of the API."""
+        return [invoice.id for invoice in self.data]
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class InvoiceDetails:

@@ -90,7 +90,9 @@ class ProductCatalog:
             case FilterKind.BRAND:
                 # The rarest brand, so that the filter removes something.
                 brands = Counter(product.brand.id for product in products)
-                return ProductFilter(brand_id=min(brands, key=lambda brand: brands[brand]))
+                fewest = min(brands.values())
+                rarest = next(brand for brand, count in brands.items() if count == fewest)
+                return ProductFilter(brand_id=rarest)
             case FilterKind.PRICES:
                 prices = sorted({product.price for product in products})
                 quarter = len(prices) // 4

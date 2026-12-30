@@ -15,7 +15,7 @@ from resources.test_data.guard import (
 )
 from resources.test_data.products import OTHER_ERROR
 from resources.test_data.toolshop.checkout_page import ALLOWED_CHANGES
-from resources.types.fake_browser import FakeRequest, FakeRoute, FakeTab
+from resources.types.fake_browser import BusyTab, FakeRequest, FakeRoute, FakeTab
 from src.pages.toolshop.checkout_page import CheckoutPage
 from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.integrations.playwright_utils.playwright_errors import BrowserTimeoutError
@@ -152,13 +152,12 @@ def test_held_request_goes_on_when_no_second_arrives() -> None:
 
 def test_error_while_a_request_is_held_is_not_hidden() -> None:
     """An error while a request is held back is still reported, and the request goes on."""
-    tab = MagicMock()
     route = FakeRoute(FakeRequest(method="POST"))
-    tab.route.side_effect = lambda _url, hold, **_: hold(route)
+    network = BrowserNetwork(cast("Any", BusyTab(route)))
 
     with (
         pytest.raises(BrowserTimeoutError, match=OTHER_ERROR),
-        BrowserNetwork(tab).hold_until_second(UrlPattern.CARTS),
+        network.hold_until_second(UrlPattern.CARTS),
     ):
         raise BrowserTimeoutError(OTHER_ERROR)
 

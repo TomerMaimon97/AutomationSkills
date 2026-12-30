@@ -13,7 +13,11 @@ from utilities.verifications.verify import Verify
 def test_rental_filter_separates_rentals_from_products_for_sale(toolshop: ToolshopManager) -> None:
     """The rental filter returns only rentals, and the list without it returns none."""
     rentals = toolshop.catalog.read(ProductFilter(rentals=True))
-    Verify.items(rentals.products).all_match(lambda product: product.is_rental, Check.IS_RENTAL)
+    Verify.value(rentals.products, Check.PRODUCTS).differs_from([])
+    not_rented = [product.name for product in rentals.products if not product.is_rental]
+    Verify.value(not_rented, Check.IS_RENTAL).equals([])
 
     full = toolshop.catalog.read_all()
-    Verify.items(full.products).all_match(lambda product: not product.is_rental, Check.IS_FOR_SALE)
+    Verify.value(full.products, Check.PRODUCTS).differs_from([])
+    rented = [product.name for product in full.products if product.is_rental]
+    Verify.value(rented, Check.IS_FOR_SALE).equals([])

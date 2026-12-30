@@ -49,7 +49,7 @@ def require_uploader(shared: SharedServices, credentials: Credentials) -> None:
 
 def database(shared: SharedServices) -> Iterator[PostgresDatabase]:
     """Open a connection for one request, and save its changes when it succeeds."""
-    with shared.connect() as connection:
+    with shared.database.connect() as connection:
         yield connection
 
 

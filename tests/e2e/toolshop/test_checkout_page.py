@@ -27,6 +27,7 @@ def test_guest_can_buy_a_product(toolshop: ToolshopManager) -> None:
     invoice and that the cart is gone.
     """
     checkout = toolshop.checkout
+
     # Add the product on its own page, as a visitor does.
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     toolshop.ui.product.open_product(product.id)
@@ -40,6 +41,7 @@ def test_guest_can_buy_a_product(toolshop: ToolshopManager) -> None:
     Verify.element(checkout.cart.rows, Check.CART_LINES).has_count(1)
     Verify.element(line.title, Check.PRODUCT_NAME).contains_text(product.name)
     Verify.element(line.quantity, Check.PRODUCT_QUANTITY).has_value("2")
+
     # The lookup is not mocked here, so the page fills in a city that orders accept.
     checkout.go_to_payment(GuestFactory().build(), MOCKED_ADDRESS)
     checkout.payment.approve(CASH_ON_DELIVERY)
@@ -78,8 +80,10 @@ def test_signed_in_purchase_appears_in_the_account(
     checkout.open_with(cart.id)
     total = checkout.cart.total.text
     checkout.cart.proceed.click()
+
     toolshop.ui.login.sign_in(account)
     checkout.sign_in.proceed.click()
+
     # The saved address arrives late, and orders refuse its city. Wait for it, then for the lookup.
     fields = checkout.address.fields
     Verify.element(fields[AddressField.CITY], Check.CITY).has_value(account.address.city)
@@ -87,18 +91,18 @@ def test_signed_in_purchase_appears_in_the_account(
         checkout.address.look_up(MOCKED_ADDRESS)
     found = Verify.response(lookup.value).has_status(200).fits(FoundAddress)
     Verify.element(fields[AddressField.CITY], Check.CITY).has_value(found.city)
+
     # Pay, and place the order.
     checkout.address.proceed.click()
     checkout.payment.approve(BANK_TRANSFER)
     with toolshop.network.expect_response(UrlPattern.ORDERS) as answer:
         checkout.payment.place_order()
-
     invoice = Verify.response(answer.value).is_successful().fits(Invoice)
     Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(
         invoice.invoice_number
     )
+
     # The account lists this order, with the total that the cart showed.
     toolshop.ui.invoices.open()
-
     rows = Verify.element(toolshop.ui.invoices.rows, Check.INVOICE_ROWS).has_count(1)
     rows.contains_text(invoice.invoice_number).contains_text(total)

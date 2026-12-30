@@ -51,6 +51,7 @@ def test_changed_phone_number_is_kept(toolshop: ToolshopManager, account: Accoun
     Verify.element(toolshop.ui.profile.profile_message, Check.CONFIRMATION).has_texts(
         [PROFILE_UPDATED]
     )
+
     toolshop.ui.page.reload()
     Verify.element(toolshop.ui.profile.phone, Check.PHONE).has_value(NEW_PHONE)
 
@@ -69,6 +70,7 @@ def test_saving_the_profile_keeps_the_other_details(
         Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(FullProfile)
     )
     Verify.value(before.address.house_number, Check.HOUSE_NUMBER).equals(HOUSE_NUMBER)
+
     toolshop.ui.login.open()
     toolshop.ui.login.use_session(customer.token)
     toolshop.ui.profile.open()
@@ -79,10 +81,12 @@ def test_saving_the_profile_keeps_the_other_details(
     Verify.element(toolshop.ui.profile.profile_message, Check.CONFIRMATION).has_texts(
         [PROFILE_UPDATED]
     )
+
     after = Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(FullProfile)
     # The house number has a known bug, so it is left out here and checked at the end.
     kept = replace(after, address=replace(after.address, house_number=HOUSE_NUMBER))
     Verify.value(kept, Check.PROFILE_DETAILS).equals(replace(before, phone=NEW_PHONE))
+
     # Any other number would be a new problem, not the known one.
     Verify.items((HOUSE_NUMBER, None, "")).includes(after.address.house_number)
     # Known bug: saving the profile loses the house number.

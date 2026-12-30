@@ -17,11 +17,13 @@ def test_related_products_are_the_others_of_the_same_category(toolshop: Toolshop
     response = toolshop.api.products.list_related(product.id)
 
     related = Verify.response(response).has_status(200).fits_each(RelatedProduct)
-    Verify.items(related).all_match(
-        lambda item: item.category.id == product.category.id, Check.IN_CATEGORY
+    Verify.items([item.category.id for item in related]).all_equal(
+        product.category.id, Check.IN_CATEGORY
     )
+
     related_ids = {item.id for item in related}
     Verify.items(related_ids).excludes(product.id)
+
     # Rentals of the category may be suggested too, so only the missing products count.
     missing = [other.name for other in others if other.id not in related_ids]
     Verify.value(missing, Check.MISSING_RELATED).equals([])

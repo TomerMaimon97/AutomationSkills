@@ -1,10 +1,11 @@
 """The Toolshop contact page."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import ClassVar
 
 from resources.messages import Step
-from resources.types.toolshop.contact_page import ContactMessage
+from resources.types.toolshop.contact_page import ContactField, ContactMessage
 from resources.types.toolshop.invoices_page import Guest
 from src.pages.base.base_page import BasePage
 from utilities.integrations.allure_utils.allure_report import AllureReport
@@ -48,6 +49,22 @@ class ContactPage(BasePage):
         # What the API finds wrong. It has no role.
         self.refusal = content.by_css(".alert-danger:not([role])")
         self.confirmation = content.by_css(".alert-success")
+
+    def enter(self, fields: Mapping[ContactField, str]) -> None:
+        """Enter these fields, and leave the others as they are."""
+        for name, text in fields.items():
+            with AllureReport.step(Step.ENTER_DETAIL.format(text=text, field=name)):
+                match name:
+                    case ContactField.FIRST_NAME:
+                        self.first_name.fill(text)
+                    case ContactField.LAST_NAME:
+                        self.last_name.fill(text)
+                    case ContactField.EMAIL:
+                        self.email.fill(text)
+                    case ContactField.SUBJECT:
+                        self.subject.select(text)
+                    case ContactField.TEXT:
+                        self.text.fill(text)
 
     def enter_sender(self, guest: Guest) -> None:
         """Enter who sends the message, which only a guest has to."""

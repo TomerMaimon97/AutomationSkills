@@ -22,6 +22,7 @@ from test_runner.server.types.services import LocalToken, Services
 from test_runner.server.website import BUILT_SITE, Website
 from utilities.integrations.openrouter_utils.openrouter_client import OpenRouterClient
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.integrations.postgres_utils.postgres_source import PostgresSource
 from utilities.logger import Logger
 
 HOST: Final = "127.0.0.1"
@@ -39,7 +40,7 @@ class LocalServer:
             raise ValueError(ServerMessage.LOCAL_ONLY.format(name=name))
         self._site = site
         self._services = Services(
-            connect=lambda: PostgresDatabase(database),
+            database=PostgresSource(database),
             # A new one at every start, so an old one is worth nothing.
             owner_token=secrets.token_urlsafe(),
             writer=OpenRouterClient(ai_key) if ai_key else None,

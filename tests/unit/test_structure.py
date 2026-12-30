@@ -34,6 +34,27 @@ from src.scripts.case_scanner import CaseScanner
 from utilities.verifications.verify import Verify
 
 ROOT = Path(__file__).resolve().parents[2]
+CALLABLE = "Callable"
+PARTIAL = "partial"
+# These files give functions to a library that accepts nothing else, or stand in for it:
+# Playwright's handlers of requests, and the tools of an MCP server.
+LIBRARY_FILES = (
+    Path("resources/types/fake_browser.py"),
+    Path("utilities/integrations/mcp_utils/mcp_server.py"),
+    Path("utilities/integrations/playwright_utils/playwright_network.py"),
+)
+# Lines 1 to 5 and 7 pass a function around, and the others do not.
+PLANTED_FUNCTIONS = """\
+names = sorted(names, key=lambda name: name.lower())
+show = partial(print, 1)
+show = functools.partial(print, 1)
+def run(action: Callable[[], None]) -> None: ...
+def run_later(*, action: "Callable[[], None] | None" = None) -> None: ...
+class Task:
+    action: Callable[[], None]
+    name: str
+def stop(name: str) -> None: ...
+"""
 
 
 def code_files() -> list[Path]:
@@ -93,6 +114,34 @@ def imports_a_page(path: Path) -> bool:
     """Return whether a file imports a page without the manager of its site."""
     return any(
         re.fullmatch(SITE_PAGE, name) and name != GUARDED_PAGE for name in imported_modules(path)
+    )
+
+
+def belongs_to_a_page(table: Path) -> bool:
+    """Return whether a table is named after a page whose test data lies beside it."""
+    name = re.fullmatch(PAGE_TABLE, table.name)
+    return name is not None and table.with_name(f"{name['page']}.py").is_file()
+
+
+def passes_a_function(node: ast.AST) -> bool:
+    """Return whether code makes a function to pass on, or declares a name that holds one."""
+    match node:
+        case ast.Lambda():
+            return True
+        case ast.Call(func=ast.Name(id=name) | ast.Attribute(attr=name)):
+            return name == PARTIAL
+        case ast.arg(annotation=ast.expr() as kind) | ast.AnnAssign(annotation=kind):
+            return CALLABLE in ast.unparse(kind)
+        case _:
+            return False
+
+
+def lines_that_pass_functions(source: str) -> list[int]:
+    """Return the numbers of the lines that pass a function around."""
+    return sorted(
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.expr | ast.stmt | ast.arg) and passes_a_function(node)
     )
 
 
@@ -185,13 +234,10 @@ def test_every_table_belongs_to_a_page() -> None:
     """Every table of test data is named after a page, and lies next to its other test data."""
     tables = list((ROOT / Folder.RESOURCES).rglob(TABLES))
 
-    Verify.items(tables).all_match(
-        lambda table: (
-            (name := re.fullmatch(PAGE_TABLE, table.name)) is not None
-            and table.with_name(f"{name['page']}.py").is_file()
-        ),
-        Check.PAGE_TABLES,
-    )
+    Verify.value(tables).differs_from([])
+    Verify.value(
+        [table for table in tables if not belongs_to_a_page(table)], Check.PAGE_TABLES
+    ).equals([])
 
 
 def test_every_testcase_of_a_basket_has_a_test() -> None:
@@ -217,10 +263,17 @@ def test_tests_folder_holds_only_tests() -> None:
 
 def test_every_test_of_a_site_has_one_testcase_id() -> None:
     """Every test of a site has exactly one well-formed test case ID."""
-    Verify.items(CaseScanner().marks().items()).all_match(
-        lambda test: len(test[1]) == 1 and re.fullmatch(TESTCASE_MARK, test[1][0]) is not None,
+    tests = CaseScanner().marks()
+
+    Verify.value(tests).differs_from({})
+    Verify.value(
+        [
+            (test, marks)
+            for test, marks in tests.items()
+            if len(marks) != 1 or not re.fullmatch(TESTCASE_MARK, marks[0])
+        ],
         Check.ONE_TESTCASE,
-    )
+    ).equals([])
 
 
 def test_no_testcase_id_is_used_twice() -> None:
@@ -230,4 +283,23 @@ def test_no_testcase_id_is_used_twice() -> None:
     Verify.value(uses).differs_from(Counter())
     Verify.value(
         [mark for mark, count in uses.items() if count > 1], Check.REPEATED_TESTCASES
+    ).equals([])
+
+
+def test_functions_are_not_passed_around() -> None:
+    """Our functions take values and objects, and never another function.
+
+    Flow: find each kind in a planted text, to show that it is noticed, then none in our code.
+    """
+    Verify.value(lines_that_pass_functions(PLANTED_FUNCTIONS)).equals([1, 2, 3, 4, 5, 7])
+
+    files = [path for path in code_files() if path not in LIBRARY_FILES]
+    Verify.value(files).differs_from([])
+    Verify.value(
+        [
+            f"{path.as_posix()}:{line}"
+            for path in files
+            for line in lines_that_pass_functions((ROOT / path).read_text(encoding=ENCODING))
+        ],
+        Check.PASSED_FUNCTIONS,
     ).equals([])

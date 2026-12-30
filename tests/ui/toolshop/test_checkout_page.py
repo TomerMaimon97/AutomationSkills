@@ -28,26 +28,24 @@ from resources.test_data.toolshop.checkout_page import (
     PAYMENT_ACCEPTED,
     PAYMENT_CHECK_REQUEST,
     PAYMENT_OR_ORDER_REQUESTS,
+    PAYMENTS_WITH_DETAILS,
     QUANTITY_CASES,
     REFUSED_ORDERS,
     SHOWN_AMOUNT,
     STARTING_QUANTITY,
 )
 from resources.test_data.toolshop.payment_page import (
-    BANK_TRANSFER,
     CASH_ON_DELIVERY,
     CREDIT_CARD,
     GIFT_CARD,
-    INSTALMENTS,
 )
-from resources.types.toolshop.cart_page import NO_LOCATION_DISCOUNT, Basket, OrderAmounts
+from resources.types.toolshop.cart_page import Basket, OrderAmounts
 from resources.types.toolshop.checkout_page import AddressField, QuantityCase, RefusedOrder
 from resources.types.toolshop.invoices_page import Guest
 from resources.types.toolshop.payment_page import Payment
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account
 from src.backend.types.toolshop.cart_page import CartEntry, FilledCart
-from src.components.money import Money
 from src.pages.toolshop.checkout_page import CheckoutPage
 from src.shared.types.environment import Availability
 from tests.fixtures.toolshop_manager import ToolshopManager
@@ -74,41 +72,44 @@ def test_cart_step_shows_lines_discounts_and_total(
 
     Flow: fill a cart through the API, open the checkout, check each line and then the amounts.
     """
+    checkout, step = toolshop.checkout, toolshop.checkout.cart
     # The price of a rental depends on where it is rented.
-    discount = NO_LOCATION_DISCOUNT
-    if basket.location is not None:
-        discount = toolshop.carts.location_discount(basket.location)
+    discount = toolshop.carts.location_discount(basket.location)
     filled = toolshop.carts.fill(basket)
+    amounts = OrderAmounts.of(basket, filled.subtotal(discount))
 
-    toolshop.checkout.open_with(filled.id)
+    checkout.open_with(filled.id)
 
-    step = toolshop.checkout.cart
     Verify.element(step.rows, Check.CART_LINES).has_count(len(filled.entries))
     for index, entry in enumerate(filled.entries):
         line = step.line(index)
         Verify.element(line.title, Check.PRODUCT_NAME).contains_text(entry.product.name)
         Verify.element(line.quantity, Check.PRODUCT_QUANTITY).has_value(str(entry.quantity))
-        # A line shows its price per piece and in total, and both again if there is a discount.
-        unit_prices = [entry.product.price]
-        if basket.location is not None:
-            unit_prices.append(discount.price(entry.product.price))
-        expected_prices = [*unit_prices, *(price * entry.quantity for price in unit_prices)]
-        shown = line.amounts
-        Verify.value(len(shown), Check.LINE_AMOUNTS).equals(len(expected_prices))
-        for actual, expected in zip(shown, expected_prices, strict=True):
-            Verify.value(actual, Check.LINE_AMOUNT).is_near(expected, SHOWN_AMOUNT)
+        Verify.value(line.amounts, Check.LINE_AMOUNT).equals(
+            discount.line_amounts(entry.product.price, entry.quantity)
+        )
 
-    # A discount that does not apply must not be shown at all.
-    amounts = OrderAmounts.of(basket, filled.subtotal(discount))
-    for element, exact, description in (
-        (step.subtotal, amounts.subtotal, Check.SUBTOTAL),
-        (step.rental_discount, amounts.rental_discount, Check.RENTAL_DISCOUNT),
-        (step.eco_discount, amounts.eco_discount, Check.ECO_DISCOUNT),
-        (step.total, amounts.total, Check.ORDER_TOTAL),
-    ):
-        Verify.element(element, description).has_count(1 if exact else 0)
-        if exact:
-            Verify.value(Money.read(element.text), description).is_near(exact, SHOWN_AMOUNT)
+    Verify.element(step.subtotal, Check.SUBTOTAL).has_count(1)
+    Verify.value(checkout.amount(step.subtotal), Check.SUBTOTAL).is_near(
+        amounts.subtotal, SHOWN_AMOUNT
+    )
+
+    # A discount that does not apply must not be shown at all, not even as zero.
+    Verify.element(step.rental_discount, Check.RENTAL_DISCOUNT).has_count(
+        int(basket.has_rental_discount)
+    )
+    Verify.value(checkout.amount(step.rental_discount), Check.RENTAL_DISCOUNT).is_near(
+        amounts.rental_discount, SHOWN_AMOUNT
+    )
+    Verify.element(step.eco_discount, Check.ECO_DISCOUNT).has_count(int(basket.has_eco_discount))
+    Verify.value(checkout.amount(step.eco_discount), Check.ECO_DISCOUNT).is_near(
+        amounts.eco_discount, SHOWN_AMOUNT
+    )
+
+    Verify.element(step.total, Check.ORDER_TOTAL).has_count(1)
+    Verify.value(checkout.amount(step.total), Check.ORDER_TOTAL).is_near(
+        amounts.total, SHOWN_AMOUNT
+    )
 
 
 @pytest.mark.prod_safe
@@ -228,7 +229,7 @@ def test_address_step_needs_every_required_field(
 ) -> None:
     """The address step cannot be completed while a required field is empty.
 
-    Flow: fill in every field, empty one, and check that the next step is closed.
+    Flow: fill in every field but one, fill in that one too, then empty it again.
     """
     checkout = toolshop.checkout
     # A found address would replace what the test enters, at a moment that it cannot know.
@@ -237,18 +238,16 @@ def test_address_step_needs_every_required_field(
     checkout.go_to_address(guest)
     complete = MOCKED_ADDRESS.fields
 
-    if missing is AddressField.COUNTRY:
-        # It cannot be emptied once chosen, so it is left out first and chosen last.
-        checkout.address.enter({name: complete[name] for name in complete if name != missing})
-        Verify.element(checkout.address.proceed, Check.PROCEED).is_disabled()
-        checkout.address.enter({missing: complete[missing]})
-        Verify.element(checkout.address.proceed, Check.PROCEED).is_enabled()
-        return
-
-    checkout.address.enter(complete)
-    Verify.element(checkout.address.proceed, Check.PROCEED).is_enabled()
-    checkout.address.enter({missing: ""})
+    checkout.address.enter({name: complete[name] for name in complete if name != missing})
     Verify.element(checkout.address.proceed, Check.PROCEED).is_disabled()
+
+    checkout.address.enter({missing: complete[missing]})
+    Verify.element(checkout.address.proceed, Check.PROCEED).is_enabled()
+
+    # The country cannot be emptied once it is chosen.
+    if missing is not AddressField.COUNTRY:
+        checkout.address.enter({missing: ""})
+        Verify.element(checkout.address.proceed, Check.PROCEED).is_disabled()
 
 
 @pytest.mark.prod_safe
@@ -300,7 +299,7 @@ def test_order_contains_the_house_number(
     Verify.items(list(address)).includes(MOCKED_ADDRESS.street)
     # Known bug: the house number is left out of the order.
     with KnownDefect(Defect.CHECKOUT_HOUSE_NUMBER):
-        Verify.items(" ".join(map(str, address))).includes(MOCKED_ADDRESS.house_number)
+        Verify.items(" ".join(str(part) for part in address)).includes(MOCKED_ADDRESS.house_number)
 
 
 @pytest.mark.prod_safe
@@ -308,8 +307,8 @@ def test_order_contains_the_house_number(
 @pytest.mark.testcase("TC-0122")
 @pytest.mark.parametrize(
     "payment",
-    [BANK_TRANSFER, CREDIT_CARD, GIFT_CARD, INSTALMENTS],
-    ids=lambda payment: payment.method,
+    PAYMENTS_WITH_DETAILS,
+    ids=[payment.method for payment in PAYMENTS_WITH_DETAILS],
 )
 def test_untouched_payment_details_cannot_be_confirmed(
     toolshop: ToolshopManager, cart: FilledCart, guest: Guest, payment: Payment
@@ -384,13 +383,9 @@ def test_refused_order_is_not_shown_as_paid(
 ) -> None:
     """An order that fails is not confirmed, and the customer sees an error.
 
-    Flow: mock a failed or missing answer, place the order, then check what the page says.
+    Flow: approve a payment, place an order that is refused or never answered, then check what
+    the page says.
     """
-    # The server fails, or never answers at all.
-    if refusal.status is None:
-        toolshop.network.mock_no_answer(UrlPattern.ORDERS)
-    else:
-        toolshop.network.mock_json(UrlPattern.ORDERS, ORDER_ERROR, status=refusal.status)
     toolshop.network.mock_json(UrlPattern.PAYMENT_CHECK, PAYMENT_ACCEPTED)
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
     toolshop.checkout.open_with(cart.id)
@@ -398,10 +393,13 @@ def test_refused_order_is_not_shown_as_paid(
     step = toolshop.checkout.payment
     step.approve(CASH_ON_DELIVERY)
 
+    # A broken connection has no answer to wait for or check, only a request that fails.
     if refusal.status is None:
+        toolshop.network.mock_no_answer(UrlPattern.ORDERS)
         with toolshop.network.expect_no_answer(ApiPath.INVOICES):
             step.place_order()
     else:
+        toolshop.network.mock_json(UrlPattern.ORDERS, ORDER_ERROR, status=refusal.status)
         with toolshop.network.expect_response(UrlPattern.ORDERS) as answer:
             step.place_order()
         Verify.response(answer.value).has_status(refusal.status)

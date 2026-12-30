@@ -30,7 +30,7 @@ def _invalid(_: Request, error: Exception) -> JSONResponse:
     """Name the wrong fields, without repeating what was sent."""
     problems = error.errors() if isinstance(error, RequestValidationError) else ()
     fields = [
-        {"field": ".".join(map(str, problem["loc"][1:])), "problem": problem["msg"]}
+        {"field": ".".join(str(part) for part in problem["loc"][1:]), "problem": problem["msg"]}
         for problem in problems[:MOST_PROBLEMS]
     ]
     return JSONResponse({"detail": ServerMessage.INVALID, "fields": fields}, 422)

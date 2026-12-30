@@ -12,7 +12,6 @@ WRONG_PRICE = {"name": "Pliers", "price": "free"}
 WRONG_FIELD = "price"
 PRICE_LIMIT = 20
 PRICES = (10, 34, 50)
-PRICES_OVER_LIMIT = [34, 50]
 PRICE_RULE = "price is at most 20"
 NAME_CHECK = "product name"
 PRICE_CHECK = "product price"

@@ -26,6 +26,7 @@ def test_product_page_has_no_new_severe_accessibility_problems(
     with toolshop.network.expect_response(related) as answer:
         toolshop.ui.product.open_product(product.id)
     others = Verify.response(answer.value).has_status(200).fits_each(RelatedProduct)
+
     # Both load after the page does, and a scan without them would miss their problems.
     Verify.element(toolshop.ui.product.specifications.first, Check.SPECIFICATIONS).is_visible()
     Verify.value(others, Check.RELATED_NAMES).differs_from([])

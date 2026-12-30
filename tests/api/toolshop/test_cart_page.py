@@ -27,26 +27,7 @@ from src.backend.types.toolshop.cart_page import CartEntry
 from src.backend.types.toolshop.invoices_page import Invoice
 from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
-from utilities.types.response import Response
 from utilities.verifications.verify import Verify
-
-
-def verify_refused(response: Response, field: str) -> None:
-    """Verify that a request was refused because of one field only."""
-    errors = Verify.response(response).has_status(422).fits(FieldErrors).errors
-    Verify.value(set(errors), Check.WRONG_FIELDS).equals({field})
-
-
-def verify_amounts(response: Response, expected: OrderAmounts) -> None:
-    """Verify every amount of an order."""
-    invoice = Verify.response(response).is_successful().fits(Invoice)
-    for actual, exact, description in (
-        (invoice.subtotal, expected.subtotal, Check.SUBTOTAL),
-        (invoice.additional_discount_amount, expected.rental_discount, Check.RENTAL_DISCOUNT),
-        (invoice.eco_discount_amount, expected.eco_discount, Check.ECO_DISCOUNT),
-        (invoice.total, expected.total, Check.ORDER_TOTAL),
-    ):
-        Verify.value(actual, description).is_near(exact, HALF_A_CENT)
 
 
 @pytest.mark.smoke
@@ -102,32 +83,47 @@ def test_changing_a_quantity_replaces_it(toolshop: ToolshopManager, quantity: in
     "invalid", INVALID_QUANTITIES, ids=[case.name for case in INVALID_QUANTITIES]
 )
 def test_invalid_quantity_is_refused(toolshop: ToolshopManager, invalid: InvalidQuantity) -> None:
-    """An invalid quantity is refused, and the cart stays as it was."""
+    """An invalid quantity is refused, and the cart stays as it was.
+
+    Flow: add a product with the quantity, then change a quantity to it, and read the cart each
+    time.
+    """
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=2))
 
     # Both when adding a product and when changing its quantity.
-    for send in (toolshop.api.cart.add, toolshop.api.cart.change_quantity):
-        verify_refused(send(cart.id, product.id, invalid.quantity), "quantity")
-        Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(
-            cart.quantities
-        )
+    refused = toolshop.api.cart.add(cart.id, product.id, invalid.quantity)
+    refusal = Verify.response(refused).has_status(422).fits(FieldErrors)
+    Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals({"quantity"})
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(cart.quantities)
+
+    refused = toolshop.api.cart.change_quantity(cart.id, product.id, invalid.quantity)
+    refusal = Verify.response(refused).has_status(422).fits(FieldErrors)
+    Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals({"quantity"})
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(cart.quantities)
 
 
 @pytest.mark.prod_safe
 @pytest.mark.requires_feature("carts")
 @pytest.mark.testcase("TC-0104")
 def test_unknown_product_is_refused(toolshop: ToolshopManager) -> None:
-    """A product that does not exist is refused, and the cart stays as it was."""
+    """A product that does not exist is refused, and the cart stays as it was.
+
+    Flow: add the product, then change its quantity, and read the cart each time.
+    """
     (product,) = toolshop.carts.products(ProductKind.ORDINARY)
     cart = toolshop.carts.fill_with(CartEntry(product=product, quantity=2))
 
     # Both when adding a product and when changing its quantity.
-    for send in (toolshop.api.cart.add, toolshop.api.cart.change_quantity):
-        verify_refused(send(cart.id, UNKNOWN_PRODUCT_ID, 1), "product_id")
-        Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(
-            cart.quantities
-        )
+    refused = toolshop.api.cart.add(cart.id, UNKNOWN_PRODUCT_ID, 1)
+    refusal = Verify.response(refused).has_status(422).fits(FieldErrors)
+    Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals({"product_id"})
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(cart.quantities)
+
+    refused = toolshop.api.cart.change_quantity(cart.id, UNKNOWN_PRODUCT_ID, 1)
+    refusal = Verify.response(refused).has_status(422).fits(FieldErrors)
+    Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals({"product_id"})
+    Verify.value(toolshop.carts.read(cart.id).quantities, Check.CART_LINES).equals(cart.quantities)
 
 
 @pytest.mark.prod_safe
@@ -168,8 +164,8 @@ def test_only_a_mixed_cart_gets_the_rental_discount(
     toolshop: ToolshopManager, basket: Basket
 ) -> None:
     """Only a cart with both a rental and another product gets the rental discount."""
-    percentage = RENTAL_PERCENTAGE if basket.has_rental_discount else None
     filled = toolshop.carts.fill(basket)
+    percentage = RENTAL_PERCENTAGE if basket.has_rental_discount else None
 
     cart = toolshop.carts.read(filled.id)
     Verify.value(cart.quantities, Check.CART_LINES).equals(filled.quantities)
@@ -214,7 +210,16 @@ def test_order_total_follows_the_discounts(
 
     response = toolshop.api.invoices.place_guest_order(order, guest)
 
-    verify_amounts(response, OrderAmounts.of(basket, cart.subtotal()))
+    expected = OrderAmounts.of(basket, cart.subtotal())
+    invoice = Verify.response(response).is_successful().fits(Invoice)
+    Verify.value(invoice.subtotal, Check.SUBTOTAL).is_near(expected.subtotal, HALF_A_CENT)
+    Verify.value(invoice.additional_discount_amount, Check.RENTAL_DISCOUNT).is_near(
+        expected.rental_discount, HALF_A_CENT
+    )
+    Verify.value(invoice.eco_discount_amount, Check.ECO_DISCOUNT).is_near(
+        expected.eco_discount, HALF_A_CENT
+    )
+    Verify.value(invoice.total, Check.ORDER_TOTAL).is_near(expected.total, HALF_A_CENT)
 
 
 @pytest.mark.prod_safe
@@ -281,4 +286,13 @@ def test_order_total_with_a_location_discount(
 
     response = toolshop.api.invoices.place_guest_order(order, guest)
 
-    verify_amounts(response, OrderAmounts.of(basket, cart.subtotal(discount)))
+    expected = OrderAmounts.of(basket, cart.subtotal(discount))
+    invoice = Verify.response(response).is_successful().fits(Invoice)
+    Verify.value(invoice.subtotal, Check.SUBTOTAL).is_near(expected.subtotal, HALF_A_CENT)
+    Verify.value(invoice.additional_discount_amount, Check.RENTAL_DISCOUNT).is_near(
+        expected.rental_discount, HALF_A_CENT
+    )
+    Verify.value(invoice.eco_discount_amount, Check.ECO_DISCOUNT).is_near(
+        expected.eco_discount, HALF_A_CENT
+    )
+    Verify.value(invoice.total, Check.ORDER_TOTAL).is_near(expected.total, HALF_A_CENT)
