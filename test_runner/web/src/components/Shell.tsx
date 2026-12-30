@@ -23,6 +23,7 @@ import { ColorModeButton } from "./ColorModeButton";
 import { SiteSwitch } from "./SiteSwitch";
 
 const PAGES = [
+  { path: "/about", label: "About", icon: UserRound },
   { path: "/cases", label: "Test cases", icon: ClipboardList },
   { path: "/plans", label: "Test plans", icon: ListChecks },
   { path: "/bugs", label: "Bugs", icon: Bug },
@@ -30,7 +31,6 @@ const PAGES = [
   { path: "/map", label: "Map", icon: Waypoints },
   { path: "/launcher", label: "Launcher", icon: Rocket },
   { path: "/integrations", label: "Integrations", icon: Blocks },
-  { path: "/about", label: "About", icon: UserRound },
 ];
 
 /** Too narrow for one row, so the switch gets its own. */

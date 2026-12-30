@@ -1,5 +1,5 @@
 import { REPOSITORY } from "../repository";
-import { folder, type AchievementId } from "./profile";
+import { folder, JOBS, type AchievementId, type Job } from "./profile";
 
 /** Something that shows the skill at work: a page of this website, or code on GitHub. */
 export interface Example {
@@ -11,6 +11,8 @@ export interface Skill {
   /** Its name in the address. */
   id: string;
   name: string;
+  /** Tomer confirmed it, because the CV names such a skill at one job or at none. */
+  isInEveryJob?: boolean;
   /** Only where the CV says so. */
   usedFor: AchievementId[];
   /** Only what this project really uses. */
@@ -81,7 +83,10 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
         usedFor: ["agents", "agentTools", "firstAgents"],
         examples: [
           { text: "Agents that plan, write and review tests", href: folder(".claude/agents") },
-          { text: "An MCP server that lets agents read test runs", href: folder("test_runner/mcp") },
+          {
+            text: "An MCP server that lets agents read test runs",
+            href: folder("test_runner/mcp"),
+          },
           { text: "A demo of an agent at work", href: "/integrations" },
         ],
       },
@@ -116,6 +121,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "api",
         name: "APIs",
+        isInEveryJob: true,
         usedFor: ["tests"],
         examples: [
           { text: "API tests of a shop and of this website", href: folder("tests/api") },
@@ -125,6 +131,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "databases",
         name: "Databases",
+        isInEveryJob: true,
         usedFor: ["tests"],
         examples: [
           {
@@ -136,10 +143,9 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "end-to-end",
         name: "End-to-end flows",
+        isInEveryJob: true,
         usedFor: ["tests"],
-        examples: [
-          { text: "From a new customer to the first invoice", href: folder("tests/e2e") },
-        ],
+        examples: [{ text: "From a new customer to the first invoice", href: folder("tests/e2e") }],
       },
       { id: "voice", name: "Voice and media", usedFor: ["voice"], examples: [] },
       {
@@ -156,6 +162,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "python",
         name: "Python",
+        isInEveryJob: true,
         usedFor: ["load"],
         examples: [
           { text: "The tests, the tools and the server of this project", href: REPOSITORY },
@@ -170,6 +177,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "oop",
         name: "OOP and design patterns",
+        isInEveryJob: true,
         usedFor: [],
         examples: [
           { text: "Page objects, one class for each page", href: folder("src/pages") },
@@ -214,4 +222,12 @@ export function skillNamed(id: string | null): Skill {
   const skill = SKILLS.find((known) => known.id === id) ?? FIRST;
   if (!skill) throw new Error("There are no skills");
   return skill;
+}
+
+/** The jobs that used a skill, each with the achievements that needed it. */
+export function jobsWith({ usedFor, isInEveryJob }: Skill): Job[] {
+  return JOBS.map((job) => ({
+    ...job,
+    achievements: job.achievements.filter((achievement) => usedFor.includes(achievement)),
+  })).filter(({ achievements }) => isInEveryJob || achievements.length > 0);
 }

@@ -7,8 +7,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useRef } from "react";
 
 import { counted } from "../kinds/kind";
-import { JOBS, textOf } from "./profile";
-import { OTHER_SKILLS, SKILL_GROUPS, type Skill } from "./skills";
+import { textOf } from "./profile";
+import { jobsWith, OTHER_SKILLS, SKILL_GROUPS, type Skill } from "./skills";
 
 /** Pixels of the proof on the screen that are enough to notice it. */
 const LEAST_SEEN = 160;
@@ -71,17 +71,14 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
   );
 }
 
-function jobsWith({ usedFor }: Skill) {
-  return JOBS.map((job) => ({
-    ...job,
-    achievements: job.achievements.filter((achievement) => usedFor.includes(achievement)),
-  })).filter(({ achievements }) => achievements.length > 0);
-}
-
 /** For screen readers, because the proof changes away from the chosen button. */
 function summary(skill: Skill): string {
   const jobs = jobsWith(skill).map(({ company }) => company);
-  const used = jobs.length > 0 ? `used at ${jobs.join(" and ")}` : "used in this project";
+  const used = skill.isInEveryJob
+    ? "used in all jobs"
+    : jobs.length > 0
+      ? `for example at ${jobs.join(" and ")}`
+      : "used in this project";
   const number = skill.examples.length;
   return `${skill.name}: ${used}${number > 0 ? `, with ${counted(number, "example")} here` : ""}.`;
 }
@@ -107,7 +104,9 @@ function Proof({ skill }: { skill: Skill }) {
       )}
       {jobs.length > 0 && (
         <VStack gap={2}>
-          <Text weight="semibold">Used at work</Text>
+          <Text weight="semibold">
+            {skill.isInEveryJob ? "Used in all three jobs" : "Examples from work"}
+          </Text>
           <ul className="results arriving">
             {jobs.map(({ company, years, achievements }) => (
               <li key={company}>

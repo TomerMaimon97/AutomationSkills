@@ -99,6 +99,34 @@
   }
 }
 
+.job-company {
+  align-items: center;
+  display: flex;
+  gap: var(--spacing-3);
+  padding-block-end: var(--spacing-2);
+}
+
+.job-company > img {
+  border-radius: var(--radius-container);
+  flex: none;
+}
+
+.job-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3) var(--spacing-10);
+  margin: 0;
+}
+
+.job-results dd {
+  font-family: var(--font-family-heading);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
+}
+
 .achievements {
   color: var(--color-text-secondary);
   display: grid;

@@ -13,7 +13,6 @@ import { BACKGROUND, CV, EMAIL, FIGURES, GITHUB, LINKEDIN } from "../about/profi
 import { SkillExplorer } from "../about/SkillExplorer";
 import { skillNamed } from "../about/skills";
 import { useFilters } from "../api/useFilters";
-import { CountUp } from "../components/CountUp";
 
 const SKILL = "skill";
 
@@ -86,9 +85,7 @@ function Profile() {
         {FIGURES.map(({ name, value, note }) => (
           <div key={name}>
             <dt>{name}</dt>
-            <dd className="figure">
-              <CountUp text={value} />
-            </dd>
+            <dd className="figure">{value}</dd>
             <dd>
               <Text color="secondary">{note}</Text>
             </dd>
