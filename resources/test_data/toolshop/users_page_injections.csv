@@ -1,0 +1,4 @@
+name,text
+always true,"' OR '1'='1"
+comment,"admin' -- "
+quote,"'"

@@ -13,6 +13,7 @@ from resources.types.toolshop.cart_page import (
 )
 from resources.types.toolshop.products_page import ProductKind
 from utilities.integrations.pandas_utils.pandas_table import PandasTable
+from utilities.types.json import Json
 
 AMSTERDAM = Location(lat=52.37, lng=4.9)
 TEXT_LOCATION = Location(lat="north", lng="east")
@@ -72,3 +73,6 @@ MIXED_BASKETS = _BASKETS.used_by("TC-0107")
 ORDER_BASKETS = _BASKETS.used_by("TC-0109")
 LOCATED_BASKETS = _BASKETS.used_by("TC-0112")
 SHOWN_BASKETS = _BASKETS.used_by("TC-0113")
+
+# A product added with a tiny price and a large discount, which the server must ignore. TC-0582.
+TAMPERED_PRICE_FIELDS: dict[str, Json] = {"price": "0.01", "discount_percentage": 99}

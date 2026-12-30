@@ -34,6 +34,14 @@ class CartPage:
                 ApiPath.CART.format(cart_id=cart_id), self._line(product_id, quantity)
             )
 
+    def add_with_fields(self, cart_id: str, product_id: str, extra: dict[str, Json]) -> Response:
+        """Add a product while sending extra fields, such as a price or discount, to tamper."""
+        with AllureReport.step(Step.TAMPER_CART.format(product_id=product_id)):
+            return self.api.post(
+                ApiPath.CART.format(cart_id=cart_id),
+                {"product_id": product_id, "quantity": 1, **extra},
+            )
+
     def change_quantity(self, cart_id: str, product_id: str, quantity: Json) -> Response:
         """Replace the quantity of a product. A quantity of ``None`` is left out."""
         with AllureReport.step(

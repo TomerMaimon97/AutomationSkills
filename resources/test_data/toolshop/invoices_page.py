@@ -43,3 +43,10 @@ class GuestFactory:
             first_name=self._first_name,
             last_name=self._last_name,
         )
+
+
+# --- Penetration-test data -------------------------------------------------
+
+# A tiny total sent with an order, which the server must compute itself and ignore. TC-0583.
+TINY_TOTAL = Decimal("0.01")
+TAMPERED_ORDER_EXTRA: dict[str, Json] = {"total": "0.01", "total_paid": "0.01"}

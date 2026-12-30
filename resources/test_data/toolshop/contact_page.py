@@ -58,3 +58,17 @@ class ContactMessageFactory:
     def build(self, length: int = 60) -> ContactMessage:
         """Return a new message whose text has exactly this length."""
         return ContactMessage(subject=self._subject, text=secrets.token_hex(length)[:length])
+
+
+# --- Penetration-test data -------------------------------------------------
+
+# A Windows/DOS program header, hidden under a .txt name. The API must still refuse it. TC-0585.
+DISGUISED_PROGRAM = Upload(
+    name="notes.txt", media_type="text/plain", content=b"MZ\x90\x00\x03\x00\x00\x00PROGRAM"
+)
+# An empty file whose name tries to climb out of the upload folder. TC-0586.
+TRAVERSAL_FILE_NAME = "../../../../etc/passwd.txt"
+TRAVERSAL_SIGN = "etc/passwd"
+TRAVERSAL_FILE = Upload(name=TRAVERSAL_FILE_NAME, media_type="text/plain")
+# A hostile name may be refused or made safe, but must never crash the server.
+SAFE_STATUSES: tuple[int, ...] = (200, 400, 422)

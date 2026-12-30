@@ -1,0 +1,5 @@
+name,text
+always true,"' OR '1'='1"
+comment,"' OR 1=1 --"
+union select,"' UNION SELECT NULL --"
+quote,"'"

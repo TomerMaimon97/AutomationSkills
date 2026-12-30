@@ -30,6 +30,11 @@ class UsersPage:
                 ApiPath.LOGIN, {"email": account.email, "password": account.password}
             )
 
+    def sign_in_with(self, payload: Json) -> Response:
+        """Send a raw sign-in body, for hostile or wrong-typed email and password values."""
+        with AllureReport.step(Step.LOG_IN):
+            return self.api.post(ApiPath.LOGIN, payload)
+
     def log_in_with_code(self, token: str, code: str) -> Response:
         """Complete a sign-in with a TOTP code and the token that the password gave."""
         with AllureReport.step(Step.LOG_IN_WITH_CODE):

@@ -1,5 +1,6 @@
 """The products page of the Toolshop API."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from resources.messages import Step
@@ -7,6 +8,7 @@ from resources.names import ApiPath
 from resources.types.toolshop.products_page import ProductFilter, ProductKind, ProductSort
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.types.json import Json
 from utilities.types.response import Response
 
 
@@ -47,3 +49,18 @@ class ProductsPage:
         """Search for products by text, and return one page of the results."""
         with AllureReport.step(Step.SEARCH_API.format(text=text)):
             return self.api.get(ApiPath.PRODUCT_SEARCH, {"q": text, "page": page})
+
+    def list_raw(self, params: Mapping[str, str | int]) -> Response:
+        """List products with raw query parameters, to probe injection in sort or filter."""
+        with AllureReport.step(Step.PROBE_PRODUCTS.format(params=params)):
+            return self.api.get(ApiPath.PRODUCTS, params)
+
+    def create(self, product: Json, token: str | None) -> Response:
+        """Try to create a product, which only an administrator may do."""
+        with AllureReport.step(Step.CREATE_PRODUCT):
+            return self.api.post(ApiPath.PRODUCTS, product, token=token)
+
+    def delete(self, product_id: str, token: str | None) -> Response:
+        """Try to delete a product, which only an administrator may do."""
+        with AllureReport.step(Step.DELETE_PRODUCT.format(product_id=product_id)):
+            return self.api.delete(ApiPath.PRODUCT.format(product_id=product_id), token=token)
