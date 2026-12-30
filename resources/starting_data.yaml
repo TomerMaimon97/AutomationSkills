@@ -4559,6 +4559,461 @@ cases:
       expected: The bug is listed, with its source
     status: ready
     automation_plan: planned
+  TC-0572:
+    title: Forged-algorithm token is refused
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-01: The API must reject a token it did not issue, including one that claims the
+      ''none'' algorithm so it carries no signature. prod_safe: no, it is an attack.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-01
+    preconditions: A registered account, created by the test.
+    test_data: A 'none'-algorithm token built by the TokenForger for the account's own id.
+    steps:
+    - action: Sign in, then build a 'none'-algorithm token with the same claims and call the account endpoint
+        with it.
+      expected: 401; the account data is not returned.
+    status: ready
+    automation_plan: planned
+  TC-0573:
+    title: Tampered token claims are refused
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-01: Changing the claims of a real token while keeping its signature must be rejected,
+      because the signature no longer matches. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-01
+    preconditions: Two registered accounts, created by the test.
+    test_data: A real token whose subject is changed to the other account, signature kept.
+    steps:
+    - action: Change the subject claim of a valid token to another customer and call the account endpoint.
+      expected: 401; neither account's private data is returned.
+    status: ready
+    automation_plan: planned
+  TC-0574:
+    title: Sign-in token is not signed with a weak key
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-01: The token the shop issues must not be verifiable with a common, guessable signing
+      key. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-01
+    preconditions: A registered account, created by the test.
+    test_data: A short list of common weak signing keys.
+    steps:
+    - action: Sign in and test the token's signature against each weak key offline.
+      expected: No weak key verifies the signature.
+    status: ready
+    automation_plan: planned
+  TC-0575:
+    title: Hostile and wrong-typed sign-in values are refused safely
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-02: Injection text and wrong-typed values in the sign-in fields must be refused
+      without a server error and without signing anyone in. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-02
+    test_data: SQL injection strings and non-string values for the email and password fields.
+    steps:
+    - action: Send each hostile or wrong-typed credential to the sign-in endpoint.
+      expected: No server error and no token; the request is refused.
+    status: ready
+    automation_plan: planned
+  TC-0576:
+    title: A TOTP code cannot be guessed by repetition
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-03: After many wrong TOTP codes the account must stop accepting attempts, so a code
+      cannot be brute-forced. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-03
+    preconditions: An account with TOTP turned on, created by the test.
+    test_data: A series of wrong six-digit codes.
+    steps:
+    - action: Pass the password step, then send many wrong codes in a row.
+      expected: The attempts are refused and do not eventually succeed; no account data leaks.
+    status: ready
+    automation_plan: planned
+  TC-0577:
+    title: Forgotten password does not reveal which emails exist
+    site: toolshop
+    page: login
+    level: api
+    description: 'SEC-02: The forgotten-password endpoint must answer the same way for a known and an
+      unknown email, so it cannot be used to find accounts. prod_safe: no, it may reset a password.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-02
+    preconditions: A registered account, created by the test.
+    steps:
+    - action: Request a new password for the account's email and for an unknown email.
+      expected: Both answers have the same status and shape.
+    status: ready
+    automation_plan: planned
+  TC-0578:
+    title: Search and filters treat injection as data and reveal nothing
+    site: toolshop
+    page: home
+    level: api
+    description: 'SEC-04, SEC-10: Injection through the search text, sort, category and page must be treated
+      as data, never run, and must not leak the database on error. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-04
+    - SEC-10
+    test_data: SQL injection strings for the query, sort, category and page parameters.
+    steps:
+    - action: Send each injection through every parameter.
+      expected: No server error; no stack trace, query or path in the answer.
+    status: ready
+    automation_plan: planned
+  TC-0579:
+    title: The search does not leak the database through timing
+    site: toolshop
+    page: home
+    level: api
+    description: 'SEC-04: A blind time-based injection in the search must not make the server wait, which
+      would prove the input reached the database. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-04
+    test_data: A time-based blind injection string and a harmless search for comparison.
+    steps:
+    - action: Time a harmless search and a search that would sleep if it ran as SQL.
+      expected: The injected search is not meaningfully slower.
+    status: ready
+    automation_plan: planned
+  TC-0580:
+    title: Product answers carry protective headers
+    site: toolshop
+    page: home
+    level: api
+    description: 'SEC-11: Answers must carry headers that keep the browser from guessing content types
+      and that control how the page is framed. prod_safe: yes, it only reads products.'
+    environments:
+    - staging
+    - preprod
+    - prod
+    tags:
+    - security
+    requirements:
+    - SEC-11
+    steps:
+    - action: Read the product list and check its headers.
+      expected: The content-type-options header is present and set to nosniff.
+    status: ready
+    automation_plan: planned
+  TC-0581:
+    title: A scan of the shop finds no new high-risk issue
+    site: toolshop
+    page: home
+    level: api
+    description: 'SEC-12: An automated OWASP ZAP scan of the private shop must find no alert of medium
+      risk or higher that is not already a known bug. prod_safe: no, it is a scanner.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    preconditions: The private Toolshop copy, reached only through a read-only gateway.
+    steps:
+    - action: Run the ZAP automation plan against the shop and read its alerts.
+      expected: No medium-or-higher alert that is not a recorded bug.
+    status: ready
+    automation_plan: planned
+  TC-0582:
+    title: A client-sent price or discount is ignored
+    site: toolshop
+    page: cart
+    level: api
+    description: 'SEC-06: Prices and discounts must come from the server; a price sent with a product
+      added to the cart must be ignored. prod_safe: no, it builds a cart with attack data.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-06
+    test_data: A product added with an extra, tiny price and discount field.
+    steps:
+    - action: Add a product to a cart while sending a tiny price and a large discount.
+      expected: The cart's totals use the real catalogue price, not the sent one.
+    status: ready
+    automation_plan: planned
+  TC-0583:
+    title: A client-sent order total is ignored
+    site: toolshop
+    page: account
+    level: api
+    description: 'SEC-06: The order total must be computed by the server; a total sent with the order
+      must be ignored. prod_safe: no, it places an order.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-06
+    preconditions: A registered account with a cart, created by the test.
+    test_data: An order placed with an extra, tiny total field.
+    steps:
+    - action: Place an order while sending a tiny total.
+      expected: The invoice total matches the cart, not the sent total.
+    status: ready
+    automation_plan: planned
+  TC-0584:
+    title: A customer cannot download another customer's invoice
+    site: toolshop
+    page: account
+    level: api
+    description: 'SEC-05: An invoice and its PDF belong to one customer; another customer must not be
+      able to read or download them by guessing the id. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-05
+    preconditions: Two accounts; the first places an order. Both created by the test.
+    steps:
+    - action: As the second customer, read and download the first customer's invoice.
+      expected: Both are refused and reveal nothing about the invoice.
+    status: ready
+    automation_plan: planned
+  TC-0585:
+    title: A program disguised as a text file is refused
+    site: toolshop
+    page: contact
+    level: api
+    description: 'SEC-07: A message attachment must be limited to allowed kinds; a program renamed with
+      a .txt ending must be refused. prod_safe: no, it sends a message.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-07
+    preconditions: A registered account with a message, created by the test.
+    test_data: Executable bytes uploaded under a .txt file name.
+    steps:
+    - action: Attach the disguised program to the message.
+      expected: The upload is refused; no server error.
+    status: ready
+    automation_plan: planned
+  TC-0586:
+    title: A file name with path characters cannot escape
+    site: toolshop
+    page: contact
+    level: api
+    description: 'SEC-07: An attachment''s file name must not be able to walk the server''s folders with
+      path characters. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-07
+    preconditions: A registered account with a message, created by the test.
+    test_data: A file whose name contains path-traversal characters.
+    steps:
+    - action: Attach a file whose name tries to climb out of the upload folder.
+      expected: The request is refused or the name is made safe; no server error.
+    status: ready
+    automation_plan: planned
+  TC-0587:
+    title: A token in a cookie or the address cannot change a case
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-08: The owner''s token is accepted only in the Authorization header, never in a
+      cookie or the URL. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-08
+    test_data: The owner's token placed in a cookie and in a query parameter.
+    steps:
+    - action: Try to create a case with the token in a cookie, then in the address.
+      expected: 401; no case is stored.
+    status: ready
+    automation_plan: planned
+  TC-0588:
+    title: A method override or DELETE cannot change a case
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-09: A write hidden behind a method-override header, and an unsupported DELETE, must
+      not change a case. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-09
+    steps:
+    - action: Send a POST with a method-override header, and a DELETE, to a case.
+      expected: The change is refused and the case is unchanged.
+    status: ready
+    automation_plan: planned
+  TC-0589:
+    title: A forged origin or host is not honoured
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-09: The server must not reflect a foreign Origin into its CORS headers, and must
+      refuse a request with a foreign Host. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-09
+    test_data: A foreign Origin and a foreign Host header.
+    steps:
+    - action: Read the cases with a foreign Origin, and with a foreign Host.
+      expected: The foreign origin is not reflected; the foreign host is refused.
+    status: ready
+    automation_plan: planned
+  TC-0590:
+    title: Case filters treat injection as data
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-04: Injection through the search and filters of the cases list must be treated as
+      data and must not leak the database. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-04
+    test_data: SQL injection strings for the search and filter parameters.
+    steps:
+    - action: Search and filter the cases with each injection string.
+      expected: No server error; nothing about the database is revealed.
+    status: ready
+    automation_plan: planned
+  TC-0591:
+    title: Encoded path tricks cannot read files outside the API
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-10: Encoded path-traversal in the address must not reach files outside the API or
+      leak server internals. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    priority: high
+    requirements:
+    - SEC-10
+    test_data: Encoded path-traversal sequences appended to an API path.
+    steps:
+    - action: Request each traversal path.
+      expected: Nothing outside the API is served; no stack trace or server path appears.
+    status: ready
+    automation_plan: planned
+  TC-0592:
+    title: A scan of Test Runner finds no new high-risk issue
+    site: test_runner
+    page: cases
+    level: api
+    description: 'SEC-12: An automated OWASP ZAP scan of the local Test Runner must find no alert of medium
+      risk or higher that is not already a known bug. prod_safe: no, it is a scanner.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    preconditions: A local Test Runner copy, reached only through a read-only gateway.
+    steps:
+    - action: Run the ZAP automation plan against Test Runner and read its alerts.
+      expected: No medium-or-higher alert that is not a recorded bug.
+    status: ready
+    automation_plan: planned
+  TC-0593:
+    title: An oversized run upload is refused before it is read
+    site: test_runner
+    page: runs
+    level: api
+    description: 'SEC-13: The server must cap the size of a run upload and refuse one that is too large
+      before reading it all. prod_safe: no.'
+    environments:
+    - preprod
+    tags:
+    - security
+    - intrusive
+    requirements:
+    - SEC-13
+    test_data: A run upload body larger than the server's limit.
+    steps:
+    - action: Send a run upload that is over the size limit.
+      expected: 413; the body is refused before it is fully read.
+    status: ready
+    automation_plan: planned
 bugs:
   ACCOUNT-DEFECT-01:
     title: A can reply to B's message
