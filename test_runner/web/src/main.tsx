@@ -47,6 +47,10 @@ const PlansPage = lazy(() =>
   import("./pages/PlansPage").then((page) => ({ default: page.PlansPage })),
 );
 
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((page) => ({ default: page.AboutPage })),
+);
+
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no root element");
 
@@ -74,6 +78,7 @@ createRoot(root).render(
                 <Route path="plans" element={<PlansPage />} />
                 <Route path="launcher" element={<LauncherPage />} />
                 <Route path="integrations" element={<IntegrationsPage />} />
+                <Route path="about" element={<AboutPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

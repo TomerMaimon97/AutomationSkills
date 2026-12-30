@@ -6,8 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
 import { useSite } from "../api/site";
-
-const REPOSITORY = "https://github.com/TomerMaimon97/AutomationSkills";
+import { REPOSITORY } from "../repository";
 
 const FOLDERS = [
   { name: "tests", text: "What to check: UI, API, end-to-end, accessibility and load tests." },
@@ -41,6 +40,7 @@ export function Introduction() {
         <HStack gap={2} wrap="wrap">
           <Button label="See the code on GitHub" variant="primary" href={REPOSITORY} />
           <Button label="Watch a demo launch" href={onSite("/launcher")} />
+          <Button label="About Tomer" href={onSite("/about")} />
         </HStack>
       </VStack>
       <section>

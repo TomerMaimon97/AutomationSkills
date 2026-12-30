@@ -1,0 +1,49 @@
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
+import { VStack } from "@astryxdesign/core/VStack";
+
+import { JOBS, textOf } from "./profile";
+import type { Skill } from "./skills";
+
+/** The jobs, newest first. Those that needed the chosen skill are marked. */
+export function Experience({ skill }: { skill: Skill }) {
+  return (
+    <section>
+      <VStack gap={4}>
+        <Heading level={2}>Experience</Heading>
+        <ol className="results">
+          {JOBS.map(({ company, field, size, role, years, achievements }) => {
+            const isUsed = achievements.some((achievement) => skill.usedFor.includes(achievement));
+            return (
+              <li key={company} className="job" data-used={isUsed || undefined}>
+                <VStack gap={1}>
+                  <Heading level={3}>{company}</Heading>
+                  <Text>{role}</Text>
+                  <Text color="secondary" hasTabularNumbers>
+                    {years}
+                  </Text>
+                  <Text color="secondary">
+                    {field}, {size}
+                  </Text>
+                  {isUsed && (
+                    <span>
+                      <Token size="sm" color="orange" label={`Used ${skill.name}`} />
+                    </span>
+                  )}
+                </VStack>
+                <ul className="achievements">
+                  {achievements.map((achievement) => (
+                    <li key={achievement} data-used={skill.usedFor.includes(achievement) || undefined}>
+                      {textOf(achievement)}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      </VStack>
+    </section>
+  );
+}

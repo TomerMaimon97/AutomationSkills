@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Rocket,
+  UserRound,
   Waypoints,
 } from "lucide-react";
 import { Suspense, ViewTransition } from "react";
@@ -29,10 +30,13 @@ const PAGES = [
   { path: "/map", label: "Map", icon: Waypoints },
   { path: "/launcher", label: "Launcher", icon: Rocket },
   { path: "/integrations", label: "Integrations", icon: Blocks },
+  { path: "/about", label: "About", icon: UserRound },
 ];
 
-/** Too narrow for one row, so the switch gets its own and the pages lose their icons. */
+/** Too narrow for one row, so the switch gets its own. */
 const NARROW = "(width < 80rem)";
+/** Room for one row, but only without the icons of the pages. */
+const TIGHT = "(width < 86rem)";
 
 export function Shell() {
   return (
@@ -48,6 +52,7 @@ function Frame() {
   const { pathname } = useLocation();
   const { onSite } = useSite();
   const isNarrow = useMediaQuery(NARROW);
+  const isTight = useMediaQuery(TIGHT);
   return (
     <AppShell
       height="auto"
@@ -61,7 +66,7 @@ function Frame() {
               <>
                 <TopNavItem
                   label="Dashboard"
-                  icon={!isNarrow && <Icon icon={LayoutDashboard} size="sm" />}
+                  icon={!isTight && <Icon icon={LayoutDashboard} size="sm" />}
                   href={onSite("/")}
                   isSelected={pathname === "/"}
                 />
@@ -69,7 +74,7 @@ function Frame() {
                   <TopNavItem
                     key={path}
                     label={label}
-                    icon={!isNarrow && <Icon icon={icon} size="sm" />}
+                    icon={!isTight && <Icon icon={icon} size="sm" />}
                     href={onSite(path)}
                     isSelected={pathname.startsWith(path)}
                   />

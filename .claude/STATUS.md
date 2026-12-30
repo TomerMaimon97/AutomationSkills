@@ -52,6 +52,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 19. The detective can be picked up and dropped: he dangles, falls, bounces and shakes his head. He also walks while his bubble is open and after a chat, which used to stop him. His pause button shows only when he is pointed at, beside a new one that shrinks him to a circle at the bottom left, remembered in the browser. Checked by hand from 390 to 1440 pixels, by mouse, touch and keyboard, with less motion, with axe, and with the existing tests; it has no test of its own.
 - [x] 20. Visitors can add, edit and remove test plans, and remove test cases and bugs. All their changes stay in their own browser, with a note that says so and a button that undoes them all. The server refuses changes without the owner's token. Checked by hand with the network recorded: nothing is sent, and another browser sees nothing. Also with full and broken storage, by keyboard, from 390 to 1440 pixels in both colours and with axe, and with the existing tests, of which TC-0033 and TC-0335 now check this. Plans and Remove have no test of their own.
 - [x] 21. An introduction at the top of the dashboard: what this website is, and the folders of the repository with links to GitHub. Checked by hand from 390 to 1440 pixels in both colours, with less motion, by keyboard and with a failing server, and with the existing dashboard, assistant and accessibility tests; it has no test of its own.
+- [x] 22. A page about Tomer, from the CV: a skill that a visitor chooses shows the jobs that used it and working examples in this project. It has a link in the header and on the dashboard, a CV to download, and an answer of the detective. Below 1376 pixels the header has no icons, so that ten links fit on one line. Checked by hand from 390 to 1440 pixels in both colours, by keyboard, with less motion and with axe, and with the existing browser, API and accessibility tests; it has no test of its own.
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -85,6 +86,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The website only plays made-up conversations with the MCP server, and says so. The address there ends in `.example`, which can never exist, so nobody connects by mistake.
 - The real MCP server exists but is not switched on, at the owner's request: no agent is set up to start it, and it is not online. It runs only on this computer, without a port, with a local database. The rules of the test plans moved to `plans.json`, which the website and this server share.
 - Test plans are rules over the cases in the website's code, not records. What a visitor changes in one is kept in their browser, beside the rule.
+- The page about Tomer shows the email address, LinkedIn and GitHub, but never the phone number, because the site is public. The CV to download is a copy with the number deleted, not covered. A skill names a job only where the CV does, and an example only where this project really uses it.
 
 ## Open points
 

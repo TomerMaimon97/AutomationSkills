@@ -110,6 +110,14 @@ const GUIDES: Guide[] = [
     text: "The other services around a test project, and how work flows between them. Play a story, or choose a tool to see what it does. Those marked Used here really are part of this project, and the rest is an example.",
     questions: [EXPLAIN],
   },
+  {
+    id: "about",
+    paths: ["/about"],
+    // "About" alone would also be found in "tell me about bugs".
+    name: "About Tomer",
+    text: "The file on Tomer, who built all this. Choose a skill to see where it was used at work and where you can see it here. The jobs below mark it too. The CV is ready to download at the top.",
+    questions: [EXPLAIN, "Who is Tomer?"],
+  },
 ];
 
 const LOST: Guide = {
