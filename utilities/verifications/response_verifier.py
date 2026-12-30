@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, NoReturn, Self
 from pydantic import TypeAdapter, ValidationError
 
 from resources.messages import Check, Failure, Step
-from resources.names import INTERNAL_LEAK_SIGNS
+from resources.names import HIDDEN_VALUE, INTERNAL_LEAK_SIGNS
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.security.secret_hider import SecretHider
 from utilities.types.response import Response
@@ -79,7 +79,9 @@ class ResponseVerifier:
             if value is None or (contains is not None and contains.lower() not in value.lower()):
                 wanted = f" containing {contains!r}" if contains is not None else ""
                 raise AssertionError(
-                    Failure.HEADER.format(name=name, wanted=wanted, value=self._safe_header(value))
+                    Failure.HEADER.format(
+                        name=name, wanted=wanted, value=self._safe_header(name, value)
+                    )
                 )
         return self
 
@@ -89,7 +91,7 @@ class ResponseVerifier:
             value = self._response.headers.get(name.lower())
             if value is not None:
                 raise AssertionError(
-                    Failure.UNWANTED_HEADER.format(name=name, value=self._safe_header(value))
+                    Failure.UNWANTED_HEADER.format(name=name, value=self._safe_header(name, value))
                 )
         return self
 
@@ -103,7 +105,7 @@ class ResponseVerifier:
             if value is not None and unwanted.lower() in value.lower():
                 raise AssertionError(
                     Failure.REFLECTED_HEADER.format(
-                        name=name, unwanted=unwanted, value=self._safe_header(value)
+                        name=name, unwanted=unwanted, value=self._safe_header(name, value)
                     )
                 )
         return self
@@ -186,6 +188,10 @@ class ResponseVerifier:
             text = json.dumps(SecretHider.hide(json.loads(text)), ensure_ascii=False)
         return text[: self.body_limit]
 
-    def _safe_header(self, value: str | None) -> str:
-        """Return a header value for a message, with any secret in it hidden."""
-        return "" if value is None else SecretHider.hide_in_text(value)[: self.body_limit]
+    def _safe_header(self, name: str, value: str | None) -> str:
+        """Return a header value for a message, hidden when the header or its value is a secret."""
+        if value is None:
+            return ""
+        if SecretHider.names_a_secret(name):
+            return HIDDEN_VALUE
+        return SecretHider.hide_in_text(value)[: self.body_limit]

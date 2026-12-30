@@ -24,6 +24,7 @@ from src.shared.types.environment import Availability, Environment
 from src.shared.types.load import LoadPlan
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.locust_utils.locust_runner import LoadRunner
+from utilities.integrations.zap_utils.zap_scanner import ZapScanner
 
 ENVIRONMENT = pytest.StashKey[Environment]()
 LOAD_PLAN = pytest.StashKey[LoadPlan | None]()
@@ -162,6 +163,12 @@ def on_private_copy(environment: Environment) -> bool:
 def load_runner(environment: Environment, pytestconfig: pytest.Config) -> LoadRunner:
     """Run load scenarios against the chosen environment, with the chosen load."""
     return LoadRunner(environment, pytestconfig.stash[LOAD_PLAN])
+
+
+@pytest.fixture
+def zap_scanner(environment: Environment) -> ZapScanner:
+    """Scan the chosen private copy with OWASP ZAP. It runs only where the image is present."""
+    return ZapScanner(environment)
 
 
 def pytest_sessionfinish(session: pytest.Session) -> None:

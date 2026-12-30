@@ -254,6 +254,7 @@ class ApiPath(StrEnum):
     """Paths of the Toolshop API."""
 
     PRODUCTS = "/products"
+    PRODUCT = "/products/{product_id}"
     PRODUCT_SEARCH = "/products/search"
     RELATED_PRODUCTS = "/products/{product_id}/related"
     CATEGORY_TREE = "/categories/tree"
@@ -275,6 +276,7 @@ class ApiPath(StrEnum):
     GUEST_INVOICES = "/invoices/guest"
     INVOICE_SEARCH = "/invoices/search"
     INVOICE = "/invoices/{invoice_id}"
+    INVOICE_PDF = "/invoices/{invoice_id}/download-pdf"
     INVOICE_STATUS = "/invoices/{invoice_id}/status"
     FAVORITES = "/favorites"
     FAVORITE = "/favorites/{favorite_id}"
@@ -304,6 +306,21 @@ class ServerPath(StrEnum):
     RUNS = "/api/runs"
     RUN = "/api/runs/{run_id}"
     ASSISTANT = "/api/assistant"
+
+
+class Header(StrEnum):
+    """HTTP header names that the penetration tests send or check."""
+
+    COOKIE = "Cookie"
+    ORIGIN = "Origin"
+    HOST = "Host"
+    METHOD_OVERRIDE = "X-HTTP-Method-Override"
+    CONTENT_TYPE_OPTIONS = "x-content-type-options"
+    ALLOW_ORIGIN = "access-control-allow-origin"
+
+
+# The value that the content-type-options header must carry.
+NOSNIFF = "nosniff"
 
 
 class UrlPattern(StrEnum):

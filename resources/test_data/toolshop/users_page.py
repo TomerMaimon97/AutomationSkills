@@ -1,11 +1,14 @@
 """Test data for accounts and signing in."""
 
 import secrets
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import date
+from pathlib import Path
 from string import ascii_lowercase, ascii_uppercase, digits
 from typing import ClassVar
 
+from resources.types.attack import Injection
 from resources.types.toolshop.users_page import (
     Account,
     AccountField,
@@ -14,6 +17,8 @@ from resources.types.toolshop.users_page import (
     CharacterKind,
     PasswordRecipe,
 )
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
+from utilities.types.json import Json
 
 UNAUTHORIZED = "Unauthorized"
 LOCKED = "Account locked, too many failed attempts. Please contact the administrator."
@@ -93,3 +98,42 @@ class AccountFactory:
                 return replace(account, last_name=secrets.token_hex(length)[:length])
             case AccountField.PASSWORD:
                 return replace(account, password=PasswordFactory().build(length))
+
+
+# --- Penetration-test data -------------------------------------------------
+
+# Injection strings tried in the email and password of a sign-in.
+INJECTION_LOGINS = PandasTable(
+    Path(__file__).with_name("users_page_injections.csv"), Injection
+).rows()
+
+# Sign-in bodies with wrong-typed values, which the API must refuse without crashing.
+WRONG_TYPED_LOGINS: tuple[tuple[str, dict[str, Json]], ...] = (
+    ("email as a list", {"email": ["a@example.com"], "password": "x"}),
+    ("password as a number", {"email": "a@example.com", "password": 1}),
+    ("email as an object", {"email": {"x": 1}, "password": "x"}),
+)
+
+# Every hostile sign-in: injection strings in both fields, then the wrong-typed bodies.
+HOSTILE_LOGINS: tuple[tuple[str, Mapping[str, Json]], ...] = (
+    *(
+        (f"injection {case.name}", {"email": case.text, "password": case.text})
+        for case in INJECTION_LOGINS
+    ),
+    *WRONG_TYPED_LOGINS,
+)
+
+# Common signing keys an attacker would try against the shop's token. None should verify it.
+COMMON_SIGNING_KEYS = (
+    "secret",
+    "changeme",
+    "password",
+    "jwt_secret",
+    "your-256-bit-secret",
+    "test",
+    "key",
+)
+
+# For guessing a two-step code: a wrong code and how many times to try it.
+WRONG_TOTP_CODE = "000000"
+TOTP_GUESSES = 10

@@ -7,6 +7,7 @@ from resources.names import ApiPath
 from resources.types.toolshop.invoices_page import Guest, Order, OrderStatus
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.types.json import Json
 from utilities.types.response import Response
 
 
@@ -40,6 +41,16 @@ class InvoicesPage:
         """Read one invoice."""
         with AllureReport.step(Step.READ_INVOICE.format(invoice_id=invoice_id)):
             return self.api.get(ApiPath.INVOICE.format(invoice_id=invoice_id), token=token)
+
+    def download_pdf(self, invoice_id: str, token: str | None) -> Response:
+        """Download the PDF of an invoice, which only its owner may do."""
+        with AllureReport.step(Step.DOWNLOAD_INVOICE.format(invoice_id=invoice_id)):
+            return self.api.get(ApiPath.INVOICE_PDF.format(invoice_id=invoice_id), token=token)
+
+    def place_raw(self, payload: Json, token: str) -> Response:
+        """Place an order with a raw body, to send extra fields such as a total to tamper with."""
+        with AllureReport.step(Step.PLACE_ORDER):
+            return self.api.post(ApiPath.INVOICES, payload, token=token)
 
     def replace(self, invoice_id: str, order: Order, token: str) -> Response:
         """Replace the order details of an invoice."""

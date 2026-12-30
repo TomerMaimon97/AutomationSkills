@@ -4,6 +4,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from resources.types.test_runner.runs_page import NewRun
+from utilities.types.json import Json
 
 FAILED_TITLE = "That fails"
 TITLES = [FAILED_TITLE, "With a known bug", "That passes"]
@@ -21,3 +22,9 @@ class RunFactory:
         # The clock of Windows ticks slowly, so tests side by side could share a time.
         apart = timedelta(microseconds=secrets.randbelow(1_000_000))
         return NewRun(started_at=datetime.now(UTC) - apart, case_id=case_id, error=error)
+
+
+# --- Penetration-test data -------------------------------------------------
+
+# A run upload over the server's size cap, which it must refuse before reading it all. TC-0593.
+OVERSIZED_RUN: Json = {"filler": "x" * 1_100_000}

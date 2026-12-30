@@ -13,7 +13,7 @@ export interface Skill {
   name: string;
   /** Tomer confirmed it, because the CV names such a skill at one job or at none. */
   isInEveryJob?: boolean;
-  /** Only where the CV says so. */
+  /** Only where the CV says so, or Tomer confirmed it. */
   usedFor: AchievementId[];
   /** Only what this project really uses. */
   examples: Example[];
@@ -26,7 +26,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
       {
         id: "playwright",
         name: "Playwright",
-        usedFor: ["agentTools"],
+        usedFor: ["agentTools", "tests"],
         examples: [
           { text: "Browser tests of two shops and of this website", href: folder("tests/ui") },
           {
@@ -45,6 +45,8 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
           { text: "One manager for each tested site", href: folder("tests/fixtures") },
         ],
       },
+      { id: "selenium", name: "Selenium", usedFor: ["coverage"], examples: [] },
+      { id: "puppeteer", name: "Puppeteer", usedFor: ["coverage"], examples: [] },
       {
         id: "infrastructure",
         name: "Test infrastructure",
@@ -212,7 +214,7 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
 
 /** In the CV, but without a job or an example here, so they are only named. */
 export const OTHER_SKILLS =
-  "JavaScript, functional programming, Selenium, Puppeteer, Applitools, Tuskr, Postman, Bitbucket, Confluence, Linear, Argo CD and Azure.";
+  "JavaScript, functional programming, Applitools, Tuskr, Postman, Bitbucket, Confluence, Linear, Argo CD and Azure.";
 
 const SKILLS = SKILL_GROUPS.flatMap(({ skills }) => skills);
 const [FIRST] = SKILLS;

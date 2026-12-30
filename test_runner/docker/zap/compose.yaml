@@ -1,0 +1,21 @@
+# OWASP ZAP scans a private copy through a read-only gateway.
+# The gateway allows only GET and HEAD, and reaches a single local port, so a scan can never
+# delete data, call Toolshop's POST /refresh, or touch the owner's live copy on port 8000.
+# TARGET (host:port) and WRK (a work folder) are set by ZapScanner.
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    environment:
+      TARGET: ${TARGET}
+    volumes:
+      - ./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  zap:
+    image: zaproxy/zap-stable:2.17.1
+    depends_on:
+      - gateway
+    volumes:
+      - ${WRK}:/zap/wrk:rw
+    command: zap.sh -cmd -autorun /zap/wrk/plan.yaml

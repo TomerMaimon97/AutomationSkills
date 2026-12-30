@@ -60,7 +60,7 @@ class ApiClient:
         """Delete something, signed in when a token is given."""
         return self._send("DELETE", path, token=token, headers=headers)
 
-    def _send(  # noqa: PLR0913
+    def _send(  # noqa: PLR0913 - one keyword-only argument per request part
         self,
         method: str,
         path: str,
@@ -70,7 +70,11 @@ class ApiClient:
         token: str | None = None,
         headers: Mapping[str, str] | None = None,
     ) -> Response:
-        """Send a request, and keep its headers out of the error if there is no answer."""
+        """Send a request, and keep its headers out of the error if there is no answer.
+
+        Extra ``headers`` are for penetration tests that forge a cookie, origin or host; they
+        win over the defaults, so a test can replace ``Accept`` or the token.
+        """
         request_headers = self._headers(token, headers)
         form: dict[str, str | float | bool | bytes | FilePayload] | None = None
         if isinstance(data, Upload):
@@ -107,10 +111,8 @@ class ApiClient:
 
     @staticmethod
     def _headers(token: str | None, headers: Mapping[str, str] | None) -> dict[str, str]:
-        """Build the request headers. Extra headers for pen tests win over the defaults.
-
-        Without ``Accept`` the shop answers wrong input with a redirect instead of the errors.
-        """
+        """Build the request headers. Extra ones win, so a test can forge any of them."""
+        # Accept keeps the shop from answering wrong input with a redirect instead of the errors.
         request_headers = {"Accept": "application/json"}
         if token:
             request_headers["Authorization"] = f"Bearer {token}"

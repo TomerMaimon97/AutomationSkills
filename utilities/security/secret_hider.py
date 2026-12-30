@@ -26,6 +26,11 @@ class SecretHider:
         return cls._secret_in_text.sub(rf"\g<name>{HIDDEN_VALUE}", text)
 
     @classmethod
+    def names_a_secret(cls, name: str) -> bool:
+        """Return whether a name, such as a header's, looks like it holds a secret."""
+        return cls._secret.search(name) is not None
+
+    @classmethod
     def hide(cls, data: Json) -> Json:
         """Return a copy with the values of secret-looking keys replaced."""
         if isinstance(data, dict):

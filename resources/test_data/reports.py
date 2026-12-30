@@ -37,6 +37,22 @@ SECRET_WITH_LINE_BREAK = f"token={PRIVATE_VALUE}\r\n12:00:00 INFO forged"
 LOGGED_SECRET = f"token={HIDDEN_VALUE} 12:00:00 INFO forged"
 PRIVATE_BODY = '{"access_token": "made-up-token"}'
 PASSWORD_BODY = '{"Password": null}'  # noqa: S105 - holds no password
+# Headers for testing the header verifications. Playwright gives header names in lower case.
+PROTECTIVE_HEADER = "x-content-type-options"
+PROTECTIVE_VALUE = "nosniff"
+PROTECTED_HEADERS = {PROTECTIVE_HEADER: PROTECTIVE_VALUE}
+ALLOW_ORIGIN_HEADER = "access-control-allow-origin"
+FOREIGN_ORIGIN = "https://evil.example"
+REFLECTED_HEADERS = {ALLOW_ORIGIN_HEADER: FOREIGN_ORIGIN}
+OPEN_HEADERS = {ALLOW_ORIGIN_HEADER: "*"}
+COOKIE_HEADER = "set-cookie"
+SECRET_IN_HEADER = {COOKIE_HEADER: f"session={PRIVATE_VALUE}"}
+# A body that leaks how the server is built, one sign shown in it, and a body that does not leak.
+LEAKED_SIGN = "SQLSTATE"
+LEAKY_BODY = (
+    f'{LEAKED_SIGN}[42000]: syntax error at or near "\'" in /var/www/html/public/index.php line 42'
+)
+CLEAN_BODY = '{"data": [], "total": 0}'
 # Nothing listens on port 1, so every connection to it is refused.
 CLOSED_ADDRESS = "http://127.0.0.1:1"
 CONNECTION_PROBLEM = "ECONNREFUSED"
