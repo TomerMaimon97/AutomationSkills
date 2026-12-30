@@ -211,6 +211,7 @@ class Check(StrEnum):
     TAMPERED_PRICE = "the cart uses the real price, not the one that was sent"
     TAMPERED_TOTAL = "the invoice total, computed by the server"
     OWN_CART_TOTAL = "the real total of the cart"
+    RECORD_VERSION = "the stored record's version, unchanged"
     PRODUCT_IDS = "product IDs"
     PRODUCTS = "products on the page"
     PRODUCT_COUNT = "number of products on all pages together"

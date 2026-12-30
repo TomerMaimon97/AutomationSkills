@@ -1,9 +1,12 @@
 """Test data for test cases."""
 
 import secrets
+from pathlib import Path
 
 from resources.test_data.server import unsigned_token
+from resources.types.attack import Injection
 from resources.types.test_runner.cases_page import NewCase
+from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.json import Json
 
 PAGE_NAME = "website-test"
@@ -36,3 +39,25 @@ class CaseFactory:
     def with_markup(self) -> NewCase:
         """Return a new case whose title and description hold markup."""
         return NewCase(title=f"{self.title()} {MARKUP}", page=PAGE_NAME, description=MARKUP)
+
+
+# --- Penetration-test data -------------------------------------------------
+
+# SQL injection strings tried through the cases search. TC-0590.
+_INJECTIONS = PandasTable(Path(__file__).with_name("cases_page_injections.csv"), Injection).rows()
+CASE_INJECTIONS: tuple[tuple[str, str], ...] = tuple((case.name, case.text) for case in _INJECTIONS)
+
+# A write method hidden in an override header, which the server must ignore. TC-0588.
+HIDDEN_METHOD = "PUT"
+
+# A website that is not Test Runner, used as a forged Origin and Host. TC-0589.
+FOREIGN_ORIGIN = "https://evil.example"
+FOREIGN_HOST = "evil.example"
+
+# Encoded path-traversal requests, and a sign that /etc/passwd was served. TC-0591.
+TRAVERSAL_PATHS = (
+    "/api/../../../../etc/passwd",
+    "/api/cases/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc%2fpasswd",
+    "/api/%2e%2e/%2e%2e/etc/passwd",
+)
+TRAVERSAL_SIGN = "root:"
