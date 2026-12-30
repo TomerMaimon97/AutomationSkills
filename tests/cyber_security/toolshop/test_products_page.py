@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from resources.messages import Check
+from resources.messages import Check, SelectionMessage
 from resources.names import NOSNIFF, Header
 from resources.test_data.toolshop.products_page import (
     HARMLESS_SEARCH,
@@ -18,6 +18,7 @@ from resources.test_data.toolshop.products_page import (
 )
 from resources.types.toolshop.products_page import ProductKind
 from tests.fixtures.toolshop_manager import ToolshopManager
+from utilities.integrations.zap_utils.zap_scanner import ZapScanner, ZapUnavailableError
 from utilities.verifications.verify import Verify
 
 
@@ -59,3 +60,16 @@ def test_product_answers_carry_protective_headers(toolshop: ToolshopManager) -> 
     response = toolshop.api.products.list_kind(ProductKind.ORDINARY)
 
     Verify.response(response).has_header(Header.CONTENT_TYPE_OPTIONS, contains=NOSNIFF)
+
+
+@pytest.mark.security
+@pytest.mark.intrusive
+@pytest.mark.testcase("TC-0581")
+def test_a_scan_of_the_shop_finds_no_serious_issue(zap_scanner: ZapScanner) -> None:
+    """An OWASP ZAP scan of the private shop finds no alert of medium risk or higher."""
+    try:
+        scan = zap_scanner.scan()
+    except ZapUnavailableError:
+        pytest.skip(SelectionMessage.NO_ZAP)
+
+    Verify.value(list(scan.serious()), Check.SERIOUS_ALERTS).equals([])

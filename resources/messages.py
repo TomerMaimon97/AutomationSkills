@@ -13,6 +13,7 @@ class PolicyMessage(StrEnum):
     NO_DATABASE = "{name} is not set, so there is no database to test"
     DATABASE_IS_LOCAL = "tests change the database, so they only use one on this computer"
     NO_LOAD = "{target} does not allow load tests"
+    NO_SCAN = "{target} is not a private copy, so it cannot be scanned"
     LOAD_IS_LOCAL = "load tests run only against this computer, not {url}"
     MISSING_FEATURES = "{target} does not support: {features}"
     TOO_MANY_WORKERS = "{target} allows at most {limit} parallel workers, not {workers}"
@@ -28,6 +29,7 @@ class SelectionMessage(StrEnum):
     OTHER_SITE = "{id} tests another site. Add --site {site}"
     ONE_CHOICE = "Choose tests by only one of: folders or files, --suite, --testcase"
     RETRIES = "--retries must be from 0 to {limit}, not {count}"
+    NO_ZAP = "the OWASP ZAP image is not on this computer, so the scan is skipped"
 
 
 class ConfigMessage(StrEnum):
@@ -168,6 +170,7 @@ class Step(StrEnum):
     CAPTURE = "Capture the traffic with {url}"
     SCAN = "Scan the page for accessibility problems"
     LOAD = "Send load from {users} visitors for {seconds} seconds"
+    ZAP_SCAN = "Scan {target} with OWASP ZAP"
     STATUS = "Verify status is {expected}"
     SUCCESSFUL = "Verify the request succeeded"
     REFUSED = "Verify the request was refused"
@@ -198,6 +201,7 @@ class Attachment(StrEnum):
 
     VIOLATIONS = "Accessibility problems"
     LOAD = "Load result, times in milliseconds"
+    ZAP = "ZAP alerts"
 
 
 class Check(StrEnum):
@@ -212,6 +216,7 @@ class Check(StrEnum):
     TAMPERED_TOTAL = "the invoice total, computed by the server"
     OWN_CART_TOTAL = "the real total of the cart"
     RECORD_VERSION = "the stored record's version, unchanged"
+    SERIOUS_ALERTS = "ZAP alerts of medium risk or higher that are not known bugs"
     PRODUCT_IDS = "product IDs"
     PRODUCTS = "products on the page"
     PRODUCT_COUNT = "number of products on all pages together"
@@ -413,6 +418,7 @@ class Failure(StrEnum):
     LEAKED_INTERNALS = "the answer reveals how the server is built ({signs}): {body}"
     NO_DATABASE = "could not connect to the database ({problem}); check its address"
     LOAD = "Locust ended without a result: {output}"
+    SCAN = "ZAP wrote no report: {output}"
     MODEL = "data does not match {model}: {problems}"
     FIELD = "{field}: {problem}"
     BAD_BASE32 = "the TOTP secret is not valid Base32"

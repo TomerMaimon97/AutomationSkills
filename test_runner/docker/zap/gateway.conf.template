@@ -1,0 +1,14 @@
+# Read-only gateway in front of one private copy. Only GET and HEAD reach it; every other
+# method is refused, so the scanner cannot change or delete anything behind it.
+server {
+    listen 80;
+    server_name gateway;
+
+    location / {
+        limit_except GET HEAD {
+            deny all;
+        }
+        proxy_pass http://${TARGET};
+        proxy_set_header Host $host;
+    }
+}

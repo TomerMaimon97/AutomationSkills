@@ -6,7 +6,7 @@ private copy. The owner token is the local-only token that ``owner`` mints.
 
 import pytest
 
-from resources.messages import Check
+from resources.messages import Check, SelectionMessage
 from resources.names import Header
 from resources.test_data.test_runner.cases_page import (
     CASE_INJECTIONS,
@@ -19,6 +19,7 @@ from resources.test_data.test_runner.cases_page import (
 )
 from src.backend.types.record import OwnerToken, StoredRecord
 from tests.fixtures.test_runner_manager import TestRunnerManager
+from utilities.integrations.zap_utils.zap_scanner import ZapScanner, ZapUnavailableError
 from utilities.verifications.verify import Verify
 
 
@@ -103,3 +104,16 @@ def test_encoded_path_tricks_cannot_read_files(runner: TestRunnerManager, path: 
 
     Verify.response(response).has_no_server_error().hides_internals()
     Verify.items(response.text()).excludes(TRAVERSAL_SIGN)
+
+
+@pytest.mark.security
+@pytest.mark.intrusive
+@pytest.mark.testcase("TC-0592")
+def test_a_scan_of_test_runner_finds_no_serious_issue(zap_scanner: ZapScanner) -> None:
+    """An OWASP ZAP scan of the local Test Runner finds no alert of medium risk or higher."""
+    try:
+        scan = zap_scanner.scan()
+    except ZapUnavailableError:
+        pytest.skip(SelectionMessage.NO_ZAP)
+
+    Verify.value(list(scan.serious()), Check.SERIOUS_ALERTS).equals([])
