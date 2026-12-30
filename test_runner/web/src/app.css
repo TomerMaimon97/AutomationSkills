@@ -189,7 +189,7 @@ body {
 }
 
 .bar > [data-status="automated"] {
-  background: light-dark(#6b4a36, #dcc3ae);
+  background: light-dark(#3b4f66, #b9c8d8);
 }
 
 :is(.bar, .column, .legend) > [data-status="passed"] {
@@ -197,7 +197,7 @@ body {
 }
 
 :is(.bar, .column, .legend) > [data-status="known_defect"] {
-  background: light-dark(#cf7d00, #cf8f22);
+  background: light-dark(#c97900, #cf8f22);
 }
 
 :is(.bar, .column, .legend) > [data-status="skipped"] {

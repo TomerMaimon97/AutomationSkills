@@ -22,9 +22,17 @@
   padding: clamp(var(--spacing-4), 2.5vw, var(--spacing-8));
 }
 
+/* Dark in both modes, so that the page opens with one strong shape. The build settles light-dark()
+   for the whole page, so the band names its own dark values instead of using color-scheme. */
 .hero {
-  background: light-dark(oklch(91% 0.055 65), oklch(41% 0.055 48));
-  border-color: light-dark(oklch(80% 0.09 60), oklch(53% 0.08 48));
+  --color-text-primary: oklch(96% 0.005 250);
+  --color-text-secondary: oklch(84% 0.014 250);
+  --color-neutral: oklch(43% 0.035 250);
+  --focus-outline-color: oklch(75% 0.17 45);
+
+  background: linear-gradient(100deg, oklch(24% 0.03 255), oklch(33% 0.045 245));
+  border-color: oklch(40% 0.04 250);
+  color: var(--color-text-primary);
   isolation: isolate;
   overflow: hidden;
   padding: clamp(var(--spacing-5), 4vw, var(--spacing-12));
@@ -230,7 +238,7 @@
 }
 
 .coverage::before {
-  background: light-dark(oklch(91% 0.055 68), oklch(44% 0.055 50));
+  background: light-dark(oklch(86.5% 0.03 220), oklch(43% 0.045 232));
   content: "";
   height: var(--share);
   inset-block-end: 0;
@@ -300,7 +308,7 @@
 }
 
 .bar > [data-source="all"] {
-  background: light-dark(#6b4a36, #dcc3ae);
+  background: light-dark(#3b4f66, #b9c8d8);
 }
 
 .split [data-source] {

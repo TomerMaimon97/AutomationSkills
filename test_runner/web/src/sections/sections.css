@@ -1,7 +1,7 @@
 /* A page of several sections, with a menu that stays in view and follows them. */
 .story {
   --top: var(--_app-shell-header-height, 4rem);
-  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px light-dark(rgb(60 40 20 / 0.18), rgb(0 0 0 / 0.5));
+  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px light-dark(rgb(20 35 60 / 0.2), rgb(0 0 0 / 0.5));
 
   display: grid;
 }
