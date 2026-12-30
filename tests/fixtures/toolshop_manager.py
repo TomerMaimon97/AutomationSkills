@@ -4,9 +4,9 @@ from functools import cached_property
 from typing import cast
 
 from resources.names import Fixture
-from src.backend.pages.toolshop_api import ToolshopApi
+from src.backend.pages.toolshop.toolshop_manager import ToolshopApiManager
 from src.pages.toolshop.checkout_page import CheckoutPage
-from src.pages.toolshop_pages import ToolshopPages
+from src.pages.toolshop.toolshop_manager import ToolshopPagesManager
 from tests.fixtures.cart_builder import CartBuilder
 from tests.fixtures.product_catalog import ProductCatalog
 from tests.fixtures.shown_list import ShownList
@@ -22,9 +22,9 @@ class ToolshopManager(SiteManager):
     """
 
     @cached_property
-    def ui(self) -> ToolshopPages:
+    def ui(self) -> ToolshopPagesManager:
         """The pages in the test's browser tab, not opened yet. See ``checkout`` for that page."""
-        return ToolshopPages(self._tab)
+        return ToolshopPagesManager(self._tab)
 
     @property
     def checkout(self) -> CheckoutPage:
@@ -36,9 +36,9 @@ class ToolshopManager(SiteManager):
         return cast("CheckoutPage", self._request.getfixturevalue(Fixture.CHECKOUT_PAGE))
 
     @property
-    def api(self) -> ToolshopApi:
+    def api(self) -> ToolshopApiManager:
         """The pages of the API."""
-        return cast("ToolshopApi", self._request.getfixturevalue(Fixture.TOOLSHOP_API))
+        return cast("ToolshopApiManager", self._request.getfixturevalue(Fixture.TOOLSHOP_API))
 
     @property
     def carts(self) -> CartBuilder:

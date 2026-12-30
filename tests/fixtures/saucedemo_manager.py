@@ -2,7 +2,7 @@
 
 from functools import cached_property
 
-from src.pages.saucedemo_pages import SauceDemoPages
+from src.pages.saucedemo.saucedemo_manager import SauceDemoPagesManager
 from tests.fixtures.site_manager import SiteManager
 
 
@@ -14,6 +14,6 @@ class SauceDemoManager(SiteManager):
     """
 
     @cached_property
-    def ui(self) -> SauceDemoPages:
+    def ui(self) -> SauceDemoPagesManager:
         """The pages in the test's browser tab, not opened yet."""
-        return SauceDemoPages(self._tab)
+        return SauceDemoPagesManager(self._tab)

@@ -16,6 +16,7 @@ from resources.names import (
     MANAGER_PARTS,
     PACKAGE_FILE,
     PAGE_FILE,
+    PAGE_MANAGER,
     PAGE_TABLE,
     PYTHON_FILES,
     SHARED_FILE_HOMES,
@@ -219,7 +220,7 @@ def test_no_manager_offers_the_guarded_page() -> None:
 
 
 def test_every_file_of_a_site_is_named_after_a_page() -> None:
-    """Every file in the folder of a site is named after a page."""
+    """Every file in the folder of a site is named after a page, except the pages' manager."""
     of_sites = [
         path
         for path in code_files()
@@ -227,7 +228,14 @@ def test_every_file_of_a_site_is_named_after_a_page() -> None:
     ]
 
     Verify.value(of_sites).differs_from([])
-    Verify.value([path for path in of_sites if not re.fullmatch(PAGE_FILE, path.name)]).equals([])
+    Verify.value(
+        [
+            path
+            for path in of_sites
+            if not re.fullmatch(PAGE_FILE, path.name)
+            and not re.fullmatch(PAGE_MANAGER, path.as_posix())
+        ]
+    ).equals([])
 
 
 def test_every_table_belongs_to_a_page() -> None:

@@ -15,7 +15,7 @@ from utilities.integrations.playwright_utils.playwright_api import ApiClient
 
 
 @dataclass(slots=True)
-class ToolshopApi:
+class ToolshopApiManager:
     """Constructs the pages of the shop's API, which share one client."""
 
     api: ApiClient

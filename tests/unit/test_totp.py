@@ -4,7 +4,7 @@ import pytest
 
 from resources.messages import Failure
 from resources.test_data.totp import BROKEN_KEY, RFC_CODES, RFC_DIGITS, RFC_KEY
-from utilities.totp import TotpGenerator
+from utilities.security.totp import TotpGenerator
 from utilities.verifications.verify import Verify
 
 

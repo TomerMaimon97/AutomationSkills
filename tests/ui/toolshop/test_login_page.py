@@ -9,7 +9,7 @@ from resources.test_data.toolshop.login_page import INVALID_CODE, INVALID_LOGIN
 from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.users_page import Account, TotpAccount
 from tests.fixtures.toolshop_manager import ToolshopManager
-from utilities.totp import TotpGenerator
+from utilities.security.totp import TotpGenerator
 from utilities.verifications.verify import Verify
 
 

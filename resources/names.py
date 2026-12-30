@@ -24,6 +24,24 @@ SECRET_WORDS = (
     "^totp$",
     "qr_?code",
 )
+# Signs that an answer leaked how the server is built: a stack trace, a query or a path.
+# A penetration test fails when it finds one of these in a body.
+INTERNAL_LEAK_SIGNS = frozenset(
+    {
+        "Traceback (most recent call last)",
+        "Stack trace:",
+        "SQLSTATE",
+        "SQL syntax",
+        "syntax error at or near",
+        "PDOException",
+        "QueryException",
+        "Illuminate\\",
+        "psycopg",
+        "sqlalchemy",
+        ".php on line",
+        "/var/www",
+    }
+)
 # The WCAG rules that axe checks, and the impacts that fail a test.
 WCAG_TAGS = ("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")
 SEVERE_IMPACTS = frozenset({"serious", "critical"})
@@ -39,13 +57,15 @@ SHARED_FILE_HOMES = frozenset({"types", "resources"})
 ERROR_SUFFIX = "Error"
 VERIFICATIONS = "utilities.verifications"
 VERIFICATION_MANAGER = "utilities.verifications.verify"
-# The modules of single pages. The managers of pages are one level higher.
+# The modules of the pages of a site, and of the manager that constructs them.
 SITE_PAGE = r"src\.(backend\.)?pages\.(saucedemo|test_runner|toolshop)\.\w+"
 # Its fixture stops real orders on public sites, so only that fixture may construct it.
 GUARDED_PAGE = "src.pages.toolshop.checkout_page"
 CODE_FOLDERS = ("resources", "src", "test_runner", "tests", "utilities")
 PYTHON_FILES = "*.py"
 PAGE_FILE = r"(test_)?\w+_page\.py"
+# The manager of the pages lies beside them, and is named after its site.
+PAGE_MANAGER = r"src/(backend/)?pages/(?P<site>\w+)/(?P=site)_manager\.py"
 TABLES = "*.csv"
 # A table is named after the page that it belongs to, and then after what it holds.
 PAGE_TABLE = r"(?P<page>\w+?_page)_\w+\.csv"

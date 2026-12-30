@@ -24,13 +24,20 @@ class ApiClient:
         path: str,
         params: Mapping[str, str | int] | None = None,
         token: str | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> Response:
         """Read something, signed in when a token is given."""
-        return self._send("GET", path, params=params, token=token)
+        return self._send("GET", path, params=params, token=token, headers=headers)
 
-    def post(self, path: str, data: Json = None, token: str | None = None) -> Response:
+    def post(
+        self,
+        path: str,
+        data: Json = None,
+        token: str | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> Response:
         """Send data as JSON, signed in when a token is given."""
-        return self._send("POST", path, data=data, token=token)
+        return self._send("POST", path, data=data, token=token, headers=headers)
 
     def post_file(self, path: str, file: Upload, token: str | None = None) -> Response:
         """Send a file in the form field ``file``, signed in when a token is given."""
@@ -44,11 +51,16 @@ class ApiClient:
         """Change parts of something, signed in when a token is given."""
         return self._send("PATCH", path, data=data, token=token)
 
-    def delete(self, path: str, token: str | None = None) -> Response:
+    def delete(
+        self,
+        path: str,
+        token: str | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> Response:
         """Delete something, signed in when a token is given."""
-        return self._send("DELETE", path, token=token)
+        return self._send("DELETE", path, token=token, headers=headers)
 
-    def _send(
+    def _send(  # noqa: PLR0913
         self,
         method: str,
         path: str,
@@ -56,12 +68,10 @@ class ApiClient:
         params: Mapping[str, str | int] | None = None,
         data: Json | Upload = None,
         token: str | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> Response:
         """Send a request, and keep its headers out of the error if there is no answer."""
-        # Without this the shop answers wrong input with a redirect instead of the errors.
-        headers = {"Accept": "application/json"}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
+        request_headers = self._headers(token, headers)
         form: dict[str, str | float | bool | bytes | FilePayload] | None = None
         if isinstance(data, Upload):
             form = {
@@ -74,7 +84,7 @@ class ApiClient:
                 path,
                 method=method,
                 params=dict(params) if params else None,
-                headers=headers,
+                headers=request_headers,
                 data=data,
                 multipart=form,
             )
@@ -94,6 +104,19 @@ class ApiClient:
             LogMessage.FAILED.format(method=method, path=path, duration=duration, problem=reason)
         )
         return self._fail(method, path, reason)
+
+    @staticmethod
+    def _headers(token: str | None, headers: Mapping[str, str] | None) -> dict[str, str]:
+        """Build the request headers. Extra headers for pen tests win over the defaults.
+
+        Without ``Accept`` the shop answers wrong input with a redirect instead of the errors.
+        """
+        request_headers = {"Accept": "application/json"}
+        if token:
+            request_headers["Authorization"] = f"Bearer {token}"
+        if headers:
+            request_headers.update(headers)
+        return request_headers
 
     @staticmethod
     def _fail(method: str, path: str, reason: str) -> NoReturn:

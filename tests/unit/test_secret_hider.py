@@ -3,7 +3,7 @@
 import pytest
 
 from resources.test_data.reports import SECRETS_HIDDEN, TEXTS_WITH_SECRETS, WITH_SECRETS
-from utilities.secret_hider import SecretHider
+from utilities.security.secret_hider import SecretHider
 from utilities.verifications.verify import Verify
 
 

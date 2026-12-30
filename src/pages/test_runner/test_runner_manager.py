@@ -17,7 +17,7 @@ from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 
 
 @dataclass(slots=True)
-class TestRunnerPages:
+class TestRunnerPagesManager:
     """Constructs the pages of Test Runner, which share one browser tab. None is opened yet."""
 
     # Its name would otherwise make pytest look for tests in it.

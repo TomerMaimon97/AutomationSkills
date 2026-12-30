@@ -1,6 +1,7 @@
 """A stand-in for a real API response."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from resources.test_data.products import ERROR_BODY, PRODUCTS_URL
 
@@ -13,6 +14,7 @@ class FakeResponse:
     data: object = None
     url: str = PRODUCTS_URL
     body: str = ERROR_BODY
+    headers: Mapping[str, str] = field(default_factory=dict)
 
     def json(self) -> object:
         """Return the response data."""

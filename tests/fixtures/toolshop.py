@@ -22,7 +22,7 @@ from resources.test_data.toolshop.users_page import AccountFactory
 from resources.types.toolshop.invoices_page import Guest, Order
 from resources.types.toolshop.products_page import ProductKind
 from resources.types.toolshop.users_page import Account, Address, TotpAccount
-from src.backend.pages.toolshop_api import ToolshopApi
+from src.backend.pages.toolshop.toolshop_manager import ToolshopApiManager
 from src.backend.types.toolshop.categories_page import MainCategory
 from src.backend.types.toolshop.favorites_page import Favorite
 from src.backend.types.toolshop.invoices_page import Invoice
@@ -36,14 +36,14 @@ from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
-from utilities.totp import TotpGenerator
+from utilities.security.totp import TotpGenerator
 from utilities.verifications.verify import Verify
 
 
 @pytest.fixture(scope="session")
-def toolshop_api(api: ApiClient) -> ToolshopApi:
+def toolshop_api(api: ApiClient) -> ToolshopApiManager:
     """Return the pages of the shop's API. Tests use ``toolshop.api``."""
-    return ToolshopApi(api)
+    return ToolshopApiManager(api)
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ def toolshop(request: pytest.FixtureRequest) -> ToolshopManager:
 
 
 @pytest.fixture
-def hand_tools_category(toolshop_api: ToolshopApi) -> MainCategory:
+def hand_tools_category(toolshop_api: ToolshopApiManager) -> MainCategory:
     """Return the main category Hand Tools, with its subcategories."""
     response = toolshop_api.categories.list_tree()
     tree = Verify.response(response).has_status(200).fits_each(MainCategory)
@@ -62,7 +62,7 @@ def hand_tools_category(toolshop_api: ToolshopApi) -> MainCategory:
 
 
 @pytest.fixture(scope="session")
-def cart_builder(toolshop_api: ToolshopApi) -> CartBuilder:
+def cart_builder(toolshop_api: ToolshopApiManager) -> CartBuilder:
     """Make carts with products of a chosen kind. Shared, so products are listed once."""
     return CartBuilder(toolshop_api.products, toolshop_api.cart)
 
@@ -74,7 +74,7 @@ def guest() -> Guest:
 
 
 @pytest.fixture
-def billing_address(toolshop_api: ToolshopApi) -> Address:
+def billing_address(toolshop_api: ToolshopApiManager) -> Address:
     """Return an address that the shop accepts for an order."""
     response = toolshop_api.postcode_lookup.find(COUNTRY, POSTCODE, HOUSE_NUMBER)
     return Verify.response(response).has_status(200).fits(FoundAddress).as_address()
@@ -87,7 +87,7 @@ def new_account(billing_address: Address) -> Account:
 
 
 @pytest.fixture
-def account(toolshop_api: ToolshopApi) -> Account:
+def account(toolshop_api: ToolshopApiManager) -> Account:
     """Register a new account that only this test uses."""
     account = AccountFactory().build()
     Verify.response(toolshop_api.users.register(account)).has_status(201)
@@ -95,13 +95,15 @@ def account(toolshop_api: ToolshopApi) -> Account:
 
 
 @pytest.fixture
-def session(toolshop_api: ToolshopApi, account: Account) -> AccessToken:
+def session(toolshop_api: ToolshopApiManager, account: Account) -> AccessToken:
     """Sign the test's new account in through the API."""
     return Verify.response(toolshop_api.users.log_in(account)).has_status(200).fits(AccessToken)
 
 
 @pytest.fixture
-def customer(toolshop_api: ToolshopApi, account: Account, session: AccessToken) -> SignedInCustomer:
+def customer(
+    toolshop_api: ToolshopApiManager, account: Account, session: AccessToken
+) -> SignedInCustomer:
     """Return the test's new account with its ID and session. Its data is what others try to reach.
 
     It is the customer of ``signed_in`` too.
@@ -113,7 +115,7 @@ def customer(toolshop_api: ToolshopApi, account: Account, session: AccessToken) 
 
 
 @pytest.fixture
-def other_customer(toolshop_api: ToolshopApi) -> SignedInCustomer:
+def other_customer(toolshop_api: ToolshopApiManager) -> SignedInCustomer:
     """Register and sign in a second new customer, who owns nothing."""
     account = AccountFactory().build()
     new = Verify.response(toolshop_api.users.register(account)).has_status(201).fits(Customer)
@@ -123,7 +125,7 @@ def other_customer(toolshop_api: ToolshopApi) -> SignedInCustomer:
 
 @pytest.fixture
 def favorite(
-    toolshop_api: ToolshopApi, cart_builder: CartBuilder, customer: SignedInCustomer
+    toolshop_api: ToolshopApiManager, cart_builder: CartBuilder, customer: SignedInCustomer
 ) -> Favorite:
     """Add a product to the favourites of the test's customer."""
     (product,) = cart_builder.products(ProductKind.ORDINARY)
@@ -132,7 +134,7 @@ def favorite(
 
 
 @pytest.fixture
-def message(toolshop_api: ToolshopApi, customer: SignedInCustomer) -> Message:
+def message(toolshop_api: ToolshopApiManager, customer: SignedInCustomer) -> Message:
     """Send a message with a unique text as the test's customer. It cannot be deleted."""
     sent = toolshop_api.messages.send(ContactMessageFactory().build(), customer.token)
     return Verify.response(sent).has_status(200).fits(Message)
@@ -146,14 +148,16 @@ def order(cart_builder: CartBuilder, billing_address: Address) -> Order:
 
 
 @pytest.fixture
-def invoice(toolshop_api: ToolshopApi, order: Order, customer: SignedInCustomer) -> Invoice:
+def invoice(toolshop_api: ToolshopApiManager, order: Order, customer: SignedInCustomer) -> Invoice:
     """Place the order as the test's customer. An order cannot be deleted."""
     placed = toolshop_api.invoices.place_order(order, customer.token)
     return Verify.response(placed).is_successful().fits(Invoice)
 
 
 @pytest.fixture
-def totp_account(toolshop_api: ToolshopApi, account: Account, session: AccessToken) -> TotpAccount:
+def totp_account(
+    toolshop_api: ToolshopApiManager, account: Account, session: AccessToken
+) -> TotpAccount:
     """Turn on TOTP for the test's new account."""
     setup = Verify.response(toolshop_api.users.set_up_totp(session.access_token)).has_status(200)
     secret = setup.fits(TotpSetup).secret

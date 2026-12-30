@@ -12,7 +12,7 @@ from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 
 
 @dataclass(slots=True)
-class SauceDemoPages:
+class SauceDemoPagesManager:
     """Constructs the pages of SauceDemo, which share one browser tab. None is opened yet."""
 
     page: BrowserPage

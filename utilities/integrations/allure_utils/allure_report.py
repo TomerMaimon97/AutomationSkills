@@ -12,7 +12,7 @@ import allure
 from resources.names import ENCODING, FileName, ReportField
 from src.shared.types.environment import Environment
 from utilities.logger import Logger
-from utilities.secret_hider import SecretHider
+from utilities.security.secret_hider import SecretHider
 from utilities.types.json import Json
 
 

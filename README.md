@@ -337,7 +337,7 @@ Open <http://localhost:8000>. With the same database running, `uv run pytest tes
 |---|---|
 | [`tests/`](tests) | Tests by type, with fixtures in `tests/fixtures/` |
 | [`src/`](src) | `pages` (page objects and load scenarios), `components` (shared widgets), `backend` (API pages) and `shared` (settings and rules) |
-| [`utilities/`](utilities) | Verifications, the log, and `integrations` for outside tools |
+| [`utilities/`](utilities) | Verifications, the log, `security` for secrets and tokens, and `integrations` for outside tools |
 | [`resources/`](resources) | Texts, test data, and `starting_data.yaml` with every test case and bug |
 | [`config/`](config) | Sites, environments and suites |
 | [`test_runner/`](test_runner) | The Test Runner website, its server and its Docker files |

@@ -11,7 +11,7 @@ from utilities.integrations.playwright_utils.playwright_api import ApiClient
 
 
 @dataclass(slots=True)
-class TestRunnerApi:
+class TestRunnerApiManager:
     """Constructs the pages of Test Runner's API, which share one client."""
 
     # Its name would otherwise make pytest look for tests in it.

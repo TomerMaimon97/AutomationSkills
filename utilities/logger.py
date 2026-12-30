@@ -7,7 +7,7 @@ from io import TextIOWrapper
 from typing import Final
 
 from resources.names import LOG_FORMAT, LOG_NAME, LOG_TIME_FORMAT
-from utilities.secret_hider import SecretHider
+from utilities.security.secret_hider import SecretHider
 
 LINE_BREAKS: Final = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
 

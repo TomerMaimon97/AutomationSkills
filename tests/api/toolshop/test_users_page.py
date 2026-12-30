@@ -21,7 +21,7 @@ from src.backend.types.toolshop.users_page import (
 )
 from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
-from utilities.totp import TotpGenerator
+from utilities.security.totp import TotpGenerator
 from utilities.verifications.verify import Verify
 
 
