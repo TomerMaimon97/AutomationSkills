@@ -214,9 +214,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
 - **A launcher** where you choose a site, a suite and a browser, or the visitors of a load or stress test, watch the launch play, and download its reports: Allure, tests, accessibility, load or stress. It is a demo: the launch is simulated, and the page says so.
 - **A map** of every site and its pages, with their cases and bugs
 - **Inspector Hoot**, an owl detective who walks along every page, explains it, and answers questions about cases, bugs and runs without AI.
-- **AI summaries** of runs and failures, with daily limits. They work on a local copy and are not switched on online yet.
-
-Test plans and the launcher are in the code and go online with the next deployment.
+- **AI summaries** of runs and failures, with daily limits.
 
 The site online is open to everyone: you can edit test cases and change the status of bugs without an account. Every version is kept, so any change can be undone. It runs on React, FastAPI and PostgreSQL, hosted on Vercel and Supabase.
 
