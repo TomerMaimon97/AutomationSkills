@@ -1,59 +1,114 @@
 /* The dashboard: one story in sections, with a menu that follows it. */
 .story {
   --top: var(--_app-shell-header-height, 4rem);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px light-dark(rgb(60 40 20 / 0.18), rgb(0 0 0 / 0.5));
 
   display: grid;
 }
 
+.page:has(> .story) {
+  padding-block-start: 0;
+}
+
 /* On a narrow screen the menu is a row under the header, which scrolls sideways. */
 .story-menu {
-  background: var(--color-background-surface);
+  background: var(--color-background-body);
   border-block-end: 1px solid var(--color-border);
   inset-block-start: var(--top);
   margin-inline: calc(-1 * var(--spacing-4));
-  min-height: 2.75rem;
+  min-height: 3.25rem;
   min-width: 0;
   position: sticky;
   z-index: 1;
 }
 
-.section-menu {
+.section-card {
+  --row: 2.25rem;
+
+  display: grid;
   overflow-x: auto;
+  padding: var(--spacing-2);
   scrollbar-width: none;
 }
 
-.section-menu > ul {
+.section-card > * {
+  grid-area: 1 / 1;
+}
+
+.section-menu > ul,
+.section-icons {
   flex-direction: row;
-  padding-inline: var(--spacing-1);
+  gap: var(--spacing-1);
 }
 
 .section-menu > :not(ul) {
   display: none;
 }
 
-.section-menu li {
+.section-card li {
   flex: none;
 }
 
+/* The links and the icons over them take the same room, so both stay in line. */
+.section-menu a,
+.section-icons > li {
+  box-sizing: border-box;
+  font-size: var(--text-body-size);
+  font-weight: 500;
+  height: var(--row);
+  padding: 0 var(--spacing-3) 0 2.375rem;
+}
+
 .section-menu a {
-  border-radius: 0;
-  min-height: 2.75rem;
+  border-radius: var(--radius-container);
 }
 
 .section-menu a[aria-current] {
-  box-shadow: inset 0 -2px var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.section-icons {
+  color: var(--color-text-secondary);
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.section-icons > li {
+  align-items: center;
+  display: flex;
+  position: relative;
+  white-space: nowrap;
+}
+
+.section-icons > li::after {
+  content: attr(data-label);
+  visibility: hidden;
+}
+
+.section-icons > li > * {
+  inset-inline-start: var(--spacing-3);
+  position: absolute;
+}
+
+.section-icons > [data-current] {
+  color: var(--color-on-accent);
 }
 
 .story-sections {
   display: grid;
-  gap: 5rem;
+  gap: var(--spacing-12);
   min-width: 0;
-  padding-block-start: var(--spacing-6);
+  padding-block-start: var(--spacing-4);
 }
 
 .story-section {
   min-width: 0;
-  scroll-margin-block-start: calc(var(--top) + 4.25rem);
+  scroll-margin-block-start: calc(var(--top) + 4.5rem);
 }
 
 .story-section:focus {
@@ -70,53 +125,99 @@
   line-height: 1.2;
 }
 
+/* What a section shows lies on a card, and its title on the page above it. */
+.panel,
+.hero,
+.overview .figures > div {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--lift);
+  min-width: 0;
+}
+
+.panel {
+  display: grid;
+  gap: var(--spacing-6);
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(var(--spacing-4), 2.5vw, var(--spacing-8));
+}
+
+.hero {
+  background: light-dark(oklch(91% 0.055 65), oklch(41% 0.055 48));
+  border-color: light-dark(oklch(80% 0.09 60), oklch(53% 0.08 48));
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(var(--spacing-5), 4vw, var(--spacing-12));
+  position: relative;
+}
+
+.overview {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.overview .figures {
+  border: 0;
+  gap: var(--spacing-4);
+  padding: 0;
+}
+
+.overview .figures > div {
+  padding: var(--spacing-4) var(--spacing-5);
+}
+
+.overview .figures .figure {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.15;
+}
+
 @media (min-width: 64rem) {
-  /* The menu is a sidebar at the edge of the window, so the page gives up its own margins. */
+  /* The menu takes the edge of the window, so the page gives up its own margins. The room at
+     its end moves inside the story, because the menu can only stay in view beside the story. */
   .page:has(> .story) {
     max-width: none;
-    padding-block-start: 0;
-    padding-inline: 0;
-  }
-
-  .story {
-    grid-template-columns: 12rem minmax(0, 1fr);
-  }
-
-  .story-menu {
-    align-self: start;
-    border-block-end: 0;
-    border-inline-end: 1px solid var(--color-border);
-    box-sizing: border-box;
-    height: calc(100dvh - var(--top));
-    margin: 0;
-    padding: var(--spacing-6) var(--spacing-2);
-  }
-
-  .section-menu > ul {
-    flex-direction: column;
-    gap: var(--spacing-1);
     padding: 0;
   }
 
-  /* Its text starts under the name of the website in the header. */
-  .section-menu a {
-    border-radius: var(--radius-container);
-    min-height: 2.25rem;
-    padding-inline: var(--spacing-2);
+  .story {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
   }
 
-  /* As the header marks the current page. */
-  .section-menu a[aria-current] {
-    background: linear-gradient(var(--color-accent), var(--color-accent)) 0 50% / 2px 1.25rem
-      no-repeat var(--color-background-muted);
-    box-shadow: none;
+  /* As high as the window, so that its card floats halfway down. */
+  .story-menu {
+    align-content: safe center;
+    align-self: start;
+    background: none;
+    border: 0;
+    box-sizing: border-box;
+    display: grid;
+    height: calc(100dvh - var(--top));
+    margin: 0;
+    padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-4);
+  }
+
+  .section-card {
+    /* Lower in a low window. A card that scrolled itself would stop following the page. */
+    --row: clamp(1.5rem, (100dvh - var(--top) - 4.25rem) / 6, 2.5rem);
+
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--lift);
+    overflow: visible;
+  }
+
+  .section-menu > ul,
+  .section-icons {
+    flex-direction: column;
   }
 
   .story-sections {
     box-sizing: border-box;
-    gap: 7rem;
-    max-width: 78rem;
-    padding: var(--spacing-6) var(--spacing-10) 0;
+    gap: 4.5rem;
+    max-width: 90rem;
+    padding: var(--spacing-6) var(--spacing-8) 8.5rem;
     width: 100%;
   }
 
@@ -125,14 +226,17 @@
   }
 }
 
-.overview {
-  display: grid;
-  gap: var(--spacing-10);
-}
-
-.overview .figures .figure {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-  line-height: 1.15;
+@media (min-width: 80rem) {
+  /* Rows of dots, like the results of a run, in the empty end of the band. */
+  .hero::after {
+    background: radial-gradient(circle, var(--color-accent) 2.5px, transparent 3px) 0 0 / 1.25rem 1.25rem;
+    content: "";
+    inset: 0 0 0 62%;
+    mask-image: linear-gradient(to right, transparent, black);
+    opacity: 0.45;
+    position: absolute;
+    z-index: -1;
+  }
 }
 
 /* The estimate: its result, then the chart beside what the visitor can change. */
@@ -245,7 +349,7 @@
 .break-even-dot,
 .break-even-mark {
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--color-background-surface);
+  box-shadow: 0 0 0 2px var(--color-background-card);
   height: 10px;
   translate: -50% -50%;
   width: 10px;
@@ -290,7 +394,7 @@
 }
 
 .coverage {
-  background: var(--color-background-card);
+  background: var(--color-background-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-container);
   display: grid;
@@ -301,7 +405,7 @@
 }
 
 .coverage::before {
-  background: light-dark(#dbe8f1, #20384b);
+  background: light-dark(#c8dcea, #315a78);
   content: "";
   height: var(--share);
   inset-block-end: 0;

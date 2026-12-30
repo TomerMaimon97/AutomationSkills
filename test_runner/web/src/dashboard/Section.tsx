@@ -23,7 +23,7 @@ export function Section({ id, title, text, children }: SectionProps) {
             {text}
           </Text>
         </VStack>
-        {children}
+        <div className="panel">{children}</div>
       </VStack>
     </section>
   );

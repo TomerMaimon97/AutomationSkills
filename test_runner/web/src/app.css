@@ -158,11 +158,11 @@ body {
 }
 
 :is(.bar, .column, .legend) > [data-status="passed"] {
-  background: light-dark(#00702c, #198754);
+  background: light-dark(#00702c, #24a067);
 }
 
 :is(.bar, .column, .legend) > [data-status="known_defect"] {
-  background: light-dark(#e58e00, #cf8f22);
+  background: light-dark(#cb7a00, #cf8f22);
 }
 
 :is(.bar, .column, .legend) > [data-status="skipped"] {
@@ -170,7 +170,7 @@ body {
 }
 
 :is(.bar, .column, .legend) > :is([data-status="failed"], [data-status="broken"]) {
-  background: light-dark(#b80f2e, #dd4258);
+  background: light-dark(#b80f2e, #ee5a70);
 }
 
 /* Lucide's icons, as thin as the rules on the page. */

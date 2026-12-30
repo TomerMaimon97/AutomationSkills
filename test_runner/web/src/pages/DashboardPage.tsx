@@ -31,7 +31,9 @@ export function DashboardPage() {
       <div className="story-menu">{isLoaded && <SectionMenu />}</div>
       <div className="story-sections">
         <section id="overview" className="story-section overview" aria-label="Overview">
-          <Introduction />
+          <div className="hero">
+            <Introduction />
+          </div>
           {error && (
             <Problem
               title="The dashboard could not be loaded"

@@ -56,7 +56,7 @@ function Frame() {
   return (
     <AppShell
       height="auto"
-      variant="surface"
+      variant="wash"
       mobileNav={{ breakpoint: "lg" }}
       topNav={
         <>
