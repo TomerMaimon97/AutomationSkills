@@ -4,5 +4,5 @@ availability: private
 ui_url: http://localhost:8001
 api_url: http://localhost:8001
 features: [assistant, bugs, cases, runs]
-suites: [smoke, api, ui, security, cyber_security, accessibility]
+suites: [smoke, api, ui, security, cs, accessibility]
 max_workers: 4

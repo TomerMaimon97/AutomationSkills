@@ -21,7 +21,7 @@ features:
   - sales_stream
   - totp
   - users
-suites: [smoke, api, contract, ui, security, cyber_security, e2e, accessibility, load]
+suites: [smoke, api, contract, ui, security, cs, e2e, accessibility, load]
 max_workers: 4
 # Without flags, a load test uses the first two. The others are the most that flags may ask for.
 load:

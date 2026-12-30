@@ -103,8 +103,8 @@ uv run pytest --suite security --env preprod        # with the attack-style test
 **Penetration tests**, a showcase that runs only against the private copies
 
 ```bash
-uv run pytest --suite cyber_security --env preprod                       # Toolshop
-uv run pytest --suite cyber_security --site test_runner --env preprod    # Test Runner
+uv run pytest --suite cs --env preprod                       # Toolshop
+uv run pytest --suite cs --site test_runner --env preprod    # Test Runner
 ```
 
 These forge tokens, tamper with prices and run an OWASP ZAP scan. They never touch a public or deployed site, and the ZAP scan is skipped unless its Docker image is present.

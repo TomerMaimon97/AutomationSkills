@@ -14,11 +14,11 @@ ui:
   paths: [tests/ui]
 security:
   description: Access, injection and data exposure; attack-style tests need the private copy
-  paths: [tests/api, tests/ui, tests/cyber_security]
+  paths: [tests/api, tests/ui, tests/cs]
   markers: security
-cyber_security:
+cs:
   description: Penetration tests and an OWASP ZAP scan; all need the private copy
-  paths: [tests/cyber_security]
+  paths: [tests/cs]
   markers: security
 e2e:
   description: Full journeys across the UI and API
