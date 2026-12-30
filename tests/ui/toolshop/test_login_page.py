@@ -77,7 +77,10 @@ def test_wrong_totp_code_is_refused(toolshop: ToolshopManager, totp_account: Tot
 
 @pytest.mark.testcase("TC-0028")
 def test_sign_in_works_with_the_keyboard_only(toolshop: ToolshopManager, account: Account) -> None:
-    """A customer can sign in with only the keyboard: type, Tab, type, Enter."""
+    """A customer can sign in with only the keyboard.
+
+    Flow: type the email, press Tab, type the password, press Enter.
+    """
     toolshop.ui.login.open()
     toolshop.ui.login.email.fill(account.email)
     Verify.element(toolshop.ui.login.email, Check.EMAIL_FIELD).is_focused()

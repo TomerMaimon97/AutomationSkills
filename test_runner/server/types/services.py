@@ -1,11 +1,9 @@
 """What the server needs to answer requests."""
 
-from collections.abc import Callable
-from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 
-from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.types.answer_writer import AnswerWriter
+from utilities.types.database_source import DatabaseSource
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -22,7 +20,7 @@ class Services:
     Only the owner's token can change test cases and bugs. Visitors' changes stay in their browser.
     """
 
-    connect: Callable[[], AbstractContextManager[PostgresDatabase]] = field(repr=False)
+    database: DatabaseSource = field(repr=False)
     owner_token: str = field(default="", repr=False)
     # Lets a program add test runs, and nothing else. Without one, only the owner can.
     upload_token: str = field(default="", repr=False)

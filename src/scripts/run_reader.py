@@ -49,7 +49,7 @@ class RunReader:
                 "commit": target.get(ReportField.COMMIT, ""),
                 "started_at": self._moment(min(result.start for result in results)),
                 "finished_at": self._moment(max(result.stop for result in results)),
-                "results": tuple(map(self._result, results)),
+                "results": tuple(self._result(result) for result in results),
             }
         )
 
@@ -57,9 +57,9 @@ class RunReader:
         """Return the results of the site's tests, and of a repeated test only the last."""
         reader = TypeAdapter(AllureResult)
         files = [reader.validate_json(path.read_bytes()) for path in self._files()]
+        oldest_first = sorted((result.start, index) for index, result in enumerate(files))
         last = {
-            (result.name, result.parameters): result
-            for result in sorted(files, key=lambda result: result.start)
+            (files[index].name, files[index].parameters): files[index] for _, index in oldest_first
         }
         return [result for result in last.values() if not self._test(result).startswith(UNIT_TESTS)]
 

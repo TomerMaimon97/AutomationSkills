@@ -1,36 +1,31 @@
 """Pytest plugin that turns pytest-playwright's fixtures into our own classes."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 
 import pytest
-from playwright.sync_api import APIRequestContext, Page, Playwright
+from playwright.sync_api import Page, Playwright
 
 from resources.names import TEST_ID_ATTRIBUTE
 from src.shared.types.environment import Environment
 from utilities.integrations.axe_utils.axe_scanner import AxeScanner
 from utilities.integrations.playwright_utils.playwright_api import ApiClient
+from utilities.integrations.playwright_utils.playwright_connector import ApiConnector
 from utilities.integrations.playwright_utils.playwright_network import BrowserNetwork
 from utilities.integrations.playwright_utils.playwright_page import BrowserPage
 
 
 @pytest.fixture(scope="session")
-def connect_api(playwright: Playwright) -> Iterator[Callable[[str | None], ApiClient]]:
-    """Return a function that opens a client for the API at an address."""
-    contexts: list[APIRequestContext] = []
-
-    def connect(url: str | None) -> ApiClient:
-        contexts.append(playwright.request.new_context(base_url=url))
-        return ApiClient(contexts[-1])
-
-    yield connect
-    for context in contexts:
-        context.dispose()
+def api_connector(playwright: Playwright) -> Iterator[ApiConnector]:
+    """Open clients for APIs, and close them after the last test."""
+    connector = ApiConnector(playwright)
+    yield connector
+    connector.close()
 
 
 @pytest.fixture(scope="session")
-def api(connect_api: Callable[[str | None], ApiClient], environment: Environment) -> ApiClient:
+def api(api_connector: ApiConnector, environment: Environment) -> ApiClient:
     """Send API requests to the chosen environment."""
-    return connect_api(environment.api_url)
+    return api_connector.connect(environment.api_url)
 
 
 @pytest.fixture(scope="session")

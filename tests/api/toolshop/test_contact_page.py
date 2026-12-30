@@ -50,8 +50,8 @@ def test_guest_message_without_the_email_field_is_refused(
     Verify.response(accepted).has_status(200)
 
     refused = toolshop.api.messages.send_as_guest(message, guest.full_name, None)
-
     Verify.items((422, 500)).includes(refused.status)
+
     # Counts once the defect is gone: the refusal must then name the email.
     if refused.status == 422:
         Verify.response(refused).refuses_only("email", "email")
@@ -70,9 +70,10 @@ def test_message_length_limit_is_250(toolshop: ToolshopManager, customer: Signed
     too_long = ContactMessageFactory().build(LONGEST_TEXT + 1)
 
     Verify.response(toolshop.api.messages.send(longest, customer.token)).has_status(200)
-    refused = toolshop.api.messages.send(too_long, customer.token)
 
+    refused = toolshop.api.messages.send(too_long, customer.token)
     Verify.response(refused).has_status(422).refuses_only("message", str(LONGEST_TEXT))
+
     listed = Verify.response(toolshop.api.messages.list_own(customer.token)).has_status(200)
     texts = [message.message for message in listed.fits(MessageList).data]
     Verify.value(texts, Check.MESSAGES).equals([longest.text])
@@ -94,13 +95,18 @@ def test_api_refuses_a_wrong_file(
 @pytest.mark.security
 @pytest.mark.private_only
 @pytest.mark.testcase("TC-0188")
-@pytest.mark.parametrize("is_guest", [True, False], ids=["guest", "another customer"])
-def test_only_the_sender_can_attach_a_file(
+@pytest.mark.parametrize(
+    ("is_guest", "decided"),
+    [(True, (200, 401, 403, 404)), (False, (200, 403, 404))],
+    ids=["guest", "another customer"],
+)
+def test_only_the_sender_can_attach_a_file(  # noqa: PLR0913, PLR0917 - fixtures
     toolshop: ToolshopManager,
     customer: SignedInCustomer,
     other_customer: SignedInCustomer,
     message: Message,
     is_guest: bool,
+    decided: tuple[int, ...],
 ) -> None:
     """Only the sender of a message can attach a file to it.
 
@@ -111,9 +117,8 @@ def test_only_the_sender_can_attach_a_file(
 
     token = None if is_guest else other_customer.token
     attached = toolshop.api.messages.attach(message.id, EMPTY_TEXT_FILE, token)
-
     # Any other answer, such as an ended session, would say nothing about the access rule.
-    Verify.items((200, 401, 403, 404) if is_guest else (200, 403, 404)).includes(attached.status)
+    Verify.items(decided).includes(attached.status)
     # Known bug: the file is accepted from anyone.
     with KnownDefect(Defect.CONTACT_ATTACHMENT):
         Verify.response(attached).is_refused()

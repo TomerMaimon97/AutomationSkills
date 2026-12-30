@@ -107,12 +107,12 @@ def test_the_assistant_needs_a_key_which_stays_on_the_server(key: str) -> None:
     """The AI is offered only with a key, and the key is never sent to the browser."""
     online = OnlineServer({**SETTINGS, EnvironmentVariable.OPENROUTER_KEY: key})
     Verify.value(online.services.writer is not None).equals(bool(key))
+
     for app in (online.app(), LocalServer(LOCAL_DATABASES[0], ai_key=key).app()):
         answer = ServerClient(app).send(READ_SETTINGS)
         has_assistant = Verify.response(answer).has_status(200).fits(SiteSettings).has_assistant
         Verify.value(has_assistant).equals(bool(key))
-        if key:
-            Verify.items(answer.body).excludes(key)
+        Verify.items(answer.body).excludes(PRIVATE_VALUE)
 
 
 @pytest.mark.parametrize("name", sorted(set(EnvironmentVariable) - OPTIONAL_SETTINGS))

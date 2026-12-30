@@ -10,7 +10,7 @@ from resources.names import OPTIONAL_SETTINGS, EnvironmentVariable
 from test_runner.server.app import create_app
 from test_runner.server.types.services import Services
 from utilities.integrations.openrouter_utils.openrouter_client import OpenRouterClient
-from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.integrations.postgres_utils.postgres_source import PostgresSource
 
 SHORTEST_TOKEN: Final = 32
 # Vercel sets this header itself, so a visitor cannot choose their address.
@@ -35,7 +35,7 @@ class OnlineServer:
         ai_key = settings.get(EnvironmentVariable.OPENROUTER_KEY, "")
         database = settings[EnvironmentVariable.DATABASE_URL]
         self.services = Services(
-            connect=lambda: PostgresDatabase(database),
+            database=PostgresSource(database),
             upload_token=upload_token,
             writer=OpenRouterClient(ai_key) if ai_key else None,
             # Without the AI, another secret keeps the hashes impossible to guess back.

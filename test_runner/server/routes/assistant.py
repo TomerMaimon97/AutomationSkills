@@ -16,5 +16,5 @@ def ask(question: AssistantQuestion, request: Request, shared: SharedServices) -
     """Answer a question about the test results. Everyone may ask, within limits."""
     if shared.writer is None:
         raise AnswerError
-    assistant = Assistant(shared.connect, shared.writer, shared.visitor_key)
+    assistant = Assistant(shared.database, shared.writer, shared.visitor_key)
     return assistant.answer(question, request.state.visitor)

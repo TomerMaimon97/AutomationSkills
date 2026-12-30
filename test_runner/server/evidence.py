@@ -212,7 +212,9 @@ class EvidenceCollector:
     def _fitted(cls, data: dict[str, Json]) -> str:
         """Write the data as JSON, and halve its longest list until it is short enough."""
         while len(text := json.dumps(data, ensure_ascii=False)) > LONGEST_DATA:
-            longest = max(cls._lists(data), key=lambda items: len(json.dumps(items)))
+            lists = list(cls._lists(data))
+            lengths = [len(json.dumps(items)) for items in lists]
+            longest = lists[lengths.index(max(lengths))]
             del longest[len(longest) // 2 :]
             data["shortened"] = True
         return text

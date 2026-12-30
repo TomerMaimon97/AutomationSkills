@@ -19,14 +19,19 @@ pytestmark = pytest.mark.private_only
 @pytest.mark.smoke
 @pytest.mark.testcase("TC-0033")
 def test_a_visitor_creates_a_case(runner: TestRunnerManager) -> None:
-    """A visitor can create a test case, which stays in their browser and never reaches us."""
+    """A visitor can create a test case, which stays in their browser and never reaches us.
+
+    Flow: save a new case, reload its page, then look for it through the API.
+    """
     title = CaseFactory().title()
     runner.ui.case_form.open()
     runner.ui.case_form.save(title, PAGE_NAME)
 
     Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
+
     runner.ui.page.reload()
     Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
+
     found = Verify.response(runner.api.cases.find(title)).has_status(200).fits(StoredList)
     Verify.value(found.total, Check.TOTAL).equals(0)
 
@@ -90,7 +95,10 @@ def test_a_wrong_value_is_refused(runner: TestRunnerManager) -> None:
 
 @pytest.mark.testcase("TC-0335")
 def test_saving_twice_creates_one_case(runner: TestRunnerManager) -> None:
-    """A double click on the save button creates only one test case."""
+    """A double click on the save button creates only one test case.
+
+    Flow: fill in the form, double-click on save, then search for the case in the list.
+    """
     title = CaseFactory().title()
     runner.ui.case_form.open()
     runner.ui.case_form.title.fill(title)
@@ -98,6 +106,7 @@ def test_saving_twice_creates_one_case(runner: TestRunnerManager) -> None:
     runner.ui.case_form.submit.double_click()
 
     Verify.element(runner.ui.case.title, Check.TITLE).has_texts([title])
+
     runner.ui.case_list.open()
     runner.ui.case_list.search(title)
     Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([title])

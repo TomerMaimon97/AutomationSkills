@@ -23,13 +23,13 @@ def test_new_customer_can_register_and_buy_a_product(
 
     Flow: register, sign in, search, add two to the cart, pay by gift card, open the invoices.
     """
-    checkout = toolshop.checkout
-    header = checkout.header
+    checkout, header = toolshop.checkout, toolshop.checkout.header
     toolshop.ui.register.open()
     toolshop.ui.register.fill_in(new_account, HOUSE_NUMBER)
     Verify.element(toolshop.ui.register.street, Check.STREET).has_value(new_account.address.street)
     toolshop.ui.register.submit()
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.login.path)
+
     toolshop.ui.login.sign_in(new_account)
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.account.path)
     Verify.element(header.account_menu, Check.ACCOUNT_MENU).contains_text(new_account.full_name)
@@ -45,6 +45,7 @@ def test_new_customer_can_register_and_buy_a_product(
     Verify.element(checkout.cart.rows, Check.CART_LINES).has_count(1)
     total = checkout.cart.total.text
     checkout.cart.proceed.click()
+
     # The saved address arrives late, and would replace a house number typed before it.
     # The page asks for it a second time if the address step opens before it is there.
     city = checkout.address.fields[AddressField.CITY]
@@ -59,10 +60,9 @@ def test_new_customer_can_register_and_buy_a_product(
     # The order is confirmed, and the account lists it with the total that the cart showed.
     invoice = Verify.response(answer.value).is_successful().fits(Invoice)
     Verify.value(invoice.total, Check.ORDER_TOTAL).is_near(product.price * 2, HALF_A_CENT)
-    Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(
-        invoice.invoice_number
-    )
+    number = invoice.invoice_number
+    Verify.element(checkout.payment.confirmation, Check.ORDER_CONFIRMATION).contains_text(number)
     Verify.element(header.cart_badge, Check.CART_BADGE).has_count(0)
     header.open_invoices()
     rows = Verify.element(toolshop.ui.invoices.rows, Check.INVOICE_ROWS).has_count(1)
-    rows.contains_text(invoice.invoice_number).contains_text(total)
+    rows.contains_text(number).contains_text(total)

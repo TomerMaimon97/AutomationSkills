@@ -28,7 +28,10 @@ pytestmark = pytest.mark.private_only
 def test_search_and_filters_narrow_the_list(
     runner: TestRunnerManager, stored_case: StoredRecord
 ) -> None:
-    """A search finds a test case, and a filter shows it only under its own level."""
+    """A search finds a test case, and a filter shows it only under its own level.
+
+    Flow: search for the case, choose another level, then choose its own.
+    """
     runner.ui.case_list.open()
     runner.ui.case_list.search(stored_case.content.title)
     Verify.element(runner.ui.case_list.titles, Check.LISTED).has_texts([stored_case.content.title])

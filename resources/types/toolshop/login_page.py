@@ -18,7 +18,7 @@ class MockedSession:
         """The session's access token."""
         header: Json = {"alg": "HS256", "typ": "JWT"}
         payload: Json = {"role": "user", "exp": self.expires_at}
-        return ".".join(map(self._encode, (header, payload, "unsigned")))
+        return ".".join(self._encode(part) for part in (header, payload, "unsigned"))
 
     def as_json(self) -> Json:
         """Return the session as the API's answer to a renewal."""

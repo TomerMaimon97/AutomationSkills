@@ -1,10 +1,21 @@
 """Messages and files that tests send to the shop."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
 from utilities.types.json import Json
 from utilities.types.upload import Upload
+
+
+class ContactField(StrEnum):
+    """Fields of the form for a guest."""
+
+    FIRST_NAME = "first name"
+    LAST_NAME = "last name"
+    EMAIL = "email"
+    SUBJECT = "subject"
+    TEXT = "message"
 
 
 class MessageStatus(StrEnum):
@@ -45,6 +56,15 @@ class RefusedFile:
     def file(self) -> Upload:
         """The file to send."""
         return Upload(name=self.file_name, media_type=self.media_type, content=self.content)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IncorrectForm:
+    """What a guest enters in the form, and every error that it must show."""
+
+    name: str
+    entered: Mapping[ContactField, str]
+    errors: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

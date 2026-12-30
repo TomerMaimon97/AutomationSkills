@@ -3,7 +3,6 @@
 import json
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from datetime import date, timedelta
 
 import pytest
@@ -35,6 +34,7 @@ from test_runner.server.types.assistant import AssistantAnswer, TextRow
 from test_runner.server.types.runs_page import Run
 from test_runner.server.types.services import Health, Services
 from tests.fixtures.answer_writer import FakeAnswerWriter
+from tests.fixtures.shared_database import SharedDatabase
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.types.json import Json
@@ -59,22 +59,11 @@ def writer() -> FakeAnswerWriter:
     return FakeAnswerWriter(ANSWER)
 
 
-@contextmanager
-def one_request(tables: PostgresDatabase) -> Iterator[PostgresDatabase]:
-    """Undo what a failed request changed, as its own connection would."""
-    tables.execute("SAVEPOINT request")
-    try:
-        yield tables
-    except Exception:
-        tables.execute("ROLLBACK TO SAVEPOINT request")
-        raise
-
-
 @pytest.fixture
 def site(tables: PostgresDatabase, writer: FakeAnswerWriter) -> ServerClient:
     """Start a server with an assistant."""
     services = Services(
-        connect=lambda: one_request(tables),
+        database=SharedDatabase(tables),
         owner_token=OWNER_TOKEN,
         upload_token=UPLOAD_TOKEN,
         address_header=ADDRESS_HEADER,
@@ -146,7 +135,10 @@ def test_an_answer_is_not_shown_for_anything_else(
 def test_a_bug_recorded_later_renews_the_answer(
     site: ServerClient, tables: PostgresDatabase, writer: FakeAnswerWriter
 ) -> None:
-    """A saved answer about known bugs is written again once a new bug is recorded."""
+    """A saved answer about known bugs is written again once a new bug is recorded.
+
+    Flow: get an answer, record a bug, then ask twice: only the first time asks the AI again.
+    """
     known: dict[str, Json] = {"topic": "failure_known", "result": 1, "run_id": add(site)}
     ask(site, known)
     tables.execute(ADD_RECORD, ["HOME-DEFECT-01", "bug", '{"test_cases": ["TC-9999"]}'])
@@ -234,7 +226,10 @@ def test_visitors_cannot_change_the_instructions(
 
 
 def test_each_visitor_has_a_daily_limit(site: ServerClient, writer: FakeAnswerWriter) -> None:
-    """A visitor who asked enough is refused, while another one can still ask."""
+    """A visitor who asked enough is refused, while another one can still ask.
+
+    Flow: use up the limit of one visitor, see the refusal, then ask as another visitor.
+    """
     for _ in range(QuestionCounter.most_per_visitor):
         Verify.response(ask(site, QUESTION)).has_status(200)
 
@@ -265,7 +260,10 @@ def test_a_question_counts_even_when_the_ai_fails(
 
 
 def test_a_saved_answer_is_free(site: ServerClient) -> None:
-    """A saved answer does not count for the limit, and is still shown after it is reached."""
+    """A saved answer does not count for the limit, and is still shown after it is reached.
+
+    Flow: save an answer, use up the limit, then see a new question refused and the saved one shown.
+    """
     run_id = add(site)
     Verify.response(ask(site, SUMMARY, run_id=run_id)).has_status(200)
     for _ in range(QuestionCounter.most_per_visitor - 1):
@@ -326,7 +324,10 @@ def test_stored_visitors_cannot_be_followed_or_guessed(tables: PostgresDatabase)
 def test_addresses_are_not_stored_and_soon_forgotten(
     site: ServerClient, tables: PostgresDatabase
 ) -> None:
-    """A visitor's address is not stored as it is, and the counts of old days are removed."""
+    """A visitor's address is not stored as it is, and the counts of old days are removed.
+
+    Flow: add an old count, ask a question, look at what is stored, then run the health check.
+    """
     tables.execute(OLD_ROW, [OLD_DAY])
     ask(site, QUESTION)
     visitors = [row.text for row in tables.rows(TextRow, VISITOR_ROWS, [OLD_DAY])]

@@ -21,6 +21,7 @@ from test_runner.server.online import OnlineServer
 from test_runner.server.request_guard import RequestGuard
 from test_runner.server.types.runs_page import CaseResult, ResultStatus, Run, RunList
 from test_runner.server.types.services import Services
+from tests.fixtures.closed_database import ClosedDatabase
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
@@ -108,14 +109,16 @@ def test_the_upload_token_can_only_add_runs(server: ServerClient) -> None:
 
 def test_an_empty_token_never_matches_a_missing_setting() -> None:
     """A server without tokens refuses an empty token, and does not take it for a match."""
-    server = ServerClient(create_app(Services(connect=pytest.fail)))
+    server = ServerClient(create_app(Services(database=ClosedDatabase())))
 
     for headers in ({"Authorization": "Bearer "}, {"Authorization": "Bearer"}, {}):
         answer = server.send(replace(ADD, token=None, headers=headers))
         Verify.response(answer).has_status(401)
 
 
-@pytest.mark.parametrize("fields", INVALID_RUN_FIELDS, ids=lambda fields: str(fields)[:40])
+@pytest.mark.parametrize(
+    "fields", INVALID_RUN_FIELDS, ids=[str(fields)[:40] for fields in INVALID_RUN_FIELDS]
+)
 def test_invalid_runs_are_refused(server: ServerClient, fields: dict[str, object]) -> None:
     """A run with an invalid field is refused."""
     data = {**RUN, **fields}

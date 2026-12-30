@@ -6,6 +6,12 @@ from pathlib import Path
 
 from resources.names import ApiPath
 from resources.test_data.toolshop.invoices_page import COUNTRY, POSTCODE
+from resources.test_data.toolshop.payment_page import (
+    BANK_TRANSFER,
+    CREDIT_CARD,
+    GIFT_CARD,
+    INSTALMENTS,
+)
 from resources.types.toolshop.checkout_page import BillingAddress, QuantityCase, RefusedOrder
 from utilities.integrations.pandas_utils.pandas_table import PandasTable
 from utilities.types.accessibility import Violation
@@ -57,6 +63,9 @@ PAYMENT_ACCEPTED: Json = {"message": "Payment was successful"}
 MOCKED_INVOICE_NUMBER = "INV-MOCKED"
 MOCKED_ORDER: Json = {"id": "mocked", "invoice_number": MOCKED_INVOICE_NUMBER}
 ORDER_ERROR: Json = {"message": "Mocked refusal"}
+
+# TC-0122: every way to pay that asks for details.
+PAYMENTS_WITH_DETAILS = (BANK_TRANSFER, CREDIT_CARD, GIFT_CARD, INSTALMENTS)
 
 # TC-0123: requests that Confirm may send, as ``BrowserNetwork.record_changes`` lists them.
 PAYMENT_CHECK_REQUEST = f"POST {ApiPath.PAYMENT_CHECK}"

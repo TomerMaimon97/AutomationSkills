@@ -1,7 +1,5 @@
 """The tools that an AI agent gets."""
 
-from collections.abc import Callable
-from contextlib import AbstractContextManager
 from typing import Annotated
 
 from pydantic import Field
@@ -21,7 +19,7 @@ from test_runner.server.types.record import Author, Record, RecordKind
 from test_runner.server.types.runs_page import RunFilter, RunList
 from test_runner.server.types.text import Identifier, SearchText, Slug
 from utilities.integrations.mcp_utils.mcp_server import McpServer
-from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.types.database_source import DatabaseSource
 
 PageNumber = Annotated[int, Field(ge=1, le=1000)]
 RunId = Annotated[int, Field(ge=1, le=2_147_483_647)]
@@ -34,8 +32,8 @@ class AgentTools:
     docstrings of the tools are what the agent reads about them.
     """
 
-    def __init__(self, connect: Callable[[], AbstractContextManager[PostgresDatabase]]) -> None:
-        self._connect = connect
+    def __init__(self, database: DatabaseSource) -> None:
+        self._database = database
 
     def add_to(self, server: McpServer) -> None:
         """Offer every tool."""
@@ -62,7 +60,7 @@ class AgentTools:
         page: PageNumber = 1,
     ) -> RunList:
         """List test runs, newest first, with the number of results of each status."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return RunStore(database).find(RunFilter(site=site, environment=environment, page=page))
 
     def read_run(self, run_id: RunId) -> str:
@@ -78,7 +76,7 @@ class AgentTools:
 
         Returns its message and steps, its latest results, its test case and recorded bugs.
         """
-        with self._connect() as database:
+        with self._database.connect() as database:
             results = RunStore(database).read(run_id).results
         # Failures come first, so a case with several tests gives the one that failed.
         found = [place for place, item in enumerate(results, 1) if item.case_id == case_id]
@@ -90,12 +88,12 @@ class AgentTools:
 
     def list_test_plans(self, site: SiteName | None = None) -> list[PlanSummary]:
         """List the test plans, with their cases and which of them are not automated."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return PlanStore(database).plans(site)
 
     def find_gaps(self, site: SiteName | None = None) -> list[Gap]:
         """List the requirements that no automated test covers, and their test cases."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return PlanStore(database).gaps(site)
 
     def list_test_cases(
@@ -109,7 +107,7 @@ class AgentTools:
     ) -> ItemList[CaseItem]:
         """List test cases by words in the title, site, page of the site or level."""
         filters = CaseFilter(search=search, site=site, page_name=page_name, level=level, page=page)
-        with self._connect() as database:
+        with self._database.connect() as database:
             found = RecordStore(database, RecordKind.CASE, CaseContent).find(filters.as_search())
         items = tuple(
             CaseItem(
@@ -127,7 +125,7 @@ class AgentTools:
 
     def read_test_case(self, case_id: Identifier) -> Record[CaseContent]:
         """Show one test case with its steps."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return RecordStore(database, RecordKind.CASE, CaseContent).read(case_id)
 
     def list_bugs(  # noqa: PLR0913 - each filter is an argument that the agent sees
@@ -149,7 +147,7 @@ class AgentTools:
             test_case=test_case,
             page=page,
         )
-        with self._connect() as database:
+        with self._database.connect() as database:
             found = RecordStore(database, RecordKind.BUG, BugContent).find(filters.as_search())
         items = tuple(
             BugItem(
@@ -167,20 +165,20 @@ class AgentTools:
 
     def read_bug(self, bug_id: Identifier) -> Record[BugContent]:
         """Show one bug with the steps to reproduce it."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return RecordStore(database, RecordKind.BUG, BugContent).read(bug_id)
 
     def create_test_case(self, content: CaseContent) -> Record[CaseContent]:
         """Add a test case and return it with its new ID. Look for an existing one first."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             cases = RecordStore(database, RecordKind.CASE, CaseContent)
             return cases.create(content, Author.CLAUDE)
 
     def create_bug(self, content: BugContent) -> Record[BugContent]:
         """Add a bug and return it with its new ID. Look for an existing one first."""
-        with self._connect() as database:
+        with self._database.connect() as database:
             return RecordStore(database, RecordKind.BUG, BugContent).create(content, Author.CLAUDE)
 
     def _evidence(self, question: AssistantQuestion) -> str:
-        with self._connect() as database:
+        with self._database.connect() as database:
             return EvidenceCollector(database).collect(question)

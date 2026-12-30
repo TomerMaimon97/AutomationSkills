@@ -3,7 +3,16 @@
 from pathlib import Path
 from uuid import uuid4
 
-from resources.types.saucedemo.login_page import PasswordKind, RefusedSignIn, SignInRow, User
+from resources.types.saucedemo.login_page import (
+    PasswordKind,
+    RefusedSignIn,
+    SignInRow,
+    User,
+)
+from src.pages.saucedemo.cart_page import CartPage
+from src.pages.saucedemo.checkout_complete_page import CheckoutCompletePage
+from src.pages.saucedemo.checkout_details_page import CheckoutDetailsPage
+from src.pages.saucedemo.inventory_page import InventoryPage
 from utilities.integrations.pandas_utils.pandas_table import PandasTable
 
 # Not a secret: the sign-in page prints this password, and both users, for every visitor.
@@ -28,3 +37,10 @@ REFUSED_SIGN_INS = tuple(
         Path(__file__).with_name("login_page_refused_sign_ins.csv"), SignInRow
     ).rows()
 )
+# TC-0268
+PROTECTED_PATHS = {
+    "products": InventoryPage.path,
+    "cart": CartPage.path,
+    "checkout-details": CheckoutDetailsPage.path,
+    "checkout-complete": CheckoutCompletePage.path,
+}

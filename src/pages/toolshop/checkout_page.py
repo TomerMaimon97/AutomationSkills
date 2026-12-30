@@ -1,6 +1,7 @@
 """The Toolshop checkout page."""
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import ClassVar
 
 from resources.messages import Step
@@ -12,6 +13,7 @@ from src.components.checkout_page.cart_step import CartStep
 from src.components.checkout_page.payment_step import PaymentStep
 from src.components.checkout_page.sign_in_step import SignInStep
 from src.components.header import Header
+from src.components.money import Money
 from src.pages.base.base_page import BasePage
 from utilities.integrations.allure_utils.allure_report import AllureReport
 from utilities.integrations.playwright_utils.playwright_element import Element
@@ -47,6 +49,10 @@ class CheckoutPage(BasePage):
             self.page.store_for_tab(StorageKey.CART, cart_id)
             self.open()
             self.cart.total.wait_for()
+
+    def amount(self, shown: Element) -> Decimal:
+        """Return an amount of the cart as it shows right now, or 0 when it is not shown."""
+        return sum((Money.read(text) for text in shown.texts), Decimal(0))
 
     def go_to_guest_form(self) -> None:
         """Continue from the cart step to the guest form."""

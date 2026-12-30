@@ -71,6 +71,14 @@ class LocationDiscount:
         """Return the discounted unit price, rounded to cents."""
         return self._exact(unit_price).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
+    def line_amounts(self, unit_price: Decimal, quantity: int) -> list[Decimal]:
+        """Return what a line of the cart shows: the price per piece, then of all pieces.
+
+        With a discount, each is followed by its reduced one.
+        """
+        prices = [unit_price, self.price(unit_price)] if self.percentage else [unit_price]
+        return [*prices, *(price * quantity for price in prices)]
+
     def shows_rounding(self, unit_price: Decimal, quantity: int) -> bool:
         """Return whether rounding each price gives another sum than rounding the sum."""
         exact_sum = self._exact(unit_price) * quantity

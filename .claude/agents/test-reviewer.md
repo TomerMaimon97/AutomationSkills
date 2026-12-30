@@ -16,5 +16,6 @@ Read the change and its test cases in `resources/starting_data.yaml`. Look for t
 4. **Is it stable?** No sleeps, unscoped text locators, or requests awaited after they were triggered.
 5. **Is a kind of case missing?** Compare the cases with the list in the plan-tests skill. Each kind is planned or left out for a stated reason.
 6. **Does it fit?** Right level, existing helpers reused, rules in `.claude/CLAUDE.md` met.
+7. **Is it easy to read?** Short blocks that act and then check, from top to bottom, as in `tests/accessibility/test_runner/test_bug_list_page.py`. No functions passed as arguments, and no branch that a page object, fixture or test data could hold.
 
 Report each finding with file and line, what goes wrong and the fix, most serious first. Say which checks you ran. If there is nothing to fix, say so.

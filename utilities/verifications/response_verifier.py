@@ -170,7 +170,7 @@ class ResponseVerifier:
                 # Pydantic's own text quotes the data, which may hold a token.
                 problems = "; ".join(
                     Failure.FIELD.format(
-                        field=".".join(map(str, problem["loc"])), problem=problem["msg"]
+                        field=".".join(str(part) for part in problem["loc"]), problem=problem["msg"]
                     )
                     for problem in error.errors(include_input=False)
                 )

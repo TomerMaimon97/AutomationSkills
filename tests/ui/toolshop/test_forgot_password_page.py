@@ -14,7 +14,10 @@ from utilities.verifications.verify import Verify
 @pytest.mark.prod_safe
 @pytest.mark.testcase("TC-0023")
 def test_password_request_shows_a_readable_confirmation(toolshop: ToolshopManager) -> None:
-    """Asking for a new password shows a confirmation that a person can read."""
+    """Asking for a new password shows a confirmation that a person can read.
+
+    Flow: ask for a new password with a mocked answer, then read the message once.
+    """
     # Mocked, so that no real request for a password is sent.
     toolshop.network.mock_json(UrlPattern.FORGOT, REQUEST_ACCEPTED)
     toolshop.ui.forgot_password.open()
@@ -27,6 +30,4 @@ def test_password_request_shows_a_readable_confirmation(toolshop: ToolshopManage
     Verify.value(confirmation, Check.CONFIRMATION).differs_from("")
     # Known bug: the page shows the name of the text instead of the text itself.
     with KnownDefect(Defect.LOGIN_CONFIRMATION):
-        Verify.items([confirmation]).all_match(
-            lambda text: READABLE_TEXT.search(text) is not None, Check.READABLE
-        )
+        Verify.items([confirmation]).all_match(READABLE_TEXT, Check.READABLE)

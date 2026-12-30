@@ -53,4 +53,4 @@ class ToolshopManager(SiteManager):
     @cached_property
     def shown_list(self) -> ShownList:
         """Compares the product list on the page with the shop's own answer."""
-        return ShownList(self.network)
+        return ShownList()

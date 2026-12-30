@@ -155,10 +155,12 @@ def test_bugs_are_kept_apart_and_found_by_test_case(
 
     with pytest.raises(RecordNotFoundError):
         cases.read(bug.id)
+
     match = BugFilter(
         page_name="made-up", test_case="TC-0001", severity=Severity.HIGH, source=BugSource.API
     )
     Verify.items(bugs.find(match.as_search()).items).includes(bug)
+
     for other in (
         BugFilter(page_name="made-up", test_case="TC-0002"),
         BugFilter(page_name="made-up", source=BugSource.UI),

@@ -1,16 +1,14 @@
 """Tests that Test Runner refuses the wrong people and hostile requests."""
 
-from contextlib import AbstractContextManager
 from dataclasses import replace
 
 import pytest
 
-from resources.messages import Check, Failure, ServerMessage
+from resources.messages import Check, ServerMessage
 from resources.names import ServerPath
 from resources.test_data.server import (
     ADDRESS_HEADER,
     CASE,
-    CLOSED_DATABASE,
     HOSTILE_TEXTS,
     INVALID_FIELDS,
     INVALID_SEARCHES,
@@ -18,6 +16,7 @@ from resources.test_data.server import (
     OTHER_DATABASES,
     OWNER_TOKEN,
     UPLOAD_TOKEN,
+    VISITOR,
     WRITES,
     unsigned_token,
 )
@@ -25,31 +24,27 @@ from test_runner.server.app import create_app
 from test_runner.server.request_guard import RequestGuard
 from test_runner.server.request_limiter import RequestLimiter
 from test_runner.server.types.services import Services
+from tests.fixtures.closed_database import ClosedDatabase
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
 
 ADD_RUN = WRITES[-1]
+WRITE_NAMES = [f"{write.method} {write.path}" for write in WRITES]
 READ_CASES = ServerRequest(method="GET", path=ServerPath.CASES)
-
-
-def no_database() -> AbstractContextManager[PostgresDatabase]:
-    """Fail as a database that does not answer."""
-    raise ConnectionError(Failure.NO_DATABASE.format(problem=CLOSED_DATABASE))
 
 
 @pytest.fixture
 def closed_server() -> ServerClient:
     """Start a server whose database never answers, so refusals must come first."""
-    return ServerClient(
-        create_app(
-            Services(connect=no_database, owner_token=OWNER_TOKEN, upload_token=UPLOAD_TOKEN)
-        )
+    services = Services(
+        database=ClosedDatabase(), owner_token=OWNER_TOKEN, upload_token=UPLOAD_TOKEN
     )
+    return ServerClient(create_app(services))
 
 
-@pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
+@pytest.mark.parametrize("request_", WRITES, ids=WRITE_NAMES)
 def test_a_wrong_token_is_refused(closed_server: ServerClient, request_: ServerRequest) -> None:
     """Every way of writing refuses a wrong or changed token, and accepts the owner's."""
     wrong_tokens = (
@@ -61,15 +56,16 @@ def test_a_wrong_token_is_refused(closed_server: ServerClient, request_: ServerR
     )
     for token in wrong_tokens:
         Verify.response(closed_server.send(replace(request_, token=token))).has_status(401)
+
     # The database is only asked, and does not answer, once the owner is recognised.
     owner = closed_server.send(replace(request_, token=OWNER_TOKEN))
     Verify.response(owner).has_status(503)
 
 
-@pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
+@pytest.mark.parametrize("request_", WRITES, ids=WRITE_NAMES)
 def test_no_token_works_when_none_is_set(request_: ServerRequest) -> None:
     """A server without an owner accepts no token at all."""
-    server = ServerClient(create_app(Services(connect=no_database)))
+    server = ServerClient(create_app(Services(database=ClosedDatabase())))
 
     Verify.response(server.send(replace(request_, token=OWNER_TOKEN))).has_status(401)
 
@@ -80,7 +76,7 @@ def test_nobody_adds_runs_without_a_token(closed_server: ServerClient) -> None:
         Verify.response(closed_server.send(replace(ADD_RUN, headers=headers))).has_status(401)
 
 
-@pytest.mark.parametrize("request_", WRITES, ids=lambda item: f"{item.method} {item.path}")
+@pytest.mark.parametrize("request_", WRITES, ids=WRITE_NAMES)
 def test_visitors_cannot_write(closed_server: ServerClient, request_: ServerRequest) -> None:
     """Nothing can be written without a token, because visitors' changes stay in their browser."""
     Verify.response(closed_server.send(request_)).has_status(401)
@@ -96,7 +92,7 @@ def test_a_failing_database_reveals_nothing(closed_server: ServerClient) -> None
 
 def test_too_many_requests_from_one_address_are_refused() -> None:
     """Too many requests from one network are refused, while others are still answered."""
-    services = Services(connect=no_database, address_header=ADDRESS_HEADER)
+    services = Services(database=ClosedDatabase(), address_header=ADDRESS_HEADER)
     server = ServerClient(create_app(services, RequestLimiter(most=2)))
     settings = ServerRequest(method="GET", path=ServerPath.SETTINGS)
 
@@ -106,18 +102,17 @@ def test_too_many_requests_from_one_address_are_refused() -> None:
         for part in (1, 2, 3)
     ]
     Verify.value(statuses, Check.ANSWER).equals([200, 200, 429])
+
     other = server.send(replace(settings, headers={ADDRESS_HEADER: "203.0.113.5"}))
     Verify.response(other).has_status(200)
 
 
 def test_the_request_count_starts_again_and_stays_small() -> None:
     """After a while, an address that was refused is allowed again."""
-    now = [0.0]
-    limiter = RequestLimiter(most=1, clock=lambda: now[0])
-    Verify.value([limiter.allows("203.0.113.5") for _ in range(2)]).equals([True, False])
+    limiter = RequestLimiter(most=1)
 
-    now[0] = float(RequestLimiter.seconds)
-    Verify.value(limiter.allows("203.0.113.5")).equals(expected=True)
+    Verify.value([limiter.allows(VISITOR, now=0) for _ in range(2)]).equals([True, False])
+    Verify.value(limiter.allows(VISITOR, now=RequestLimiter.seconds)).equals(expected=True)
 
 
 def test_a_large_body_is_refused_before_it_is_read(closed_server: ServerClient) -> None:
@@ -135,7 +130,9 @@ def test_unreadable_data_is_refused(server: ServerClient, content: bytes) -> Non
     Verify.items((400, 422)).includes(answer.status)
 
 
-@pytest.mark.parametrize("fields", INVALID_FIELDS, ids=lambda fields: next(iter(fields)))
+@pytest.mark.parametrize(
+    "fields", INVALID_FIELDS, ids=[next(iter(fields)) for fields in INVALID_FIELDS]
+)
 def test_invalid_fields_are_refused_and_not_repeated(
     server: ServerClient, fields: dict[str, object]
 ) -> None:
@@ -155,7 +152,10 @@ def test_invalid_searches_are_refused(server: ServerClient, params: dict[str, st
 
 @pytest.mark.parametrize("text", HOSTILE_TEXTS)
 def test_hostile_search_text_is_only_text(server: ServerClient, text: str) -> None:
-    """Attack-style text in a search finds only the case with that title."""
+    """Attack-style text in a search finds only the case with that title.
+
+    Flow: store a usual case and one with the text as its title, then search for the text.
+    """
     token = OWNER_TOKEN
     case = {**CASE, "title": text}
     # Two cases, so that a search that matches everything would show.

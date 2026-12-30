@@ -38,6 +38,7 @@ def test_refuses_a_suite_that_is_not_offered(selection: RunSelection, name: str)
     message = SelectionMessage.NO_SUITE.format(
         name=name, site=SHOP.site, environment=SHOP.name, offered="contract, smoke"
     )
+
     with pytest.raises(ValueError, match=re.escape(message)):
         selection.suite(name, SUITES)
 
@@ -45,6 +46,7 @@ def test_refuses_a_suite_that_is_not_offered(selection: RunSelection, name: str)
 def test_refuses_a_suite_without_tests(selection: RunSelection) -> None:
     """A suite whose folder does not exist is refused, and does not pass without tests."""
     message = SelectionMessage.NO_FOLDER.format(name="contract", path="tests/contract")
+
     with pytest.raises(ValueError, match=re.escape(message)):
         selection.suite("contract", SUITES)
 
@@ -82,5 +84,6 @@ def test_keeps_the_marks_that_were_asked_for(chosen: str, expected: str) -> None
 def test_refuses_too_many_retries(selection: RunSelection, count: int) -> None:
     """More than three retries, or fewer than none, are refused."""
     message = SelectionMessage.RETRIES.format(limit=3, count=count)
+
     with pytest.raises(ValueError, match=re.escape(message)):
         selection.retries(count)

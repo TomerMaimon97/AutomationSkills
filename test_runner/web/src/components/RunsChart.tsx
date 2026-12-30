@@ -45,7 +45,7 @@ export function RunsChart({ runs }: { runs: RunSummary[] }) {
     <section>
       <VStack gap={3}>
         <VStack gap={1}>
-          <Heading level={2}>Results over time</Heading>
+          <Heading level={3}>Results over time</Heading>
           <Text color="secondary">
             Each column is a run, and its height is the number of tests. The tallest had{" "}
             {counted(Math.max(...shown.map(resultCount)), "test")}. Choose a result to hide or show

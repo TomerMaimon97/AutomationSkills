@@ -73,7 +73,10 @@ def test_empty_form_names_every_field(toolshop: ToolshopManager) -> None:
 def test_shop_says_that_the_email_is_taken(
     toolshop: ToolshopManager, account: Account, new_account: Account
 ) -> None:
-    """An email address that is in use is refused with a clear message."""
+    """An email address that is in use is refused with a clear message.
+
+    Flow: fill in the form with the address of another account, submit it, check the message.
+    """
     second = replace(new_account, email=account.email)
     toolshop.ui.register.open()
     toolshop.ui.register.fill_in(second, HOUSE_NUMBER)
@@ -166,6 +169,7 @@ def test_registration_keeps_every_detail(toolshop: ToolshopManager, new_account:
     toolshop.ui.register.submit()
 
     Verify.page(toolshop.ui.page).is_at(toolshop.ui.login.path)
+
     session = (
         Verify.response(toolshop.api.users.log_in(new_account)).has_status(200).fits(AccessToken)
     )
@@ -174,6 +178,7 @@ def test_registration_keeps_every_detail(toolshop: ToolshopManager, new_account:
         .has_status(200)
         .fits(FullProfile)
     )
+
     # The house number has a known bug, so it is left out here and checked at the end.
     kept = replace(own, address=replace(own.address, house_number=HOUSE_NUMBER))
     Verify.value(kept, Check.PROFILE_DETAILS).equals(
@@ -187,6 +192,7 @@ def test_registration_keeps_every_detail(toolshop: ToolshopManager, new_account:
             address=address,
         )
     )
+
     # Any other number would be a new problem, not the known one.
     Verify.items((HOUSE_NUMBER, None, "")).includes(own.address.house_number)
     # Known bug: the house number is not stored.

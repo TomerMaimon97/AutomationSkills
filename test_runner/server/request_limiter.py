@@ -1,9 +1,7 @@
 """Limits how many requests one visitor can send."""
 
 import ipaddress
-import time
 from collections import Counter
-from collections.abc import Callable
 
 
 class RequestLimiter:
@@ -16,15 +14,16 @@ class RequestLimiter:
     seconds = 60
     most_addresses = 10_000
 
-    def __init__(self, most: int = 120, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, most: int = 120) -> None:
         self._most = most
-        self._clock = clock
-        self._started = clock()
+        self._started = 0.0
         self._counts: Counter[str] = Counter()
 
-    def allows(self, address: str) -> bool:
-        """Count one request, and return whether it is within the limit."""
-        now = self._clock()
+    def allows(self, address: str, now: float) -> bool:
+        """Count one request, and return whether it is within the limit.
+
+        ``now`` is in seconds, from a clock that never goes back.
+        """
         # Forgetting early when there are too many addresses keeps the memory small.
         if now - self._started >= self.seconds or len(self._counts) >= self.most_addresses:
             self._counts.clear()

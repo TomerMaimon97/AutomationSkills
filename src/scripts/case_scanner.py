@@ -29,7 +29,9 @@ class CaseScanner:
         files = [path.relative_to(self._root) for path in self._files()]
         return {
             f"{path.as_posix()}::{node.name}": [
-                mark for mark in map(ast.unparse, node.decorator_list) if Marker.TESTCASE in mark
+                mark
+                for mark in [ast.unparse(decorator) for decorator in node.decorator_list]
+                if Marker.TESTCASE in mark
             ]
             for path in files
             if Folder.UNIT_TESTS not in path.parts

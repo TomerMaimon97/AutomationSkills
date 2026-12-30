@@ -9,7 +9,7 @@ argument-hint: "<site>/<area> or test name"
 Follow the test and code rules in `.claude/CLAUDE.md`. This skill adds the working steps.
 
 1. Read the page's cases and bugs in Test Runner, as "Test cases and bugs" in `.claude/CLAUDE.md` shows. If there are none, use plan-tests first.
-2. Read the nearest existing test, page object or API page, and match its style. Reuse fixtures from `tests/fixtures`.
+2. Read `tests/accessibility/test_runner/test_bug_list_page.py`, the example of how a test should read, and the nearest existing test, page object or API page. Match their style. Reuse fixtures from `tests/fixtures`.
 3. Decide which page the test belongs to. Every file is named after its page: `home_page.py`, `test_home_page.py`.
 4. Look at the real thing before writing: the page's roles and `data-test` attributes, or the API's actual response. Never guess a locator or a field name.
 5. Put code where it belongs:

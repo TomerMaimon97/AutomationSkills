@@ -9,7 +9,7 @@ from resources.test_data.server import ADDRESS_HEADER, CLOSED_DATABASE, DATABASE
 from test_runner.server.app import create_app
 from test_runner.server.types.services import Services
 from utilities.integrations.fastapi_utils.fastapi_client import ServerClient
-from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
+from utilities.integrations.postgres_utils.postgres_source import PostgresSource
 from utilities.logger import Logger
 from utilities.types.server import ServerRequest
 from utilities.verifications.verify import Verify
@@ -26,9 +26,7 @@ def test_a_request_is_logged_without_its_visitor_or_query(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The log holds the path and status of a request, but not who asked or for what."""
-    services = Services(
-        connect=lambda: PostgresDatabase(CLOSED_DATABASE), address_header=ADDRESS_HEADER
-    )
+    services = Services(database=PostgresSource(CLOSED_DATABASE), address_header=ADDRESS_HEADER)
     ServerClient(create_app(services)).send(
         ServerRequest(
             method="GET",

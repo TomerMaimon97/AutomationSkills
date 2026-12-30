@@ -59,12 +59,16 @@ class InvoicesPage:
                 ApiPath.INVOICE.format(invoice_id=invoice_id), order.as_json(), token=token
             )
 
-    def change_street(self, invoice_id: str, street: str, token: str) -> Response:
-        """Change only the billing street of an invoice."""
+    def change_street(
+        self, invoice_id: str, order: Order, token: str, *, is_whole: bool
+    ) -> Response:
+        """Save the street of this order, by sending all its details or only the street."""
+        if is_whole:
+            return self.replace(invoice_id, order, token)
         with AllureReport.step(Step.CHANGE_INVOICE_STREET.format(invoice_id=invoice_id)):
             return self.api.patch(
                 ApiPath.INVOICE.format(invoice_id=invoice_id),
-                {"billing_street": street},
+                {"billing_street": order.address.street},
                 token=token,
             )
 

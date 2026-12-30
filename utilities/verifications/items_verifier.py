@@ -1,6 +1,7 @@
 """Verifies collections of items."""
 
-from collections.abc import Callable, Collection
+from collections.abc import Collection, Sequence
+from re import Pattern
 from typing import Self
 
 from resources.messages import Failure, Step
@@ -32,18 +33,39 @@ class ItemsVerifier[Item](BaseVerifier):
         )
         return self
 
-    def all_match(self, condition: Callable[[Item], bool], description: str) -> Self:
-        """Verify a condition for every item. An empty list fails, as it proves nothing."""
+    def all_equal(self, expected: Item, description: str) -> Self:
+        """Verify that every item is this value."""
+        return self._each([item == expected for item in self._items], expected, description)
+
+    def all_in(self, allowed: Collection[Item], description: str) -> Self:
+        """Verify that every item is one of these values."""
+        return self._each([item in allowed for item in self._items], allowed, description)
+
+    def all_match(self, pattern: Pattern[str], description: str) -> Self:
+        """Verify that the pattern is found in every item, which must be texts."""
+        return self._each(
+            [pattern.search(str(item)) is not None for item in self._items],
+            pattern.pattern,
+            description,
+        )
+
+    def _each(self, passed: Sequence[bool], expected: object, description: str) -> Self:
+        """Fail with the items that did not pass. An empty list fails, as it proves nothing."""
         with AllureReport.step(Step.EACH.format(description=description)):
             if not self._items:
                 raise AssertionError(Failure.EMPTY.format(description=description))
-            failed = [item for item in self._items if not condition(item)]
+            failed = {
+                position: item
+                for position, (item, is_right) in enumerate(zip(self._items, passed, strict=True))
+                if not is_right
+            }
             if failed:
                 raise AssertionError(
                     Failure.EACH.format(
                         failed=len(failed),
                         total=len(self._items),
                         description=description,
+                        expected=expected,
                         items=failed,
                     )
                 )

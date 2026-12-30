@@ -19,8 +19,8 @@ def test_products_can_be_sorted(sauce: SauceDemoManager) -> None:
     shop = sauce.ui.inventory
     products = shop.products()
     names = sorted(product.name for product in products)
-    by_price = sorted(products, key=lambda product: product.price)
-    prices = [product.price_text for product in by_price]
+    by_price = sorted((product.price, product.price_text) for product in products)
+    prices = [price_text for _, price_text in by_price]
     Verify.value(len(set(prices)) > 1, Check.DIFFERENT_PRICES).equals(expected=True)
     Verify.element(shop.product_names, Check.PRODUCT_NAMES).has_texts(names)
 

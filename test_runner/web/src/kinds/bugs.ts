@@ -2,7 +2,7 @@ import type { BugContent } from "../api/client";
 import { ENVIRONMENTS, options, PAGE_FIELD, SITES, type Kind } from "./kind";
 
 const SEVERITIES = options("unrated", "low", "medium", "high", "critical");
-const SOURCES = [
+export const SOURCES = [
   { value: "ui", label: "UI" },
   { value: "api", label: "API" },
   ...options("database", "infrastructure"),

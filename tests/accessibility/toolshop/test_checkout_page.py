@@ -25,6 +25,7 @@ def test_checkout_has_no_new_severe_accessibility_problems(
     """
     checkout = toolshop.checkout
     toolshop.network.mock_json(UrlPattern.POSTCODE_LOOKUP, MOCKED_ADDRESS.as_json())
+
     checkout.open_with(toolshop.carts.fill(ORDINARY_ONLY).id)
     Verify.element(checkout.header.cart_badge, Check.CART_BADGE).is_visible()
     # Step 1: the cart.

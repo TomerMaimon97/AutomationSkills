@@ -23,7 +23,7 @@ class SecretHider:
     @classmethod
     def hide_in_text(cls, text: str) -> str:
         """Return a text without the values that follow secret-looking names."""
-        return cls._secret_in_text.sub(lambda found: (found["name"] or "") + HIDDEN_VALUE, text)
+        return cls._secret_in_text.sub(rf"\g<name>{HIDDEN_VALUE}", text)
 
     @classmethod
     def names_a_secret(cls, name: str) -> bool:

@@ -13,6 +13,11 @@ class MockedSpecification:
     value: str
     unit: str | None = None
 
+    @property
+    def units(self) -> list[str]:
+        """The units that the page must show: one or none."""
+        return [self.unit] if self.unit else []
+
     def as_json(self) -> Json:
         """Return the specification as the API would describe it."""
         return {
@@ -30,3 +35,8 @@ class TypedQuantity:
     entered: str
     kept: int
     message: str | None = None
+
+    @property
+    def messages(self) -> list[str]:
+        """The messages that the page must show: one or none."""
+        return [self.message] if self.message else []

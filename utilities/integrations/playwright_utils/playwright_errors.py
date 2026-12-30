@@ -1,9 +1,10 @@
 """Playwright integration: errors, without what was typed in the browser."""
 
-from collections.abc import Callable
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import ClassVar, NoReturn
 
-from playwright.sync_api import Error, TimeoutError  # noqa: A004 - Playwright's own
+from playwright.sync_api import Error, Locator, TimeoutError  # noqa: A004 - Playwright's own
 
 from resources.messages import Failure
 from resources.names import HIDDEN_VALUE
@@ -14,9 +15,11 @@ BrowserTimeoutError = TimeoutError
 
 
 class PrivateErrors:
-    """Does something in the browser, and keeps what was typed there out of the error.
+    """Keeps what was typed in the browser out of the errors.
 
-    The shorter error is raised outside ``except``, or the original would be printed too.
+    Example:
+        with PrivateErrors.hidden():
+            expect(locator).to_be_visible()
     """
 
     _snapshot = "Aria snapshot:"
@@ -24,17 +27,18 @@ class PrivateErrors:
     _entered: ClassVar[set[str]] = set()
 
     @classmethod
-    def enter(cls, action: Callable[[str], None], secret: str) -> None:
-        """Enter a secret text. Playwright quotes it in its call log, after the first line."""
+    def fill(cls, field: Locator, secret: str) -> None:
+        """Fill a field with a secret, which Playwright quotes after the first line of its error."""
         # Hiding an empty text would put the hidden value between all characters.
         if secret:
             cls._entered.add(secret)
         try:
-            action(secret)
+            field.fill(secret)
         except Error as error:
             reason = error.message.partition("\n")[0]
         else:
             return
+        # Raised outside ``except``, or the original error would be printed too.
         cls._fail(reason)
 
     @staticmethod
@@ -43,14 +47,20 @@ class PrivateErrors:
         raise RuntimeError(Failure.HIDDEN_INPUT.format(reason=reason))
 
     @classmethod
-    def verify(cls, check: Callable[[], None]) -> None:
-        """Run a check. Playwright ends its error with the page, including filled passwords."""
+    @contextmanager
+    def hidden(cls) -> Iterator[None]:
+        """Run a check. Playwright ends its error with the page, including filled passwords.
+
+        A new error is raised here, because pytest prints the arguments of the function where an
+        error starts, and there the text of the check could be a secret.
+        """
         try:
-            check()
+            yield
         except AssertionError as error:
             message = str(error).partition(cls._snapshot)[0].rstrip()
             for secret in cls._entered:
                 message = message.replace(secret, HIDDEN_VALUE)
         else:
             return
-        raise AssertionError(message)
+        # Without ``from None``, the original error would be printed too.
+        raise AssertionError(message) from None

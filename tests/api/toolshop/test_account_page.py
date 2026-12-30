@@ -38,17 +38,7 @@ from src.backend.types.toolshop.users_page import (
 )
 from tests.fixtures.toolshop_manager import ToolshopManager
 from utilities.known_defect import KnownDefect
-from utilities.types.response import Response
 from utilities.verifications.verify import Verify
-
-
-def verify_understood(response: Response) -> None:
-    """Verify that access rules decided about a request.
-
-    A crash, an ended session or a malformed request would prove nothing about them.
-    """
-    Verify.response(response).has_no_server_error()
-    Verify.items((401, 422)).excludes(response.status)
 
 
 @pytest.mark.security
@@ -100,27 +90,28 @@ def test_customer_changes_only_their_own_profile(
 
     Flow: try as another customer, check that nothing changed, then do the same as the owner.
     """
-
-    def change_phone(token: str) -> Response:
-        if is_whole:
-            changed = replace(customer.account, phone=NEW_PHONE)
-            return toolshop.api.users.replace(customer.id, changed, token)
-        return toolshop.api.users.change(customer.id, {"phone": NEW_PHONE}, token)
-
+    changed = replace(customer.account, phone=NEW_PHONE)
     before = toolshop.api.users.me(customer.token)
     Verify.response(before).has_status(200)
 
-    Verify.response(change_phone(other_customer.token)).has_status(403)
+    refused = toolshop.api.users.change_phone(
+        customer.id, changed, other_customer.token, is_whole=is_whole
+    )
+    Verify.response(refused).has_status(403)
 
     after = toolshop.api.users.me(customer.token)
     Verify.response(after).has_status(200)
     # Compared here, so that the report does not show the whole profile.
     is_unchanged = after.json() == before.json()
     Verify.value(is_unchanged, Check.PROFILE_UNCHANGED).equals(expected=True)
+
     # The owner's request works, so the refused one was valid.
-    Verify.response(change_phone(customer.token)).has_status(200)
-    changed = Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(Profile)
-    Verify.value(changed.phone, Check.PHONE).equals(NEW_PHONE)
+    accepted = toolshop.api.users.change_phone(
+        customer.id, changed, customer.token, is_whole=is_whole
+    )
+    Verify.response(accepted).has_status(200)
+    profile = Verify.response(toolshop.api.users.me(customer.token)).has_status(200).fits(Profile)
+    Verify.value(profile.phone, Check.PHONE).equals(NEW_PHONE)
 
 
 @pytest.mark.security
@@ -137,6 +128,7 @@ def test_new_password_that_breaks_a_rule_is_refused(
     refusal = Verify.response(refused).has_status(case.status).fits(FieldErrors)
     Verify.value(set(refusal.errors), Check.WRONG_FIELDS).equals(case.wrong_fields)
     Verify.items(refused.text()).includes(case.reason)
+
     Verify.response(toolshop.api.users.log_in(customer.account)).has_status(200).fits(AccessToken)
 
 
@@ -155,16 +147,17 @@ def test_customer_reads_only_their_own_favourites(
     """
     own = Verify.response(toolshop.api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(own.fits_each(Favorite), Check.FAVORITES).equals([favorite])
-    opened = Verify.response(toolshop.api.favorites.read(favorite.id, customer.token)).has_status(
-        200
-    )
-    Verify.value(opened.fits(Favorite), Check.FAVORITE).equals(favorite)
+    opened = toolshop.api.favorites.read(favorite.id, customer.token)
+    read = Verify.response(opened).has_status(200).fits(Favorite)
+    Verify.value(read, Check.FAVORITE).equals(favorite)
+
     others = Verify.response(toolshop.api.favorites.list_own(other_customer.token)).has_status(200)
     Verify.value(others.fits_each(Favorite), Check.FAVORITES).equals([])
 
     answer = toolshop.api.favorites.read(favorite.id, other_customer.token)
-
-    verify_understood(answer)
+    # A crash, an ended session or a malformed request would prove nothing about access.
+    Verify.response(answer).has_no_server_error()
+    Verify.items((401, 422)).excludes(answer.status)
     # Known bug: another customer can read the favourite, with the ID of its owner.
     with KnownDefect(Defect.ACCOUNT_FAVORITE_READ):
         Verify.items(answer.text()).excludes(favorite.user_id).excludes(favorite.product_id)
@@ -187,6 +180,7 @@ def test_customer_cannot_remove_another_customers_favourite(
 
     left = Verify.response(toolshop.api.favorites.list_own(customer.token)).has_status(200)
     Verify.value(left.fits_each(Favorite), Check.FAVORITES).equals([favorite])
+
     # Any other answer would be a new problem, not the known one.
     Verify.items((204, 404)).includes(removed.status)
     # Known bug: the API answers as if it had removed the favourite.
@@ -207,18 +201,23 @@ def test_customer_finds_only_their_own_invoices(
 
     Flow: list and search as both customers, then open the invoice as both.
     """
-    for token, expected in ((customer.token, [invoice.id]), (other_customer.token, [])):
-        for found in (
-            toolshop.api.invoices.list_own(token),
-            toolshop.api.invoices.search(invoice.invoice_number, token),
-        ):
-            invoices = Verify.response(found).has_status(200).fits(InvoiceList).data
-            Verify.value([listed.id for listed in invoices], Check.INVOICES).equals(expected)
+    listed = Verify.response(toolshop.api.invoices.list_own(customer.token)).has_status(200)
+    Verify.value(listed.fits(InvoiceList).ids, Check.INVOICES).equals([invoice.id])
+    found = toolshop.api.invoices.search(invoice.invoice_number, customer.token)
+    own = Verify.response(found).has_status(200).fits(InvoiceList)
+    Verify.value(own.ids, Check.INVOICES).equals([invoice.id])
 
-    own = Verify.response(toolshop.api.invoices.read(invoice.id, customer.token)).has_status(200)
-    Verify.value(own.fits(InvoiceDetails).invoice_number, Check.INVOICE_NUMBER).equals(
+    listed = Verify.response(toolshop.api.invoices.list_own(other_customer.token)).has_status(200)
+    Verify.value(listed.fits(InvoiceList).ids, Check.INVOICES).equals([])
+    found = toolshop.api.invoices.search(invoice.invoice_number, other_customer.token)
+    others = Verify.response(found).has_status(200).fits(InvoiceList)
+    Verify.value(others.ids, Check.INVOICES).equals([])
+
+    opened = Verify.response(toolshop.api.invoices.read(invoice.id, customer.token)).has_status(200)
+    Verify.value(opened.fits(InvoiceDetails).invoice_number, Check.INVOICE_NUMBER).equals(
         invoice.invoice_number
     )
+
     refused = toolshop.api.invoices.read(invoice.id, other_customer.token)
     Verify.response(refused).has_status(404)
     Verify.items(refused.text()).excludes(invoice.invoice_number)
@@ -240,13 +239,15 @@ def test_customer_reads_only_their_own_messages(
     Verify.value(own.fits(MessageList).data, Check.MESSAGES).equals([message])
     opened = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
     Verify.value(opened.fits(MessageThread).message, Check.MESSAGE_TEXT).equals(message.message)
+
     others = Verify.response(toolshop.api.messages.list_own(other_customer.token)).has_status(200)
     Verify.value(others.fits(MessageList).data, Check.MESSAGES).equals([])
 
     answer = toolshop.api.messages.read(message.id, other_customer.token)
-
-    # The API answers 200 with an empty list. Only that it reveals nothing is settled.
-    verify_understood(answer)
+    # The API answers 200 with an empty list. Only that it reveals nothing is settled, but a
+    # crash, an ended session or a malformed request would not prove it.
+    Verify.response(answer).has_no_server_error()
+    Verify.items((401, 422)).excludes(answer.status)
     # By the field's name, because an ID on staging is a short number that dates also contain.
     Verify.items(answer.text()).excludes(message.message).excludes(OWNER_FIELD)
 
@@ -269,7 +270,10 @@ def test_customer_cannot_reply_to_another_customers_message(
     before = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
     Verify.value(before.fits(MessageThread).reply_texts, Check.REPLIES).equals([own])
 
-    verify_understood(toolshop.api.messages.reply(message.id, foreign, other_customer.token))
+    answer = toolshop.api.messages.reply(message.id, foreign, other_customer.token)
+    # A crash, an ended session or a malformed request would prove nothing about access.
+    Verify.response(answer).has_no_server_error()
+    Verify.items((401, 422)).excludes(answer.status)
 
     after = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
     # Both replies or only the first: anything else would be a new problem.
@@ -295,11 +299,12 @@ def test_customer_cannot_change_another_customers_message_status(
     """
     Verify.value(message.status, Check.MESSAGE_STATUS).equals(MessageStatus.NEW)
 
-    verify_understood(
-        toolshop.api.messages.change_status(
-            message.id, MessageStatus.RESOLVED, other_customer.token
-        )
+    answer = toolshop.api.messages.change_status(
+        message.id, MessageStatus.RESOLVED, other_customer.token
     )
+    # A crash, an ended session or a malformed request would prove nothing about access.
+    Verify.response(answer).has_no_server_error()
+    Verify.items((401, 422)).excludes(answer.status)
 
     after = Verify.response(toolshop.api.messages.read(message.id, customer.token)).has_status(200)
     status = after.fits(MessageThread).status
@@ -325,27 +330,28 @@ def test_customer_cannot_change_another_customers_invoice(  # noqa: PLR0913, PLR
 
     Flow: try as another customer, check that nothing changed, then do the same as the owner.
     """
-
-    def change_street(token: str) -> Response:
-        if is_whole:
-            changed = replace(order, address=replace(order.address, street=NEW_STREET))
-            return toolshop.api.invoices.replace(invoice.id, changed, token)
-        return toolshop.api.invoices.change_street(invoice.id, NEW_STREET, token)
-
+    changed = replace(order, address=replace(order.address, street=NEW_STREET))
     before = toolshop.api.invoices.read(invoice.id, customer.token)
     Verify.response(before).has_status(200)
 
-    Verify.response(change_street(other_customer.token)).has_status(404)
+    refused = toolshop.api.invoices.change_street(
+        invoice.id, changed, other_customer.token, is_whole=is_whole
+    )
+    Verify.response(refused).has_status(404)
 
     after = toolshop.api.invoices.read(invoice.id, customer.token)
     Verify.response(after).has_status(200)
     # Compared here, so that the report does not show the whole invoice.
     is_unchanged = after.json() == before.json()
     Verify.value(is_unchanged, Check.INVOICE_UNCHANGED).equals(expected=True)
+
     # The owner's request works, so the refused one was valid.
-    Verify.response(change_street(customer.token)).has_status(200)
-    changed = toolshop.api.invoices.read(invoice.id, customer.token)
-    details = Verify.response(changed).has_status(200).fits(InvoiceDetails)
+    accepted = toolshop.api.invoices.change_street(
+        invoice.id, changed, customer.token, is_whole=is_whole
+    )
+    Verify.response(accepted).has_status(200)
+    saved = toolshop.api.invoices.read(invoice.id, customer.token)
+    details = Verify.response(saved).has_status(200).fits(InvoiceDetails)
     Verify.value(details.billing_street, Check.STREET).equals(NEW_STREET)
 
 
@@ -366,11 +372,12 @@ def test_customer_cannot_change_another_customers_order_status(
     first = before.fits(InvoiceDetails).status
     Verify.value(first, Check.ORDER_STATUS).equals(OrderStatus.AWAITING_FULFILLMENT)
 
-    verify_understood(
-        toolshop.api.invoices.change_status(
-            invoice.id, OrderStatus.ON_HOLD, STATUS_REASON, other_customer.token
-        )
+    answer = toolshop.api.invoices.change_status(
+        invoice.id, OrderStatus.ON_HOLD, STATUS_REASON, other_customer.token
     )
+    # A crash, an ended session or a malformed request would prove nothing about access.
+    Verify.response(answer).has_no_server_error()
+    Verify.items((401, 422)).excludes(answer.status)
 
     after = Verify.response(toolshop.api.invoices.read(invoice.id, customer.token)).has_status(200)
     status = after.fits(InvoiceDetails).status
@@ -397,7 +404,6 @@ def test_protected_account_fields_do_not_change_the_sign_in(
 
     # Signing in must work as before. The only other outcome allowed here is the known one.
     answer = toolshop.api.users.log_in(customer.account)
-
     outcome = (answer.status, Verify.response(answer).fits(SignInOutcome).requires_totp)
     Verify.items((SIGNED_IN, field.effect)).includes(outcome)
     # Known bug: the field is stored, and changes the sign-in.
@@ -419,7 +425,6 @@ def test_customer_cannot_become_an_administrator(
     Verify.items(DECIDED_STATUSES).includes(changed.status)
 
     signed_in = Verify.response(toolshop.api.users.log_in(customer.account)).has_status(200)
-
     # The role is written in the token, so only a new one could carry it.
     refused = toolshop.api.users.list_all(signed_in.fits(AccessToken).access_token)
     Verify.response(refused).has_status(403)

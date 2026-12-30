@@ -22,13 +22,17 @@ pytestmark = pytest.mark.private_only
 def test_run_filters_are_kept_in_the_address(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
-    """The filter for the environment narrows the runs, and is still there after a reload."""
+    """The filter for the environment narrows the runs, and is still there after a reload.
+
+    Flow: choose another environment, choose the run's own, then reload the page.
+    """
     run = runner.ui.run_list.run(stored_run.id)
     runner.ui.run_list.open()
     Verify.element(run, Check.LISTED).is_visible()
 
     runner.ui.run_list.choose_environment(OTHER_ENVIRONMENT)
     Verify.element(run, Check.LISTED).has_count(0)
+
     runner.ui.run_list.choose_environment(OWN_ENVIRONMENT)
     Verify.element(run, Check.LISTED).is_visible()
 

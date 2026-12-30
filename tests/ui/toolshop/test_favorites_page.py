@@ -30,6 +30,7 @@ def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
     toolshop.ui.product.mark_as_favorite()
 
     Verify.element(toolshop.ui.product.messages, Check.MESSAGE).has_texts([FAVORITE_ADDED])
+
     toolshop.ui.favorites.open()
     names, empty = toolshop.ui.favorites.product_names, toolshop.ui.favorites.empty_message
     Verify.element(names, Check.FAVORITES).has_texts([product.name])
@@ -39,6 +40,7 @@ def test_favourite_can_be_added_and_removed(toolshop: ToolshopManager) -> None:
 
     Verify.element(empty, Check.NO_FAVORITES).contains_text(NO_FAVORITES)
     Verify.element(names, Check.FAVORITES).has_count(0)
+
     # The page also says so while its list loads, so the list itself must be seen to be empty.
     with toolshop.network.expect_response(
         UrlPattern.FAVORITES.format(api=toolshop.environment.api_url)

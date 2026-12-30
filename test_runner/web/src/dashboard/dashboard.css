@@ -1,0 +1,459 @@
+/* The dashboard: one story in sections, with a menu that follows it. */
+.story {
+  --top: var(--_app-shell-header-height, 4rem);
+
+  display: grid;
+}
+
+/* On a narrow screen the menu is a row under the header, which scrolls sideways. */
+.story-menu {
+  background: var(--color-background-surface);
+  border-block-end: 1px solid var(--color-border);
+  inset-block-start: var(--top);
+  margin-inline: calc(-1 * var(--spacing-4));
+  min-height: 2.75rem;
+  min-width: 0;
+  position: sticky;
+  z-index: 1;
+}
+
+.section-menu {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.section-menu > ul {
+  flex-direction: row;
+  padding-inline: var(--spacing-1);
+}
+
+.section-menu > :not(ul) {
+  display: none;
+}
+
+.section-menu li {
+  flex: none;
+}
+
+.section-menu a {
+  border-radius: 0;
+  min-height: 2.75rem;
+}
+
+.section-menu a[aria-current] {
+  box-shadow: inset 0 -2px var(--color-accent);
+}
+
+.story-sections {
+  display: grid;
+  gap: 5rem;
+  min-width: 0;
+  padding-block-start: var(--spacing-6);
+}
+
+.story-section {
+  min-width: 0;
+  scroll-margin-block-start: calc(var(--top) + 4.25rem);
+}
+
+.story-section:focus {
+  outline: none;
+}
+
+.story-section:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: var(--spacing-3);
+}
+
+.story-title {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.2;
+}
+
+@media (min-width: 64rem) {
+  /* The menu is a sidebar at the edge of the window, so the page gives up its own margins. */
+  .page:has(> .story) {
+    max-width: none;
+    padding-block-start: 0;
+    padding-inline: 0;
+  }
+
+  .story {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .story-menu {
+    align-self: start;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--color-border);
+    box-sizing: border-box;
+    height: calc(100dvh - var(--top));
+    margin: 0;
+    padding: var(--spacing-6) var(--spacing-2);
+  }
+
+  .section-menu > ul {
+    flex-direction: column;
+    gap: var(--spacing-1);
+    padding: 0;
+  }
+
+  /* Its text starts under the name of the website in the header. */
+  .section-menu a {
+    border-radius: var(--radius-container);
+    min-height: 2.25rem;
+    padding-inline: var(--spacing-2);
+  }
+
+  /* As the header marks the current page. */
+  .section-menu a[aria-current] {
+    background: linear-gradient(var(--color-accent), var(--color-accent)) 0 50% / 2px 1.25rem
+      no-repeat var(--color-background-muted);
+    box-shadow: none;
+  }
+
+  .story-sections {
+    box-sizing: border-box;
+    gap: 7rem;
+    max-width: 78rem;
+    padding: var(--spacing-6) var(--spacing-10) 0;
+    width: 100%;
+  }
+
+  .story-section {
+    scroll-margin-block-start: calc(var(--top) + var(--spacing-6));
+  }
+}
+
+.overview {
+  display: grid;
+  gap: var(--spacing-10);
+}
+
+.overview .figures .figure {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.15;
+}
+
+/* The estimate: its result, then the chart beside what the visitor can change. */
+.benefit {
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 0;
+  max-width: 40rem;
+  text-wrap: balance;
+}
+
+.benefits {
+  display: grid;
+  gap: var(--spacing-8) var(--spacing-10);
+}
+
+@media (min-width: 60rem) {
+  .benefits {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}
+
+.break-even {
+  --automated: light-dark(#2f6f9f, #4a8fc4);
+  --by-hand: light-dark(#b8430f, #dd6230);
+
+  align-self: start;
+  display: grid;
+  gap: 0 var(--spacing-3);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+}
+
+.break-even figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-5);
+  grid-column: 1 / -1;
+  padding-block-end: var(--spacing-5);
+}
+
+.break-even-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.6rem;
+  text-align: end;
+}
+
+.break-even-plot {
+  border-block: 1px solid var(--color-border);
+  border-block-end-color: var(--color-text-primary);
+  cursor: crosshair;
+  height: 18rem;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.break-even-plot:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 4px;
+}
+
+.break-even svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.break-even path {
+  fill: none;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.break-even path[data-area] {
+  fill: color-mix(in oklab, var(--automated) 14%, transparent);
+}
+
+.break-even path[data-line="by-hand"] {
+  stroke: var(--by-hand);
+}
+
+.break-even path[data-line="automated"] {
+  stroke: var(--automated);
+}
+
+.break-even :is(.legend, .break-even-plot) > [data-line="by-hand"] {
+  background: var(--by-hand);
+}
+
+.break-even :is(.legend, .break-even-plot) > [data-line="automated"] {
+  background: var(--automated);
+}
+
+.break-even-plot > span {
+  pointer-events: none;
+  position: absolute;
+}
+
+.break-even-month {
+  background: var(--color-border-control);
+  inset-block: 0;
+  width: 1px;
+}
+
+.break-even-dot,
+.break-even-mark {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-background-surface);
+  height: 10px;
+  translate: -50% -50%;
+  width: 10px;
+}
+
+.break-even-mark {
+  background: var(--color-text-primary);
+}
+
+/* Below its point and to the right, where neither line passes. */
+.break-even-mark > span {
+  inset-block-start: 1rem;
+  inset-inline-start: 0.75rem;
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* Near the end of the year it moves above the lines, and near the bottom between them. */
+.break-even-mark[data-late] > span {
+  inset-block-start: -1.9rem;
+  inset-inline: auto 0.75rem;
+}
+
+.break-even-mark[data-low] > span {
+  inset-block-start: -1.9rem;
+  inset-inline-start: 4.5rem;
+}
+
+.break-even-ends {
+  grid-column: 2;
+  padding-block-start: var(--spacing-1);
+}
+
+/* A tile is filled from below to its automated share. */
+.tiles {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.coverage {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  display: grid;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--spacing-4);
+  position: relative;
+}
+
+.coverage::before {
+  background: light-dark(#dbe8f1, #20384b);
+  content: "";
+  height: var(--share);
+  inset-block-end: 0;
+  inset-inline: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.coverage:hover {
+  border-color: var(--color-text-primary);
+}
+
+/* The whole tile answers, although only the name is the link. */
+.coverage > a {
+  position: static;
+}
+
+.coverage > a::after {
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.coverage:has(a:focus-visible) {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
+.coverage-share {
+  font-family: var(--font-family-heading);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* One whole in its parts. */
+.split > .bar {
+  height: 3rem;
+}
+
+.swatch {
+  border-radius: 2px;
+  display: block;
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+:is(.bar > span, .swatch)[data-source="ui"] {
+  background: light-dark(#2f6f9f, #4a8fc4);
+}
+
+:is(.bar > span, .swatch)[data-source="api"] {
+  background: light-dark(#b8430f, #dd6230);
+}
+
+:is(.bar > span, .swatch)[data-source="database"] {
+  background: light-dark(#7a4fb0, #9a78d6);
+}
+
+:is(.bar > span, .swatch)[data-source="infrastructure"] {
+  background: light-dark(#0f8a72, #1f9e84);
+}
+
+:is(.bar > span, .swatch)[data-source="unknown"] {
+  background: var(--color-border-control);
+}
+
+.bar > [data-source="all"] {
+  background: var(--color-text-primary);
+}
+
+.split [data-source] {
+  cursor: pointer;
+}
+
+.split [data-dim] {
+  opacity: 0.25;
+}
+
+.bug-rows {
+  display: grid;
+  gap: var(--spacing-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bugs-row {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-4);
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 2rem;
+}
+
+.bugs-row > :last-child {
+  text-align: end;
+}
+
+.run {
+  align-items: center;
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.folder {
+  align-items: baseline;
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-4);
+}
+
+.folder code {
+  font-family: var(--font-family-code);
+}
+
+@media (min-width: 30rem) {
+  .folder {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .break-even svg {
+    animation: grow-right 1100ms cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+
+  .break-even-mark {
+    animation: pop 300ms cubic-bezier(0.2, 0.7, 0.2, 1) 700ms backwards;
+  }
+
+  .coverage::before {
+    animation: grow-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--row) * 50ms) backwards;
+  }
+
+  /* They wait until someone can see them. */
+  .break-even:not([data-seen]) :is(svg, .break-even-mark),
+  .tiles:not([data-seen]) > .coverage::before {
+    animation-play-state: paused;
+  }
+
+  .coverage {
+    transition: border-color 160ms ease-out;
+  }
+
+  .split .bar > span {
+    transition: opacity 200ms ease-out;
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+}

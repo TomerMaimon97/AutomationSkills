@@ -19,7 +19,6 @@ from resources.test_data.products import (
     PRICE_LIMIT,
     PRICE_RULE,
     PRICES,
-    PRICES_OVER_LIMIT,
     PRODUCTS_URL,
     QUANTITY_CHECK,
     WRONG_FIELD,
@@ -185,20 +184,50 @@ def test_status_failure_shows_a_body_that_is_not_json() -> None:
 
 def test_each_reports_only_the_items_that_fail() -> None:
     """A check of every item reports only those that fail."""
+    allowed = range(PRICE_LIMIT + 1)
     message = Failure.EACH.format(
-        failed=2, total=3, description=PRICE_RULE, items=PRICES_OVER_LIMIT
+        failed=2, total=3, description=PRICE_RULE, expected=allowed, items={1: 34, 2: 50}
     )
 
+    Verify.items(PRICES[:1]).all_in(allowed, PRICE_RULE)
     with pytest.raises(AssertionError, match=re.escape(message)):
-        Verify.items(PRICES).all_match(lambda price: price <= PRICE_LIMIT, PRICE_RULE)
+        Verify.items(PRICES).all_in(allowed, PRICE_RULE)
+
+
+def test_all_equal_rejects_one_other_item() -> None:
+    """One item with another value fails, and equal items pass."""
+    message = Failure.EACH.format(
+        failed=1, total=3, description=QUANTITY_CHECK, expected=1, items={1: 2}
+    )
+
+    Verify.items([1, 1]).all_equal(1, QUANTITY_CHECK)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.items([1, 2, 1]).all_equal(1, QUANTITY_CHECK)
+
+
+def test_all_match_rejects_one_text_without_the_pattern() -> None:
+    """One text without the pattern fails, and texts that hold it anywhere pass."""
+    pattern = re.compile("mm")
+    message = Failure.EACH.format(
+        failed=1, total=2, description=NAME_CHECK, expected=pattern.pattern, items={1: PLIERS.name}
+    )
+
+    Verify.items([HAMMER.name]).all_match(pattern, NAME_CHECK)
+    with pytest.raises(AssertionError, match=re.escape(message)):
+        Verify.items([HAMMER.name, PLIERS.name]).all_match(pattern, NAME_CHECK)
 
 
 def test_each_fails_on_an_empty_list() -> None:
     """A check of every item fails on an empty list, which would prove nothing."""
-    message = Failure.EMPTY.format(description=PRICE_RULE)
+    message = re.escape(Failure.EMPTY.format(description=PRICE_RULE))
+    nothing: list[int] = []
 
-    with pytest.raises(AssertionError, match=re.escape(message)):
-        Verify.items([]).all_match(lambda _: True, PRICE_RULE)
+    with pytest.raises(AssertionError, match=message):
+        Verify.items(nothing).all_equal(1, PRICE_RULE)
+    with pytest.raises(AssertionError, match=message):
+        Verify.items(nothing).all_in([1], PRICE_RULE)
+    with pytest.raises(AssertionError, match=message):
+        Verify.items(nothing).all_match(re.compile(""), PRICE_RULE)
 
 
 def test_equals_shows_both_values() -> None:
