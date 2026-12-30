@@ -399,6 +399,36 @@ button.legend[aria-pressed="false"] > [data-status] {
   }
 }
 
+/* A provider has no button at its end. */
+.integration.ai-provider > :last-child {
+  margin-inline-start: 0;
+}
+
+@media (min-width: 48rem) {
+  .integration.ai-provider {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 6rem 12rem;
+  }
+}
+
+.ai-job {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-container);
+  display: grid;
+  gap: var(--spacing-6) var(--spacing-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  padding: var(--spacing-4);
+}
+
+.ai-job ul {
+  display: grid;
+  gap: var(--spacing-1);
+  line-height: 1.5;
+  list-style: disc;
+  margin: 0;
+  padding-inline-start: var(--spacing-5);
+}
+
 /* The flow of the integrations: five stages beside each other, or under each other when narrow. */
 .flow-stages,
 .flow-steps {

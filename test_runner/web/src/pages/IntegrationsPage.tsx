@@ -7,13 +7,14 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Bot, Building2, LayoutGrid, Workflow } from "lucide-react";
+import { Bot, BrainCircuit, Building2, LayoutGrid, Workflow } from "lucide-react";
 import { startTransition, useState, ViewTransition } from "react";
 
 import { CompanyFlow } from "../company/CompanyFlow";
 import { SERVICES, STAGES, type Service, type ToolId } from "../company/services";
 import { AgentDemo } from "../components/AgentDemo";
 import { AgentTools } from "../components/AgentTools";
+import { AiProviders } from "../components/AiProviders";
 import { AutomationFlow } from "../components/AutomationFlow";
 import { Sections } from "../sections/Sections";
 
@@ -21,6 +22,7 @@ const SECTIONS = [
   { id: "together", label: "Together", icon: Workflow },
   { id: "company", label: "Company", icon: Building2 },
   { id: "agents", label: "AI agents", icon: Bot },
+  { id: "providers", label: "AI providers", icon: BrainCircuit },
   { id: "services", label: "Services", icon: LayoutGrid },
 ];
 
@@ -53,6 +55,7 @@ export function IntegrationsPage() {
       <AgentDemo>
         <AgentTools />
       </AgentDemo>
+      <AiProviders />
       <ServiceList onShow={showTool} />
     </Sections>
   );
