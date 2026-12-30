@@ -7,7 +7,9 @@ import { VStack } from "@astryxdesign/core/VStack";
 import type { PageSummary, RunList, RunSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
+import { Bar } from "../components/Bar";
 import { BugsChart } from "../components/BugsChart";
+import { CountUp } from "../components/CountUp";
 import { HowItWorks } from "../components/HowItWorks";
 import { Problem } from "../components/Problem";
 import { Counts } from "../components/Result";
@@ -114,10 +116,10 @@ function Figure(props: { name: string; value: string; note: string; href?: strin
       <dd className="figure">
         {href ? (
           <Link color="primary" href={href}>
-            {value}
+            <CountUp text={value} />
           </Link>
         ) : (
-          value
+          <CountUp text={value} />
         )}
       </dd>
       <dd>
@@ -143,7 +145,7 @@ function LatestRuns({ runs }: { runs: RunSummary[] }) {
                 <Text color="secondary">{target(run)}</Text>
               </VStack>
               <VStack gap={2}>
-                <div className="bar" aria-hidden="true">
+                <Bar>
                   {BAR_ORDER.map((status) => {
                     const count = run.counts[status];
                     return count ? (
@@ -155,7 +157,7 @@ function LatestRuns({ runs }: { runs: RunSummary[] }) {
                       />
                     ) : null;
                   })}
-                </div>
+                </Bar>
                 <Counts run={run} />
               </VStack>
             </li>
@@ -202,10 +204,10 @@ function Coverage({ pages }: { pages: PageSummary[] }) {
               <Text hasTabularNumbers>
                 {automated} of {counted(cases, "case")}
               </Text>
-              <div className="bar" aria-hidden="true">
+              <Bar>
                 <span data-status="automated" style={{ flexGrow: automated }} />
                 <span style={{ flexGrow: cases - automated }} />
-              </div>
+              </Bar>
               <Text color="secondary" hasTabularNumbers>
                 {open_bugs ? counted(open_bugs, "open bug") : "No open bugs"}
               </Text>

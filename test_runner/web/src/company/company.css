@@ -30,6 +30,9 @@
 
 .company-map .react-flow__attribution a {
   color: var(--color-text-secondary);
+  /* Tall enough to touch, because a tool can lie under it. */
+  display: block;
+  line-height: 1.5rem;
 }
 
 .company-map .react-flow__handle {

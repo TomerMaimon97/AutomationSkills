@@ -1,0 +1,356 @@
+/* Movement is short and answers people. Only the flows of the integrations go on, and they can be
+   paused. Whoever asks for less gets none. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: grow-right 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* It waits until someone can see it. */
+  .bar:not([data-seen]) {
+    animation-play-state: paused;
+  }
+
+  .column {
+    animation: grow-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--row) * 30ms) backwards;
+    transition: height 300ms ease-out;
+  }
+
+  /* The first rows of a list arrive one after another. */
+  :is(.register tbody > tr, .arriving > li):nth-child(-n + 12) {
+    animation: arrive 240ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(2) {
+    animation-delay: 25ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(3) {
+    animation-delay: 50ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(4) {
+    animation-delay: 75ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(5) {
+    animation-delay: 100ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(6) {
+    animation-delay: 125ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(7) {
+    animation-delay: 150ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(8) {
+    animation-delay: 175ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(9) {
+    animation-delay: 200ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(10) {
+    animation-delay: 225ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(11) {
+    animation-delay: 250ms;
+  }
+
+  :is(.register tbody > tr, .arriving > li):nth-child(12) {
+    animation-delay: 275ms;
+  }
+
+  .map .react-flow__edge-path {
+    animation: draw-line 900ms ease-out;
+    transition: stroke 160ms ease-out;
+  }
+
+  .map .react-flow__node,
+  .map .react-flow__edge {
+    transition: opacity 160ms ease-out;
+  }
+
+  .typed {
+    animation: fade-in 120ms ease-out calc(var(--at) + var(--word) * 45ms) backwards;
+  }
+
+  /* A tool works for a moment before its answer arrives. */
+  .agent-talk > [data-by="tool"] .lucide {
+    animation: work 450ms ease-in-out var(--at) 2;
+  }
+
+  ::view-transition-group(.glide) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .how > li:not(:last-child)::before {
+    animation: draw-down 500ms ease-out backwards;
+  }
+
+  /* The line waits until someone can see it. */
+  .how:not([data-seen]) > li::before {
+    animation-play-state: paused !important;
+  }
+
+  .how > li:nth-child(2)::before {
+    animation-delay: 300ms;
+  }
+
+  .how > li:nth-child(3)::before {
+    animation-delay: 600ms;
+  }
+
+  .flow-pause {
+    display: block;
+  }
+
+  .flow *,
+  .flow *::before {
+    animation-delay: var(--at);
+    animation-duration: 3.6s;
+    animation-iteration-count: infinite;
+    animation-play-state: paused;
+    animation-timing-function: linear;
+  }
+
+  .flow[data-moving] *,
+  .flow[data-moving] *::before {
+    animation-play-state: running;
+  }
+
+  .flow-step {
+    animation-name: light-up;
+  }
+
+  .flow-pulse {
+    animation-name: pulse;
+  }
+
+  .flow-stage + .flow-stage::before {
+    animation-delay: calc(var(--at) - 0.8s);
+    animation-name: pulse-down;
+  }
+
+  .flow-back > :nth-child(1) {
+    --at: 3.4s;
+
+    animation-name: pulse-down;
+  }
+
+  .flow-back > :nth-child(2) {
+    --at: 4s;
+
+    animation-name: pulse-left;
+  }
+
+  .flow-back > :nth-child(3) {
+    --at: 6.2s;
+
+    animation-name: pulse-up;
+  }
+
+  .lucide {
+    transition: transform 160ms ease-out;
+  }
+
+  :is(a, button):hover .lucide {
+    transform: scale(1.12);
+  }
+
+  .map-node {
+    transition: border-color 160ms ease-out;
+  }
+
+  ::view-transition-old(.page-change) {
+    animation: 100ms ease-out both fade-out;
+  }
+
+  ::view-transition-new(.page-change) {
+    animation: 150ms ease-in both fade-in;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  .how > li:not(:last-child)::before {
+    animation-name: draw-right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes grow-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 0 1500;
+  }
+
+  to {
+    stroke-dasharray: 1500 0;
+  }
+}
+
+@keyframes work {
+  50% {
+    transform: rotate(-35deg);
+  }
+}
+
+@keyframes draw-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pulse {
+  22%,
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes light-up {
+  0%,
+  45%,
+  to {
+    border-color: var(--color-border-control);
+  }
+
+  8% {
+    border-color: var(--color-accent);
+  }
+}
+
+@keyframes pulse-down {
+  from {
+    background-position: 0 -100%;
+    background-size: 100% 50%;
+  }
+
+  22%,
+  to {
+    background-position: 0 200%;
+    background-size: 100% 50%;
+  }
+}
+
+@keyframes pulse-up {
+  from {
+    background-position: 0 200%;
+    background-size: 100% 50%;
+  }
+
+  22%,
+  to {
+    background-position: 0 -100%;
+    background-size: 100% 50%;
+  }
+}
+
+@keyframes pulse-left {
+  from {
+    background-position: 112.5% 0;
+    background-size: 10% 100%;
+  }
+
+  65%,
+  to {
+    background-position: -12.5% 0;
+    background-size: 10% 100%;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-progress {
+    animation: none;
+  }
+
+  .launch-progress > span {
+    transition: flex-grow 300ms ease-out;
+  }
+
+  .stages > li {
+    transition: border-color 300ms ease-out;
+  }
+
+  .line {
+    animation: arrive 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .agent-talk > li {
+    animation: arrive 300ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--at) backwards;
+  }
+
+  /* The conversation waits until someone can see it. */
+  .agent:not([data-seen]) > .agent-talk :is(li, .typed, .lucide) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+}
+
+/* The line under the current page glides to the next one, and the header stays above the fade.
+   A narrow header has a menu instead. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 80rem) {
+  [role="banner"] {
+    view-transition-name: header;
+  }
+
+  [role="banner"] a[aria-current="page"]::after {
+    view-transition-name: current-page;
+  }
+
+  ::view-transition-group(header) {
+    z-index: 1;
+  }
+
+  ::view-transition-group(current-page) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    z-index: 2;
+  }
+}

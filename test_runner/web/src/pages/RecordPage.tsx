@@ -9,7 +9,7 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router";
 
 import type {
@@ -40,6 +40,8 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const history = useLoaded<Revision<C>[]>(`${address}/history`);
   const [refusal, setRefusal] = useState<Error | null>(null);
 
+  const status = useRef<HTMLDivElement>(null);
+
   const refresh = () => {
     setRefusal(null);
     reload();
@@ -49,6 +51,12 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     try {
       await api.save("PUT", address, { version: record?.version, content });
       refresh();
+      // Lights up what was saved, without drawing it anew, which would lose the focus.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        status.current?.animate(
+          [{ boxShadow: "0 0 0 3px var(--color-accent)" }, { boxShadow: "0 0 0 3px transparent" }],
+          { duration: 900, easing: "ease-out" },
+        );
     } catch (problem) {
       setRefusal(problem as Error);
     }
@@ -86,13 +94,15 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           {content.title}
         </Heading>
         <HStack gap={2} wrap="wrap" vAlign="end">
-          <Selector
-            label="Status"
-            width={144}
-            options={kind.fields.find((field) => field.name === "status")?.options ?? []}
-            value={String(read(content, "status"))}
-            onChange={(status) => void save({ ...content, status })}
-          />
+          <div ref={status} className="saved">
+            <Selector
+              label="Status"
+              width={144}
+              options={kind.fields.find((field) => field.name === "status")?.options ?? []}
+              value={String(read(content, "status"))}
+              onChange={(value) => void save({ ...content, status: value })}
+            />
+          </div>
           <Button label="Edit" variant="primary" href={`/${kind.path}/${record.id}/edit`} />
           <Button
             label={content.archived ? "Bring back" : "Archive"}

@@ -68,7 +68,7 @@ export function CompanyFlow({ tool, onTool }: Props) {
             does. The company and all its data are made up.
           </Text>
         </VStack>
-        <div className="choice">
+        <div className="choice wide-choice">
           <SegmentedControl label="Story" value={story.story.id} onChange={start}>
             {STORIES.map(({ id, name }) => (
               <SegmentedControlItem key={id} value={id} label={name} />

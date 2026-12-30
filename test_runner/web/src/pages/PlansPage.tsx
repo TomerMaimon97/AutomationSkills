@@ -9,6 +9,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { MultiSelector } from "@astryxdesign/core/MultiSelector";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Switch } from "@astryxdesign/core/Switch";
 import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
@@ -19,6 +20,7 @@ import { useState } from "react";
 import type { CaseContent, StoredRecord } from "../api/client";
 import { useSite } from "../api/site";
 import { useAll } from "../api/useAll";
+import { Bar } from "../components/Bar";
 import { Problem } from "../components/Problem";
 import { label } from "../components/Value";
 import { SITES, words } from "../kinds/kind";
@@ -31,6 +33,7 @@ type Row = Case & Record<string, unknown>;
 export function PlansPage() {
   const { site, onSite } = useSite();
   const { items, error, reload } = useAll<Case>(onSite("/api/cases"));
+  const [isOnlyManual, setIsOnlyManual] = useState(false);
   const plans = PLANS.map((plan) => ({
     plan,
     cases: items?.filter(({ content }) => plan.includes(content)) ?? [],
@@ -51,6 +54,13 @@ export function PlansPage() {
         />
       )}
       {!items && !error && <Skeleton height={480} />}
+      {items && plans.length > 0 && (
+        <Switch
+          label="Not automated only"
+          value={isOnlyManual}
+          onChange={setIsOnlyManual}
+        />
+      )}
       {items && plans.length === 0 && (
         <Text color="secondary">This site has no test plans yet.</Text>
       )}
@@ -63,6 +73,7 @@ export function PlansPage() {
             cases={cases}
             others={items.filter((record) => !cases.includes(record))}
             isFirst={index === 0}
+            isOnlyManual={isOnlyManual}
           />
         ))}
     </VStack>
@@ -75,12 +86,15 @@ interface PlanBoxProps {
   /** The cases that are not in this plan. */
   others: Case[];
   isFirst: boolean;
+  /** Leaves out the cases that a test already covers. */
+  isOnlyManual: boolean;
 }
 
-function PlanBox({ plan, cases, others, isFirst }: PlanBoxProps) {
+function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [refused, setRefused] = useState("");
   const automated = cases.filter((record) => record.linked_test).length;
+  const shown = isOnlyManual ? cases.filter((record) => !record.linked_test) : cases;
   return (
     <section className="plan" aria-labelledby={`plan-${plan.id}`}>
       <div className="plan-head">
@@ -94,10 +108,10 @@ function PlanBox({ plan, cases, others, isFirst }: PlanBoxProps) {
           <Text hasTabularNumbers>
             {automated} of {cases.length} automated
           </Text>
-          <div className="bar" aria-hidden="true">
+          <Bar>
             <span data-status="automated" style={{ flexGrow: automated }} />
             <span style={{ flexGrow: cases.length - automated }} />
-          </div>
+          </Bar>
         </VStack>
         <Button
           label={`Add test cases to ${plan.name}`}
@@ -111,12 +125,22 @@ function PlanBox({ plan, cases, others, isFirst }: PlanBoxProps) {
       <Collapsible
         defaultIsOpen={isFirst}
         chevronPosition="start"
-        trigger={<Text>{cases.length === 1 ? "1 test case" : `${cases.length} test cases`}</Text>}
+        trigger={<Text>
+            {shown.length === 0
+              ? "All automated"
+              : shown.length === 1
+                ? "1 test case"
+                : `${shown.length} test cases`}
+          </Text>}
       >
-        <Cases
-          cases={cases}
-          onRemove={({ id }) => setRefused(`${id} is still in ${plan.name}.`)}
-        />
+        {shown.length > 0 ? (
+          <Cases
+            cases={shown}
+            onRemove={({ id }) => setRefused(`${id} is still in ${plan.name}.`)}
+          />
+        ) : (
+          <Text color="secondary">Every case in this plan is automated.</Text>
+        )}
       </Collapsible>
       {isAdding && <AddCases plan={plan} others={others} onClose={() => setIsAdding(false)} />}
     </section>

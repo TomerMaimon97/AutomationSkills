@@ -14,7 +14,7 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import type { FocusEvent } from "react";
+import { useState, type FocusEvent } from "react";
 
 import type { PageSummary } from "../api/client";
 import { useSite } from "../api/site";
@@ -117,6 +117,11 @@ export function MapPage() {
   const isPhone = window.matchMedia(PHONE).matches;
   const pages = data?.filter((page) => !site || page.site === site);
   const { nodes, edges } = draw(pages ?? [], isPhone);
+  const [pointed, setPointed] = useState<string | null>(null);
+  // A page lies beside its site: "toolshop/home" is a page of "toolshop".
+  const isBeside = (id: string) =>
+    id === pointed || id.startsWith(`${pointed}/`) || Boolean(pointed?.startsWith(`${id}/`));
+  const classOf = (id: string) => (pointed ? (isBeside(id) ? "map-near" : "map-far") : "");
   const first = nodes[0]?.id;
   return (
     <VStack gap={6}>
@@ -139,12 +144,24 @@ export function MapPage() {
         <Text color="secondary">This site has no test cases yet.</Text>
       )}
       {!error && nodes.length > 0 && (
-        <div className="map">
+        <div
+          className="map"
+          onFocus={({ target }) =>
+            setPointed(target.closest(".react-flow__node")?.getAttribute("data-id") ?? null)
+          }
+          onBlur={() => setPointed(null)}
+        >
           {/* The key fits the drawing to the window again for another site. */}
           <ReactFlow
             key={site}
-            nodes={nodes}
-            edges={edges}
+            nodes={nodes.map((node) => ({ ...node, className: classOf(node.id) }))}
+            edges={edges.map((edge) => ({
+              ...edge,
+              // The line of a page has the ID of the page.
+              className: classOf(edge.id),
+            }))}
+            onNodeMouseEnter={(_, node) => setPointed(node.id)}
+            onNodeMouseLeave={() => setPointed(null)}
             nodeTypes={NODE_TYPES}
             fitView
             fitViewOptions={{

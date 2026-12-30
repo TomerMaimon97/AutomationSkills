@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -5,8 +6,10 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Bot, CircleUser, Wrench, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Bot, CircleUser, RotateCcw, Wrench, type LucideIcon } from "lucide-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+
+import { useSeen } from "./useSeen";
 
 // Nothing answers at this address: "example" is reserved for documentation.
 const ADDRESS = "https://test-runner.example/mcp";
@@ -67,21 +70,36 @@ const TASKS = {
 
 type Task = keyof typeof TASKS;
 
+/** Milliseconds from one word to the next, and for the work of one tool. The latter is in motion.css. */
+const WORD = 45;
+const WORK = 900;
+
+/** When each line starts: after the one before it was typed, or its tool was ready. */
+function startsOf(lines: Line[]): number[] {
+  let at = 200;
+  return lines.map(({ by, text }) => {
+    const start = at;
+    at += by === "tool" ? WORK : text.split(" ").length * WORD + 400;
+    return start;
+  });
+}
+
+/** Text that appears word by word. All of it is in the page at once, also for screen readers. */
+function Typed({ text }: { text: string }) {
+  return text.split(" ").map((word, index) => (
+    <span key={index} className="typed" style={{ "--word": index } as CSSProperties}>
+      {word}{" "}
+    </span>
+  ));
+}
+
 /** A played conversation between an AI agent and the MCP server in test_runner/mcp, which is not switched on. */
 export function AgentDemo({ children }: { children?: ReactNode }) {
   const [agent, setAgent] = useState<Agent>("claude");
   const [task, setTask] = useState<Task>("review");
-  const talk = useRef<HTMLDivElement>(null);
-  const [isSeen, setIsSeen] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      setIsSeen(true);
-      observer.disconnect();
-    });
-    if (talk.current) observer.observe(talk.current);
-    return () => observer.disconnect();
-  }, []);
+  const [round, setRound] = useState(0);
+  const { ref, isSeen } = useSeen<HTMLDivElement>();
+  const starts = startsOf(TASKS[task].lines);
   const speakers: Record<Line["by"], { icon: LucideIcon; name: string }> = {
     you: { icon: CircleUser, name: "You" },
     tool: { icon: Wrench, name: "Test Runner MCP" },
@@ -125,12 +143,16 @@ export function AgentDemo({ children }: { children?: ReactNode }) {
             </SegmentedControl>
           </div>
         </div>
-        <div ref={talk} className="agent" data-seen={isSeen || undefined}>
+        <div ref={ref} className="agent" data-seen={isSeen || undefined}>
           <code className="command">{AGENTS[agent].setup}</code>
           {/* The key plays the conversation again for another choice. */}
-          <ol key={`${agent} ${task}`} className="agent-talk">
+          <ol key={`${agent} ${task} ${round}`} className="agent-talk">
             {TASKS[task].lines.map(({ by, text }, index) => (
-              <li key={text} style={{ "--line": index } as CSSProperties}>
+              <li
+                key={text}
+                data-by={by}
+                style={{ "--at": `${starts[index]}ms` } as CSSProperties}
+              >
                 <Icon icon={speakers[by].icon} size="sm" />
                 <VStack gap={0}>
                   <Text size="sm" color="secondary">
@@ -139,12 +161,23 @@ export function AgentDemo({ children }: { children?: ReactNode }) {
                   {by === "tool" ? (
                     <code className="command">{text}</code>
                   ) : (
-                    <Text as="p">{text}</Text>
+                    <Text as="p">
+                      <Typed text={text} />
+                    </Text>
                   )}
                 </VStack>
               </li>
             ))}
           </ol>
+          <div className="agent-again">
+            <Button
+              size="sm"
+              variant="ghost"
+              label="Play again"
+              icon={<Icon icon={RotateCcw} size="sm" color="inherit" />}
+              onClick={() => setRound(round + 1)}
+            />
+          </div>
         </div>
         {children}
       </VStack>

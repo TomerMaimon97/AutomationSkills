@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 
 import "./app.css";
+// After app.css, whose rules it changes.
+import "./motion.css";
 import { SessionProvider } from "./api/session";
 import { RouterLink } from "./components/RouterLink";
 import { Shell } from "./components/Shell";

@@ -47,10 +47,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 14. A demo of an MCP server of Test Runner, on the integrations page: Claude Code, Codex or another agent reviews a run, explains a failure or creates a plan. Everything in it is simulated. Checked by hand, with axe and with the existing tests; it has no test of its own.
 - [x] 15. Launcher: load and stress launches, and an accessibility, a load and a stress report, each with its own layout and the logo, which the test report has too. Checked by hand from 390 to 1440 pixels, in print and with axe, and with the existing tests; it has no test of its own.
 - [x] 16. A real MCP server for AI agents in `test_runner/mcp`, not switched on: 12 tools that read runs, plans, cases and bugs, explain failures, find gaps, and add cases and bugs. Checked by hand over stdio with a throwaway database, including refused input; it has no test of its own. Not in it yet: creating test plans and starting runs
-- [ ] 17. A livelier website, in three parts:
-  - [x] A second, bigger flow on the integrations page: four stories of a large company, played over a map of all 19 tools. Everything in it is made up. Checked by hand from 390 to 1440 pixels in both colours; it has no test of its own. The agent demo is gone from the dashboard, at the owner's request
-  - [ ] The rest of the integrations page
-  - [ ] The other pages
+- [x] 17. A livelier website. The integrations page has a second, bigger flow: four stories of a large company, played over a map of 19 tools, with a panel for each step and each tool. Everything in it is made up. Its small flow, agent demo and list of services answer the visitor too. Elsewhere: figures that count, a chart whose results can be hidden, results of a run by status, cases of a plan without a test, and a map that lights up around a page. The agent demo is gone from the dashboard, at the owner's request. Checked by hand from 390 to 1440 pixels in both colours, with less motion and with axe, and with the existing browser, API and accessibility tests; the new parts have no tests of their own. Not online yet
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 

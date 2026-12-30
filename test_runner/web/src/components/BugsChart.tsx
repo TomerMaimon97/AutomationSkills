@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import type { PageSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { SITES, words } from "../kinds/kind";
+import { Bar } from "./Bar";
 import { label } from "./Value";
 
 const MOST_PAGES = 8;
@@ -35,10 +36,10 @@ export function BugsChart({ pages }: { pages: PageSummary[] }) {
                 </Link>
                 {!site && <Text color="secondary">{label(page.site, SITES)}</Text>}
               </VStack>
-              <div className="bar" aria-hidden="true">
+              <Bar>
                 <span data-status="open" style={{ flexGrow: page.open_bugs }} />
                 <span style={{ flexGrow: most - page.open_bugs }} />
-              </div>
+              </Bar>
               <Text hasTabularNumbers>{page.open_bugs}</Text>
             </li>
           ))}
