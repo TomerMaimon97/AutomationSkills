@@ -56,6 +56,14 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
+## Track C: cyber security
+
+A showcase of penetration testing, asked for by the owner as an exception to "enough tests". Runs only against the private copies, never a public or deployed site.
+
+- [x] 1. Penetration tests in `tests/cyber_security`, one file per page, all over HTTP. Toolshop: forged and tampered JWTs, weak signing keys, hostile and wrong-typed credentials, TOTP guessing, email enumeration, SQL injection through list parameters and timing, client-sent price and order totals, cross-customer invoices, and disguised or path-traversal uploads. Test Runner: a valid token in a cookie or the URL, a method-override header and DELETE, a forged Origin and Host, injection through the cases search, encoded path traversal, and an oversized upload. Cases TC-0572..TC-0593. Only the protective-header check is prod-safe; the rest are `security` and `intrusive`, so `RunPolicy` keeps them off public sites.
+- [x] 2. An OWASP ZAP scan (`ZapScanner`) of each private copy, in Docker, reaching one local site through a read-only nginx gateway that allows only GET and HEAD. It refuses any non-private environment and skips when the image is absent. TC-0581 and TC-0592. A unit test proves a serious finding would fail a scan.
+- [x] 3. A `cyber_security` suite, offered by the private copies; the header check also runs on Toolshop prod. Run with `uv run pytest --suite cyber_security --env preprod`.
+
 ## Decisions
 
 - Vercel hosts the website and its server; Supabase holds the database.
@@ -87,6 +95,8 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The real MCP server exists but is not switched on, at the owner's request: no agent is set up to start it, and it is not online. It runs only on this computer, without a port, with a local database. The rules of the test plans moved to `plans.json`, which the website and this server share.
 - Test plans are rules over the cases in the website's code, not records. What a visitor changes in one is kept in their browser, beside the rule.
 - The page about Tomer shows the email address, LinkedIn and GitHub, but never the phone number, because the site is public. The CV to download is a copy with the number deleted, not covered. A skill names a job only where the CV does, and an example only where this project really uses it.
+- The penetration tests are a showcase the owner asked for, after "enough tests", and run only against the private copies. They keep the API level and the `security` and `intrusive` tags; a new level would change the database and the website for little gain. The folder is `cyber_security`, not "cyber security", because a space breaks Python paths and commands. When an attack finds a real bug of a tested site, the correct check stays and is wrapped in `KnownDefect`; a weakness in Test Runner itself is fixed instead.
+- The ZAP scan runs in Docker through a read-only gateway that allows only GET and HEAD and reaches one local port, so it can never delete products, call Toolshop's `POST /refresh`, or touch the owner's live copy on port 8000. Raw ZAP reports are not attached, because reports are public; only the rule, risk, method and path of each alert are. The image is a 1.2 GB download, so the scan skips when it is absent, and a unit test proves the parser would still fail on a serious finding.
 
 ## Open points
 
