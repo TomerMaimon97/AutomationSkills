@@ -106,7 +106,7 @@ export function AgentDemo({ children }: { children?: ReactNode }) {
     agent: { icon: Bot, name: agent === "other" ? "Your agent" : AGENTS[agent].label },
   };
   return (
-    <section>
+    <section id="agents" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <VStack gap={1}>
           <HStack gap={3} vAlign="center" wrap="wrap">

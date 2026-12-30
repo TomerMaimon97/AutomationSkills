@@ -54,7 +54,7 @@ export function CompanyFlow({ tool, onTool }: Props) {
     if (next) playing.play(next, 0);
   };
   return (
-    <section>
+    <section id="company" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <VStack gap={1}>
           <HStack gap={3} vAlign="center" wrap="wrap">

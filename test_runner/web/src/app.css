@@ -30,18 +30,53 @@ body {
   padding: 0 var(--spacing-4) var(--spacing-2);
 }
 
-@media (min-width: 80rem) {
-  [role="banner"] a[aria-current="page"] {
+/* The current page has a fill with a line below it, both in one picture so that they slide as one. */
+[role="banner"] {
+  --mark:
+    linear-gradient(var(--color-accent), var(--color-accent)) 50% 100% / calc(100% - 1.5rem) 2px
+      no-repeat,
+    var(--color-neutral);
+}
+
+/* The fill of the current link is one shape that slides to the next. Older browsers cannot tie a
+   shape to a link, so there each link keeps its own fill. */
+@supports (anchor-name: --a) {
+  .sliding {
+    isolation: isolate;
     position: relative;
   }
 
-  [role="banner"] a[aria-current="page"]::after {
-    background: var(--color-accent);
+  .sliding a[aria-current] {
+    anchor-name: --current;
+    background: none;
+  }
+
+  .sliding:has(a[aria-current])::before {
+    background: var(--mark, var(--color-accent));
+    border-radius: var(--radius-container);
     content: "";
-    height: 2px;
-    inset-block-end: 0;
-    inset-inline: var(--spacing-3);
+    height: anchor-size(height);
+    left: anchor(left);
+    pointer-events: none;
     position: absolute;
+    position-anchor: --current;
+    top: anchor(top);
+    width: anchor-size(width);
+    z-index: -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sliding::before {
+      transition:
+        left 320ms cubic-bezier(0.3, 0.8, 0.3, 1),
+        top 320ms cubic-bezier(0.3, 0.8, 0.3, 1),
+        width 320ms cubic-bezier(0.3, 0.8, 0.3, 1),
+        height 320ms cubic-bezier(0.3, 0.8, 0.3, 1);
+    }
+
+    .sliding a {
+      transition: color 200ms ease-out;
+    }
   }
 }
 
@@ -154,15 +189,15 @@ body {
 }
 
 .bar > [data-status="automated"] {
-  background: var(--color-text-primary);
+  background: light-dark(#6b4a36, #dcc3ae);
 }
 
 :is(.bar, .column, .legend) > [data-status="passed"] {
-  background: light-dark(#00702c, #24a067);
+  background: light-dark(#2f7a3a, #24a067);
 }
 
 :is(.bar, .column, .legend) > [data-status="known_defect"] {
-  background: light-dark(#cb7a00, #cf8f22);
+  background: light-dark(#cf7d00, #cf8f22);
 }
 
 :is(.bar, .column, .legend) > [data-status="skipped"] {
@@ -170,7 +205,7 @@ body {
 }
 
 :is(.bar, .column, .legend) > :is([data-status="failed"], [data-status="broken"]) {
-  background: light-dark(#b80f2e, #ee5a70);
+  background: light-dark(#b52a1c, #ee5a70);
 }
 
 /* Lucide's icons, as thin as the rules on the page. */
@@ -870,11 +905,11 @@ button.legend[aria-pressed="false"] > [data-status] {
 }
 
 .response-chart path[data-line="percentile"] {
-  stroke: light-dark(#b8430f, #dd6230);
+  stroke: light-dark(#cc5419, #e5753d);
 }
 
 .response-chart path[data-line="median"] {
-  stroke: light-dark(#2f6f9f, #4a8fc4);
+  stroke: light-dark(#0080a0, #35a6c0);
 }
 
 .legend > [data-line] {
@@ -883,11 +918,11 @@ button.legend[aria-pressed="false"] > [data-status] {
 }
 
 .legend > [data-line="percentile"] {
-  background: light-dark(#b8430f, #dd6230);
+  background: light-dark(#cc5419, #e5753d);
 }
 
 .legend > [data-line="median"] {
-  background: light-dark(#2f6f9f, #4a8fc4);
+  background: light-dark(#0080a0, #35a6c0);
 }
 
 .response-ends {

@@ -4,7 +4,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Download } from "lucide-react";
+import { BriefcaseBusiness, Download, GraduationCap, UserRound, Wrench } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import "../about/about.css";
@@ -13,19 +13,26 @@ import { BACKGROUND, CV, EMAIL, FIGURES, GITHUB, LINKEDIN } from "../about/profi
 import { SkillExplorer } from "../about/SkillExplorer";
 import { skillNamed } from "../about/skills";
 import { useFilters } from "../api/useFilters";
+import { Sections } from "../sections/Sections";
 
 const SKILL = "skill";
+const SECTIONS = [
+  { id: "profile", label: "Profile", icon: UserRound },
+  { id: "skills", label: "Skills", icon: Wrench },
+  { id: "experience", label: "Experience", icon: BriefcaseBusiness },
+  { id: "background", label: "Background", icon: GraduationCap },
+];
 
 /** Tomer's CV, where each skill shows its proof. The address keeps the chosen skill. */
 export function AboutPage() {
   const { params, change } = useFilters();
   const skill = skillNamed(params.get(SKILL));
   return (
-    <VStack gap={10}>
+    <Sections label="Sections of this page" items={SECTIONS}>
       <Profile />
       <SkillExplorer chosen={skill} onChoose={({ id }) => change(SKILL, id)} />
       <Experience skill={skill} />
-      <section>
+      <section id="background" className="story-section" tabIndex={-1}>
         <VStack gap={4}>
           <Heading level={2}>Background</Heading>
           <div className="background">
@@ -44,7 +51,7 @@ export function AboutPage() {
           </div>
         </VStack>
       </section>
-    </VStack>
+    </Sections>
   );
 }
 
@@ -55,7 +62,7 @@ function FileLink(props: ComponentProps<"a">) {
 
 function Profile() {
   return (
-    <div className="introduction">
+    <section id="profile" className="story-section introduction" tabIndex={-1}>
       <VStack gap={5}>
         <VStack gap={2}>
           <Heading level={1} className="headline">
@@ -92,6 +99,6 @@ function Profile() {
           </div>
         ))}
       </dl>
-    </div>
+    </section>
   );
 }

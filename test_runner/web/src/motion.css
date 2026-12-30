@@ -333,24 +333,22 @@
   }
 }
 
-/* The line under the current page glides to the next one, and the header stays above the fade.
-   A narrow header has a menu instead. */
+/* The header stays above the fade between pages, and shows itself instead of a picture from before,
+   so that the mark of the current page can be seen sliding. A narrow header has a menu instead. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 80rem) {
   [role="banner"] {
     view-transition-name: header;
-  }
-
-  [role="banner"] a[aria-current="page"]::after {
-    view-transition-name: current-page;
   }
 
   ::view-transition-group(header) {
     z-index: 1;
   }
 
-  ::view-transition-group(current-page) {
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-    z-index: 2;
+  ::view-transition-old(header) {
+    display: none;
+  }
+
+  ::view-transition-new(header) {
+    animation: none;
   }
 }

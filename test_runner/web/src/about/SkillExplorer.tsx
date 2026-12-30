@@ -26,7 +26,7 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
     proof.current?.scrollIntoView({ behavior: isStill ? "auto" : "smooth", block: "center" });
   };
   return (
-    <section>
+    <section id="skills" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <VStack gap={1}>
           <Heading level={2}>Skills, and where to see them</Heading>

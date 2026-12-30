@@ -7,6 +7,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { Bot, Building2, LayoutGrid, Workflow } from "lucide-react";
 import { startTransition, useState, ViewTransition } from "react";
 
 import { CompanyFlow } from "../company/CompanyFlow";
@@ -14,6 +15,14 @@ import { SERVICES, STAGES, type Service, type ToolId } from "../company/services
 import { AgentDemo } from "../components/AgentDemo";
 import { AgentTools } from "../components/AgentTools";
 import { AutomationFlow } from "../components/AutomationFlow";
+import { Sections } from "../sections/Sections";
+
+const SECTIONS = [
+  { id: "together", label: "Together", icon: Workflow },
+  { id: "company", label: "Company", icon: Building2 },
+  { id: "agents", label: "AI agents", icon: Bot },
+  { id: "services", label: "Services", icon: LayoutGrid },
+];
 
 /** The services around an automation repository, in the order of its work. It connects to none. */
 export function IntegrationsPage() {
@@ -26,22 +35,26 @@ export function IntegrationsPage() {
     heading?.focus({ preventScroll: true });
   };
   return (
-    <VStack gap={8}>
-      <VStack gap={1}>
-        <Heading level={1}>Integrations</Heading>
-        <Text as="p" color="secondary" className="intro">
-          The services that an automation repository works with, from a new test to a released fix.
-          Through MCP, an AI agent such as Claude can use each of them directly. “Used here” means
-          that this project uses the service itself, not its MCP server. The others are examples.
-        </Text>
-      </VStack>
-      <AutomationFlow onTool={showTool} />
+    <Sections label="Sections of this page" items={SECTIONS}>
+      <section id="together" className="story-section" tabIndex={-1}>
+        <VStack gap={8}>
+          <VStack gap={1}>
+            <Heading level={1}>Integrations</Heading>
+            <Text as="p" color="secondary" className="intro">
+              The services that an automation repository works with, from a new test to a released fix.
+              Through MCP, an AI agent such as Claude can use each of them directly. “Used here” means
+              that this project uses the service itself, not its MCP server. The others are examples.
+            </Text>
+          </VStack>
+          <AutomationFlow onTool={showTool} />
+        </VStack>
+      </section>
       <CompanyFlow tool={tool} onTool={setTool} />
       <AgentDemo>
         <AgentTools />
       </AgentDemo>
       <ServiceList onShow={showTool} />
-    </VStack>
+    </Sections>
   );
 }
 
@@ -57,45 +70,47 @@ function ServiceList({ onShow }: { onShow: (tool: ToolId) => void }) {
     services: shown.filter(([, service]) => service.stage === name),
   })).filter(({ services }) => services.length > 0);
   return (
-    <VStack gap={6}>
-      <Heading level={2}>All services</Heading>
-      <div className="agent-choices">
-        <div className="choice wide-choice">
-          <SegmentedControl
-            label="Part of the work"
-            value={stage}
-            onChange={(value) => startTransition(() => setStage(value))}
-          >
-            <SegmentedControlItem value="all" label="All" />
-            {STAGES.map((name) => (
-              <SegmentedControlItem key={name} value={name} label={name} />
-            ))}
-          </SegmentedControl>
+    <section id="services" className="story-section" tabIndex={-1}>
+      <VStack gap={6}>
+        <Heading level={2}>All services</Heading>
+        <div className="agent-choices">
+          <div className="choice wide-choice">
+            <SegmentedControl
+              label="Part of the work"
+              value={stage}
+              onChange={(value) => startTransition(() => setStage(value))}
+            >
+              <SegmentedControlItem value="all" label="All" />
+              {STAGES.map((name) => (
+                <SegmentedControlItem key={name} value={name} label={name} />
+              ))}
+            </SegmentedControl>
+          </div>
+          <Switch
+            label="Used here only"
+            value={isOnlyUsed}
+            onChange={(isChecked) => startTransition(() => setIsOnlyUsed(isChecked))}
+          />
         </div>
-        <Switch
-          label="Used here only"
-          value={isOnlyUsed}
-          onChange={(isChecked) => startTransition(() => setIsOnlyUsed(isChecked))}
-        />
-      </div>
-      {groups.length === 0 && (
-        <Text color="secondary">This project uses none of the services in this part.</Text>
-      )}
-      {groups.map(({ name, services }) => (
-        <ViewTransition key={name} default="glide">
-          <section>
-            <VStack gap={2}>
-              <Heading level={3}>{name}</Heading>
-              <ul className="results">
-                {services.map(([id, service]) => (
-                  <ServiceRow key={id} {...service} onShow={() => onShow(id)} />
-                ))}
-              </ul>
-            </VStack>
-          </section>
-        </ViewTransition>
-      ))}
-    </VStack>
+        {groups.length === 0 && (
+          <Text color="secondary">This project uses none of the services in this part.</Text>
+        )}
+        {groups.map(({ name, services }) => (
+          <ViewTransition key={name} default="glide">
+            <section>
+              <VStack gap={2}>
+                <Heading level={3}>{name}</Heading>
+                <ul className="results">
+                  {services.map(([id, service]) => (
+                    <ServiceRow key={id} {...service} onShow={() => onShow(id)} />
+                  ))}
+                </ul>
+              </VStack>
+            </section>
+          </ViewTransition>
+        ))}
+      </VStack>
+    </section>
   );
 }
 

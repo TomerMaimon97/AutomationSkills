@@ -12,7 +12,21 @@ import { pixel, proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Accessibility,
+  ClipboardList,
+  Flame,
+  MonitorCheck,
+  Pencil,
+  Plus,
+  Search,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Trash2,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import type { CaseContent, StoredRecord } from "../api/client";
@@ -27,9 +41,24 @@ import { label } from "../components/Value";
 import { VisitorNote } from "../components/VisitorNote";
 import { counted, SITES, words } from "../kinds/kind";
 import { plansWith, withoutCase, type Plan } from "../kinds/plans";
+import { Sections } from "../sections/Sections";
 
 type Case = StoredRecord<CaseContent>;
 type Row = Case & Record<string, unknown>;
+
+/** By the ID of a plan. One that a visitor added has none. */
+const ICONS: Record<string, LucideIcon> = {
+  smoke: Flame,
+  browse: Search,
+  buy: ShoppingCart,
+  accounts: UserRound,
+  security: ShieldCheck,
+  accessibility: Accessibility,
+  admin: Settings,
+  "test-runner": MonitorCheck,
+};
+
+const sectionOf = (plan: Plan) => `section-${plan.id}`;
 
 /** Every plan with its test cases. What visitors change stays in their browser. */
 export function PlansPage() {
@@ -42,8 +71,14 @@ export function PlansPage() {
     .map((plan) => ({ plan, cases: items?.filter(plan.includes) ?? [] }))
     // Another site has its own plans. A plan that the visitor made or changed never hides.
     .filter(({ plan, cases }) => plan.isChanged || cases.length > 0);
+  const sections = plans.map(({ plan }) => ({
+    id: sectionOf(plan),
+    label: plan.name,
+    icon: ICONS[plan.id] ?? ClipboardList,
+  }));
   return (
-    <VStack gap={6}>
+    <Sections label="Test plans on this page" items={items ? sections : []}>
+      <VStack gap={6}>
       <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
         <VStack gap={1}>
           <Heading level={1}>Test plans</Heading>
@@ -89,7 +124,8 @@ export function PlansPage() {
           />
         ))}
       {isCreating && items && <PlanForm cases={items} onClose={() => setIsCreating(false)} />}
-    </VStack>
+      </VStack>
+    </Sections>
   );
 }
 
@@ -120,7 +156,12 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
   const automated = cases.filter((record) => record.linked_test).length;
   const shown = isOnlyManual ? cases.filter((record) => !record.linked_test) : cases;
   return (
-    <section className="plan" aria-labelledby={`plan-${plan.id}`}>
+    <section
+      id={sectionOf(plan)}
+      className="plan story-section"
+      tabIndex={-1}
+      aria-labelledby={`plan-${plan.id}`}
+    >
       <div className="plan-head">
         <VStack gap={0}>
           <Heading level={2} id={`plan-${plan.id}`}>

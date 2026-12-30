@@ -10,7 +10,7 @@ import { jobsWith, type Skill } from "./skills";
 export function Experience({ skill }: { skill: Skill }) {
   const using = jobsWith(skill).map(({ company }) => company);
   return (
-    <section>
+    <section id="experience" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <Heading level={2}>Experience</Heading>
         <ol className="results">

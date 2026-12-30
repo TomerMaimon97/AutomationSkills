@@ -1,0 +1,162 @@
+/* A page of several sections, with a menu that stays in view and follows them. */
+.story {
+  --top: var(--_app-shell-header-height, 4rem);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px light-dark(rgb(60 40 20 / 0.18), rgb(0 0 0 / 0.5));
+
+  display: grid;
+}
+
+.page:has(> .story) {
+  padding-block-start: 0;
+}
+
+/* On a narrow screen the menu is a row under the header, which scrolls sideways. */
+.story-menu {
+  background: var(--color-background-body);
+  border-block-end: 1px solid var(--color-border);
+  inset-block-start: var(--top);
+  margin-inline: calc(-1 * var(--spacing-4));
+  min-height: 3.25rem;
+  min-width: 0;
+  position: sticky;
+  z-index: 1;
+}
+
+.section-menu {
+  --row: 2.25rem;
+
+  overflow-x: auto;
+  padding: var(--spacing-2);
+  position: relative;
+  scrollbar-width: none;
+}
+
+.section-menu > ul {
+  display: flex;
+  gap: var(--spacing-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.section-menu li {
+  flex: none;
+  min-width: 0;
+}
+
+.section-menu a {
+  align-items: center;
+  border-radius: var(--radius-container);
+  box-sizing: border-box;
+  color: var(--color-text-secondary);
+  display: flex;
+  font-size: var(--text-body-size);
+  font-weight: 500;
+  gap: 0.625rem;
+  height: var(--row);
+  padding-inline: var(--spacing-3);
+  text-decoration: none;
+}
+
+.section-menu a > svg,
+.section-menu a > :first-child {
+  flex: none;
+}
+
+.section-menu a > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-menu a:not([aria-current]):hover {
+  background: var(--color-overlay-hover);
+  color: var(--color-text-primary);
+}
+
+.section-menu a:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 1px;
+}
+
+.section-menu a[aria-current] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.story-sections {
+  display: grid;
+  gap: var(--spacing-12);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding-block-start: var(--spacing-4);
+}
+
+.story-section {
+  min-width: 0;
+  scroll-margin-block-start: calc(var(--top) + 4.5rem);
+}
+
+.story-section:focus {
+  outline: none;
+}
+
+.story-section:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: var(--spacing-3);
+}
+
+@media (min-width: 64rem) {
+  /* The menu takes the edge of the window, so the page gives up its own margins. The room at
+     its end moves inside the story, because the menu can only stay in view beside the story. */
+  .page:has(> .story) {
+    max-width: none;
+    padding: 0;
+  }
+
+  .story {
+    grid-template-columns: fit-content(16.5rem) minmax(0, 1fr);
+  }
+
+  /* As high as the window, so that its card floats halfway down. */
+  .story-menu {
+    align-content: safe center;
+    align-self: start;
+    background: none;
+    border: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - var(--top));
+    margin: 0;
+    min-width: 12.5rem;
+    padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-4);
+  }
+
+  .section-menu {
+    /* Lower in a low window, so that the whole menu fits. */
+    --row: clamp(1.5rem, (100dvh - var(--top) - 3rem) / var(--count) - 0.25rem, 2.5rem);
+
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--lift);
+    overflow: visible;
+  }
+
+  .section-menu > ul {
+    flex-direction: column;
+  }
+
+  .story-sections {
+    box-sizing: border-box;
+    gap: 4.5rem;
+    max-width: 90rem;
+    padding: var(--spacing-6) var(--spacing-8) 8.5rem;
+    width: 100%;
+  }
+
+  .story-section {
+    scroll-margin-block-start: calc(var(--top) + var(--spacing-6));
+  }
+}

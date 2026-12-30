@@ -1,0 +1,24 @@
+import type { ReactNode } from "react";
+
+import { SectionMenu, type SectionItem } from "./SectionMenu";
+import "./sections.css";
+
+interface SectionsProps {
+  /** Names the menu for screen readers. */
+  label: string;
+  /** In the order of the page. Empty while the page loads. */
+  items: SectionItem[];
+  children: ReactNode;
+}
+
+/** A page of several sections, with a menu that stays in view and follows them. */
+export function Sections({ label, items, children }: SectionsProps) {
+  return (
+    <div className="story">
+      <div className="story-menu">
+        {items.length > 0 && <SectionMenu label={label} items={items} />}
+      </div>
+      <div className="story-sections">{children}</div>
+    </div>
+  );
+}

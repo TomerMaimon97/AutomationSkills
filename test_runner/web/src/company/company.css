@@ -333,7 +333,7 @@
 
 /* Below the header, which stays on top. */
 #company-flow {
-  scroll-margin-block-start: 6rem;
+  scroll-margin-block-start: 9rem;
 }
 
 #company-flow:focus {

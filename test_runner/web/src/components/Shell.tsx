@@ -61,6 +61,7 @@ function Frame() {
       topNav={
         <>
           <TopNav
+            className="sliding"
             heading={<TopNavHeading heading="Tomer Test Runner" headingHref={onSite("/")} />}
             startContent={
               <>

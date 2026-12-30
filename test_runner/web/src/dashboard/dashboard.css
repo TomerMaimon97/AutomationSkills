@@ -1,125 +1,4 @@
-/* The dashboard: one story in sections, with a menu that follows it. */
-.story {
-  --top: var(--_app-shell-header-height, 4rem);
-  --lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -12px light-dark(rgb(60 40 20 / 0.18), rgb(0 0 0 / 0.5));
-
-  display: grid;
-}
-
-.page:has(> .story) {
-  padding-block-start: 0;
-}
-
-/* On a narrow screen the menu is a row under the header, which scrolls sideways. */
-.story-menu {
-  background: var(--color-background-body);
-  border-block-end: 1px solid var(--color-border);
-  inset-block-start: var(--top);
-  margin-inline: calc(-1 * var(--spacing-4));
-  min-height: 3.25rem;
-  min-width: 0;
-  position: sticky;
-  z-index: 1;
-}
-
-.section-card {
-  --row: 2.25rem;
-
-  display: grid;
-  overflow-x: auto;
-  padding: var(--spacing-2);
-  scrollbar-width: none;
-}
-
-.section-card > * {
-  grid-area: 1 / 1;
-}
-
-.section-menu > ul,
-.section-icons {
-  flex-direction: row;
-  gap: var(--spacing-1);
-}
-
-.section-menu > :not(ul) {
-  display: none;
-}
-
-.section-card li {
-  flex: none;
-}
-
-/* The links and the icons over them take the same room, so both stay in line. */
-.section-menu a,
-.section-icons > li {
-  box-sizing: border-box;
-  font-size: var(--text-body-size);
-  font-weight: 500;
-  height: var(--row);
-  padding: 0 var(--spacing-3) 0 2.375rem;
-}
-
-.section-menu a {
-  border-radius: var(--radius-container);
-}
-
-.section-menu a[aria-current] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.section-icons {
-  color: var(--color-text-secondary);
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.section-icons > li {
-  align-items: center;
-  display: flex;
-  position: relative;
-  white-space: nowrap;
-}
-
-.section-icons > li::after {
-  content: attr(data-label);
-  visibility: hidden;
-}
-
-.section-icons > li > * {
-  inset-inline-start: var(--spacing-3);
-  position: absolute;
-}
-
-.section-icons > [data-current] {
-  color: var(--color-on-accent);
-}
-
-.story-sections {
-  display: grid;
-  gap: var(--spacing-12);
-  min-width: 0;
-  padding-block-start: var(--spacing-4);
-}
-
-.story-section {
-  min-width: 0;
-  scroll-margin-block-start: calc(var(--top) + 4.5rem);
-}
-
-.story-section:focus {
-  outline: none;
-}
-
-.story-section:focus-visible {
-  outline: 2px solid var(--focus-outline-color);
-  outline-offset: var(--spacing-3);
-}
-
+/* The dashboard: what each section of its story shows. */
 .story-title {
   font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   line-height: 1.2;
@@ -172,60 +51,6 @@
   line-height: 1.15;
 }
 
-@media (min-width: 64rem) {
-  /* The menu takes the edge of the window, so the page gives up its own margins. The room at
-     its end moves inside the story, because the menu can only stay in view beside the story. */
-  .page:has(> .story) {
-    max-width: none;
-    padding: 0;
-  }
-
-  .story {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-  }
-
-  /* As high as the window, so that its card floats halfway down. */
-  .story-menu {
-    align-content: safe center;
-    align-self: start;
-    background: none;
-    border: 0;
-    box-sizing: border-box;
-    display: grid;
-    height: calc(100dvh - var(--top));
-    margin: 0;
-    padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-4);
-  }
-
-  .section-card {
-    /* Lower in a low window. A card that scrolled itself would stop following the page. */
-    --row: clamp(1.5rem, (100dvh - var(--top) - 4.25rem) / 6, 2.5rem);
-
-    background: var(--color-background-card);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    box-shadow: var(--lift);
-    overflow: visible;
-  }
-
-  .section-menu > ul,
-  .section-icons {
-    flex-direction: column;
-  }
-
-  .story-sections {
-    box-sizing: border-box;
-    gap: 4.5rem;
-    max-width: 90rem;
-    padding: var(--spacing-6) var(--spacing-8) 8.5rem;
-    width: 100%;
-  }
-
-  .story-section {
-    scroll-margin-block-start: calc(var(--top) + var(--spacing-6));
-  }
-}
-
 @media (min-width: 80rem) {
   /* Rows of dots, like the results of a run, in the empty end of the band. */
   .hero::after {
@@ -262,8 +87,8 @@
 }
 
 .break-even {
-  --automated: light-dark(#2f6f9f, #4a8fc4);
-  --by-hand: light-dark(#b8430f, #dd6230);
+  --automated: light-dark(#0080a0, #35a6c0);
+  --by-hand: light-dark(#cc5419, #e5753d);
 
   align-self: start;
   display: grid;
@@ -405,7 +230,7 @@
 }
 
 .coverage::before {
-  background: light-dark(#c8dcea, #315a78);
+  background: light-dark(oklch(91% 0.055 68), oklch(44% 0.055 50));
   content: "";
   height: var(--share);
   inset-block-end: 0;
@@ -455,19 +280,19 @@
 }
 
 :is(.bar > span, .swatch)[data-source="ui"] {
-  background: light-dark(#2f6f9f, #4a8fc4);
+  background: light-dark(#0080a0, #35a6c0);
 }
 
 :is(.bar > span, .swatch)[data-source="api"] {
-  background: light-dark(#b8430f, #dd6230);
+  background: light-dark(#cc5419, #e5753d);
 }
 
 :is(.bar > span, .swatch)[data-source="database"] {
-  background: light-dark(#7a4fb0, #9a78d6);
+  background: light-dark(#853a78, #bd7cc0);
 }
 
 :is(.bar > span, .swatch)[data-source="infrastructure"] {
-  background: light-dark(#0f8a72, #1f9e84);
+  background: light-dark(#a07800, #bd982b);
 }
 
 :is(.bar > span, .swatch)[data-source="unknown"] {
@@ -475,7 +300,7 @@
 }
 
 .bar > [data-source="all"] {
-  background: var(--color-text-primary);
+  background: light-dark(#6b4a36, #dcc3ae);
 }
 
 .split [data-source] {

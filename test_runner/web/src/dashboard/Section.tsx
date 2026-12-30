@@ -13,7 +13,7 @@ interface SectionProps {
 /** One part of the story of the dashboard. The menu scrolls to its ID. */
 export function Section({ id, title, text, children }: SectionProps) {
   return (
-    <section id={id} className="story-section" aria-labelledby={`${id}-title`}>
+    <section id={id} className="story-section" tabIndex={-1} aria-labelledby={`${id}-title`}>
       <VStack gap={6}>
         <VStack gap={1}>
           <Heading level={2} id={`${id}-title`} className="story-title">
