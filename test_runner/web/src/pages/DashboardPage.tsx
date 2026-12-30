@@ -11,6 +11,7 @@ import { Bar } from "../components/Bar";
 import { BugsChart } from "../components/BugsChart";
 import { CountUp } from "../components/CountUp";
 import { HowItWorks } from "../components/HowItWorks";
+import { Introduction } from "../components/Introduction";
 import { Problem } from "../components/Problem";
 import { Counts } from "../components/Result";
 import { RunsChart } from "../components/RunsChart";
@@ -36,8 +37,9 @@ export function DashboardPage() {
   const pages = summary.data?.filter((page) => !site || page.site === site);
   return (
     <VStack gap={6}>
+      <Introduction />
       <VStack gap={1}>
-        <Heading level={1}>Dashboard</Heading>
+        <Heading level={2}>The numbers so far</Heading>
         <Text color="secondary">What we test on each site, and how the latest runs ended.</Text>
       </VStack>
       {error && (

@@ -94,6 +94,40 @@ body {
   padding-inline-start: var(--spacing-6);
 }
 
+/* The introduction: what this website is, beside the folders of the repository. */
+.introduction {
+  display: grid;
+  gap: var(--spacing-8) var(--spacing-10);
+  padding-block: var(--spacing-4) var(--spacing-6);
+}
+
+.introduction .headline {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 60rem) {
+  .introduction {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.folder {
+  align-items: baseline;
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-4);
+}
+
+.folder code {
+  font-family: var(--font-family-code);
+}
+
+@media (min-width: 30rem) {
+  .folder {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+}
+
 /* The dashboard: four figures under one rule, then the runs beside the coverage. */
 .figures {
   border-block: 1px solid var(--color-border);
