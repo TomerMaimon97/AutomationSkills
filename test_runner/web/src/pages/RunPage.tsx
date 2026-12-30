@@ -14,9 +14,9 @@ import { useParams } from "react-router";
 import type { ResultStatus, Run, RunResult } from "../api/client";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
-import { useAsk } from "../components/Assistant";
 import { Problem } from "../components/Problem";
 import { Counts, Result } from "../components/Result";
+import { useAsk } from "../detective/Detective";
 import { words } from "../kinds/kind";
 import { duration, moment, resultCount, runTime, STATUSES, target, testTitle, version } from "../kinds/runs";
 

@@ -4295,8 +4295,8 @@ cases:
     - ASSIST-02
     test_data: The AI's answers are made up by the test, so it is free and repeatable
     steps:
-    - action: Open a run and choose Summarise this run. The answer holds markup, a real case and an invented
-        one
+    - action: Open a run, click the detective, choose AI and then Summarise this run. The answer holds
+        markup, a real case and an invented one
       expected: The answer is shown as text, and only the real case is a link
     status: ready
     automation_plan: planned
@@ -4339,12 +4339,12 @@ cases:
     status: ready
     automation_plan: planned
   TC-0490:
-    title: There is no AI button without a key
+    title: The bot answers without an AI key
     site: test_runner
     page: assistant
     level: ui
-    description: 'ASSIST-04: Without an AI key on the server there is no button, and the rest of the site
-      works.'
+    description: 'ASSIST-04: Without an AI key on the server nothing offers the AI. The detective''s chat
+      still opens, and its bot answers.'
     environments:
     - preprod
     tags:
@@ -4353,8 +4353,10 @@ cases:
     - ASSIST-04
     test_data: The AI's answers are made up by the test, so it is free and repeatable
     steps:
-    - action: Open a run on a server without an AI key
-      expected: The run is shown, without any button to ask the AI
+    - action: Open a run with a failed test on a server without an AI key
+      expected: The run is shown, and no failed test offers to ask the AI
+    - action: Click the detective and choose What is a flaky test?
+      expected: The bot answers, and the chat has no choice between the bot and the AI
     status: ready
     automation_plan: planned
   TC-0491:
@@ -4528,7 +4530,8 @@ cases:
     - ASSIST-06
     test_data: The AI's answers are made up by the test, so it is free and repeatable
     steps:
-    - action: Choose SauceDemo on the dashboard and ask what needs attention first
+    - action: Choose SauceDemo on the dashboard, click the detective, choose AI and ask what needs attention
+        first
       expected: The question names SauceDemo, and the answer is shown
     status: ready
     automation_plan: planned

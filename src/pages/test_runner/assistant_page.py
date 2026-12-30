@@ -1,4 +1,4 @@
-"""The AI assistant, a panel that opens on every page."""
+"""The detective on every page, whose chat has a bot and the AI assistant."""
 
 from dataclasses import dataclass, field
 
@@ -10,10 +10,11 @@ from utilities.integrations.playwright_utils.playwright_element import Element
 
 @dataclass(slots=True)
 class AssistantPage(BasePage):
-    """The button and its panel. Open another page first."""
+    """The owl and its chat. Open another page first."""
 
     button: Element = field(init=False)
-    any_button: Element = field(init=False)
+    ai: Element = field(init=False)
+    any_offer: Element = field(init=False)
     panel: Element = field(init=False)
     question: Element = field(init=False)
     submit: Element = field(init=False)
@@ -23,8 +24,9 @@ class AssistantPage(BasePage):
     try_again: Element = field(init=False)
 
     def __post_init__(self) -> None:
-        self.button = self.page.by_role("button", "Ask AI", exact=True)
-        self.any_button = self.page.by_role("button", "Ask AI")
+        self.button = self.page.by_role("button", "Ask Inspector Hoot")
+        self.ai = self.page.by_role("radio", "AI", exact=True)
+        self.any_offer = self.page.by_role("button", "Ask AI")
         self.panel = self.page.by_role("dialog")
         self.question = self.page.by_role("textbox", "Your question")
         self.submit = self.page.by_role("button", "Ask", exact=True)
@@ -33,8 +35,14 @@ class AssistantPage(BasePage):
         self.error = self.page.by_role("alert")
         self.try_again = self.page.by_role("button", "Try again")
 
+    def open_ai(self) -> None:
+        """Open the chat and choose the AI. The bot answers first."""
+        with AllureReport.step(Step.OPEN_AI):
+            self.button.click()
+            self.ai.click()
+
     def open_for(self, test: str) -> None:
-        """Open the panel for one failed test of the run on the page."""
+        """Open the AI for one failed test of the run on the page."""
         with AllureReport.step(Step.ASK_ABOUT.format(title=test)):
             self.page.by_role("button", f"Ask AI about {test}").click()
 

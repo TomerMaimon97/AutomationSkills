@@ -22,7 +22,7 @@ def test_assistant_works_for_everyone(
     # The answer is made up, because tests never ask a real AI.
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.run.open_run(stored_run.id)
-    runner.ui.assistant.button.click()
+    runner.ui.assistant.open_ai()
     runner.ui.assistant.ask(SUMMARISE)
     Verify.element(runner.ui.assistant.answer, Check.ANSWER).is_visible()
 

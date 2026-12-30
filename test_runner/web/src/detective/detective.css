@@ -1,0 +1,382 @@
+/* Inspector Hoot, who walks along the bottom of the window. The strip itself takes no clicks. */
+.floor {
+  container-type: inline-size;
+  inset-block-end: 0;
+  inset-inline: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+}
+
+.detective {
+  --walked: 0px;
+  --size: 5.5rem;
+  inset-block-end: 0;
+  /* Room for the pause button, which thus stays inside the window as well. */
+  padding-left: 1.5rem;
+  position: absolute;
+  right: var(--spacing-4);
+  transform: translateX(calc(-1 * var(--walked)));
+  width: calc(var(--size) + 1.5rem);
+}
+
+.detective button {
+  pointer-events: auto;
+}
+
+.detective-button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius-container);
+  cursor: pointer;
+  display: block;
+  padding: 0;
+  width: 100%;
+}
+
+.detective-button:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
+.detective-button[data-faces-left] .owl {
+  transform: scaleX(-1);
+}
+
+.detective-pause {
+  background: var(--color-background-popover);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  display: flex;
+  inset-block-end: var(--spacing-1);
+  position: absolute;
+  left: 0;
+}
+
+/* Centred over the owl, but always inside the window. It stands above the owl's antenna. */
+.bubble {
+  --width: min(21rem, 100cqw - 2 * var(--spacing-4));
+  --middle: calc(var(--spacing-4) + var(--walked) + var(--size) / 2);
+  background: var(--color-background-popover);
+  border: 1px solid var(--color-border-control);
+  border-radius: calc(2 * var(--radius-container));
+  inset-block-end: calc(100% + var(--spacing-3));
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
+  pointer-events: auto;
+  position: absolute;
+  right: calc(
+    clamp(
+        var(--spacing-4),
+        var(--middle) - var(--width) / 2,
+        100cqw - var(--spacing-4) - var(--width)
+      ) - var(--spacing-4) - var(--walked)
+  );
+  width: var(--width);
+}
+
+.bubble-tail {
+  background: var(--color-background-popover);
+  border: 1px solid var(--color-border-control);
+  border-block-start: 0;
+  border-inline-start: 0;
+  height: 0.875rem;
+  inset-block-end: calc(100% + var(--spacing-3) - 0.4rem);
+  position: absolute;
+  right: calc(var(--size) / 2 - 0.4375rem);
+  rotate: 45deg;
+  width: 0.875rem;
+}
+
+/* The chat. Only the conversation scrolls, so the question stays in view. */
+.portrait {
+  height: 3.25rem;
+  width: 3rem;
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.talk:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+}
+
+.said {
+  align-self: end;
+  background: var(--color-background-muted);
+  border-radius: var(--radius-container);
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  padding: var(--spacing-2) var(--spacing-3);
+  white-space: pre-wrap;
+}
+
+/* The drawing keeps its colours in the dark. Its dark lines then melt into the page. */
+.owl {
+  --owl-ink: oklch(22% 0.02 60);
+  display: block;
+  height: auto;
+  overflow: visible;
+  stroke: var(--owl-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 100%;
+}
+
+.owl-coat {
+  fill: oklch(72% 0.07 75);
+  stroke: none;
+}
+
+.owl-check {
+  stroke: oklch(48% 0.06 60);
+  stroke-width: 2.5;
+}
+
+.owl-stripe {
+  stroke: oklch(70% 0.19 40);
+  stroke-width: 0.8;
+}
+
+.owl-feather {
+  fill: oklch(56% 0.05 55);
+}
+
+.owl-face {
+  fill: oklch(88% 0.03 80);
+}
+
+.owl-white {
+  fill: oklch(98% 0.01 85);
+}
+
+.owl-plain {
+  stroke: none;
+}
+
+.owl-pupil,
+.owl-rivet {
+  fill: var(--owl-ink);
+  stroke: none;
+}
+
+.owl-metal {
+  fill: oklch(78% 0.012 230);
+}
+
+.owl-scarf {
+  fill: oklch(45% 0.14 40);
+}
+
+.owl-light {
+  fill: oklch(78% 0.17 55);
+}
+
+.owl-signal {
+  fill: none;
+  stroke: oklch(70% 0.19 40);
+  stroke-width: 4;
+}
+
+.owl-beak {
+  fill: oklch(70% 0.19 40);
+  stroke: var(--owl-ink);
+  stroke-width: 2;
+}
+
+.owl-line {
+  fill: none;
+}
+
+.owl-handle {
+  stroke: oklch(45% 0.14 40);
+  stroke-width: 5;
+}
+
+.owl-lens {
+  fill: oklch(92% 0.04 220 / 0.3);
+  stroke-width: 6;
+}
+
+.owl-rim {
+  fill: none;
+  stroke: oklch(80% 0.11 80);
+  stroke-width: 2.5;
+}
+
+.owl-shine {
+  fill: none;
+  stroke: oklch(99% 0 0);
+}
+
+.owl g {
+  transform-box: view-box;
+}
+
+.owl-body {
+  transform-origin: 58px 128px;
+}
+
+.owl-head {
+  transform-origin: 58px 72px;
+}
+
+.owl-eye {
+  transform-origin: 58px 49px;
+}
+
+.owl-lamp {
+  transform-origin: 73px 49px;
+  transition: scale 500ms;
+}
+
+.owl-arm {
+  transform-origin: 88px 90px;
+  transition: transform 500ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* The glass comes up to the lamp, which looks larger through it. */
+.owl[data-pose="inspect"] .owl-arm {
+  transform: translate(-34px, -33px);
+}
+
+.owl[data-pose="inspect"] .owl-lamp {
+  scale: 1.2;
+}
+
+@media (max-width: 40rem) {
+  .detective {
+    --size: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .owl-eye {
+    animation: owl-blink 4.5s infinite;
+  }
+
+  .owl[data-pose="rest"] .owl-head {
+    animation: owl-look 6s ease-in-out infinite;
+  }
+
+  .owl[data-pose="walk"] .owl-body {
+    animation: owl-waddle 640ms ease-in-out infinite;
+  }
+
+  .owl[data-pose="walk"] .owl-foot {
+    animation: owl-step 640ms ease-in-out infinite;
+  }
+
+  .owl[data-pose="walk"] .owl-foot-right {
+    animation-delay: -320ms;
+  }
+
+  .owl[data-pose="inspect"] .owl-head {
+    animation: owl-search 1.8s ease-in-out infinite;
+  }
+
+  .owl[data-pose="think"] .owl-antenna .owl-light {
+    animation: owl-signal 900ms ease-in-out infinite;
+  }
+
+  .owl[data-pose="think"] .owl-head {
+    rotate: -5deg;
+  }
+
+  .bubble,
+  .bubble-tail {
+    animation: owl-says 220ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-arm,
+  .owl-lamp {
+    transition: none;
+  }
+
+  .detective-pause {
+    display: none;
+  }
+}
+
+@keyframes owl-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes owl-look {
+  0%,
+  35%,
+  100% {
+    transform: none;
+  }
+
+  45%,
+  65% {
+    transform: translateX(-3px) rotate(-6deg);
+  }
+
+  75%,
+  92% {
+    transform: translateX(3px) rotate(6deg);
+  }
+}
+
+@keyframes owl-waddle {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes owl-step {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translate(3px, -6px);
+  }
+}
+
+@keyframes owl-search {
+  50% {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+
+@keyframes owl-signal {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes owl-says {
+  from {
+    opacity: 0;
+  }
+}

@@ -14,6 +14,8 @@ QUESTION_TEXT = "Which test fails most?"
 SUMMARISE = "Summarise this run"
 ATTENTION = "What needs attention first?"
 ATTENTION_ON_SITE = f"{ATTENTION} Only about SauceDemo."
+FLAKY = "What is a flaky test?"
+FLAKY_ANSWER = "sometimes passes and sometimes fails"
 WHY = "Why did this fail?"
 # The place of the failed test in a made-up run, which shows its failures first.
 FAILED_RESULT = 1

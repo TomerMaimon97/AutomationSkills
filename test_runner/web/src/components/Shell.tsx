@@ -17,7 +17,7 @@ import { Suspense, ViewTransition } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { SiteProvider, useSite } from "../api/site";
-import { AssistantProvider } from "./Assistant";
+import { DetectiveProvider } from "../detective/Detective";
 import { ColorModeButton } from "./ColorModeButton";
 import { SiteSwitch } from "./SiteSwitch";
 
@@ -37,9 +37,9 @@ const NARROW = "(width < 80rem)";
 export function Shell() {
   return (
     <SiteProvider>
-      <AssistantProvider>
+      <DetectiveProvider>
         <Frame />
-      </AssistantProvider>
+      </DetectiveProvider>
     </SiteProvider>
   );
 }

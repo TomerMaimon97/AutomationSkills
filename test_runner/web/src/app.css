@@ -12,10 +12,11 @@ body {
   overflow-x: clip;
 }
 
+/* The room below keeps the last lines clear of the detective, who walks there. */
 .page {
   max-width: 80rem;
   margin-inline: auto;
-  padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
+  padding: var(--spacing-6) var(--spacing-4) 8.5rem;
 }
 
 /* On a phone the switch for the site is the second row of the header. */
@@ -91,14 +92,6 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
   padding-inline-start: var(--spacing-6);
-}
-
-/* Above the page, and never over its last lines: .page leaves this much room below. */
-.assistant-button {
-  position: fixed;
-  inset-block-end: var(--spacing-4);
-  inset-inline-end: var(--spacing-4);
-  z-index: 1;
 }
 
 /* The dashboard: four figures under one rule, then the runs beside the coverage. */

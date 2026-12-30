@@ -213,6 +213,7 @@ def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
 - **Test plans** that group the cases by goal, such as smoke, checkout or security, and show how much of each is automated
 - **A launcher** where you choose a site, a suite and a browser, or the visitors of a load or stress test, watch the launch play, and download its reports: Allure, tests, accessibility, load or stress. It is a demo: the launch is simulated, and the page says so.
 - **A map** of every site and its pages, with their cases and bugs
+- **Inspector Hoot**, an owl detective who walks along every page, explains it, and answers questions about cases, bugs and runs without AI.
 - **AI summaries** of runs and failures, with daily limits. They work on a local copy and are not switched on online yet.
 
 Test plans and the launcher are in the code and go online with the next deployment.

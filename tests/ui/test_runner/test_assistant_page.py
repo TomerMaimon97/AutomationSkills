@@ -14,6 +14,8 @@ from resources.test_data.test_runner.assistant_page import (
     ATTENTION,
     ATTENTION_ON_SITE,
     FAILED_RESULT,
+    FLAKY,
+    FLAKY_ANSWER,
     LIMIT_REACHED,
     QUESTION_TEXT,
     REAL_CASE,
@@ -41,7 +43,7 @@ def test_assistant_answers_about_a_run(runner: TestRunnerManager, stored_run: St
     # The answer is made up, because tests never ask a real AI.
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.run.open_run(stored_run.id)
-    runner.ui.assistant.button.click()
+    runner.ui.assistant.open_ai()
     with runner.network.expect_request(UrlPattern.ASSISTANT) as request:
         runner.ui.assistant.ask(SUMMARISE)
 
@@ -83,7 +85,7 @@ def test_a_refused_question_can_be_tried_again(
     """
     runner.network.mock_json(UrlPattern.ASSISTANT, LIMIT_REACHED, status=429)
     runner.ui.run.open_run(stored_run.id)
-    runner.ui.assistant.button.click()
+    runner.ui.assistant.open_ai()
     runner.ui.assistant.type_question(QUESTION_TEXT)
     Verify.element(runner.ui.assistant.error, Check.ERROR).contains_text(ServerMessage.ASKED_ENOUGH)
 
@@ -99,16 +101,25 @@ def test_a_refused_question_can_be_tried_again(
 
 
 @pytest.mark.testcase("TC-0490")
-def test_there_is_no_ai_button_without_a_key(
+def test_the_bot_answers_without_an_ai_key(
     runner: TestRunnerManager, stored_run: StoredRun
 ) -> None:
-    """Without a key for the AI, the site shows no AI button."""
+    """Without a key for the AI, nothing offers the AI, and the bot still answers.
+
+    Flow: open a run, check its failed tests, then ask the bot and look for the AI in the chat.
+    """
     runner.network.mock_json(UrlPattern.SETTINGS, WITHOUT_AI)
     runner.ui.run.open_run(stored_run.id)
 
     # Wait for the results first, or the check below could pass before the page is there.
     Verify.element(runner.ui.run.tests, Check.LISTED).has_texts(TITLES)
-    Verify.element(runner.ui.assistant.any_button, Check.AI_BUTTON).has_count(0)
+    Verify.element(runner.ui.assistant.any_offer, Check.AI_BUTTON).has_count(0)
+
+    runner.ui.assistant.button.click()
+    runner.ui.assistant.ask(FLAKY)
+
+    Verify.element(runner.ui.assistant.answer, Check.ANSWER).contains_text(FLAKY_ANSWER)
+    Verify.element(runner.ui.assistant.ai, Check.AI_CHOICE).has_count(0)
 
 
 @pytest.mark.testcase("TC-0570")
@@ -118,7 +129,7 @@ def test_assistant_answers_about_the_chosen_site(runner: TestRunnerManager) -> N
     runner.network.mock_json(UrlPattern.ASSISTANT, ANSWER)
     runner.ui.dashboard.open()
     runner.ui.dashboard.choose_site(ONE_SITE)
-    runner.ui.assistant.button.click()
+    runner.ui.assistant.open_ai()
     with runner.network.expect_request(UrlPattern.ASSISTANT) as request:
         runner.ui.assistant.ask(ATTENTION)
 

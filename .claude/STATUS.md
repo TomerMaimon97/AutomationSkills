@@ -48,6 +48,7 @@ Finished on 2026-12-28, at the owner's request: there are enough tests for a dem
 - [x] 15. Launcher: load and stress launches, and an accessibility, a load and a stress report, each with its own layout and the logo, which the test report has too. Checked by hand from 390 to 1440 pixels, in print and with axe, and with the existing tests; it has no test of its own.
 - [x] 16. A real MCP server for AI agents in `test_runner/mcp`, not switched on: 12 tools that read runs, plans, cases and bugs, explain failures, find gaps, and add cases and bugs. Checked by hand over stdio with a throwaway database, including refused input; it has no test of its own. Not in it yet: creating test plans and starting runs
 - [x] 17. A livelier website. The integrations page has a second, bigger flow: four stories of a large company, played over a map of 19 tools, with a panel for each step and each tool. Everything in it is made up. Its small flow, agent demo and list of services answer the visitor too. Elsewhere: figures that count, a chart whose results can be hidden, results of a run by status, cases of a plan without a test, and a map that lights up around a page. The agent demo is gone from the dashboard, at the owner's request. Checked by hand from 390 to 1440 pixels in both colours, with less motion and with axe, and with the existing browser, API and accessibility tests; the new parts have no tests of their own. Not online yet
+- [x] 18. Inspector Hoot, an owl detective who walks along the bottom of every page, in place of the AI button. A speech bubble explains each kind of page at the first visit, and the chat has a bot, for help and live numbers, and the AI. Checked by hand from 390 to 1440 pixels in both colours, with axe, by keyboard, under the security policy of the site online, and with the existing tests, of which TC-0490 now checks the bot. The walk and the bubble have no test of their own. Not online yet.
 
 Later: suites and manual results; Claude editing cases through MCP; starting runs from the website; full Allure reports; CSV and the savings page.
 
@@ -55,7 +56,9 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 
 - Vercel hosts the website and its server; Supabase holds the database.
 - Test Runner replaces the requirements and test plan documents. Requirements remain as IDs on cases and bugs, with their text in the case's description. The `documents` folder is gone; its last version is in Git history at `707b6d0`.
-- Anyone may use the AI button, within a limit per visitor and one for the whole site.
+- Anyone may use the AI, within a limit per visitor and one for the whole site.
+- The detective is an owl, because owls hunt bugs, and our own drawing. The bot answers first, because it is free and sends nothing away. It never passes a question to the AI by itself: the visitor chooses that. It answers from fixed texts and the public API, so the server did not change.
+- The detective keeps moving, at the owner's request. It has a pause button, stands still when pointed at, and does not walk for visitors who ask for less motion.
 - Each site has one manager, at the owner's request, with its pages, API, network and test setup. A test takes that and its data, nothing else of the site. The Toolshop checkout is part of it since 2026-12-29, but still comes only from its own fixture, whose guard stops real orders on public sites. `axe_scanner` stays separate, because it must stop animations before a page opens.
 - `tests/` holds only tests and fixtures. Load scenarios are in `src/pages/load`.
 - The command-line scripts are in `src/scripts`, to keep the root clean.
@@ -75,7 +78,7 @@ Later: suites and manual results; Claude editing cases through MCP; starting run
 - The integrations page only explains and connects to nothing. Each service is marked "Used here" or "Example", because the site is public. No official MCP server for Tuskr was found, so the page links to a community one and says so.
 - The flow on the integrations page keeps moving, at the owner's request, until paused. It has a pause button, and rests when it is off screen. It shows an example of a team's setup, and says that this project has no nightly run.
 - The bigger flow plays one story at a time and stops at its end, because one bug is easier to follow than a map where everything moves. From 1100 pixels the whole map is shown; below that it follows the story. Its services, stories and layout are data in `src/company`, and a misspelt tool stops the build.
-- The website may move more, at the owner's request: this replaces the rule that movement happens once. It stays short, loops only in the flows, which can be paused, and is off for visitors who ask for less motion.
+- The website may move more, at the owner's request: this replaces the rule that movement happens once. It stays short, loops only in the flows and the detective, which can be paused, and is off for visitors who ask for less motion.
 - The website only plays made-up conversations with the MCP server, and says so. The address there ends in `.example`, which can never exist, so nobody connects by mistake.
 - The real MCP server exists but is not switched on, at the owner's request: no agent is set up to start it, and it is not online. It runs only on this computer, without a port, with a local database. The rules of the test plans moved to `plans.json`, which the website and this server share.
 - Test plans are rules over the cases in the website's code, not records, because nobody can change them.
