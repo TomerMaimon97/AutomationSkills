@@ -15,8 +15,8 @@ export const dashboard = {
   },
   notLoaded: "The dashboard could not be loaded",
   introduction: {
-    title: "I’m Tomer, and this is my test automation at work",
-    text: "I’m a test automation and infrastructure engineer. On this website I show my own project: tests that use real web shops as a careful customer would, the bugs they find, and the code behind them.",
+    title: "I’m Tomer, and this is my QA and test automation at work",
+    text: "I’m a QA, test automation and infrastructure engineer. On this website I show my own project: tests that use real web shops as a careful customer would, the bugs they find, and the code behind them.",
     seeCode: "See the code on GitHub",
     watchLaunch: "Watch a demo launch",
     about: "About me",
@@ -48,8 +48,8 @@ export const dashboard = {
   },
   creator: {
     title: "Who I am",
-    text: "I’m Tomer Maimon, a test automation and infrastructure engineer.",
-    work: "I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of testing. I started in 2023, and have worked on web, mobile, voice and blockchain systems.",
+    text: "I’m Tomer Maimon, a QA, test automation and infrastructure engineer.",
+    work: "I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of QA. I started in QA in 2023, and have worked on web, mobile, voice and blockchain systems.",
     project:
       "I designed this project and wrote code for it, with Claude as an assistant. It shows in the open how I work.",
     companies: "Companies I worked for",

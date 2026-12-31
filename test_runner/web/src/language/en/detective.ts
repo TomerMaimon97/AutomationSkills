@@ -167,7 +167,7 @@ export const detective = {
     },
     answers: {
       whoBuilt:
-        "Tomer Maimon, a test automation and infrastructure engineer, built this website and its tests. The page about Tomer shows the skills and jobs behind it, and how to get in touch.",
+        "Tomer Maimon, a QA, test automation and infrastructure engineer, built this website and its tests. The page about Tomer shows the skills and jobs behind it, and how to get in touch.",
       knownDefect:
         "A known defect is a bug of the tested site that is already recorded here. Its test still checks for the right behaviour, so it fails as expected. The run shows that apart from new failures.",
       flaky:

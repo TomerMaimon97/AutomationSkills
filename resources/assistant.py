@@ -43,10 +43,11 @@ Rules:
 # Only what the website already shows. Each text stays below the length at which evidence is cut.
 ABOUT_SITE: Final = {
     "tomer": (
-        "Tomer Maimon is a test automation and infrastructure engineer, in test automation since "
-        "2023. Tomer builds test frameworks from the ground up, makes existing ones faster and "
-        "more reliable, and brings AI agents into the daily work of testing, for web, mobile, "
-        "voice and blockchain systems. Over all jobs, Tomer wrote more than 1,000 automated tests."
+        "Tomer Maimon is a QA, test automation and infrastructure engineer, in QA and test "
+        "automation since 2023. Tomer builds test frameworks from the ground up, makes existing "
+        "ones faster and more reliable, and brings AI agents into the daily work of QA, for web, "
+        "mobile, voice and blockchain systems. Over all jobs, Tomer wrote more than 1,000 "
+        "automated tests."
     ),
     "jobs_of_tomer": (
         "AudioCodes (audio and media): QA & Automation Engineer. DcentraLab (blockchains and "

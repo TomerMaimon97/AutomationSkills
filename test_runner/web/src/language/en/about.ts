@@ -10,14 +10,14 @@ export const about = {
     background: "Background",
   },
   name: "Tomer Maimon",
-  title: "Test automation and infrastructure engineer",
+  title: "QA, test automation and infrastructure engineer",
   intro:
-    "I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of testing, for web, mobile, voice and blockchain systems.",
+    "I work in QA and test automation. I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of QA, for web, mobile, voice and blockchain systems.",
   email: "Email",
   figures: {
     tests: { name: "Automated tests written", value: "1,000+", note: "Over all jobs" },
     since: {
-      name: "In test automation",
+      name: "In QA and test automation",
       value: "Since 2023",
       note: "From first framework to AI agents",
     },
