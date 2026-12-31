@@ -32,7 +32,8 @@ interface ConversationProps {
   ready: ReadyQuestion[];
   /** Answers what the visitor typed. */
   onQuestion: (text: string, signal: AbortSignal) => Promise<Reply>;
-  waiting: string;
+  /** Shown until the answer is there. */
+  waiting: ReactNode;
   /** Shown under an answer, such as an offer to ask someone else. */
   after?: (reply: Reply, question: string) => ReactNode;
   note?: string;
@@ -93,7 +94,7 @@ export function Conversation(props: ConversationProps) {
             {reply && <Answer text={reply.text} records={reply.records} />}
             {reply?.link && <Link href={reply.link.href}>{reply.link.label}</Link>}
             {reply && after?.(reply, question)}
-            {!reply && !error && <Text color="secondary">{waiting}</Text>}
+            {!reply && !error && waiting}
             {error && (
               <Problem
                 title={chat.noAnswer}

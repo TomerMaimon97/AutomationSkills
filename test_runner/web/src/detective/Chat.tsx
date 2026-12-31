@@ -13,6 +13,7 @@ import { readyQuestions, subject, type Failure } from "./aiQuestions";
 import { Bot, type Reply } from "./bot";
 import { Conversation } from "./Conversation";
 import type { Guide } from "./guide";
+import { Thinking } from "./Thinking";
 
 type Mode = "bot" | "ai";
 
@@ -67,7 +68,7 @@ export function Chat({ guide, pathname, failure, onWaiting }: ChatProps) {
             answer: (signal) => bot.answer(label, signal),
           }))}
           onQuestion={(typed, signal) => bot.answer(typed, signal)}
-          waiting={chat.waiting}
+          waiting={<Text color="secondary">{chat.waiting}</Text>}
           after={(reply, question) =>
             reply.isLost &&
             hasAssistant && (
@@ -94,7 +95,7 @@ export function Chat({ guide, pathname, failure, onWaiting }: ChatProps) {
               onQuestion={(typed, signal) =>
                 askAi({ ...about, topic: "question", text: typed }, signal)
               }
-              waiting={chat.aiWaiting}
+              waiting={<Thinking />}
               note={chat.aiNote}
               text={text}
               onText={setText}

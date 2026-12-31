@@ -3,6 +3,7 @@
 import hashlib
 from typing import Final
 
+from resources.assistant import INSTRUCTIONS
 from test_runner.server.types.assistant import AssistantQuestion, TextRow
 from utilities.integrations.postgres_utils.postgres_database import PostgresDatabase
 
@@ -19,8 +20,8 @@ DO UPDATE SET basis = excluded.basis, answer = excluded.answer, saved_at = now()
 class AnswerStore:
     """Finds and saves answers by run, topic and test.
 
-    An answer counts only for the data it was based on, so a bug that is recorded later
-    leads to a new answer.
+    An answer counts only for the data and the instructions it was based on, so a bug that is
+    recorded later leads to a new answer.
     """
 
     def __init__(self, database: PostgresDatabase) -> None:
@@ -37,5 +38,5 @@ class AnswerStore:
 
     @staticmethod
     def _key(question: AssistantQuestion, data: str) -> list[object]:
-        basis = hashlib.sha256(data.encode()).hexdigest()
+        basis = hashlib.sha256((INSTRUCTIONS + data).encode()).hexdigest()
         return [question.run_id, question.topic, question.result or 0, basis]

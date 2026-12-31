@@ -32,8 +32,15 @@ export const detective = {
     waiting: "Looking through my files.",
     askAi: "Ask the AI instead",
     aiGreeting:
-      "The AI reads the results and explains them. It does not remember earlier questions.",
-    aiWaiting: "Reading the results. This can take half a minute.",
+      "The AI reads the results and explains them. It also knows Tomer and this project. It does not remember earlier questions.",
+    /** One after the other while the AI works. `label` is for screen readers. */
+    thinking: {
+      label: "The AI is thinking. This can take up to a minute.",
+      reading: "Reading the test results…",
+      looking: "Looking for the evidence…",
+      writing: "Writing the answer…",
+      still: "Still thinking. This can take up to a minute…",
+    },
     aiNote:
       "Questions go to OpenRouter and NVIDIA, which may keep them and learn from them. Leave out anything private. Answers can be wrong.",
     conversation: "Conversation",

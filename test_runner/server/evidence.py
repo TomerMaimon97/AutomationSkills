@@ -7,11 +7,13 @@ from typing import Final, LiteralString
 
 from pydantic import TypeAdapter
 
+from resources.assistant import ABOUT_SITE
 from resources.messages import ServerMessage
 from test_runner.server.storage.dashboard import DashboardStore
 from test_runner.server.storage.records import RecordNotFoundError
 from test_runner.server.storage.runs import RunStore
 from test_runner.server.types.assistant import AssistantQuestion, TextRow, Topic
+from test_runner.server.types.dashboard_page import PageSummary
 from test_runner.server.types.record import JsonRow
 from test_runner.server.types.runs_page import ResultStatus, Run, RunFilter, RunResult, RunSummary
 from utilities.integrations.postgres_utils.postgres_database import Parameters, PostgresDatabase
@@ -134,21 +136,26 @@ class EvidenceCollector:
         }  # fmt: skip
 
     def _overview(self, question: AssistantQuestion) -> dict[str, Json]:
-        runs = self._runs.find(RunFilter()).items[:MOST_RUNS]
+        runs = self._runs.find(RunFilter())
+        pages = DashboardStore(self._database).pages()
         named = list(dict.fromkeys(RECORD_ID.findall(question.text)))[:MOST_NAMED]
         records = [question.record_id, *named] if question.record_id else named
+        newest = None if question.run_id or not runs.items else self._runs.read(runs.items[0].id)
         return {
+            "about_this_website": dict(ABOUT_SITE),
+            "totals": {**self._totals(pages), "stored_runs": runs.total},
+            "last_run": self._whole_run(newest) if newest else None,
             "newest_runs": [
                 {"id": run.id, "site": run.site, "environment": run.environment,
                  "started_at": str(run.started_at), "counts": self._counts(run)}
-                for run in runs
+                for run in runs.items[:MOST_RUNS]
             ],
             "records_in_question": self._rows(RECORDS, [records]),
             "open_bugs": self._rows(OPEN_BUGS),
             "cases_and_bugs_per_page": [
                 {"site": page.site, "page": page.page, "test_cases": page.cases,
                  "automated": page.automated, "open_bugs": page.open_bugs}
-                for page in DashboardStore(self._database).pages()
+                for page in pages
             ],
         }  # fmt: skip
 
@@ -167,6 +174,25 @@ class EvidenceCollector:
 
     def _listed(self, results: Iterable[RunResult]) -> Json:
         return [self._result(result) for result in list(results)[:MOST_RESULTS]]
+
+    @classmethod
+    def _totals(cls, pages: list[PageSummary]) -> dict[str, Json]:
+        """Add up by code, because a model may miscount."""
+        sites = dict.fromkeys(page.site for page in pages)
+        return {
+            "all_sites": cls._sum(pages),
+            "by_site": {
+                str(site): cls._sum([page for page in pages if page.site == site]) for site in sites
+            },
+        }
+
+    @staticmethod
+    def _sum(pages: list[PageSummary]) -> Json:
+        return {
+            "test_cases": sum(page.cases for page in pages),
+            "automated": sum(page.automated for page in pages),
+            "open_bugs": sum(page.open_bugs for page in pages),
+        }
 
     @staticmethod
     def _counts(run: RunSummary) -> Json:
