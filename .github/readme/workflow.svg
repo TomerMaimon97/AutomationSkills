@@ -1,40 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="t">
-<title id="t">A robot carries a card from test case to automated test, test run and bug</title>
+<title id="t">Inspector Hoot, an owl detective, carries a card from test case to automated test, test run and bug</title>
 <style>
 svg{--bg:#f7f3ea;--card:#fffdf9;--text:#1a1614;--soft:#625b55;--line:#d8d1c4;--limb:#1a1614;--accent:#ff6b2c}
 @media (prefers-color-scheme:dark){svg{--bg:#1b1816;--card:#282320;--text:#f0ece5;--soft:#bab3ab;--line:#48413c;--limb:#cfc8be}}
 text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--text)}
 .soft{fill:var(--soft)}.b{font-weight:700}
 .bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--line);stroke-width:1.5}
-.limb{stroke:var(--limb);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.o{fill:var(--accent)}.ink{fill:#1a1614}.eye{fill:#fffdf9}
+.o{fill:var(--accent)}
 .ground{stroke:var(--line);stroke-width:3;stroke-linecap:round}
 .tick{fill:none;stroke:#1a1614;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.owl{stroke:#221811;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feather{fill:#8c6d58}.face{fill:#e2d6c2}.white{fill:#fbf8f1}.pupil{fill:#221811;stroke:none}
+.metal{fill:#b0b9be}.scarf{fill:#923002}.light{fill:#ff9639}.beak{fill:#fc6b33}.line{fill:none}
+.foot{fill:none;stroke:#fc6b33;stroke-width:4}.handle{fill:none;stroke:#923002;stroke-width:5}
 @media (prefers-reduced-motion:no-preference){
-.eyes{transform-origin:0 -118px;animation:blink 5s infinite}
-.ball{transform-origin:0 -166px;animation:ball 4s ease-in-out infinite}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-@keyframes ball{50%{transform:scale(1.25)}}
+.eye{transform-origin:58px 49px;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 svg *{animation-delay:-3.5s!important}
-.l1,.l2,.a1{animation:swing .7s ease-in-out infinite alternate}
-.l2{animation-direction:alternate-reverse}
-.l1{transform-origin:-15px -30px}.l2{transform-origin:15px -30px}.a1{transform-origin:-34px -70px}
-.hop{animation:hop .35s ease-in-out infinite alternate}
-@keyframes swing{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-@keyframes hop{to{transform:translateY(-4px)}}
-.trip{animation:trip 8s linear infinite}@keyframes trip{0%{transform:translateX(-690px);opacity:0}6%{transform:translateX(-640px);opacity:1}88%{transform:translateX(0);opacity:1}94%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}.t0{animation:k0 8s ease-out infinite}@keyframes k0{0%,11%{transform:scale(0)}15%{transform:scale(1.2)}17%,95%{transform:scale(1)}100%{transform:scale(0)}}.t1{animation:k1 8s ease-out infinite}@keyframes k1{0%,35%{transform:scale(0)}39%{transform:scale(1.2)}41%,95%{transform:scale(1)}100%{transform:scale(0)}}.t2{animation:k2 8s ease-out infinite}@keyframes k2{0%,60%{transform:scale(0)}64%{transform:scale(1.2)}66%,95%{transform:scale(1)}100%{transform:scale(0)}}.t3{animation:k3 8s ease-out infinite}@keyframes k3{0%,85%{transform:scale(0)}89%{transform:scale(1.2)}91%,95%{transform:scale(1)}100%{transform:scale(0)}}}
+.hoot{transform-origin:58px 128px;animation:waddle .64s ease-in-out infinite}
+@keyframes waddle{0%,100%{transform:rotate(-4deg)}25%,75%{transform:translateY(-2px)}50%{transform:rotate(4deg)}}
+.f1{animation:step1 .64s ease-in-out infinite}.f2{animation:step2 .64s ease-in-out infinite}
+@keyframes step1{0%,50%,100%{transform:none}25%{transform:translate(3px,-6px)}}
+@keyframes step2{0%,50%,100%{transform:none}75%{transform:translate(3px,-6px)}}
+.wing{transform-origin:30px 86px;animation:wing .64s ease-in-out infinite}@keyframes wing{50%{transform:rotate(22deg)}}
+.trip{animation:trip 8s linear infinite}@keyframes trip{0%{transform:translateX(-690px);opacity:0}6%{transform:translateX(-640px);opacity:1}88%{transform:translateX(0);opacity:1}94%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}.t0{animation:k0 8s ease-out infinite}@keyframes k0{0%,11%{transform:scale(0)}15%{transform:scale(1.2)}17%,95%{transform:scale(1)}100%{transform:scale(0)}}.t1{animation:k1 8s ease-out infinite}@keyframes k1{0%,35%{transform:scale(0)}39%{transform:scale(1.2)}41%,95%{transform:scale(1)}100%{transform:scale(0)}}.t2{animation:k2 8s ease-out infinite}@keyframes k2{0%,60%{transform:scale(0)}64%{transform:scale(1.2)}66%,95%{transform:scale(1)}100%{transform:scale(0)}}.t3{animation:k3 8s ease-out infinite}@keyframes k3{0%,85%{transform:scale(0)}89%{transform:scale(1.2)}91%,95%{transform:scale(1)}100%{transform:scale(0)}}
+}
 </style>
+<defs><pattern id="k" width="12" height="12" patternUnits="userSpaceOnUse"><path fill="#bf9f73" d="M0 0h12v12H0z"/><path stroke="#77563a" stroke-width="2.5" d="M0 3h12M3 0v12"/><path stroke="#fc6b33" stroke-width=".8" d="M0 9h12M9 0v12"/></pattern></defs>
 <rect class="bg" width="800" height="330" rx="20"/>
-<path class="ground" d="M40 302H760"/><rect class="card" x="20" y="30" width="180" height="92" rx="14"/><text class="b" x="110" y="70" font-size="21" text-anchor="middle">Test case</text><text class="soft" x="110" y="98" font-size="18" text-anchor="middle">what to check</text><g transform="translate(110 122)"><g class="t0"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="213" y="30" width="180" height="92" rx="14"/><text class="b" x="303" y="70" font-size="21" text-anchor="middle">Automated test</text><text class="soft" x="303" y="98" font-size="18" text-anchor="middle">same TC ID</text><g transform="translate(303 122)"><g class="t1"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="407" y="30" width="180" height="92" rx="14"/><text class="b" x="497" y="70" font-size="21" text-anchor="middle">Test run</text><text class="soft" x="497" y="98" font-size="18" text-anchor="middle">every result</text><g transform="translate(497 122)"><g class="t2"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="600" y="30" width="180" height="92" rx="14"/><text class="b" x="690" y="70" font-size="21" text-anchor="middle">Bug</text><text class="soft" x="690" y="98" font-size="18" text-anchor="middle">steps to repeat</text><g transform="translate(690 122)"><g class="t3"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><g class="trip"><g transform="translate(690 299) scale(.86)"><g class="hop">
-<path class="limb l1" d="M-15-30V-4H-20"/><path class="limb l2" d="M15-30V-4H20"/>
-<path class="limb a1" d="M-34-70L-52-48"/><path class="limb" d="M34-70L56-62"/><g transform="translate(66 -76) rotate(6)"><rect class="card" x="-15" y="-20" width="34" height="42" rx="5"/><path d="M-8-9H12M-8 0H12M-8 9H4" stroke="#ff6b2c" stroke-width="3.5" stroke-linecap="round"/></g>
-<path class="limb" d="M0-92V-84M0-148V-160"/><circle class="o ball" cy="-166" r="7"/>
-<rect class="o" x="-49" y="-128" width="98" height="20" rx="8"/>
-<rect class="o" x="-42" y="-148" width="84" height="58" rx="18"/>
-<rect class="ink" x="-32" y="-138" width="64" height="38" rx="12"/>
-<g class="eyes"><circle class="eye" cx="-13" cy="-121" r="5.5"/><circle class="eye" cx="13" cy="-121" r="5.5"/></g>
-<path d="M-6-111Q0-106 6-111" fill="none" stroke="#fffdf9" stroke-width="2.5" stroke-linecap="round"/>
-<rect class="o" x="-34" y="-84" width="68" height="56" rx="15"/>
-<g transform="translate(-19 -73) scale(1.1)"><path class="ink" d="M9.5 7.5v17L25.5 16Z" stroke="#1a1614" stroke-width="4.5" stroke-linejoin="round"/><path d="M11 16l3.3 3.3 5.4-6.1" fill="none" stroke="#ff6b2c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
-</g></g></g>
+<path class="ground" d="M40 302H760"/><rect class="card" x="20" y="30" width="180" height="92" rx="14"/><text class="b" x="110" y="70" font-size="21" text-anchor="middle">Test case</text><text class="soft" x="110" y="98" font-size="18" text-anchor="middle">what to check</text><g transform="translate(110 122)"><g class="t0"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="213" y="30" width="180" height="92" rx="14"/><text class="b" x="303" y="70" font-size="21" text-anchor="middle">Automated test</text><text class="soft" x="303" y="98" font-size="18" text-anchor="middle">same TC ID</text><g transform="translate(303 122)"><g class="t1"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="407" y="30" width="180" height="92" rx="14"/><text class="b" x="497" y="70" font-size="21" text-anchor="middle">Test run</text><text class="soft" x="497" y="98" font-size="18" text-anchor="middle">every result</text><g transform="translate(497 122)"><g class="t2"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><rect class="card" x="600" y="30" width="180" height="92" rx="14"/><text class="b" x="690" y="70" font-size="21" text-anchor="middle">Bug</text><text class="soft" x="690" y="98" font-size="18" text-anchor="middle">steps to repeat</text><g transform="translate(690 122)"><g class="t3"><circle class="o" r="15"/><path class="tick" d="M-6 0L-2 5L7-5"/></g></g><g class="trip"><g transform="translate(690 299) scale(1.1)"><g class="owl" transform="translate(-58 -131)">
+<path class="foot f1" d="M46 120v8M37 131q9-8 18 0M46 125v6"/><path class="foot f2" d="M70 120v8M61 131q9-8 18 0M70 125v6"/>
+<g class="hoot">
+<path fill="url(#k)" d="M33 74q-9 26-5 46 30 8 60 0 4-20-5-46z"/><path class="line" d="M58 96v27"/>
+<path class="metal" d="M46 78h24l-3 24q-9 5-18 0z"/><circle class="pupil" cx="51" cy="84" r="1.4"/><circle class="pupil" cx="65" cy="84" r="1.4"/><circle class="light" cx="58" cy="93" r="3.4"/>
+<path fill="url(#k)" d="M52 72q-27-1-31 31 14 7 26 1 2-18 5-32z"/><path fill="url(#k)" d="M64 72q27-1 31 31-14 7-26 1-2-18-5-32z"/>
+<path class="scarf" d="M37 71q21 12 42 0l2 7q-23 12-46 0z"/>
+<g class="head"><path class="feather" d="M24 24q8 8 34 8t34-8q4 14 1 26-3 25-35 25T23 50q-3-12 1-26z"/>
+<circle class="face" cx="43" cy="49" r="16"/><circle class="face" cx="73" cy="49" r="16"/>
+<g class="eye"><circle class="white" cx="43" cy="49" r="10"/><circle class="pupil" cx="45" cy="50" r="5"/><circle fill="#fff" stroke="none" cx="47" cy="48" r="1.6"/></g>
+<g class="lamp"><g class="eye"><circle class="metal" cx="73" cy="49" r="11"/><circle class="light" cx="73" cy="49" r="7"/><circle class="pupil" cx="75" cy="50" r="2.6"/></g></g>
+<path class="beak" d="M53 56h10l-5 10z"/><path class="line" d="M58 10V1"/><circle class="light" cx="58" cy="1" r="3.6"/>
+<path fill="url(#k)" d="M29 25q-10 4-8 19 6 3 10-2l3-15z"/><path fill="url(#k)" d="M87 25q10 4 8 19-6 3-10-2l-3-15z"/><path fill="url(#k)" d="M27 30Q29 8 58 8t31 22q-31 7-62 0z"/>
+<path class="line" d="M58 9v23"/><path class="scarf" d="M57 10l-9-5v9zM59 10l9-5v9z"/><path fill="url(#k)" d="M22 31q36-11 72 0 6 5 4 8-40-10-80 0-2-3 4-8z"/></g>
+<path class="feather wing" d="M27 84q-14 10-9 29 11-4 15-22z"/>
+<g class="arm"><g transform="translate(106 92) rotate(8)"><rect class="card" x="-13" y="-20" width="32" height="40" rx="5"/><path d="M-6-10H12M-6-1H12M-6 8H5" style="stroke:#ff6b2c" stroke-width="3.5"/></g><path class="feather" d="M87 84q14 6 13 21-10 1-17-13z"/></g>
+</g></g></g></g>
 </svg>

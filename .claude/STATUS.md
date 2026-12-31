@@ -10,7 +10,7 @@
 - Admin tests cannot run on public sites
 - Tables of test data for the Toolshop and SauceDemo tests are CSV files, so a new row is a new test
 - Flags for a run: `--suite`, `--testcase`, `--retries`, and `--users`, `--spawn-rate` and `--run-time` for load tests. The README has a command for each kind of test
-- README as a showcase, with animated drawings in `.github/readme`. Its numbers are typed in by hand
+- README as a showcase, with animated drawings of Inspector Hoot in `.github/readme`. Its numbers are typed in by hand
 - Test Runner server: test cases and bugs, history and its protections
 - Test cases and bugs moved from documents into Test Runner
 - One manager per site for the tests: `toolshop`, `runner` and `sauce`, instead of up to six fixtures per test

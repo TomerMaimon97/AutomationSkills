@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/readme/banner.svg" width="100%" alt="AutomationSkills: test automation in Python and Playwright, with a home for every test case and bug. A small robot waves while it ticks off UI, API, accessibility and load tests.">
+  <img src=".github/readme/banner.svg" width="100%" alt="AutomationSkills: test automation in Python and Playwright, with a home for every test case and bug. Inspector Hoot, an owl detective, looks through a magnifying glass while UI, API, accessibility and load tests are ticked off.">
 </p>
 
 <p align="center">
@@ -230,7 +230,7 @@ The site online is open to everyone, without an account. You can add, edit and r
 ## How we manage our tests
 
 <p align="center">
-  <img src=".github/readme/workflow.svg" width="100%" alt="A robot carries a card past four stations: test case, automated test, test run and bug.">
+  <img src=".github/readme/workflow.svg" width="100%" alt="Inspector Hoot, an owl detective, carries a card past four stations: test case, automated test, test run and bug.">
 </p>
 
 1. **Test case.** It is written in Test Runner first, with its steps and the requirement behind it, and gets an ID such as `TC-0266`.
@@ -243,7 +243,7 @@ Git keeps a copy of all cases and bugs in [`starting_data.yaml`](resources/start
 ## When a test finds a real bug
 
 <p align="center">
-  <img src=".github/readme/bug-chase.svg" width="100%" alt="The robot runs after a small bug with a net.">
+  <img src=".github/readme/bug-chase.svg" width="100%" alt="Inspector Hoot runs after a small bug with a net.">
 </p>
 
 The test keeps the correct check. [`KnownDefect`](utilities/known_defect.py) marks only that check as failing because of a recorded bug:
