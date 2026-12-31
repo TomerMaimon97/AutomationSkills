@@ -182,7 +182,7 @@ Videos and traces are saved in `artifacts/test-results`. They can show passwords
 ## How it is built
 
 <p align="center">
-  <img src=".github/readme/architecture.svg" width="100%" alt="Four layers, from top to bottom. Tests say what to check. Pages know how each page and API works. Integrations wrap Playwright, axe-core and Locust. Sites are Toolshop, SauceDemo and Test Runner.">
+  <img src=".github/readme/architecture.svg" width="100%" alt="Four layers, from top to bottom. Tests say what to check. Pages know how each page and API works. Integrations wrap Playwright, axe-core and Locust. Sites are Toolshop, SauceDemo and Test Runner. Inspector Hoot looks at them through a magnifying glass.">
 </p>
 
 - **Page Object Model everywhere.** Page objects, API pages, test data and tests are all organised by page.
@@ -210,11 +210,11 @@ def test_standard_user_opens_the_products(sauce: SauceDemoManager) -> None:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dashboard-dark.png">
-    <img src=".github/readme/dashboard-light.png" width="100%" alt="The dashboard of Tomer Test Runner, with the number of test cases, automated cases and open bugs, the latest test runs, and the automated share of each site.">
+    <img src=".github/readme/dashboard-light.png" width="100%" alt="The dashboard of Tomer Test Runner: an introduction, a menu of its sections, and the number of test cases, automated cases, open bugs and tests in the latest run. Inspector Hoot stands in the corner.">
   </picture>
 </p>
 
-<p align="center"><sub><a href="https://automation-test-runner.vercel.app">The dashboard</a> on 28 December 2026. Failures on staging are expected: that version of Toolshop has bugs on purpose.</sub></p>
+<p align="center"><sub><a href="https://automation-test-runner.vercel.app">The dashboard</a> on 31 December 2026.</sub></p>
 
 - **Test cases and bugs** with search, filters and a full history of changes
 - **Test runs** uploaded after they finish, with the result and error of every test

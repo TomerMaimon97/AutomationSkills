@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" role="img" aria-labelledby="t">
 <title id="t">Inspector Hoot, an owl detective, chases a small bug with a net</title>
 <style>
-svg{--bg:#f7f3ea;--card:#fffdf9;--text:#1a1614;--soft:#625b55;--line:#d8d1c4;--limb:#1a1614;--accent:#ff6b2c}
-@media (prefers-color-scheme:dark){svg{--bg:#1b1816;--card:#282320;--text:#f0ece5;--soft:#bab3ab;--line:#48413c;--limb:#cfc8be}}
+svg{--bg:#dadee4;--card:#f5f7f9;--text:#121921;--soft:#424b56;--line:#abb2ba;--limb:#121921;--accent:#ff6b2c}
+@media (prefers-color-scheme:dark){svg{--bg:#22272d;--card:#2d333b;--text:#eceff2;--soft:#bac2ca;--line:#5c646f;--limb:#c5cbd2}}
 text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--text)}
 .soft{fill:var(--soft)}.b{font-weight:700}
 .bg{fill:var(--bg)}.card{fill:var(--card);stroke:var(--line);stroke-width:1.5}
