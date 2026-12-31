@@ -141,9 +141,9 @@ A showcase of penetration testing, asked for by the owner as an exception to "en
 - Step 31 is online since 2026-12-31, from commit `b4bf855`, deployment `automation-test-runner-2y2yar7jm-tomermaimon97.vercel.app`, and passed the smoke test, in both languages. To go back to step 30: `vercel rollback automation-test-runner-hfgsmfz5p-tomermaimon97.vercel.app`.
 - Step 32 is online since 2026-12-31, from commit `ced6a42`, deployment `automation-test-runner-c3anpn35o-tomermaimon97.vercel.app`, and passed the smoke test, in both languages. To go back to step 31: `vercel rollback automation-test-runner-2y2yar7jm-tomermaimon97.vercel.app`.
 - Step 33 is online since 2026-12-31, from commit `9d4674f`, deployment `automation-test-runner-3zepytmpb-tomermaimon97.vercel.app`, and passed the smoke test, in both languages, with a slide by the wheel. To go back to step 32: `vercel rollback automation-test-runner-c3anpn35o-tomermaimon97.vercel.app`.
+- Steps 34 and 35 are online since 2026-12-31, from commit `fc43b8c`, deployment `automation-test-runner-627skqxza-tomermaimon97.vercel.app`, and passed the smoke test, in both languages, with two real questions to the AI. Before it, the scans of the dependencies and the security review found nothing; CodeQL was not run, because it needs the GitHub pipeline. To go back to step 33: `vercel rollback automation-test-runner-3zepytmpb-tomermaimon97.vercel.app`.
 - Before starting runs from the website: where live progress is kept, because Vercel's server memory is not shared.
 - The search box of the case and bug lists sometimes loses a letter while someone types fast (`SearchBox` in `test_runner/web/src/pages/ListPage.tsx`). TC-0333 finds it, but not every time.
-- Step 34 is not online yet.
 - Before showing the savings page: recheck Tuskr's and the other prices.
 
 ## Ideas for later
