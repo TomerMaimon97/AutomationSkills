@@ -93,8 +93,17 @@
 }
 
 .story-section {
+  /* Where a chosen section comes to rest, under the header and the row of the menu. */
+  --rest: calc(var(--top) + 4.5rem);
+
   min-width: 0;
-  scroll-margin-block-start: calc(var(--top) + 4.5rem);
+  scroll-margin-block-start: var(--rest);
+}
+
+/* A short section fills the window, so that the next one waits out of sight. */
+.story:not(.compact) .story-section {
+  align-content: center;
+  min-height: calc(100dvh - var(--rest) - var(--spacing-6));
 }
 
 .story-section:focus {
@@ -157,6 +166,6 @@
   }
 
   .story-section {
-    scroll-margin-block-start: calc(var(--top) + var(--spacing-6));
+    --rest: calc(var(--top) + var(--spacing-6));
   }
 }

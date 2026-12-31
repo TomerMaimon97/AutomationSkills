@@ -79,7 +79,7 @@ export function PlansPage() {
     icon: ICONS[plan.id] ?? ClipboardList,
   }));
   return (
-    <Sections label={names.menu} items={items ? sections : []}>
+    <Sections label={names.menu} items={items ? sections : []} compact>
       <VStack gap={6}>
       <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
         <VStack gap={1}>
