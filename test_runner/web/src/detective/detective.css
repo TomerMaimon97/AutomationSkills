@@ -86,6 +86,9 @@
 }
 
 .detective-tool {
+  /* Small also for a finger, because it would cover the owl. */
+  --size-element-sm: 1.75rem;
+
   background: var(--color-background-popover);
   border: 1px solid var(--color-border);
   border-radius: 50%;
@@ -140,6 +143,14 @@
   right: calc(var(--size) / 2 - 0.4375rem);
   rotate: 45deg;
   width: 0.875rem;
+}
+
+/* A phone on its side is lower than some of these texts are long. */
+@media (max-height: 30rem) {
+  .bubble {
+    max-height: calc(100dvh - var(--size) - 3.5rem);
+    overflow-y: auto;
+  }
 }
 
 /* The chat. Only the conversation scrolls, so the question stays in view. */

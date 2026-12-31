@@ -113,7 +113,7 @@ export const detective = {
     },
     map: {
       name: "Map",
-      text: "The scene from above: every site that we test, and its pages. Drag to move around, use the buttons to zoom, and click a page to see its test cases.",
+      text: "The scene from above: every site that we test, and its pages. On a wide screen, drag to move around and use the buttons to zoom. Choose a page to see its test cases.",
       questions: [EXPLAIN, MOST_BUGS],
     },
     launcher: {

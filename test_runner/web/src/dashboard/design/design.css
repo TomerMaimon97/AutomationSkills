@@ -93,6 +93,28 @@
   stroke-width: 1.5;
 }
 
+/* On a phone the drawing is as wide as its card and its text larger, or nobody could read it. */
+@media (max-width: 40rem) {
+  .design-steps .drawing {
+    border-radius: 0;
+    margin-inline: calc(-1 * var(--spacing-4));
+    max-width: none;
+    width: calc(100% + 2 * var(--spacing-4));
+  }
+
+  .drawing text {
+    font-size: 14.5px;
+  }
+}
+
+/* Closer letters keep the longest name inside its box. */
+@media (max-width: 22rem) {
+  .drawing text {
+    font-size: 16.5px;
+    letter-spacing: -0.09em;
+  }
+}
+
 @media (min-width: 60rem) {
   .design {
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);

@@ -100,6 +100,21 @@
   scroll-margin-block-start: var(--rest);
 }
 
+@media (pointer: coarse) {
+  .section-menu {
+    --row: 2.75rem;
+
+    padding-block: var(--spacing-1);
+  }
+}
+
+/* The header scrolls away on a phone on its side, so the row takes its place. */
+@media (max-height: 30rem) and (max-width: 64rem) {
+  .story {
+    --top: 0px;
+  }
+}
+
 /* A short section fills the window, so that the next one waits out of sight. */
 .story:not(.compact) .story-section {
   align-content: center;

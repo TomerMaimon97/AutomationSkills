@@ -25,7 +25,16 @@ import { nameOf, SITES, words } from "../kinds/kind";
 import { useLanguage } from "../language/Language";
 import type { Texts } from "../language/en";
 
-type MapNode = Node<{ name: string; note: string; href: string; kind: "site" | "page" }, "box">;
+interface MapBox {
+  name: string;
+  note: string;
+  href: string;
+  kind: "site" | "page";
+  /** On a phone, where the pages of a site stand below it. */
+  isStacked: boolean;
+  [key: string]: unknown;
+}
+type MapNode = Node<MapBox, "box">;
 
 // The size of a node is also in app.css.
 const WIDTH = 272;
@@ -36,7 +45,10 @@ const ROW = HEIGHT + 12;
 const PAGES_AT = WIDTH + 64;
 const NEXT_COLUMN = PAGES_AT + WIDTH + 64;
 const SITE_GAP = 32;
-const PHONE = "(max-width: 40rem)";
+/** How far a page stands from the edge when it is below its site. */
+const INDENT = 32;
+/** Also a phone on its side, which is wide but too low for a drawing to move around in. */
+const PHONE = "(max-width: 40rem), (max-height: 30rem) and (max-width: 64rem)";
 
 function note(cases: number, automated: number, bugs: number, { counts, shell }: Texts): string {
   const parts = [
@@ -47,12 +59,12 @@ function note(cases: number, automated: number, bugs: number, { counts, shell }:
   return parts.filter(Boolean).join(", ");
 }
 
-/** Each site with its pages beside it, in columns as tall as the largest site, or one on a phone. */
+/** Each site with its pages beside it, in columns as tall as the largest site, or below it on a phone. */
 function draw(
   pages: PageSummary[],
   isStacked: boolean,
   texts: Texts,
-): { nodes: MapNode[]; edges: Edge[] } {
+): { nodes: MapNode[]; edges: Edge[]; height: number } {
   const nodes: MapNode[] = [];
   const edges: Edge[] = [];
   const rows = SITES.map((site) => pages.filter((page) => page.site === site).length);
@@ -73,41 +85,51 @@ function draw(
       id: site,
       type: "box",
       measured: MEASURED,
-      position: { x: left, y: top + ((own.length - 1) * ROW) / 2 },
+      position: { x: left, y: isStacked ? top : top + ((own.length - 1) * ROW) / 2 },
       data: {
         name: nameOf(site),
         note: note(sum("cases"), sum("automated"), sum("open_bugs"), texts),
         href: `/?${new URLSearchParams({ site })}`,
         kind: "site",
+        isStacked,
       },
     });
+    if (isStacked) top += ROW;
     own.forEach((page, index) => {
       const id = `${site}/${page.page}`;
       nodes.push({
         id,
         type: "box",
         measured: MEASURED,
-        position: { x: left + PAGES_AT, y: top + index * ROW },
+        position: { x: left + (isStacked ? INDENT : PAGES_AT), y: top + index * ROW },
         data: {
           name: words(page.page),
           note: note(page.cases, page.automated, page.open_bugs, texts),
           href: `/cases?${new URLSearchParams({ site, page_name: page.page })}`,
           kind: "page",
+          isStacked,
         },
       });
       const ariaLabel = texts.common.drawing.line(nameOf(site), words(page.page));
-      edges.push({ id, source: site, target: id, ariaLabel });
+      edges.push({
+        id,
+        source: site,
+        target: id,
+        ariaLabel,
+        ...(isStacked && { type: "smoothstep" }),
+      });
     });
     top += own.length * ROW + SITE_GAP;
   }
-  return { nodes, edges };
+  return { nodes, edges, height: top };
 }
 
 function Box({ data, positionAbsoluteX: x, positionAbsoluteY: y }: NodeProps<MapNode>) {
   const { getZoom, setCenter } = useReactFlow();
-  // Someone who walks through the links with the keyboard always sees the current one.
+  // Someone who walks through the links with the keyboard always sees the current one. On a phone
+  // the page itself scrolls there.
   const show = (event: FocusEvent) => {
-    if (event.target.matches(":focus-visible"))
+    if (!data.isStacked && event.target.matches(":focus-visible"))
       void setCenter(x + WIDTH / 2, y + HEIGHT / 2, { zoom: getZoom() });
   };
   return (
@@ -119,7 +141,7 @@ function Box({ data, positionAbsoluteX: x, positionAbsoluteY: y }: NodeProps<Map
         {data.note}
       </Text>
       <Handle type="target" position={Position.Left} />
-      <Handle type="source" position={Position.Right} />
+      <Handle type="source" position={data.isStacked ? Position.Bottom : Position.Right} />
     </div>
   );
 }
@@ -134,13 +156,12 @@ export function MapPage() {
   const { data, error, reload } = useLoaded<PageSummary[]>("/api/dashboard");
   const isPhone = window.matchMedia(PHONE).matches;
   const pages = data?.filter((page) => !site || page.site === site);
-  const { nodes, edges } = draw(pages ?? [], isPhone, texts);
+  const { nodes, edges, height } = draw(pages ?? [], isPhone, texts);
   const [pointed, setPointed] = useState<string | null>(null);
   // A page lies beside its site: "toolshop/home" is a page of "toolshop".
   const isBeside = (id: string) =>
     id === pointed || id.startsWith(`${pointed}/`) || Boolean(pointed?.startsWith(`${id}/`));
   const classOf = (id: string) => (pointed ? (isBeside(id) ? "map-near" : "map-far") : "");
-  const first = nodes[0]?.id;
   return (
     <VStack gap={6}>
       <VStack gap={1}>
@@ -160,7 +181,8 @@ export function MapPage() {
       )}
       {!error && nodes.length > 0 && (
         <div
-          className="map"
+          className={isPhone ? "map stacked" : "map"}
+          style={isPhone ? { height } : undefined}
           // Its lines run from left to right in every language.
           dir="ltr"
           onFocus={({ target }) =>
@@ -182,13 +204,11 @@ export function MapPage() {
             nodeTypes={NODE_TYPES}
             ariaLabelConfig={mapLabels(texts)}
             fitView
-            fitViewOptions={{
-              maxZoom: 1,
-              // A phone starts at the first site, because all of them would be too small to read.
-              ...(isPhone && {
-                nodes: nodes.filter(({ id }) => id === first || id.startsWith(`${first}/`)),
-              }),
-            }}
+            fitViewOptions={{ maxZoom: 1, ...(isPhone && { padding: 0.01 }) }}
+            // On a phone everything is there, one below the other, so a finger scrolls the page.
+            panOnDrag={!isPhone}
+            zoomOnPinch={!isPhone}
+            zoomOnDoubleClick={!isPhone}
             minZoom={0.2}
             nodesDraggable={false}
             nodesConnectable={false}
@@ -199,7 +219,7 @@ export function MapPage() {
             zoomOnScroll={false}
             preventScrolling={false}
           >
-            <Controls showInteractive={false} />
+            {!isPhone && <Controls showInteractive={false} />}
           </ReactFlow>
         </div>
       )}

@@ -33,6 +33,44 @@ body {
   padding: 0 var(--spacing-4) var(--spacing-2);
 }
 
+/* A finger needs a larger target than a mouse. */
+@media (pointer: coarse) {
+  :root {
+    --size-element-sm: 2.75rem;
+    --size-element-md: 2.75rem;
+    --size-element-lg: 2.75rem;
+  }
+
+  /* A label only looks like a button. */
+  .astryx-token {
+    --size-element-sm: 1.75rem;
+    --size-element-md: 2rem;
+    --size-element-lg: 2.25rem;
+  }
+
+  .astryx-collapsible-trigger {
+    min-height: 2.75rem;
+  }
+
+  /* The header stays in view, so its switches are a little lower. */
+  [role="banner"] {
+    --size-element-sm: 2.25rem;
+  }
+
+  /* An iPhone zooms in on a field with smaller text, and stays there. */
+  input,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* A phone on its side is too low for a header that stays in view. */
+@media (max-height: 30rem) and (max-width: 64rem) {
+  .astryx-app-shell-header {
+    position: static;
+  }
+}
+
 /* The current page has a fill with a line below it, both in one picture so that they slide as one. */
 [role="banner"] {
   --mark:
@@ -714,6 +752,19 @@ button.legend[aria-pressed="false"] > [data-status] {
 
 .map .react-flow__handle {
   visibility: hidden;
+}
+
+/* On a phone the pages stand below their site, and a finger scrolls the page instead of the map. */
+.map.stacked {
+  border: 0;
+}
+
+.map.stacked :is(.react-flow, .react-flow__renderer, .react-flow__pane) {
+  touch-action: auto;
+}
+
+.map.stacked .react-flow__handle-bottom {
+  left: 0.5625rem;
 }
 
 /* The nodes cannot be selected, which would also switch off their links. */

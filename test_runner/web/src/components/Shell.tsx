@@ -14,8 +14,8 @@ import {
   UserRound,
   Waypoints,
 } from "lucide-react";
-import { Suspense, ViewTransition } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Suspense, useLayoutEffect, ViewTransition } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router";
 
 import { SiteProvider, useSite } from "../api/site";
 import { DetectiveProvider } from "../detective/Detective";
@@ -52,10 +52,17 @@ export function Shell() {
 
 function Frame() {
   const { pathname } = useLocation();
+  const navigation = useNavigationType();
   const { onSite } = useSite();
   const { shell } = useLanguage().texts;
   const isNarrow = useMediaQuery(NARROW);
   const isTight = useMediaQuery(TIGHT);
+
+  // A new page starts at its top, and so at its first section. Going back or reloading is "POP",
+  // where the browser returns to the old place. A filter changes no path, so nothing moves.
+  useLayoutEffect(() => {
+    if (navigation !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
   return (
     <AppShell
       height="auto"

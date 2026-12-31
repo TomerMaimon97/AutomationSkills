@@ -17,6 +17,12 @@
   text-align: start;
 }
 
+@media (pointer: coarse) {
+  .chip {
+    min-height: 2.75rem;
+  }
+}
+
 .chip:hover {
   border-color: var(--color-text-primary);
 }

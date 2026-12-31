@@ -167,6 +167,12 @@
   width: 100%;
 }
 
+@media (pointer: coarse) {
+  .live-steps button {
+    min-height: 2.25rem;
+  }
+}
+
 .live-steps button:hover {
   color: var(--color-text-primary);
 }
