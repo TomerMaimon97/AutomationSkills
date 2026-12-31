@@ -5,14 +5,16 @@ import type { CSSProperties } from "react";
 import type { PageSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { useSeen } from "../components/useSeen";
-import { label } from "../components/Value";
-import { counted, SITES, words } from "../kinds/kind";
+import { nameOf, SITES, words } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
 import { add, automatedShare } from "./totals";
 
 /** The sites, or the pages of the chosen site, as tiles filled to their automated share. */
 export function Coverage({ pages }: { pages: PageSummary[] }) {
   const { site } = useSite();
+  const { texts } = useLanguage();
+  const { coverage, figures } = texts.dashboard;
   const { ref, isSeen } = useSeen<HTMLUListElement>();
   const tiles = site
     ? pages.map((page) => ({
@@ -20,8 +22,8 @@ export function Coverage({ pages }: { pages: PageSummary[] }) {
         href: `/cases?${new URLSearchParams({ site, page_name: page.page })}`,
         totals: add([page]),
       }))
-    : SITES.map(({ value }) => ({
-        name: label(value, SITES),
+    : SITES.map((value) => ({
+        name: nameOf(value),
         href: `/?${new URLSearchParams({ site: value })}`,
         totals: add(pages.filter((page) => page.site === value)),
       }));
@@ -29,15 +31,11 @@ export function Coverage({ pages }: { pages: PageSummary[] }) {
   return (
     <Section
       id="coverage"
-      title="What the tests cover"
-      text={
-        site
-          ? "The fuller a page, the more of its cases are automated. Choose one to see its cases."
-          : "The fuller a site, the more of its cases are automated. Choose one to see its pages."
-      }
+      title={coverage.title}
+      text={site ? coverage.ofSite : coverage.ofAll}
     >
       {tiles.length === 0 ? (
-        <Text color="secondary">This site has no test cases yet.</Text>
+        <Text color="secondary">{texts.common.noCasesOnSite}</Text>
       ) : (
         <ul ref={ref} className="tiles" data-seen={isSeen || undefined}>
           {tiles.map(({ name, href, totals }, index) => {
@@ -53,10 +51,10 @@ export function Coverage({ pages }: { pages: PageSummary[] }) {
                 </Link>
                 <span className="coverage-share">{totals.cases ? `${share}%` : "–"}</span>
                 <Text hasTabularNumbers>
-                  {totals.automated} of {counted(totals.cases, "case")}
+                  {figures.ofCases(totals.automated, totals.cases)}
                 </Text>
                 <Text hasTabularNumbers>
-                  {totals.open_bugs ? counted(totals.open_bugs, "open bug") : "No open bugs"}
+                  {coverage.openBugs(totals.open_bugs)}
                 </Text>
               </li>
             );

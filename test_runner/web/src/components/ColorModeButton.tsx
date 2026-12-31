@@ -2,11 +2,13 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Moon, Sun } from "lucide-react";
 
+import { useLanguage } from "../language/Language";
 import { useColorMode } from "../theme/ColorMode";
 
 export function ColorModeButton() {
   const { isDark, toggle } = useColorMode();
-  const label = isDark ? "Use light colours" : "Use dark colours";
+  const { shell } = useLanguage().texts;
+  const label = isDark ? shell.useLight : shell.useDark;
   return (
     <IconButton
       variant="ghost"

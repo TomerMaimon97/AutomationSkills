@@ -4,41 +4,43 @@ import { Text } from "@astryxdesign/core/Text";
 import type { PageSummary, RunSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { CountUp } from "../components/CountUp";
-import { counted } from "../kinds/kind";
 import { resultCount, runTime, target } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 import { add, automatedShare } from "./totals";
 
 /** The four numbers that matter most. */
 export function Figures({ pages, runs }: { pages: PageSummary[]; runs: RunSummary[] }) {
   const run = runs[0];
   const { onSite } = useSite();
+  const language = useLanguage();
+  const { figures } = language.texts.dashboard;
   const totals = add(pages);
   const { cases, automated, open_bugs } = totals;
   const withBugs = pages.filter((page) => page.open_bugs > 0).length;
   return (
     <dl className="figures">
       <Figure
-        name="Test cases"
+        name={figures.cases}
         value={String(cases)}
         href={onSite("/cases")}
-        note={`On ${counted(pages.filter((page) => page.cases > 0).length, "page")}`}
+        note={figures.onPages(pages.filter((page) => page.cases > 0).length)}
       />
       <Figure
-        name="Automated"
-        value={cases ? `${automatedShare(totals)}%` : "None"}
-        note={`${automated} of ${counted(cases, "case")}`}
+        name={figures.automated}
+        value={cases ? `${automatedShare(totals)}%` : language.texts.common.none}
+        note={figures.ofCases(automated, cases)}
       />
       <Figure
-        name="Open bugs"
+        name={figures.openBugs}
         value={String(open_bugs)}
         href={onSite("/bugs")}
-        note={`On ${counted(withBugs, "page")}`}
+        note={figures.onPages(withBugs)}
       />
       <Figure
-        name="Tests in the latest run"
-        value={run ? String(resultCount(run)) : "No runs"}
+        name={figures.latestRun}
+        value={run ? String(resultCount(run)) : figures.noRuns}
         {...(run && { href: `/runs/${run.id}` })}
-        note={run ? `${target(run)}, in ${runTime(run)}` : "None uploaded yet"}
+        note={run ? figures.runIn(target(run, language), runTime(run, language)) : figures.noneUploaded}
       />
     </dl>
   );

@@ -1,9 +1,12 @@
 import type { ResultStatus } from "../api/client";
-import { label } from "../components/Value";
-import { SITES } from "../kinds/kind";
+import { nameOf } from "../kinds/kind";
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
-import { DEMO, type FinishedLaunch } from "./finished";
+import type { FinishedLaunch } from "./finished";
 import type { Slot } from "./schedule";
+
+/** Reports are always in English. */
+const { texts } = ENGLISH;
 
 /** Allure's own report without results, made by `npm run report`. */
 const EMPTY_REPORT = "/allure-report.txt";
@@ -331,10 +334,10 @@ export async function allureReport(launch: FinishedLaunch): Promise<string> {
   const answer = await fetch(EMPTY_REPORT).catch(() => undefined);
   const page = answer?.ok ? await answer.text() : "";
   if (!PLACES.every((place) => page.includes(place))) {
-    throw new Error("Allure's report could not be loaded. Try again.");
+    throw new Error("report");
   }
   const { settings, slots, startedAt, length } = launch;
-  const name = `${label(settings.site, SITES)} on ${settings.environment} (simulated)`;
+  const name = `${nameOf(settings.site)} on ${settings.environment} (simulated)`;
   const start = startedAt.getTime();
   const summary = { start, stop: Math.round(start + length), duration: Math.round(length) };
   const tests = slots
@@ -358,7 +361,7 @@ export async function allureReport(launch: FinishedLaunch): Promise<string> {
     defaultSection: "",
   };
   const environment: [string, string][] = [
-    ["Run", DEMO],
+    ["Run", texts.launcher.demo],
     ["Site", settings.site],
     ["Environment", settings.environment],
     ["Browser", settings.browser],

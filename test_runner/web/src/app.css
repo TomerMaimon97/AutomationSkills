@@ -5,7 +5,9 @@
 @import "@fontsource-variable/red-hat-text";
 @import "@fontsource-variable/red-hat-display";
 @import "@fontsource-variable/red-hat-mono";
+@import "@fontsource-variable/heebo";
 @import "./theme/furrow.css";
+@import "./language/language.css";
 
 html,
 body {
@@ -26,7 +28,8 @@ body {
 
 /* The menu draws the header once more, and must not repeat the switch. */
 [role="banner"] .site-row {
-  display: block;
+  display: flex;
+  gap: var(--spacing-2);
   padding: 0 var(--spacing-4) var(--spacing-2);
 }
 

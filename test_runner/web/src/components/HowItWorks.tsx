@@ -5,31 +5,33 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Bug, CirclePlay, ClipboardList, FileCode } from "lucide-react";
 
 import { useSite } from "../api/site";
+import { useLanguage } from "../language/Language";
 import { useSeen } from "./useSeen";
 
 const STEPS = [
-  { icon: ClipboardList, name: "Test case", path: "/cases", text: "Says what to check on a page, and why." },
-  { icon: FileCode, name: "Automated test", path: "/plans", text: "Checks it with Playwright, under the case's ID." },
-  { icon: CirclePlay, name: "Test run", path: "/runs", text: "Uploads how every test ended." },
-  { icon: Bug, name: "Bug", path: "/bugs", text: "Records a real defect, linked to the cases that it affects." },
-];
+  { icon: ClipboardList, id: "case", path: "/cases" },
+  { icon: FileCode, id: "test", path: "/plans" },
+  { icon: CirclePlay, id: "run", path: "/runs" },
+  { icon: Bug, id: "bug", path: "/bugs" },
+] as const;
 
 /** How the records on this website belong together. */
 export function HowItWorks() {
   const { ref, isSeen } = useSeen<HTMLOListElement>();
   const { onSite } = useSite();
+  const { steps } = useLanguage().texts.dashboard.howItWorks;
   return (
     <ol ref={ref} className="how" data-seen={isSeen || undefined}>
-      {STEPS.map(({ icon, name, path, text }) => (
-        <li key={name}>
+      {STEPS.map(({ icon, id, path }) => (
+        <li key={id}>
           <span className="how-icon">
             <Icon icon={icon} />
           </span>
           <VStack gap={0}>
             <Link color="primary" weight="medium" href={onSite(path)}>
-              {name}
+              {steps[id].name}
             </Link>
-            <Text color="secondary">{text}</Text>
+            <Text color="secondary">{steps[id].text}</Text>
           </VStack>
         </li>
       ))}

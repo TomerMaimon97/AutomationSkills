@@ -27,16 +27,20 @@ import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Result } from "../components/Result";
-import { automation, FieldValue, label, read } from "../components/Value";
+import { automation, FieldValue, read } from "../components/Value";
 import { VisitorNote } from "../components/VisitorNote";
-import { words, type Field, type Kind } from "../kinds/kind";
-import { moment, target } from "../kinds/runs";
+import { options, valueText, type Field, type Kind } from "../kinds/kind";
+import { target } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 
 /** Everything about one record. */
 export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { id = "" } = useParams();
   const { api } = useSession();
   const { onSite } = useSite();
+  const { texts } = useLanguage();
+  const own = texts.records[kind.path];
+  const { one, fields } = texts.records;
   const address = `/api/${kind.path}/${encodeURIComponent(id)}`;
   const { data: record, error, reload } = useLoaded<StoredRecord<C>>(address);
   const history = useLoaded<Revision<C>[]>(`${address}/history`);
@@ -76,15 +80,15 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     }
   };
 
-  const back = <Link href={onSite(`/${kind.path}`)}>{`All ${kind.many.toLowerCase()}`}</Link>;
+  const back = <Link href={onSite(`/${kind.path}`)}>{own.all}</Link>;
   if (error) {
     return (
       <VStack gap={4} hAlign="start">
         {back}
         <Problem
-          title={`This ${kind.one} could not be loaded`}
+          title={own.notLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       </VStack>
     );
@@ -92,7 +96,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   if (!record) return <Skeleton height={320} />;
 
   const { content } = record;
-  const texts = kind.fields.filter((field) => field.type === "text" && read(content, field.name));
+  const written = kind.fields.filter((field) => field.type === "text" && read(content, field.name));
   const facts = kind.fields.filter(
     (field) => !["text", "steps"].includes(field.type) && !["title", "status"].includes(field.name),
   );
@@ -102,52 +106,55 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
         {back}
         <Text type="code" color="secondary">
           {record.id}
-          {content.archived ? ", archived" : ""}
+          {content.archived ? `, ${one.archived}` : ""}
         </Text>
         <Heading level={1} wordBreak="break-word">
-          {content.title}
+          <bdi>{content.title}</bdi>
         </Heading>
         <HStack gap={2} wrap="wrap" vAlign="end">
           <div ref={status} className="saved">
             <Selector
-              label="Status"
+              label={fields.status}
               width={144}
-              options={kind.fields.find((field) => field.name === "status")?.options ?? []}
+              options={options(
+                kind.fields.find((field) => field.name === "status")?.options ?? [],
+                texts,
+              )}
               value={String(read(content, "status"))}
               onChange={(value) => void save({ ...content, status: value })}
             />
           </div>
-          <Button label="Edit" variant="primary" href={`/${kind.path}/${record.id}/edit`} />
+          <Button label={one.edit} variant="primary" href={`/${kind.path}/${record.id}/edit`} />
           <Button
-            label={content.archived ? "Bring back" : "Archive"}
+            label={content.archived ? one.bringBack : one.archive}
             clickAction={() => save({ ...content, archived: !content.archived })}
           />
-          <Button label="Remove" variant="ghost" onClick={() => setIsRemoving(true)} />
+          <Button label={texts.actions.remove} variant="ghost" onClick={() => setIsRemoving(true)} />
         </HStack>
         <VisitorNote />
       </VStack>
       {refusal && (
         <Problem
-          title="Nothing was changed"
+          title={one.nothingChanged}
           error={refusal}
-          action={{ label: "Reload", onClick: refresh }}
+          action={{ label: one.reload, onClick: refresh }}
         />
       )}
 
       <AlertDialog
         isOpen={isRemoving}
         onOpenChange={setIsRemoving}
-        title={`Remove ${record.id}?`}
-        description={`It disappears only in this browser. To bring it back, choose Undo all my changes in the list of ${kind.many.toLowerCase()}, which undoes your other changes too. A ${kind.one} that you added yourself is gone for good.`}
-        actionLabel="Remove"
+        title={one.removeOne(record.id)}
+        description={own.removal}
+        actionLabel={texts.actions.remove}
         onAction={remove}
       />
 
       <Facts fields={facts} record={record} />
-      {texts.map((field) => (
+      {written.map((field) => (
         <VStack key={field.name} gap={1}>
-          <Heading level={2}>{field.label}</Heading>
-          <p className="written">{String(read(content, field.name))}</p>
+          <Heading level={2}>{fields[field.name]}</Heading>
+          <p className="written" dir="auto">{String(read(content, field.name))}</p>
         </VStack>
       ))}
       <Steps steps={(read(content, "steps") as CaseStep[] | undefined) ?? []} />
@@ -163,17 +170,18 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
 }
 
 function Facts({ fields, record }: { fields: Field[]; record: StoredRecord<Content> }) {
+  const { texts } = useLanguage();
   return (
     <MetadataList columns="multi">
       {fields.map((field) => (
-        <MetadataListItem key={field.name} label={field.label}>
+        <MetadataListItem key={field.name} label={texts.records.fields[field.name]}>
           <FieldValue field={field} value={read(record.content, field.name)} />
         </MetadataListItem>
       ))}
       {"level" in record.content && (
-        <MetadataListItem label="Automation">
+        <MetadataListItem label={texts.records.fields.automation}>
           <Text type={record.linked_test ? "code" : "body"} wordBreak="break-all">
-            {record.linked_test ?? label(automation(record))}
+            {record.linked_test ?? valueText(automation(record), texts)}
           </Text>
         </MetadataListItem>
       )}
@@ -182,11 +190,12 @@ function Facts({ fields, record }: { fields: Field[]; record: StoredRecord<Conte
 }
 
 function Steps({ steps }: { steps: CaseStep[] }) {
+  const { fields, one } = useLanguage().texts.records;
   if (steps.length === 0) return null;
   const rows = steps.map((step, index) => ({ number: String(index + 1), ...step }));
   return (
     <VStack gap={2}>
-      <Heading level={2}>Steps</Heading>
+      <Heading level={2}>{fields.steps}</Heading>
       <div className="register">
         <Table
           data={rows}
@@ -194,18 +203,18 @@ function Steps({ steps }: { steps: CaseStep[] }) {
           density="compact"
           verticalAlign="top"
           columns={[
-            { key: "number", header: "Step", width: pixel(64) },
+            { key: "number", header: one.step, width: pixel(64) },
             {
               key: "action",
-              header: "Action",
+              header: one.action,
               width: proportional(1, { minWidth: 200 }),
-              renderCell: (step) => <p className="written">{step.action}</p>,
+              renderCell: (step) => <p className="written" dir="auto">{step.action}</p>,
             },
             {
               key: "expected",
-              header: "Expected result",
+              header: fields.expected,
               width: proportional(1, { minWidth: 200 }),
-              renderCell: (step) => <p className="written">{step.expected}</p>,
+              renderCell: (step) => <p className="written" dir="auto">{step.expected}</p>,
             },
           ]}
         />
@@ -215,18 +224,19 @@ function Steps({ steps }: { steps: CaseStep[] }) {
 }
 
 function RelatedBugs({ id }: { id: string }) {
+  const { texts } = useLanguage();
   const { data } = useLoaded<RecordList<BugContent>>(
     `/api/bugs?test_case=${encodeURIComponent(id)}`,
   );
   if (!data || data.total === 0) return null;
   return (
     <VStack gap={2}>
-      <Heading level={2}>Bugs</Heading>
+      <Heading level={2}>{texts.records.bugs.many}</Heading>
       {data.items.map((bug) => (
         <HStack key={bug.id} gap={3} wrap="wrap">
           <Text type="code">{bug.id}</Text>
-          <Link href={`/bugs/${bug.id}`}>{bug.content.title}</Link>
-          <Text color="secondary">{words(bug.content.status ?? "open")}</Text>
+          <Link href={`/bugs/${bug.id}`}><bdi>{bug.content.title}</bdi></Link>
+          <Text color="secondary">{valueText(bug.content.status ?? "open", texts)}</Text>
         </HStack>
       ))}
     </VStack>
@@ -234,18 +244,19 @@ function RelatedBugs({ id }: { id: string }) {
 }
 
 function LatestResults({ id }: { id: string }) {
+  const language = useLanguage();
   const { data } = useLoaded<CaseResult[]>(`/api/cases/${encodeURIComponent(id)}/results`);
   if (!data || data.length === 0) return null;
   return (
     <VStack gap={2}>
-      <Heading level={2}>Latest results</Heading>
+      <Heading level={2}>{language.texts.records.one.latestResults}</Heading>
       <VStack as="ul" gap={2}>
         {data.map(({ run, status }, index) => (
           <li key={index}>
             <HStack gap={3} wrap="wrap">
               <Result status={status} />
-              <Link href={`/runs/${run.id}`}>{moment(run.started_at)}</Link>
-              <Text color="secondary">{target(run)}</Text>
+              <Link href={`/runs/${run.id}`}>{language.format.moment(run.started_at)}</Link>
+              <Text color="secondary">{target(run, language)}</Text>
             </HStack>
           </li>
         ))}
@@ -260,26 +271,30 @@ function History<C extends Content>(props: {
   onRestore: (content: C) => Promise<void>;
 }) {
   const { revisions, current, onRestore } = props;
+  const { texts, format } = useLanguage();
+  const { one } = texts.records;
   return (
     <VStack gap={2}>
-      <Heading level={2}>History</Heading>
+      <Heading level={2}>{one.history}</Heading>
       <VStack as="ol" gap={2}>
         {revisions.map((revision) => (
           <li key={revision.version}>
             <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={3} align="center">
-              <Text hasTabularNumbers>Version {revision.version}</Text>
+              <Text hasTabularNumbers>{one.version(revision.version)}</Text>
               <Text color="secondary">
-                {words(revision.author)}, {moment(revision.saved_at)}
+                <bdi>{valueText(revision.author, texts)}</bdi>, {format.moment(revision.saved_at)}
               </Text>
-              <Text>{revision.content.title}</Text>
+              <Text>
+                <bdi>{revision.content.title}</bdi>
+              </Text>
               {revision.version !== current ? (
                 <Button
                   size="sm"
-                  label={`Restore version ${revision.version}`}
+                  label={one.restore(revision.version)}
                   clickAction={() => onRestore(revision.content)}
                 />
               ) : (
-                <Text color="secondary">Current</Text>
+                <Text color="secondary">{one.current}</Text>
               )}
             </Grid>
           </li>

@@ -26,7 +26,7 @@ const SiteContext = createContext<ChosenSite | null>(null);
 function kept(): Site {
   try {
     const site = sessionStorage.getItem(KEY);
-    return SITES.some(({ value }) => value === site) ? (site as SiteName) : "";
+    return SITES.includes(site ?? "") ? (site as SiteName) : "";
   } catch {
     return ""; // The browser blocks storage.
   }

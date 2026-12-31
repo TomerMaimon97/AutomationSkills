@@ -8,9 +8,9 @@ import type { BugContent, PageSummary, StoredRecord } from "../api/client";
 import { useSite } from "../api/site";
 import { useAll } from "../api/useAll";
 import { Bar } from "../components/Bar";
-import { label } from "../components/Value";
 import { SOURCES } from "../kinds/bugs";
-import { counted, SITES, words } from "../kinds/kind";
+import { nameOf, options, words } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
 
 const MOST_PAGES = 8;
@@ -31,12 +31,14 @@ function perPage(bugs: BugContent[]): PageBugs[] {
 /** Where the open bugs are: in which part of the sites, and on which pages. */
 export function Bugs({ pages }: { pages: PageSummary[] }) {
   const { site, onSite } = useSite();
+  const { texts } = useLanguage();
+  const { bugs } = texts.dashboard;
   const { items } = useAll<StoredRecord<BugContent>>(onSite("/api/bugs"));
   const [chosen, setChosen] = useState(ALL);
   const open = (items ?? [])
     .map(({ content }) => content)
     .filter(({ status, archived }) => OPEN.includes(status) && !archived);
-  const sources = SOURCES.map((source) => ({
+  const sources = options(SOURCES, texts).map((source) => ({
     ...source,
     count: open.filter((bug) => bug.source === source.value).length,
   })).filter(({ count }) => count > 0);
@@ -52,8 +54,8 @@ export function Bugs({ pages }: { pages: PageSummary[] }) {
   return (
     <Section
       id="bugs"
-      title="Where the bugs are"
-      text="Real defects found while testing, by the part of the site at fault and by page."
+      title={bugs.title}
+      text={bugs.text}
     >
       {sources.length > 0 && (
         <VStack gap={3}>
@@ -71,8 +73,8 @@ export function Bugs({ pages }: { pages: PageSummary[] }) {
             </Bar>
           </div>
           <div className="choice wide-choice">
-            <SegmentedControl label="Part of the site at fault" value={source} onChange={choose}>
-              <SegmentedControlItem value={ALL} label={`All ${open.length}`} />
+            <SegmentedControl label={bugs.part} value={source} onChange={choose}>
+              <SegmentedControlItem value={ALL} label={texts.runs.allResults(open.length)} />
               {sources.map(({ value, label: name, count }) => (
                 <SegmentedControlItem
                   key={value}
@@ -101,7 +103,7 @@ export function Bugs({ pages }: { pages: PageSummary[] }) {
                 >
                   {words(page)}
                 </Link>
-                {!site && <Text color="secondary">{label(of, SITES)}</Text>}
+                {!site && <Text color="secondary">{nameOf(of)}</Text>}
               </VStack>
               <Bar>
                 <span data-source={source} style={{ flexGrow: open_bugs }} />
@@ -112,9 +114,9 @@ export function Bugs({ pages }: { pages: PageSummary[] }) {
           </ViewTransition>
         ))}
       </ul>
-      {rows.length === 0 && <Text color="secondary">No open bugs.</Text>}
+      {rows.length === 0 && <Text color="secondary">{bugs.none}</Text>}
       {rows.length > MOST_PAGES && (
-        <Link href={onSite("/bugs")}>{`${counted(rows.length - MOST_PAGES, "more page")} with bugs`}</Link>
+        <Link href={onSite("/bugs")}>{bugs.more(rows.length - MOST_PAGES)}</Link>
       )}
     </Section>
   );

@@ -13,71 +13,64 @@ import {
 import { folder } from "../about/profile";
 import { Cards } from "../components/Cards";
 import { RepositoryFolders } from "../components/RepositoryFolders";
+import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
 
 const PRINCIPLES = [
   {
     icon: GitFork,
-    name: "Inheritance",
-    text: "Every page builds on one base page. Cases and bugs share one more, so what they have in common is written once.",
+    id: "inheritance",
     href: folder("src/pages/base"),
   },
   {
     icon: LockKeyhole,
-    name: "Encapsulation",
-    text: "A test calls “sign in”. Only the login page knows its fields and buttons, so a redesign changes one file.",
+    id: "encapsulation",
     href: folder("src/pages/saucedemo/login_page.py"),
   },
   {
     icon: Blocks,
-    name: "Composition",
-    text: "The checkout page is put together from four steps, and each is a class of its own.",
+    id: "composition",
     href: folder("src/components/checkout_page"),
   },
   {
     icon: Shapes,
-    name: "Abstraction",
-    text: "Checks need only something that acts like an answer, not a certain tool.",
+    id: "abstraction",
     href: folder("utilities/types/response.py"),
   },
   {
     icon: FileCheck,
-    name: "Single responsibility",
-    text: "One class per file, with one job. A unit test fails when a file holds more.",
+    id: "responsibility",
     href: folder("tests/unit/test_structure.py"),
   },
   {
     icon: Factory,
-    name: "Factory",
-    text: "One class, Verify, builds the right check for a page, an answer or a value.",
+    id: "factory",
     href: folder("utilities/verifications/verify.py"),
   },
   {
     icon: SquareStack,
-    name: "Facade",
-    text: "One manager per site gives a test everything it needs, and sets up each part only when used.",
+    id: "facade",
     href: folder("tests/fixtures/toolshop_manager.py"),
   },
   {
     icon: Plug,
-    name: "Adapter",
-    text: "Playwright, Locust and other tools sit behind our own classes, so one can be replaced in one place.",
+    id: "adapter",
     href: folder("utilities/integrations"),
   },
-];
+] as const;
 
 /** How the code is built, with a real file for each principle. */
 export function CodeDesign() {
+  const { code } = useLanguage().texts.dashboard;
   return (
     <Section
       id="code"
-      title="How the code is designed"
-      text="The project is object-oriented and follows the Page Object Model: a test says what to check, and classes know how. Each card opens the code that shows it."
+      title={code.title}
+      text={code.text}
     >
-      <Cards items={PRINCIPLES} />
+      <Cards items={PRINCIPLES.map((one) => ({ ...one, ...code.principles[one.id] }))} />
       <Text as="p" color="secondary">
-        Checked before every commit: strict types with mypy, code rules with Ruff, the size of files
-        and functions, and a scan for secrets.
+        {code.checked}
       </Text>
       <RepositoryFolders />
     </Section>

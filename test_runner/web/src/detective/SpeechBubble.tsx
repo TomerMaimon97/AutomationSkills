@@ -7,6 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useLanguage } from "../language/Language";
 import type { Guide } from "./guide";
 
 const KEY = "explained-pages";
@@ -52,6 +53,7 @@ interface BubbleProps {
 }
 
 export function SpeechBubble({ guide, onClose, onAsk }: BubbleProps) {
+  const { bubble } = useLanguage().texts.detective;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) onClose();
@@ -61,21 +63,21 @@ export function SpeechBubble({ guide, onClose, onAsk }: BubbleProps) {
   }, [onClose]);
   return (
     <>
-      <section className="bubble" aria-label={`About this page: ${guide.name}`}>
+      <section className="bubble" aria-label={bubble.label(guide.name)}>
         <VStack gap={2}>
           <HStack hAlign="between" vAlign="center">
             <Text weight="medium">{guide.name}</Text>
             <IconButton
               size="sm"
               variant="ghost"
-              label="Close the explanation"
+              label={bubble.close}
               icon={<Icon icon={X} size="sm" />}
               onClick={onClose}
             />
           </HStack>
           <Text as="p">{guide.text}</Text>
           <HStack>
-            <Button size="sm" label="Ask me something" onClick={onAsk} />
+            <Button size="sm" label={bubble.ask} onClick={onAsk} />
           </HStack>
         </VStack>
       </section>

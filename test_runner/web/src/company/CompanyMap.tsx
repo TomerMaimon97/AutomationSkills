@@ -28,7 +28,11 @@ import {
   route,
   WIDTH,
 } from "./layout";
-import { SERVICES, type ToolId } from "./services";
+import { mapLabels } from "../components/mapLabels";
+import { useLanguage } from "../language/Language";
+import type { Texts } from "../language/en";
+import { service, SERVICES, type ToolId } from "./services";
+import { stepTexts } from "./stories";
 import { LESS_MOTION, type Playing } from "./useStory";
 
 /** Beside the tools of the current step, and of the steps before it. */
@@ -45,7 +49,7 @@ type ToolNode = Node<
   },
   "tool"
 >;
-type HeadingNode = Node<{ name: string }, "heading">;
+type HeadingNode = Node<{ name: (typeof COLUMNS)[number] }, "heading">;
 type LineEdge = Edge<
   { path: string; state: State; isAgent: boolean; pulse: string | null; isLooping: boolean },
   "line"
@@ -56,6 +60,7 @@ const WIDE = 1100;
 
 function Tool({ data }: NodeProps<ToolNode>) {
   const { tool, note, state, isChosen, onChoose, nameAt } = data;
+  const { texts } = useLanguage();
   const { getZoom, setCenter } = useReactFlow();
   // Someone who walks through the tools with the keyboard always sees the current one.
   const show = (event: FocusEvent) => {
@@ -75,11 +80,11 @@ function Tool({ data }: NodeProps<ToolNode>) {
         onClick={onChoose}
         {...(!isWide && { onFocus: show })}
         {...(!isWide &&
-          tool === "agent" && { style: { justifyContent: "start", paddingInlineStart: nameAt } })}
+          tool === "agent" && { style: { justifyContent: "left", paddingLeft: nameAt } })}
       >
         <Icon icon={SERVICES[tool].icon} />
         <span>
-          <strong>{SERVICES[tool].name}</strong>
+          <strong>{service(tool, texts).name}</strong>
           {/* The key lets a new note arrive. */}
           <span key={note} className="company-note">
             {note}
@@ -93,7 +98,7 @@ function Tool({ data }: NodeProps<ToolNode>) {
 }
 
 function Heading({ data }: NodeProps<HeadingNode>) {
-  return <p className="company-heading">{data.name}</p>;
+  return <p className="company-heading">{useLanguage().texts.company.columns[data.name]}</p>;
 }
 
 function Line({ data }: EdgeProps<LineEdge>) {
@@ -129,7 +134,7 @@ interface Props {
   onChoose: (tool: ToolId | null) => void;
 }
 
-function draw({ playing, chosen, onChoose }: Props): {
+function draw({ playing, chosen, onChoose }: Props, texts: Texts): {
   nodes: (ToolNode | HeadingNode)[];
   edges: LineEdge[];
 } {
@@ -145,6 +150,10 @@ function draw({ playing, chosen, onChoose }: Props): {
     if (tool === step.from || tool === step.to) return "active";
     return reached.has(tool) ? "reached" : undefined;
   };
+  const noteOf = (tool: ToolId) => {
+    const last = past.findLast(({ to }) => to === tool);
+    return last ? stepTexts(story, last, texts).mark : service(tool, texts).role;
+  };
   const nodes = (Object.keys(SERVICES) as ToolId[]).map<ToolNode>((tool) => ({
     id: tool,
     type: "tool",
@@ -153,7 +162,7 @@ function draw({ playing, chosen, onChoose }: Props): {
     position: place(tool),
     data: {
       tool,
-      note: past.findLast(({ to }) => to === tool)?.mark ?? SERVICES[tool].role,
+      note: noteOf(tool),
       state: toolState(tool),
       isChosen: tool === chosen,
       onChoose: () => onChoose(tool === chosen ? null : tool),
@@ -177,6 +186,10 @@ function draw({ playing, chosen, onChoose }: Props): {
       type: "line",
       source: ends[0],
       target: ends[1],
+      ariaLabel: texts.common.drawing.line(
+        service(ends[0], texts).name,
+        service(ends[1], texts).name,
+      ),
       zIndex: state === "active" ? 1 : 0,
       data: {
         path: route(...ends),
@@ -223,7 +236,8 @@ function useCamera({ playing, chosen }: Props) {
 }
 
 function Drawing(props: Props) {
-  const { nodes, edges } = draw(props);
+  const { texts } = useLanguage();
+  const { nodes, edges } = draw(props, texts);
   useCamera(props);
   const isWide = useViewportStore(({ width }) => width >= WIDE);
   return (
@@ -232,6 +246,7 @@ function Drawing(props: Props) {
       edges={edges}
       nodeTypes={NODE_TYPES}
       edgeTypes={EDGE_TYPES}
+      ariaLabelConfig={mapLabels(texts)}
       minZoom={0.3}
       maxZoom={1.5}
       nodesDraggable={false}
@@ -254,7 +269,8 @@ function Drawing(props: Props) {
 /** All the tools of the company, and the way of the story between them. */
 export function CompanyMap(props: Props) {
   return (
-    <div className="company-map" style={{ "--full-width": `${FULL_WIDTH}px` } as CSSProperties}>
+    // Its lines run from left to right in every language.
+    <div dir="ltr" className="company-map" style={{ "--full-width": `${FULL_WIDTH}px` } as CSSProperties}>
       <ReactFlowProvider>
         <Drawing {...props} />
       </ReactFlowProvider>

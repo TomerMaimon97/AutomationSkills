@@ -11,7 +11,7 @@ const AGENT_AT = ROWS * ROW + 40;
 const LANE = 14;
 export const HEADINGS_AT = -112;
 
-export const COLUMNS = ["Plan", "Build", "Run", "Results", "Tell", "Release"];
+export const COLUMNS = ["plan", "build", "run", "results", "tell", "release"] as const;
 const SIZES = [3, 2, 3, 4, 3, 3];
 export const FULL_WIDTH = COLUMNS.length * (WIDTH + GUTTER) - GUTTER + 40;
 

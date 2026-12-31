@@ -18,8 +18,16 @@ export function SectionMenu({ label, items }: { label: string; items: SectionIte
 
   // In a row, the current section can be out of sight.
   useEffect(() => {
-    const link = menu.current?.querySelector<HTMLElement>("[aria-current]");
-    if (link) menu.current?.scrollTo({ left: link.offsetLeft - link.offsetWidth });
+    const row = menu.current;
+    const link = row?.querySelector<HTMLElement>("[aria-current]");
+    if (!row || !link) return;
+    const { offsetLeft, offsetWidth } = link;
+    const isRightToLeft = getComputedStyle(row).direction === "rtl";
+    row.scrollTo({
+      left: isRightToLeft
+        ? offsetLeft + 2 * offsetWidth - row.clientWidth
+        : offsetLeft - offsetWidth,
+    });
   }, [current]);
 
   const choose = (event: MouseEvent, id: string) => {

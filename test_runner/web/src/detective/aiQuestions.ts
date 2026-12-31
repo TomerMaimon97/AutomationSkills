@@ -1,6 +1,6 @@
 import type { AssistantQuestion, SiteName } from "../api/client";
-import { label as nameOf } from "../components/Value";
-import { SITES } from "../kinds/kind";
+import { nameOf } from "../kinds/kind";
+import { ENGLISH, type Language } from "../language/languages";
 
 /** One test of a run, which the visitor asks about. */
 export interface Failure {
@@ -10,24 +10,9 @@ export interface Failure {
   title: string;
 }
 
-interface Topic {
-  topic: AssistantQuestion["topic"];
-  label: string;
-}
-
-const ABOUT_A_RUN: Topic[] = [
-  { topic: "run_summary", label: "Summarise this run" },
-  { topic: "run_priorities", label: "Which failures matter most?" },
-  { topic: "run_changes", label: "What changed since the last run?" },
-];
-const ABOUT_A_FAILURE: Topic[] = [
-  { topic: "failure_cause", label: "Why did this fail?" },
-  { topic: "failure_known", label: "Is this a known bug?" },
-];
-const ABOUT_THE_SITE: Topic[] = [
-  { topic: "question", label: "What needs attention first?" },
-  { topic: "question", label: "Which pages need more tests?" },
-];
+const ABOUT_A_RUN = ["run_summary", "run_priorities", "run_changes"] as const;
+const ABOUT_A_FAILURE = ["failure_cause", "failure_known"] as const;
+const ABOUT_THE_SITE = ["attention", "gaps"] as const;
 
 /** What the page shows, in the form that the server expects. */
 export function subject(
@@ -46,7 +31,9 @@ export function subject(
 export function readyQuestions(
   about: Omit<AssistantQuestion, "topic">,
   site: SiteName | "",
+  { id, texts }: Language,
 ): { label: string; question: AssistantQuestion }[] {
+  const { aiQuestions } = texts.detective;
   const topics = about.result
     ? ABOUT_A_FAILURE
     : about.run_id
@@ -54,9 +41,15 @@ export function readyQuestions(
       : about.record_id
         ? []
         : ABOUT_THE_SITE;
-  // The server's own topics have their own text. Other questions name the chosen site.
-  return topics.map(({ topic, label }) => {
-    const named = site ? `${label} Only about ${nameOf(site, SITES)}.` : label;
-    return { label, question: { ...about, topic, text: topic === "question" ? named : "" } };
+  return topics.map((name) => {
+    const label = aiQuestions[name];
+    if (name === "attention" || name === "gaps") {
+      const text = site ? aiQuestions.onlyAbout(label, nameOf(site)) : label;
+      return { label, question: { ...about, topic: "question", text } };
+    }
+    // The server has these questions in English, and the AI answers in the language of a question.
+    return id === ENGLISH.id
+      ? { label, question: { ...about, topic: name, text: "" } }
+      : { label, question: { ...about, topic: "question", text: label } };
   });
 }

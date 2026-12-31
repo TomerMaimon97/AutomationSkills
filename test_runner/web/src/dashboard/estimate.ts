@@ -51,10 +51,3 @@ export class Estimate {
     return this.byHandMonthly - this.upkeepMonthly;
   }
 }
-
-/** Turn 1234.5 into "1,235 hours". Small numbers keep one decimal. */
-export function hours(value: number): string {
-  const digits = Math.abs(value) < 10 ? 1 : 0;
-  const text = value.toLocaleString("en-GB", { maximumFractionDigits: digits });
-  return `${text} ${text === "1" ? "hour" : "hours"}`;
-}

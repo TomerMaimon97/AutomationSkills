@@ -15,6 +15,7 @@ import {
 import { useLocation } from "react-router";
 
 import { useSession } from "../api/session";
+import { useLanguage } from "../language/Language";
 import type { Failure } from "./aiQuestions";
 import { Chat } from "./Chat";
 import "./detective.css";
@@ -25,7 +26,6 @@ import { SpeechBubble, useBubble } from "./SpeechBubble";
 import { useCarry } from "./useCarry";
 import { useWalk } from "./useWalk";
 
-const NAME = "Inspector Hoot";
 const RESTS = "detective-rests";
 const SMALL = "detective-is-small";
 /** How long it stands still first, in milliseconds. A bubble needs time to be read. */
@@ -59,7 +59,9 @@ export function useAsk() {
 export function DetectiveProvider({ children }: { children: ReactNode }) {
   const { hasAssistant } = useSession();
   const { pathname, key: visit } = useLocation();
-  const guide = guideFor(pathname);
+  const { texts } = useLanguage();
+  const names = texts.detective;
+  const guide = guideFor(pathname, texts);
   const owl = useRef<HTMLDivElement>(null);
   const [chat, setChat] = useState<{ on: string; failure: Failure | null } | null>(null);
   const [isWaiting, setIsWaiting] = useState(false);
@@ -102,7 +104,7 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
     if (!isSmall) putInside(owl.current, "--walked", Infinity);
     (isSmall ? circle : button).current?.focus();
   }, [isSmall]);
-  const restLabel = isResting ? `Let ${NAME} walk` : `Let ${NAME} rest`;
+  const restLabel = isResting ? names.walk : names.rest;
   return (
     <AskContext value={hasAssistant ? open : null}>
       {children}
@@ -124,7 +126,7 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
             type="button"
             ref={button}
             className="detective-button"
-            aria-label={`Ask ${NAME}`}
+            aria-label={names.ask}
             data-faces-left={facesLeft || undefined}
             onClick={(event) => !endedDrag(event.detail) && open(null)}
             {...handlers}
@@ -136,8 +138,8 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
               <IconButton
                 size="sm"
                 variant="ghost"
-                label={`Shrink ${NAME}`}
-                tooltip={`Shrink ${NAME}`}
+                label={names.shrink}
+                tooltip={names.shrink}
                 icon={<Icon icon={Minimize2} size="xsm" />}
                 onClick={() => resize(true)}
               />
@@ -159,8 +161,8 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
             type="button"
             ref={circle}
             className="detective-circle"
-            aria-label={`Bring ${NAME} back`}
-            title={`Bring ${NAME} back`}
+            aria-label={names.bringBack}
+            title={names.bringBack}
             onClick={() => resize(false)}
           >
             <Owl pose="rest" />
@@ -175,7 +177,7 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
         position={{ bottom: 16, end: 16 }}
       >
         <DialogHeader
-          title={NAME}
+          title={names.name}
           startContent={
             <div className="portrait">
               <Owl pose={isWaiting ? "think" : "rest"} />

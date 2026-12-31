@@ -17,12 +17,17 @@ import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Counts } from "../components/Result";
-import { moment, RUN_FILTERS, runTime, target, version } from "../kinds/runs";
+import { options } from "../kinds/kind";
+import { RUN_FILTERS, runTime, target, version } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 
 type Row = RunSummary & Record<string, unknown>;
 
 /** Every finished run, newest first. The filters and the page are part of the address. */
 export function RunListPage() {
+  const language = useLanguage();
+  const { texts, format } = language;
+  const { runs } = texts;
   const { params, change, clear } = useFilters();
   const { data, error, reload } = useLoaded<RunList>(`/api/runs?${params}`);
   const isFiltered = RUN_FILTERS.some(({ name }) => params.has(name));
@@ -30,16 +35,16 @@ export function RunListPage() {
   return (
     <VStack gap={5}>
       <VStack gap={1}>
-        <Heading level={1}>Test runs</Heading>
-        <Text color="secondary">What happened each time the automated tests ran.</Text>
+        <Heading level={1}>{runs.title}</Heading>
+        <Text color="secondary">{runs.intro}</Text>
       </VStack>
       <HStack gap={3} wrap="wrap" vAlign="end">
         {RUN_FILTERS.map((filter) => (
           <Selector
             key={filter.name}
-            label={filter.label}
-            options={filter.options}
-            placeholder="All"
+            label={runs[filter.name]}
+            options={options(filter.options, texts)}
+            placeholder={texts.common.all}
             hasClear
             width={160}
             value={params.get(filter.name)}
@@ -49,9 +54,9 @@ export function RunListPage() {
       </HStack>
       {error && (
         <Problem
-          title="The runs could not be loaded"
+          title={runs.notLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       )}
       {!data && !error && <Skeleton height={320} />}
@@ -59,7 +64,7 @@ export function RunListPage() {
         <VStack gap={3}>
           <div role="status">
             <Text color="secondary" hasTabularNumbers>
-              {data.total === 1 ? "1 run" : `${data.total} runs`}
+              {runs.counted(data.total)}
             </Text>
           </div>
           <div className="register">
@@ -72,53 +77,49 @@ export function RunListPage() {
                 <EmptyState
                   headingLevel={2}
                   icon={<Icon icon={isFiltered ? SearchX : CirclePlay} size="lg" />}
-                  title={isFiltered ? "Nothing matches" : "No runs yet"}
-                  description={
-                    isFiltered
-                      ? "Try fewer filters."
-                      : "They appear here once the results of a test run are uploaded."
-                  }
+                  title={isFiltered ? runs.nothingMatches : runs.noneYet}
+                  description={isFiltered ? runs.tryOther : runs.appearHere}
                   actions={
-                    isFiltered && <Button label="Clear filters" onClick={clear} />
+                    isFiltered && <Button label={texts.actions.clearFilters} onClick={clear} />
                   }
                 />
               }
               columns={[
                 {
                   key: "started_at",
-                  header: "Started",
+                  header: runs.started,
                   width: pixel(176),
                   renderCell: (run) => (
                     <Link color="primary" weight="medium" href={`/runs/${run.id}`}>
-                      {moment(run.started_at)}
+                      {format.moment(run.started_at)}
                     </Link>
                   ),
                 },
                 {
                   key: "site",
-                  header: "Site",
+                  header: runs.site,
                   width: pixel(208),
-                  renderCell: (run) => target(run),
+                  renderCell: (run) => target(run, language),
                 },
                 {
                   key: "counts",
-                  header: "Results",
+                  header: runs.results,
                   width: proportional(1, { minWidth: 260 }),
                   renderCell: (run) => <Counts run={run} />,
                 },
                 {
                   key: "finished_at",
-                  header: "Time",
+                  header: runs.time,
                   width: pixel(112),
-                  renderCell: (run) => <Text hasTabularNumbers>{runTime(run)}</Text>,
+                  renderCell: (run) => <Text hasTabularNumbers>{runTime(run, language)}</Text>,
                 },
                 {
                   key: "commit",
-                  header: "Version",
+                  header: runs.version,
                   width: pixel(168),
                   renderCell: (run) => (
                     <Text type={run.commit ? "code" : "body"} color="secondary">
-                      {version(run.commit)}
+                      {version(run.commit, language)}
                     </Text>
                   ),
                 },

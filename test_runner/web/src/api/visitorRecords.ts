@@ -86,7 +86,7 @@ export class VisitorRecords {
     const content = checkedContent(update.content);
     const current = await this.one(name, decodeURIComponent(id), path);
     if (current.version !== update.version)
-      throw new ApiError(409, "This was changed after you opened it. Reload it and try again.");
+      throw new ApiError(409, "conflict");
     const version = current.version + 1;
     const record: Item = { ...current, content, version, updated_at: now, updated_by: "visitor" };
     this.changes.keep(name, record);
@@ -100,7 +100,7 @@ export class VisitorRecords {
 
   private changed(list: ListName, id: string) {
     const found = this.changes.read()[list][id];
-    if (found && !found.record) throw new ApiError(404, "There is nothing with this ID.");
+    if (found && !found.record) throw new ApiError(404, "notFound");
     return found;
   }
 

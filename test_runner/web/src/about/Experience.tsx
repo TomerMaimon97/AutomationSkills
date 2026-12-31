@@ -3,18 +3,21 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 
-import { JOBS, textOf } from "./profile";
+import { useLanguage } from "../language/Language";
+import { JOBS } from "./profile";
 import { jobsWith, type Skill } from "./skills";
 
 /** The jobs, newest first. Those that needed the chosen skill are marked. */
 export function Experience({ skill }: { skill: Skill }) {
+  const { about } = useLanguage().texts;
   const using = jobsWith(skill).map(({ company }) => company);
   return (
     <section id="experience" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
-        <Heading level={2}>Experience</Heading>
+        <Heading level={2}>{about.sections.experience}</Heading>
         <ol className="results">
-          {JOBS.map(({ company, logo, field, size, role, years, results, achievements }) => {
+          {JOBS.map(({ id, company, logo, years, achievements }) => {
+            const { field, size, role, results } = about.jobs[id];
             const isUsed = using.includes(company);
             return (
               <li key={company} className="job" data-used={isUsed || undefined}>
@@ -27,20 +30,20 @@ export function Experience({ skill }: { skill: Skill }) {
                     </VStack>
                   </div>
                   <Text color="secondary" hasTabularNumbers>
-                    {years}
+                    <bdi dir="ltr">{years}</bdi>
                   </Text>
                   <Text color="secondary">
-                    {field}, {size}
+                    <bdi>{field}</bdi>, <bdi>{size}</bdi>
                   </Text>
                   {isUsed && (
                     <span>
-                      <Token size="sm" color="orange" label={`Used ${skill.name}`} />
+                      <Token size="sm" color="orange" label={about.explorer.used(about.skills[skill.id])} />
                     </span>
                   )}
                 </VStack>
                 <VStack gap={4}>
                   <dl className="job-results">
-                    {results.map(({ name, value }) => (
+                    {Object.values(results).map(({ name, value }) => (
                       <div key={name}>
                         <dt>{name}</dt>
                         <dd>{value}</dd>
@@ -53,7 +56,7 @@ export function Experience({ skill }: { skill: Skill }) {
                         key={achievement}
                         data-used={skill.usedFor.includes(achievement) || undefined}
                       >
-                        {textOf(achievement)}
+                        {about.achievements[achievement]}
                       </li>
                     ))}
                   </ul>

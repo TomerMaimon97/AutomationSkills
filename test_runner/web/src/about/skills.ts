@@ -1,16 +1,16 @@
+import type { Texts } from "../language/en";
 import { REPOSITORY } from "../repository";
 import { folder, JOBS, type AchievementId, type Job } from "./profile";
 
 /** Something that shows the skill at work: a page of this website, or code on GitHub. */
 export interface Example {
-  text: string;
+  text: keyof Texts["about"]["examples"];
   href: string;
 }
 
 export interface Skill {
   /** Its name in the address. */
-  id: string;
-  name: string;
+  id: keyof Texts["about"]["skills"];
   /** Tomer confirmed it, because the CV names such a skill at one job or at none. */
   isInEveryJob?: boolean;
   /** Only where the CV says so, or Tomer confirmed it. */
@@ -19,57 +19,52 @@ export interface Skill {
   examples: Example[];
 }
 
-export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
+export const SKILL_GROUPS: { id: keyof Texts["about"]["skillGroups"]; skills: Skill[] }[] = [
   {
-    name: "Test automation",
+    id: "automation",
     skills: [
       {
         id: "playwright",
-        name: "Playwright",
         usedFor: ["agentTools", "tests"],
         examples: [
-          { text: "Browser tests of two shops and of this website", href: folder("tests/ui") },
+          { text: "browserTests", href: folder("tests/ui") },
           {
-            text: "Our own classes around Playwright",
+            text: "playwrightClasses",
             href: folder("utilities/integrations/playwright_utils"),
           },
-          { text: "Results of the latest test runs", href: "/runs" },
+          { text: "latestRuns", href: "/runs" },
         ],
       },
       {
         id: "pytest",
-        name: "pytest",
         usedFor: [],
         examples: [
-          { text: "All tests, by kind", href: folder("tests") },
-          { text: "One manager for each tested site", href: folder("tests/fixtures") },
+          { text: "allTests", href: folder("tests") },
+          { text: "managers", href: folder("tests/fixtures") },
         ],
       },
-      { id: "selenium", name: "Selenium", usedFor: ["coverage"], examples: [] },
-      { id: "puppeteer", name: "Puppeteer", usedFor: ["coverage"], examples: [] },
+      { id: "selenium", usedFor: ["coverage"], examples: [] },
+      { id: "puppeteer", usedFor: ["coverage"], examples: [] },
       {
         id: "infrastructure",
-        name: "Test infrastructure",
         usedFor: ["framework", "coverage"],
         examples: [
-          { text: "The shared checks and tools of every test", href: folder("utilities") },
-          { text: "One class for each tested page", href: folder("src/pages") },
+          { text: "sharedChecks", href: folder("utilities") },
+          { text: "pageClasses", href: folder("src/pages") },
         ],
       },
       {
         id: "appium",
-        name: "Appium and Android",
         usedFor: ["coverage"],
         examples: [],
       },
       {
         id: "allure",
-        name: "Allure",
         usedFor: ["speed"],
         examples: [
-          { text: "Play a launch and download its Allure report", href: "/launcher" },
+          { text: "launchAllure", href: "/launcher" },
           {
-            text: "Reports that hide secrets",
+            text: "safeReports",
             href: folder("utilities/integrations/allure_utils"),
           },
         ],
@@ -77,144 +72,128 @@ export const SKILL_GROUPS: { name: string; skills: Skill[] }[] = [
     ],
   },
   {
-    name: "AI",
+    id: "ai",
     skills: [
       {
         id: "ai-agents",
-        name: "AI agents",
         usedFor: ["agents", "agentTools", "firstAgents"],
         examples: [
-          { text: "Agents that plan, write and review tests", href: folder(".claude/agents") },
+          { text: "agents", href: folder(".claude/agents") },
           {
-            text: "An MCP server that lets agents read test runs",
+            text: "mcpServer",
             href: folder("test_runner/mcp"),
           },
-          { text: "A demo of an agent at work", href: "/integrations" },
+          { text: "agentDemo", href: "/integrations" },
         ],
       },
     ],
   },
   {
-    name: "Performance and quality",
+    id: "quality",
     skills: [
       {
         id: "locust",
-        name: "Locust load tests",
         usedFor: ["load"],
         examples: [
-          { text: "Load tests of a shop’s products", href: folder("tests/stress") },
-          { text: "Play a load launch and download its report", href: "/launcher" },
+          { text: "loadTests", href: folder("tests/stress") },
+          { text: "launchLoad", href: "/launcher" },
         ],
       },
       {
         id: "axe-core",
-        name: "Axe Core accessibility",
         usedFor: ["accessibility"],
         examples: [
-          { text: "Accessibility tests", href: folder("tests/accessibility") },
-          { text: "Play a launch and download an accessibility report", href: "/launcher" },
+          { text: "accessibilityTests", href: folder("tests/accessibility") },
+          { text: "launchAccessibility", href: "/launcher" },
         ],
       },
     ],
   },
   {
-    name: "Systems tested",
+    id: "systems",
     skills: [
       {
         id: "api",
-        name: "APIs",
         isInEveryJob: true,
         usedFor: ["tests"],
         examples: [
-          { text: "API tests of a shop and of this website", href: folder("tests/api") },
-          { text: "One class for each API resource", href: folder("src/backend") },
+          { text: "apiTests", href: folder("tests/api") },
+          { text: "apiClasses", href: folder("src/backend") },
         ],
       },
       {
         id: "databases",
-        name: "Databases",
         isInEveryJob: true,
         usedFor: ["tests"],
         examples: [
           {
-            text: "How this website stores cases, bugs and runs",
+            text: "storage",
             href: folder("test_runner/server/storage"),
           },
         ],
       },
       {
         id: "end-to-end",
-        name: "End-to-end flows",
         isInEveryJob: true,
         usedFor: ["tests"],
-        examples: [{ text: "From a new customer to the first invoice", href: folder("tests/e2e") }],
+        examples: [{ text: "journey", href: folder("tests/e2e") }],
       },
-      { id: "voice", name: "Voice and media", usedFor: ["voice"], examples: [] },
+      { id: "voice", usedFor: ["voice"], examples: [] },
       {
         id: "blockchain",
-        name: "Blockchain and Web3",
         usedFor: ["crossChain", "coverage"],
         examples: [],
       },
     ],
   },
   {
-    name: "Programming",
+    id: "programming",
     skills: [
       {
         id: "python",
-        name: "Python",
         isInEveryJob: true,
         usedFor: ["load"],
         examples: [
-          { text: "The tests, the tools and the server of this project", href: REPOSITORY },
+          { text: "project", href: REPOSITORY },
         ],
       },
       {
         id: "typescript",
-        name: "TypeScript",
         usedFor: [],
-        examples: [{ text: "The website you are looking at", href: folder("test_runner/web/src") }],
+        examples: [{ text: "website", href: folder("test_runner/web/src") }],
       },
       {
         id: "oop",
-        name: "OOP and design patterns",
         isInEveryJob: true,
         usedFor: [],
         examples: [
-          { text: "Page objects, one class for each page", href: folder("src/pages") },
-          { text: "The checks behind every test", href: folder("utilities/verifications") },
+          { text: "pageObjects", href: folder("src/pages") },
+          { text: "checks", href: folder("utilities/verifications") },
         ],
       },
     ],
   },
   {
-    name: "Delivery and tools",
+    id: "delivery",
     skills: [
-      { id: "gitlab", name: "GitLab CI/CD", usedFor: ["speed"], examples: [] },
+      { id: "gitlab", usedFor: ["speed"], examples: [] },
       {
         id: "github",
-        name: "GitHub",
         usedFor: [],
         examples: [
-          { text: "The public repository", href: REPOSITORY },
-          { text: "Its pipelines", href: folder(".github/workflows") },
+          { text: "repository", href: REPOSITORY },
+          { text: "pipelines", href: folder(".github/workflows") },
         ],
       },
       {
         id: "tracking",
-        name: "Jira, ReportPortal and Gerrit",
         usedFor: ["agentTools"],
         examples: [],
       },
-      { id: "alerts", name: "Slack and Google APIs", usedFor: ["speed"], examples: [] },
+      { id: "alerts", usedFor: ["speed"], examples: [] },
     ],
   },
 ];
-
-/** In the CV, but without a job or an example here, so they are only named. */
-export const OTHER_SKILLS =
-  "JavaScript, functional programming, Applitools, Tuskr, Postman, Bitbucket, Confluence, Linear, Argo CD and Azure.";
 
 const SKILLS = SKILL_GROUPS.flatMap(({ skills }) => skills);
 const [FIRST] = SKILLS;

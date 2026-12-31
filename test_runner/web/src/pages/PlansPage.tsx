@@ -37,10 +37,10 @@ import { useChanges } from "../api/useChanges";
 import { Bar } from "../components/Bar";
 import { AddCases, PlanForm } from "../components/PlanDialogs";
 import { Problem } from "../components/Problem";
-import { label } from "../components/Value";
 import { VisitorNote } from "../components/VisitorNote";
-import { counted, SITES, words } from "../kinds/kind";
+import { nameOf, words } from "../kinds/kind";
 import { plansWith, withoutCase, type Plan } from "../kinds/plans";
+import { useLanguage } from "../language/Language";
 import { Sections } from "../sections/Sections";
 
 type Case = StoredRecord<CaseContent>;
@@ -66,6 +66,8 @@ export function PlansPage() {
   const { items, error, reload } = useAll<Case>(onSite("/api/cases"));
   const [isOnlyManual, setIsOnlyManual] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const { texts } = useLanguage();
+  const { plans: names } = texts;
   const { plans: changes } = useChanges();
   const plans = plansWith(changes)
     .map((plan) => ({ plan, cases: items?.filter(plan.includes) ?? [] }))
@@ -77,17 +79,15 @@ export function PlansPage() {
     icon: ICONS[plan.id] ?? ClipboardList,
   }));
   return (
-    <Sections label="Test plans on this page" items={items ? sections : []}>
+    <Sections label={names.menu} items={items ? sections : []}>
       <VStack gap={6}>
       <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
         <VStack gap={1}>
-          <Heading level={1}>Test plans</Heading>
-          <Text color="secondary">
-            The test cases that belong together, and how many of them are automated.
-          </Text>
+          <Heading level={1}>{names.title}</Heading>
+          <Text color="secondary">{names.intro}</Text>
         </VStack>
         <Button
-          label="New test plan"
+          label={names.create}
           variant="primary"
           isDisabled={!items}
           onClick={() => setIsCreating(true)}
@@ -96,21 +96,21 @@ export function PlansPage() {
       <VisitorNote onUndone={reload} />
       {error && (
         <Problem
-          title="The test plans could not be loaded"
+          title={names.notLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       )}
       {!items && !error && <Skeleton height={480} />}
       {items && plans.length > 0 && (
         <Switch
-          label="Not automated only"
+          label={names.onlyManual}
           value={isOnlyManual}
           onChange={setIsOnlyManual}
         />
       )}
       {items && plans.length === 0 && (
-        <Text color="secondary">This site has no test plans yet.</Text>
+        <Text color="secondary">{names.noneOnSite}</Text>
       )}
       {items &&
         plans.map(({ plan, cases }, index) => (
@@ -141,6 +141,7 @@ interface PlanBoxProps {
 
 function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
   const { api } = useSession();
+  const { plans: names, actions, counts, records } = useLanguage().texts;
   const [open, setOpen] = useState<"add" | "edit" | "remove" | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const close = () => setOpen(null);
@@ -165,13 +166,13 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
       <div className="plan-head">
         <VStack gap={0}>
           <Heading level={2} id={`plan-${plan.id}`}>
-            {plan.name}
+            <bdi>{plan.name}</bdi>
           </Heading>
-          <Text color="secondary">{plan.goal}</Text>
+          <Text color="secondary"><bdi>{plan.goal}</bdi></Text>
         </VStack>
         <VStack gap={2}>
           <Text hasTabularNumbers>
-            {automated} of {cases.length} automated
+            {names.automatedOf(automated, cases.length)}
           </Text>
           <Bar>
             <span data-status="automated" style={{ flexGrow: automated }} />
@@ -180,36 +181,36 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
         </VStack>
         <HStack gap={1} vAlign="center" wrap="wrap">
           <Button
-            label={`Add test cases to ${plan.name}`}
+            label={names.addTo(plan.name)}
             icon={<Icon icon={Plus} size="sm" color="inherit" />}
             onClick={() => setOpen("add")}
           >
-            Add test cases
+            {names.add}
           </Button>
           <IconButton
             variant="ghost"
-            label={`Edit ${plan.name}`}
+            label={names.edit(plan.name)}
             icon={<Icon icon={Pencil} size="sm" color="inherit" />}
             onClick={() => setOpen("edit")}
           />
           <IconButton
             variant="ghost"
-            label={`Remove ${plan.name}`}
+            label={names.remove(plan.name)}
             icon={<Icon icon={Trash2} size="sm" color="inherit" />}
             onClick={() => setOpen("remove")}
           />
         </HStack>
       </div>
-      {error && <Problem title="Nothing was changed" error={error} />}
+      {error && <Problem title={records.one.nothingChanged} error={error} />}
       <Collapsible
         defaultIsOpen={isFirst}
         chevronPosition="start"
         trigger={<Text>
             {cases.length === 0
-              ? "No test cases"
+              ? names.noCases
               : shown.length === 0
-                ? "All automated"
-                : counted(shown.length, "test case")}
+                ? names.allAutomated
+                : counts.testCases(shown.length)}
           </Text>}
       >
         {shown.length > 0 ? (
@@ -222,8 +223,8 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
         ) : (
           <Text color="secondary">
             {cases.length === 0
-              ? "This plan has no test cases here yet. Choose Add test cases."
-              : "Every case in this plan is automated."}
+              ? names.empty
+              : names.nothingManual}
           </Text>
         )}
       </Collapsible>
@@ -232,9 +233,9 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
       <AlertDialog
         isOpen={open === "remove"}
         onOpenChange={close}
-        title={`Remove ${plan.name}?`}
-        description="The plan disappears only in this browser. Its test cases stay. A plan that you added yourself is gone for good."
-        actionLabel="Remove"
+        title={names.removeTitle(plan.name)}
+        description={names.removal}
+        actionLabel={actions.remove}
         onAction={() => attempt(() => api.changes.removePlan(plan.id))}
       />
     </section>
@@ -242,6 +243,8 @@ function PlanBox({ plan, cases, others, isFirst, isOnlyManual }: PlanBoxProps) {
 }
 
 function Cases({ cases, onRemove }: { cases: Case[]; onRemove: (record: Case) => void }) {
+  const { texts } = useLanguage();
+  const { plans: names } = texts;
   return (
     <div className="register">
       <Table<Row>
@@ -262,37 +265,37 @@ function Cases({ cases, onRemove }: { cases: Case[]; onRemove: (record: Case) =>
           },
           {
             key: "title",
-            header: "Test case",
+            header: names.testCase,
             width: proportional(1, { minWidth: 240 }),
-            renderCell: ({ content }) => content.title,
+            renderCell: ({ content }) => <bdi>{content.title}</bdi>,
           },
           {
             key: "site",
-            header: "Site and page",
+            header: names.siteAndPage,
             width: pixel(208),
-            renderCell: ({ content }) => `${label(content.site, SITES)}, ${words(content.page).toLowerCase()}`,
+            renderCell: ({ content }) => `${nameOf(content.site)}, ${words(content.page).toLowerCase()}`,
           },
           {
             key: "automation",
-            header: "Status",
+            header: texts.records.fields.status,
             width: pixel(144),
             renderCell: (record) => (
               <Token
                 size="sm"
                 color={record.linked_test ? "green" : "default"}
-                label={record.linked_test ? "Automated" : "Not automated"}
+                label={record.linked_test ? texts.values.automated : texts.values.not_automated}
               />
             ),
           },
           {
             key: "remove",
-            header: "Remove",
+            header: texts.actions.remove,
             width: pixel(88),
             renderCell: (record) => (
               <IconButton
                 size="sm"
                 variant="ghost"
-                label={`Remove ${record.id}`}
+                label={names.remove(record.id)}
                 icon={<Icon icon={Trash2} size="sm" color="inherit" />}
                 onClick={() => onRemove(record)}
               />

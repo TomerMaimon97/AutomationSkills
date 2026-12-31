@@ -2,14 +2,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { useSeen } from "../components/useSeen";
-import { counted } from "../kinds/kind";
-import { hours, MONTHS, type Estimate } from "./estimate";
+import { useLanguage } from "../language/Language";
+import { MONTHS, type Estimate } from "./estimate";
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
 /** All hours over a year, by hand and automated. Pointing or the arrow keys read one month. */
 export function BreakEvenChart({ estimate }: { estimate: Estimate }) {
   const { ref, isSeen } = useSeen<HTMLElement>();
+  const { texts, format } = useLanguage();
+  const { benefits } = texts.dashboard;
   const [month, setMonth] = useState(MONTHS);
   const { breakEven } = estimate;
   const top = Math.max(estimate.byHand(MONTHS), estimate.automated(MONTHS));
@@ -31,24 +33,25 @@ export function BreakEvenChart({ estimate }: { estimate: Estimate }) {
     event.preventDefault();
     setMonth(Math.min(MONTHS, Math.max(0, next)));
   };
+  // Time runs from left to right in every language.
   return (
-    <figure ref={ref} className="break-even" data-seen={isSeen || undefined}>
+    <figure ref={ref} dir="ltr" className="break-even" data-seen={isSeen || undefined}>
       <figcaption>
         <Text weight="medium" hasTabularNumbers>
-          After {counted(month, "month")}
+          {benefits.after(month)}
         </Text>
         <span className="legend">
           <span data-line="by-hand" aria-hidden="true" />
-          <Text hasTabularNumbers>By hand: {hours(byHand)}</Text>
+          <Text hasTabularNumbers>{benefits.byHandHours(format.hours(byHand))}</Text>
         </span>
         <span className="legend">
           <span data-line="automated" aria-hidden="true" />
-          <Text hasTabularNumbers>Automated: {hours(automated)}</Text>
+          <Text hasTabularNumbers>{benefits.automatedHours(format.hours(automated))}</Text>
         </span>
       </figcaption>
       <div className="break-even-scale" aria-hidden="true">
         <Text color="secondary" hasTabularNumbers>
-          {hours(top)}
+          {format.hours(top)}
         </Text>
         <Text color="secondary">0</Text>
       </div>
@@ -56,11 +59,11 @@ export function BreakEvenChart({ estimate }: { estimate: Estimate }) {
         className="break-even-plot"
         role="slider"
         tabIndex={0}
-        aria-label="Month to read"
+        aria-label={benefits.monthToRead}
         aria-valuemin={0}
         aria-valuemax={MONTHS}
         aria-valuenow={month}
-        aria-valuetext={`After ${counted(month, "month")}: ${hours(byHand)} by hand, ${hours(automated)} automated`}
+        aria-valuetext={benefits.reading(month, format.hours(byHand), format.hours(automated))}
         onPointerMove={point}
         onPointerDown={point}
         onKeyDown={press}
@@ -96,13 +99,13 @@ export function BreakEvenChart({ estimate }: { estimate: Estimate }) {
               insetBlockStart: `${y(estimate.byHand(breakEven))}%`,
             }}
           >
-            <span>Paid back</span>
+            <span>{benefits.paidBack}</span>
           </span>
         )}
       </div>
       <div className="chart-ends break-even-ends" aria-hidden="true">
-        <Text color="secondary">Start</Text>
-        <Text color="secondary">{MONTHS} months</Text>
+        <Text color="secondary">{benefits.start}</Text>
+        <Text color="secondary">{texts.counts.months(MONTHS)}</Text>
       </div>
     </figure>
   );

@@ -19,8 +19,11 @@ import { useState, type FocusEvent } from "react";
 import type { PageSummary } from "../api/client";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
+import { mapLabels } from "../components/mapLabels";
 import { Problem } from "../components/Problem";
-import { counted, SITES, words } from "../kinds/kind";
+import { nameOf, SITES, words } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
+import type { Texts } from "../language/en";
 
 type MapNode = Node<{ name: string; note: string; href: string; kind: "site" | "page" }, "box">;
 
@@ -35,19 +38,27 @@ const NEXT_COLUMN = PAGES_AT + WIDTH + 64;
 const SITE_GAP = 32;
 const PHONE = "(max-width: 40rem)";
 
-function note(cases: number, automated: number, bugs: number): string {
-  const share = cases ? `, ${Math.round((100 * automated) / cases)}% automated` : "";
-  return `${counted(cases, "case")}${share}${bugs ? `, ${counted(bugs, "bug")}` : ""}`;
+function note(cases: number, automated: number, bugs: number, { counts, shell }: Texts): string {
+  const parts = [
+    counts.cases(cases),
+    cases ? shell.mapPage.automated(Math.round((100 * automated) / cases)) : "",
+    bugs ? counts.bugs(bugs) : "",
+  ];
+  return parts.filter(Boolean).join(", ");
 }
 
 /** Each site with its pages beside it, in columns as tall as the largest site, or one on a phone. */
-function draw(pages: PageSummary[], isStacked: boolean): { nodes: MapNode[]; edges: Edge[] } {
+function draw(
+  pages: PageSummary[],
+  isStacked: boolean,
+  texts: Texts,
+): { nodes: MapNode[]; edges: Edge[] } {
   const nodes: MapNode[] = [];
   const edges: Edge[] = [];
-  const rows = SITES.map(({ value }) => pages.filter((page) => page.site === value).length);
+  const rows = SITES.map((site) => pages.filter((page) => page.site === site).length);
   const tallest = isStacked ? Infinity : Math.max(...rows) * ROW;
   let [left, top] = [0, 0];
-  for (const { value: site, label: name } of SITES) {
+  for (const site of SITES) {
     const own = pages
       .filter((page) => page.site === site)
       .sort((one, other) => other.cases - one.cases);
@@ -64,8 +75,8 @@ function draw(pages: PageSummary[], isStacked: boolean): { nodes: MapNode[]; edg
       measured: MEASURED,
       position: { x: left, y: top + ((own.length - 1) * ROW) / 2 },
       data: {
-        name,
-        note: note(sum("cases"), sum("automated"), sum("open_bugs")),
+        name: nameOf(site),
+        note: note(sum("cases"), sum("automated"), sum("open_bugs"), texts),
         href: `/?${new URLSearchParams({ site })}`,
         kind: "site",
       },
@@ -79,12 +90,13 @@ function draw(pages: PageSummary[], isStacked: boolean): { nodes: MapNode[]; edg
         position: { x: left + PAGES_AT, y: top + index * ROW },
         data: {
           name: words(page.page),
-          note: note(page.cases, page.automated, page.open_bugs),
+          note: note(page.cases, page.automated, page.open_bugs, texts),
           href: `/cases?${new URLSearchParams({ site, page_name: page.page })}`,
           kind: "page",
         },
       });
-      edges.push({ id, source: site, target: id });
+      const ariaLabel = texts.common.drawing.line(nameOf(site), words(page.page));
+      edges.push({ id, source: site, target: id, ariaLabel });
     });
     top += own.length * ROW + SITE_GAP;
   }
@@ -117,10 +129,12 @@ const NODE_TYPES = { box: Box };
 /** The tested sites and their pages, as a drawing to move around in. */
 export function MapPage() {
   const { site } = useSite();
+  const { texts } = useLanguage();
+  const { map, mapPage } = texts.shell;
   const { data, error, reload } = useLoaded<PageSummary[]>("/api/dashboard");
   const isPhone = window.matchMedia(PHONE).matches;
   const pages = data?.filter((page) => !site || page.site === site);
-  const { nodes, edges } = draw(pages ?? [], isPhone);
+  const { nodes, edges } = draw(pages ?? [], isPhone, texts);
   const [pointed, setPointed] = useState<string | null>(null);
   // A page lies beside its site: "toolshop/home" is a page of "toolshop".
   const isBeside = (id: string) =>
@@ -130,26 +144,25 @@ export function MapPage() {
   return (
     <VStack gap={6}>
       <VStack gap={1}>
-        <Heading level={1}>Map</Heading>
-        <Text color="secondary">
-          The sites that we test, and their pages. Drag to move around, and open a page to see its
-          test cases.
-        </Text>
+        <Heading level={1}>{map}</Heading>
+        <Text color="secondary">{mapPage.intro}</Text>
       </VStack>
       {error && (
         <Problem
-          title="The map could not be loaded"
+          title={mapPage.notLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       )}
       {!error && !pages && <Skeleton height={480} />}
       {!error && pages?.length === 0 && (
-        <Text color="secondary">This site has no test cases yet.</Text>
+        <Text color="secondary">{texts.common.noCasesOnSite}</Text>
       )}
       {!error && nodes.length > 0 && (
         <div
           className="map"
+          // Its lines run from left to right in every language.
+          dir="ltr"
           onFocus={({ target }) =>
             setPointed(target.closest(".react-flow__node")?.getAttribute("data-id") ?? null)
           }
@@ -167,6 +180,7 @@ export function MapPage() {
             onNodeMouseEnter={(_, node) => setPointed(node.id)}
             onNodeMouseLeave={() => setPointed(null)}
             nodeTypes={NODE_TYPES}
+            ariaLabelConfig={mapLabels(texts)}
             fitView
             fitViewOptions={{
               maxZoom: 1,

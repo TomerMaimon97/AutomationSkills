@@ -7,9 +7,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import { label } from "../components/Value";
-import { SITES } from "../kinds/kind";
-import { duration } from "../kinds/runs";
+import { nameOf } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 import { LoadFigures } from "./LoadFigures";
 import { until, type LoadLaunch } from "./loadRun";
 import { Stages } from "./Stages";
@@ -24,6 +23,8 @@ interface LiveLoadProps {
 /** Plays a load or stress launch: at each moment it shows what was measured until then. */
 export function LiveLoad({ launch, onFinish }: LiveLoadProps) {
   const { settings, steps } = launch;
+  const { texts, format } = useLanguage();
+  const { where, live } = texts.launcher;
   const { stage, time, isOver } = usePlayback(launch.length);
   const heading = useRef<HTMLHeadingElement>(null);
   const played = until(launch, time);
@@ -39,12 +40,12 @@ export function LiveLoad({ launch, onFinish }: LiveLoadProps) {
       <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
         <VStack gap={1}>
           <Heading level={2} ref={heading} tabIndex={-1}>
-            {label(settings.site, SITES)} on {settings.environment}
+            {where(nameOf(settings.site), settings.environment)}
           </Heading>
           <code className="command">{launch.command}</code>
         </VStack>
         <Button
-          label="Stop"
+          label={live.stop}
           icon={<Icon icon={Square} size="sm" color="inherit" />}
           onClick={() => onFinish(played)}
         />
@@ -52,10 +53,10 @@ export function LiveLoad({ launch, onFinish }: LiveLoadProps) {
       <Stages stage={stage} />
       <HStack hAlign="between" gap={4}>
         <Text weight="medium" hasTabularNumbers>
-          {steps.length > 1 ? `Step ${Math.max(1, step)} of ${steps.length}` : "Visitors are searching"}
+          {steps.length > 1 ? live.step(Math.max(1, step), steps.length) : live.searching}
         </Text>
         <Text color="secondary" hasTabularNumbers>
-          {duration(time)}
+          {format.duration(time)}
         </Text>
       </HStack>
       <LoadFigures launch={played} visitors={played.steps.at(-1)?.visitors ?? 0} />

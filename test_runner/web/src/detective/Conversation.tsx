@@ -7,6 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 
 import { Problem } from "../components/Problem";
+import { useLanguage } from "../language/Language";
 import { Answer } from "./Answer";
 import type { Reply } from "./bot";
 
@@ -43,6 +44,8 @@ interface ConversationProps {
 /** Questions and answers under each other, for the bot and for the AI. */
 export function Conversation(props: ConversationProps) {
   const { greeting, ready, onQuestion, waiting, after, note, text, onText, onWaiting } = props;
+  const { texts } = useLanguage();
+  const { chat } = texts.detective;
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const request = useRef<AbortController | null>(null);
   const talk = useRef<HTMLDivElement>(null);
@@ -82,22 +85,22 @@ export function Conversation(props: ConversationProps) {
 
   return (
     <VStack gap={4}>
-      <div className="talk" ref={talk} role="log" aria-label="Conversation" tabIndex={0}>
+      <div className="talk" ref={talk} role="log" aria-label={chat.conversation} tabIndex={0}>
         <Text as="p">{greeting}</Text>
         {exchanges.map(({ question, answer, reply, error }, index) => (
           <VStack gap={3} key={index}>
-            <p className="said">{question}</p>
+            <p className="said" dir="auto">{question}</p>
             {reply && <Answer text={reply.text} records={reply.records} />}
             {reply?.link && <Link href={reply.link.href}>{reply.link.label}</Link>}
             {reply && after?.(reply, question)}
             {!reply && !error && <Text color="secondary">{waiting}</Text>}
             {error && (
               <Problem
-                title="There is no answer"
+                title={chat.noAnswer}
                 error={error}
                 {...(index === exchanges.length - 1 && {
                   action: {
-                    label: "Try again",
+                    label: texts.actions.tryAgain,
                     onClick: () => ask(exchanges.slice(0, -1), question, answer),
                   },
                 })}
@@ -128,7 +131,7 @@ export function Conversation(props: ConversationProps) {
         }}
       >
         <TextArea
-          label="Your question"
+          label={chat.question}
           rows={2}
           maxLength={LONGEST_QUESTION}
           value={text}
@@ -136,7 +139,7 @@ export function Conversation(props: ConversationProps) {
           onKeyDown={onKey}
         />
         <HStack hAlign="end">
-          <Button type="submit" label="Ask" variant="primary" isDisabled={isWaiting} />
+          <Button type="submit" label={chat.send} variant="primary" isDisabled={isWaiting} />
         </HStack>
       </VStack>
       {note && (

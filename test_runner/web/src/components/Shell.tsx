@@ -19,19 +19,21 @@ import { Outlet, useLocation } from "react-router";
 
 import { SiteProvider, useSite } from "../api/site";
 import { DetectiveProvider } from "../detective/Detective";
+import { useLanguage } from "../language/Language";
+import { LanguageSwitch } from "../language/LanguageSwitch";
 import { ColorModeButton } from "./ColorModeButton";
 import { SiteSwitch } from "./SiteSwitch";
 
 const PAGES = [
-  { path: "/about", label: "About", icon: UserRound },
-  { path: "/cases", label: "Test cases", icon: ClipboardList },
-  { path: "/plans", label: "Test plans", icon: ListChecks },
-  { path: "/bugs", label: "Bugs", icon: Bug },
-  { path: "/runs", label: "Test runs", icon: CirclePlay },
-  { path: "/map", label: "Map", icon: Waypoints },
-  { path: "/launcher", label: "Launcher", icon: Rocket },
-  { path: "/integrations", label: "Integrations", icon: Blocks },
-];
+  { path: "/about", name: "about", icon: UserRound },
+  { path: "/cases", name: "cases", icon: ClipboardList },
+  { path: "/plans", name: "plans", icon: ListChecks },
+  { path: "/bugs", name: "bugs", icon: Bug },
+  { path: "/runs", name: "runs", icon: CirclePlay },
+  { path: "/map", name: "map", icon: Waypoints },
+  { path: "/launcher", name: "launcher", icon: Rocket },
+  { path: "/integrations", name: "integrations", icon: Blocks },
+] as const;
 
 /** Too narrow for one row, so the switch gets its own. */
 const NARROW = "(width < 80rem)";
@@ -51,6 +53,7 @@ export function Shell() {
 function Frame() {
   const { pathname } = useLocation();
   const { onSite } = useSite();
+  const { shell } = useLanguage().texts;
   const isNarrow = useMediaQuery(NARROW);
   const isTight = useMediaQuery(TIGHT);
   return (
@@ -66,15 +69,15 @@ function Frame() {
             startContent={
               <>
                 <TopNavItem
-                  label="Dashboard"
+                  label={shell.dashboard}
                   icon={!isTight && <Icon icon={LayoutDashboard} size="sm" />}
                   href={onSite("/")}
                   isSelected={pathname === "/"}
                 />
-                {PAGES.map(({ path, label, icon }) => (
+                {PAGES.map(({ path, name, icon }) => (
                   <TopNavItem
                     key={path}
-                    label={label}
+                    label={shell[name]}
                     icon={!isTight && <Icon icon={icon} size="sm" />}
                     href={onSite(path)}
                     isSelected={pathname.startsWith(path)}
@@ -84,14 +87,22 @@ function Frame() {
             }
             endContent={
               <>
-                {!isNarrow && <SiteSwitch width={136} />}
+                {!isNarrow && (
+                  <>
+                    <SiteSwitch width={136} />
+                    <LanguageSwitch />
+                  </>
+                )}
                 <ColorModeButton />
               </>
             }
           />
           {isNarrow && (
             <div className="site-row">
-              <SiteSwitch width="100%" />
+              <div className="site-row-switch">
+                <SiteSwitch width="100%" />
+              </div>
+              <LanguageSwitch />
             </div>
           )}
         </>

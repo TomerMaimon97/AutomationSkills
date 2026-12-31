@@ -17,24 +17,28 @@ import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Counts, Result } from "../components/Result";
 import { useAsk } from "../detective/Detective";
-import { words } from "../kinds/kind";
-import { duration, moment, resultCount, runTime, STATUSES, target, testTitle, version } from "../kinds/runs";
+import { valueText } from "../kinds/kind";
+import { resultCount, runTime, STATUSES, target, testTitle, version } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 
 /** One run. The server sends its failures first. */
 export function RunPage() {
   const { id = "" } = useParams();
+  const language = useLanguage();
+  const { texts, format } = language;
+  const { runs } = texts;
   const { data: run, error, reload } = useLoaded<Run>(`/api/runs/${encodeURIComponent(id)}`);
   const { onSite } = useSite();
   const [shown, setShown] = useState<ResultStatus | "all">("all");
-  const back = <Link href={onSite("/runs")}>All test runs</Link>;
+  const back = <Link href={onSite("/runs")}>{runs.all}</Link>;
   if (error) {
     return (
       <VStack gap={4} hAlign="start">
         {back}
         <Problem
-          title="This run could not be loaded"
+          title={runs.oneNotLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       </VStack>
     );
@@ -45,31 +49,31 @@ export function RunPage() {
     <VStack gap={6}>
       <VStack gap={2} hAlign="start">
         {back}
-        <Heading level={1}>{target(run)}</Heading>
+        <Heading level={1}>{target(run, language)}</Heading>
         <Counts run={run} />
       </VStack>
       <MetadataList columns="multi">
-        <MetadataListItem label="Started">{moment(run.started_at)}</MetadataListItem>
-        <MetadataListItem label="Time">{runTime(run)}</MetadataListItem>
-        <MetadataListItem label="Version">
-          <Text type={run.commit ? "code" : "body"}>{version(run.commit)}</Text>
+        <MetadataListItem label={runs.started}>{format.moment(run.started_at)}</MetadataListItem>
+        <MetadataListItem label={runs.time}>{runTime(run, language)}</MetadataListItem>
+        <MetadataListItem label={runs.version}>
+          <Text type={run.commit ? "code" : "body"}>{version(run.commit, language)}</Text>
         </MetadataListItem>
       </MetadataList>
       <VStack gap={2}>
-        <Heading level={2}>Results</Heading>
+        <Heading level={2}>{runs.results}</Heading>
         {statuses.length > 1 && (
           <div className="choice">
             <SegmentedControl
-              label="Show results"
+              label={runs.showResults}
               value={shown}
               onChange={(value) => setShown(value as ResultStatus | "all")}
             >
-              <SegmentedControlItem value="all" label={`All ${resultCount(run)}`} />
+              <SegmentedControlItem value="all" label={runs.allResults(resultCount(run))} />
               {statuses.map((status) => (
                 <SegmentedControlItem
                   key={status}
                   value={status}
-                  label={`${words(status)} ${run.counts[status]}`}
+                  label={`${texts.values[status]} ${run.counts[status]}`}
                 />
               ))}
             </SegmentedControl>
@@ -93,6 +97,7 @@ export function RunPage() {
 function TestResult(props: { result: RunResult; runId: number; number: number }) {
   const { result, runId, number } = props;
   const ask = useAsk();
+  const { texts, format } = useLanguage();
   const title = testTitle(result.test);
   const { status, case_id, bug_id, message, parameters } = result;
   const steps = result.steps ?? [];
@@ -101,7 +106,7 @@ function TestResult(props: { result: RunResult; runId: number; number: number })
       <HStack gap={3} wrap="wrap" vAlign="center">
         <Result status={status} />
         <Text as="h3" weight="medium">
-          {title}
+          <bdi>{title}</bdi>
         </Text>
         {case_id && (
           <Link type="code" href={`/cases/${case_id}`}>
@@ -114,7 +119,7 @@ function TestResult(props: { result: RunResult; runId: number; number: number })
           </Link>
         )}
         <Text color="secondary" hasTabularNumbers>
-          {duration(result.duration_ms)}
+          {format.duration(result.duration_ms)}
         </Text>
         {parameters && (
           <Text type="code" color="secondary">
@@ -125,21 +130,21 @@ function TestResult(props: { result: RunResult; runId: number; number: number })
           <Button
             size="sm"
             variant="ghost"
-            label={`Ask AI about ${title}`}
+            label={texts.runs.askAiAbout(title)}
             onClick={() => ask({ runId, result: number, title })}
           >
-            Ask AI
+            {texts.runs.askAi}
           </Button>
         )}
       </HStack>
-      {message && <pre className="error">{message}</pre>}
+      {message && <pre className="error" dir="ltr">{message}</pre>}
       {status !== "passed" && steps.length > 0 && (
-        <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<Text>Steps</Text>}>
+        <Collapsible defaultIsOpen={false} chevronPosition="start" trigger={<Text>{texts.common.steps}</Text>}>
           <ol className="steps">
             {steps.map((step, index) => (
               <li key={index}>
-                {step.name}
-                {step.status !== "passed" && `: ${words(step.status).toLowerCase()}`}
+                <bdi>{step.name}</bdi>
+                {step.status !== "passed" && `: ${valueText(step.status, texts).toLowerCase()}`}
               </li>
             ))}
           </ol>

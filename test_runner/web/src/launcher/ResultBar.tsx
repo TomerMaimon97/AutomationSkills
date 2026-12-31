@@ -1,16 +1,17 @@
 import type { ResultStatus } from "../api/client";
-import { words } from "../kinds/kind";
 import { BAR_ORDER } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 import { count, type Slot } from "./schedule";
 
 /** The finished tests in the colours of their results. The rest of the bar stays empty. */
 export function ResultBar({ slots, total }: { slots: Slot[]; total: number }) {
+  const { live } = useLanguage().texts.launcher;
   const counts = count(slots);
   return (
     <div
       className="bar launch-progress"
       role="progressbar"
-      aria-label="Finished tests"
+      aria-label={live.finishedTests}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={slots.length}
@@ -23,22 +24,23 @@ export function ResultBar({ slots, total }: { slots: Slot[]; total: number }) {
   );
 }
 
-const SHOWN: { name: string; statuses: ResultStatus[] }[] = [
-  { name: "Passed", statuses: ["passed"] },
-  { name: "Failed", statuses: ["failed", "broken"] },
-  { name: words("known_defect"), statuses: ["known_defect"] },
-  { name: "Skipped", statuses: ["skipped"] },
+const SHOWN: [ResultStatus, ...ResultStatus[]][] = [
+  ["passed"],
+  ["failed", "broken"],
+  ["known_defect"],
+  ["skipped"],
 ];
 
 /** The number of tests of each result, in large figures. */
 export function Tallies({ slots }: { slots: Slot[] }) {
+  const { values } = useLanguage().texts;
   const counts = count(slots);
   return (
     <dl className="figures tallies">
-      {SHOWN.map(({ name, statuses }) => (
-        <div key={name} className="legend">
+      {SHOWN.map((statuses) => (
+        <div key={statuses[0]} className="legend">
           <span data-status={statuses[0]} aria-hidden="true" />
-          <dt>{name}</dt>
+          <dt>{values[statuses[0]]}</dt>
           <dd className="figure">
             {statuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0)}
           </dd>

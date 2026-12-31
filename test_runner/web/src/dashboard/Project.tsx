@@ -9,56 +9,52 @@ import {
 
 import { folder } from "../about/profile";
 import { Cards } from "../components/Cards";
+import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
 
 const KINDS = [
   {
     icon: AppWindow,
-    name: "UI",
-    text: "Search, filters, forms, cart and checkout, in a real browser.",
+    id: "ui",
     href: folder("tests/ui"),
   },
   {
     icon: Braces,
-    name: "API",
-    text: "Data, roles, limits, and requests that must be refused.",
+    id: "api",
     href: folder("tests/api"),
   },
   {
     icon: Route,
-    name: "End-to-end",
-    text: "A new customer registers, buys a product and finds the invoice.",
+    id: "e2e",
     href: folder("tests/e2e"),
   },
   {
     icon: Accessibility,
-    name: "Accessibility",
-    text: "Scans with axe-core for severe problems.",
+    id: "accessibility",
     href: folder("tests/accessibility"),
   },
   {
     icon: ShieldAlert,
-    name: "Security",
-    text: "Other people’s data, hostile input and closed pages.",
+    id: "security",
     href: folder("tests/cs"),
   },
   {
     icon: Gauge,
-    name: "Load",
-    text: "Many visitors searching at once, on a private copy.",
+    id: "load",
     href: folder("tests/stress"),
   },
-];
+] as const;
 
 /** What the tests of the project do. */
 export function Project() {
+  const { project } = useLanguage().texts.dashboard;
   return (
     <Section
       id="project"
-      title="What the project does"
-      text="It tests two web shops, Toolshop and SauceDemo, and this website itself. Every test of a site belongs to a written test case. When a test finds a real bug, the bug gets a record with steps to repeat it, and the test keeps checking until it is fixed."
+      title={project.title}
+      text={project.text}
     >
-      <Cards items={KINDS} />
+      <Cards items={KINDS.map((kind) => ({ ...kind, ...project.kinds[kind.id] }))} />
     </Section>
   );
 }

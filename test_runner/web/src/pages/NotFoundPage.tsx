@@ -3,14 +3,17 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Compass } from "lucide-react";
 
+import { useLanguage } from "../language/Language";
+
 export function NotFoundPage() {
+  const { notFound } = useLanguage().texts.shell;
   return (
     <EmptyState
       headingLevel={1}
       icon={<Icon icon={Compass} size="lg" />}
-      title="There is no such page"
-      description="The address may be mistyped, or the page has moved."
-      actions={<Button label="Open test cases" variant="primary" href="/cases" />}
+      title={notFound.title}
+      description={notFound.text}
+      actions={<Button label={notFound.openCases} variant="primary" href="/cases" />}
     />
   );
 }

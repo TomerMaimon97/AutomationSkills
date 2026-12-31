@@ -5,12 +5,14 @@
   "scripts": {
     "dev": "npm run report && vite",
     "report": "node scripts/allure-report.mjs",
+    "texts": "node scripts/check-texts.mjs",
     "theme": "astryx theme build src/theme/source.ts",
     "types": "openapi-typescript ../../.cache/openapi.json -o src/api/schema.ts",
-    "build": "npm run report && tsc --noEmit && vite build"
+    "build": "npm run report && tsc --noEmit && npm run texts && vite build"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",
+    "@fontsource-variable/heebo": "6.0.1",
     "@fontsource-variable/red-hat-display": "6.0.0",
     "@fontsource-variable/red-hat-mono": "6.0.0",
     "@fontsource-variable/red-hat-text": "6.0.0",

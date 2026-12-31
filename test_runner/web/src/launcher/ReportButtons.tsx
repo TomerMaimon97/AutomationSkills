@@ -6,12 +6,14 @@ import { Download, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { Problem } from "../components/Problem";
+import { useLanguage } from "../language/Language";
+import type { Texts } from "../language/en";
 import { save } from "./download";
 import type { Settings } from "./launch";
 
 export interface Report {
-  /** Also the name of its file, in lower case. */
-  name: string;
+  /** Also the start of its file name. */
+  id: keyof Texts["launcher"]["summary"]["reports"];
   make: () => Promise<string>;
 }
 
@@ -24,12 +26,12 @@ interface ReportButtonsProps {
 
 /** Downloads the reports of a launch, or starts another one. */
 export function ReportButtons({ reports, settings, onAgain }: ReportButtonsProps) {
+  const { summary } = useLanguage().texts.launcher;
   const [error, setError] = useState<Error>();
-  const download = async ({ name, make }: Report) => {
+  const download = async ({ id, make }: Report) => {
     setError(undefined);
-    const file = name.toLowerCase().replaceAll(" ", "-");
     try {
-      save(`${file}-${settings.site}-${settings.environment}.html`, await make());
+      save(`${id}-report-${settings.site}-${settings.environment}.html`, await make());
     } catch (problem) {
       setError(problem as Error);
     }
@@ -39,21 +41,21 @@ export function ReportButtons({ reports, settings, onAgain }: ReportButtonsProps
       <HStack gap={2} wrap="wrap">
         {reports.map((report, index) => (
           <Button
-            key={report.name}
-            label={report.name}
+            key={report.id}
+            label={summary.reports[report.id]}
             variant={index === 0 ? "primary" : undefined}
             icon={<Icon icon={Download} size="sm" color="inherit" />}
             clickAction={() => download(report)}
           />
         ))}
         <Button
-          label="Launch again"
+          label={summary.again}
           variant="ghost"
           icon={<Icon icon={RotateCcw} size="sm" color="inherit" />}
           onClick={onAgain}
         />
       </HStack>
-      {error && <Problem title="The report could not be made" error={error} />}
+      {error && <Problem title={summary.notMade} error={error} />}
     </VStack>
   );
 }

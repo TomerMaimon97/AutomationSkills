@@ -10,7 +10,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useState, type FormEvent } from "react";
 
 import { ApiError, type CaseStep, type Content } from "../api/client";
-import type { Field, Kind } from "../kinds/kind";
+import { options, type Field, type Kind } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 import { Problem } from "./Problem";
 import { read } from "./Value";
 
@@ -25,6 +26,8 @@ interface RecordFormProps<C extends Content> {
 /** The form that creates and edits a record. What is entered is checked when it is saved. */
 export function RecordForm<C extends Content>(props: RecordFormProps<C>) {
   const { kind, initial, cancelHref, onSave, onReload } = props;
+  const { texts } = useLanguage();
+  const { form } = texts.records;
   const [content, setContent] = useState(initial);
   const [error, setError] = useState<Error | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -58,18 +61,18 @@ export function RecordForm<C extends Content>(props: RecordFormProps<C>) {
       </FormLayout>
       {error && (
         <Problem
-          title="This was not saved"
+          title={form.notSaved}
           error={error}
           action={
             isConflict && onReload
-              ? { label: "Reload and lose my changes", onClick: onReload }
+              ? { label: form.reloadAndLose, onClick: onReload }
               : undefined
           }
         />
       )}
       <HStack gap={2}>
-        <Button type="submit" variant="primary" label="Save" isLoading={isSaving} />
-        <Button label="Cancel" href={cancelHref} />
+        <Button type="submit" variant="primary" label={texts.actions.save} isLoading={isSaving} />
+        <Button label={texts.actions.cancel} href={cancelHref} />
       </HStack>
     </VStack>
   );
@@ -82,7 +85,14 @@ interface InputProps {
 }
 
 function Input({ field, value, onChange }: InputProps) {
-  const shared = { label: field.label, description: field.help, isRequired: field.isRequired };
+  const { texts } = useLanguage();
+  const { fields, help } = texts.records;
+  const shared = {
+    label: fields[field.name],
+    description: field.help && help[field.help],
+    isRequired: field.isRequired,
+  };
+  const choices = options(field.options ?? [], texts);
   switch (field.type) {
     case "line":
       return <TextInput {...shared} value={String(value ?? "")} onChange={onChange} />;
@@ -92,8 +102,8 @@ function Input({ field, value, onChange }: InputProps) {
       return (
         <Selector
           {...shared}
-          options={field.options ?? []}
-          value={String(value ?? field.options?.[0]?.value)}
+          options={choices}
+          value={String(value ?? field.options?.[0])}
           onChange={onChange}
         />
       );
@@ -101,7 +111,7 @@ function Input({ field, value, onChange }: InputProps) {
       return (
         <MultiSelector
           {...shared}
-          options={field.options ?? []}
+          options={choices}
           triggerDisplay="labels"
           value={(value as string[] | undefined) ?? []}
           onChange={(chosen) => onChange(chosen)}
@@ -116,11 +126,12 @@ function Input({ field, value, onChange }: InputProps) {
 
 /** Keeps the text as it is typed, so that a comma does not disappear at once. */
 function WordsInput({ field, value, onChange }: InputProps) {
+  const { fields, help } = useLanguage().texts.records;
   const [text, setText] = useState(((value as string[] | undefined) ?? []).join(", "));
   return (
     <TextInput
-      label={field.label}
-      description={field.help}
+      label={fields[field.name]}
+      description={field.help && help[field.help]}
       value={text}
       onChange={(typed) => {
         setText(typed);
@@ -132,39 +143,41 @@ function WordsInput({ field, value, onChange }: InputProps) {
 
 function StepsInput(props: { steps: CaseStep[]; onChange: (steps: CaseStep[]) => void }) {
   const { steps, onChange } = props;
+  const { texts } = useLanguage();
+  const { form } = texts.records;
   const change = (index: number, part: Partial<CaseStep>) =>
     onChange(steps.map((step, at) => (at === index ? { ...step, ...part } : step)));
   return (
     <VStack gap={3} hAlign="stretch">
-      <Text type="label">Steps</Text>
+      <Text type="label">{texts.common.steps}</Text>
       {steps.map((step, index) => (
         <HStack key={index} gap={2} vAlign="end" wrap="wrap">
           <TextArea
-            label={`Step ${index + 1}: action`}
+            label={form.stepAction(index + 1)}
             rows={2}
             width={270}
             value={step.action}
             onChange={(action) => change(index, { action })}
           />
           <TextArea
-            label={`Step ${index + 1}: expected result`}
+            label={form.stepExpected(index + 1)}
             rows={2}
             width={270}
             value={step.expected}
             onChange={(expected) => change(index, { expected })}
           />
           <Button
-            label={`Remove step ${index + 1}`}
+            label={form.removeStep(index + 1)}
             variant="ghost"
             onClick={() => onChange(steps.filter((_, at) => at !== index))}
           >
-            Remove
+            {texts.actions.remove}
           </Button>
         </HStack>
       ))}
       <HStack>
         <Button
-          label="Add a step"
+          label={form.addStep}
           onClick={() => onChange([...steps, { action: "", expected: "" }])}
         />
       </HStack>

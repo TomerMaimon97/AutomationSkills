@@ -1,11 +1,14 @@
-import { label } from "../components/Value";
-import { counted, SITES } from "../kinds/kind";
-import { duration, moment } from "../kinds/runs";
+import { nameOf } from "../kinds/kind";
+import { counted } from "../language/en/common";
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
 import { loadVerdict, measure, type LoadLaunch, type LoadRequest } from "./loadRun";
 import { CHART_STYLE, columns, MEDIAN, timeline, type Column } from "./reportCharts";
 import { fact, reportPage, table } from "./reportPage";
-import { milliseconds, roundTop, share, windows } from "./responseTimes";
+import { roundTop, share, windows } from "./responseTimes";
+
+/** Reports are always in English. */
+const { format } = ENGLISH;
 
 const BINS = 10;
 
@@ -19,8 +22,8 @@ function distribution(requests: LoadRequest[]): Column[] {
     return {
       label: String(Math.round(to)),
       value: count,
-      text: count ? count.toLocaleString("en-GB") : "",
-      title: `${counted(count, "request")} from ${Math.round(from)} to ${milliseconds(to)}`,
+      text: count ? format.number(count) : "",
+      title: `${counted(count, "request")} from ${Math.round(from)} to ${format.milliseconds(to)}`,
       color: MEDIAN,
     };
   });
@@ -34,20 +37,20 @@ export function loadReport(launch: LoadLaunch): Promise<string> {
     `${part.start / 1000} to ${part.end / 1000} s`,
     String(part.requests),
     String(part.failures),
-    milliseconds(part.median),
-    milliseconds(part.percentile95),
+    format.milliseconds(part.median),
+    format.milliseconds(part.percentile95),
   ]);
   const body = `<dl class="facts counts">${[
-    fact("Requests", total.requests.toLocaleString("en-GB")),
-    fact("Failed", total.failures.toLocaleString("en-GB")),
+    fact("Requests", format.number(total.requests)),
+    fact("Failed", format.number(total.failures)),
     fact("Per second", total.perSecond.toFixed(1)),
-    fact("Median", milliseconds(total.median)),
-    fact("95% within", milliseconds(total.percentile95)),
+    fact("Median", format.milliseconds(total.median)),
+    fact("95% within", format.milliseconds(total.percentile95)),
   ].join("")}</dl>
 <dl class="facts">${[
-    fact("Started", moment(startedAt.toISOString())),
+    fact("Started", format.moment(startedAt.toISOString())),
     fact("Visitors", String(settings.load.visitors)),
-    fact("Time", duration(length)),
+    fact("Time", format.duration(length)),
     fact("Request", "GET /products/search"),
     fact("Failed share", share(total)),
   ].join("")}</dl>
@@ -61,8 +64,8 @@ ${table("Figures over time", ["Part", "Requests", "Failed", "Median", "95% withi
 <pre>${escaped(launch.command)}</pre>`;
   return reportPage({
     kind: "Load report",
-    name: `${label(settings.site, SITES)} on ${settings.environment}`,
-    verdict: loadVerdict(launch),
+    name: `${nameOf(settings.site)} on ${settings.environment}`,
+    verdict: loadVerdict(launch, ENGLISH),
     style: CHART_STYLE,
     body,
   });

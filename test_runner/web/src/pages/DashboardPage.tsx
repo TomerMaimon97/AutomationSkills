@@ -28,46 +28,53 @@ import { Project } from "../dashboard/Project";
 import { Runs } from "../dashboard/Runs";
 import { Section } from "../dashboard/Section";
 import { add } from "../dashboard/totals";
+import { useLanguage } from "../language/Language";
 import { Sections } from "../sections/Sections";
 
 /** They are there before the numbers load, and without them. */
 const DESCRIPTION = [
-  { id: "overview", label: "Overview", icon: Gauge },
-  { id: "tomer", label: "Tomer", icon: UserRound },
-  { id: "project", label: "Project", icon: FlaskConical },
-  { id: "code", label: "Code", icon: CodeXml },
-];
+  { id: "overview", icon: Gauge },
+  { id: "tomer", icon: UserRound },
+  { id: "project", icon: FlaskConical },
+  { id: "code", icon: CodeXml },
+] as const;
 
 const SECTIONS = [
   ...DESCRIPTION,
-  { id: "benefits", label: "Benefits", icon: PiggyBank },
-  { id: "coverage", label: "Coverage", icon: ShieldCheck },
-  { id: "bugs", label: "Bugs", icon: Bug },
-  { id: "runs", label: "Runs", icon: CirclePlay },
-  { id: "how-it-works", label: "How it works", icon: Workflow },
-];
+  { id: "benefits", icon: PiggyBank },
+  { id: "coverage", icon: ShieldCheck },
+  { id: "bugs", icon: Bug },
+  { id: "runs", icon: CirclePlay },
+  { id: "howItWorks", icon: Workflow },
+] as const;
 
 /** Who built this and how, then the story of the chosen site: what is tested, what that saves, and what it found. */
 export function DashboardPage() {
   const { site, onSite } = useSite();
+  const { texts } = useLanguage();
+  const { dashboard } = texts;
   const summary = useLoaded<PageSummary[]>("/api/dashboard");
   const runs = useLoaded<RunList>(onSite("/api/runs"));
   const error = summary.error ?? runs.error;
   const pages = summary.data?.filter((page) => !site || page.site === site);
   const latest = runs.data?.items;
   const isLoaded = !error && pages && latest;
+  const sections = (isLoaded ? SECTIONS : DESCRIPTION).map((section) => ({
+    ...section,
+    label: dashboard.sections[section.id],
+  }));
   return (
-    <Sections label="Sections of the dashboard" items={isLoaded ? SECTIONS : DESCRIPTION}>
-      <section id="overview" className="story-section overview" tabIndex={-1} aria-label="Overview">
+    <Sections label={dashboard.menu} items={sections}>
+      <section id="overview" className="story-section overview" tabIndex={-1} aria-label={dashboard.sections.overview}>
         <div className="hero">
           <Introduction />
         </div>
         {error && (
           <Problem
-            title="The dashboard could not be loaded"
+            title={dashboard.notLoaded}
             error={error}
             action={{
-              label: "Try again",
+              label: texts.actions.tryAgain,
               onClick: () => {
                 summary.reload();
                 runs.reload();
@@ -88,9 +95,9 @@ export function DashboardPage() {
           <Bugs pages={pages} />
           <Runs runs={latest} />
           <Section
-            id="how-it-works"
-            title="How it works"
-            text="Four steps, from a test case to a bug."
+            id="howItWorks"
+            title={dashboard.sections.howItWorks}
+            text={dashboard.howItWorks.text}
           >
             <HowItWorks />
           </Section>

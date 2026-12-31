@@ -95,13 +95,13 @@ export class ApiClient {
       });
     } catch (error) {
       if (signal?.aborted) throw error;
-      throw new ApiError(0, "The server cannot be reached. Check your connection and try again.");
+      throw new ApiError(0, "offline");
     }
     if (answer.ok) return (await answer.json()) as T;
     const refusal = (await answer.json().catch(() => ({}))) as Refusal;
     throw new ApiError(
       answer.status,
-      refusal.detail ?? "The server had a problem. Try again in a minute.",
+      refusal.detail ?? "serverProblem",
       refusal.fields,
     );
   }

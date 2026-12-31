@@ -1,5 +1,4 @@
-import { counted } from "../kinds/kind";
-import { duration } from "../kinds/runs";
+import type { Language } from "../language/languages";
 import type { Settings } from "./launch";
 
 /** Load keeps the same number of visitors. Stress adds visitors in steps. */
@@ -95,10 +94,11 @@ export function loadCommand(kind: LoadKind, plan: LoadPlan): string {
   return `for users in ${visitorsPerStep(plan).join(" ")}; do ${test("$users")}; done`;
 }
 
-export function describePlan(kind: LoadKind, plan: LoadPlan): string {
-  const time = `${plan.seconds} s`;
-  if (kind === "load") return `${counted(plan.visitors, "visitor")} searching for ${time}`;
-  return `${visitorsPerStep(plan).join(", ")} visitors searching, ${time} each`;
+export function describePlan(kind: LoadKind, plan: LoadPlan, { texts }: Language): string {
+  const { load } = texts.launcher;
+  const time = texts.units.seconds(String(plan.seconds));
+  if (kind === "load") return load.plan(plan.visitors, time);
+  return load.stressPlan(visitorsPerStep(plan).join(", "), time);
 }
 
 function between([least, most]: [number, number]): number {
@@ -197,24 +197,26 @@ export function measuredSteps({ steps, requests, settings }: LoadLaunch): Measur
 }
 
 /** What the page and the report say about the launch. */
-export function loadVerdict(launch: LoadLaunch): string {
+export function loadVerdict(launch: LoadLaunch, { texts, format }: Language): string {
+  const { load } = texts.launcher;
+  const stopped = (result: string) => load.stoppedAfter(result, format.duration(launch.length));
   const isStopped = launch.length < launch.planned;
   if (launch.kind === "load") {
     const { requests, failures } = measure(launch.requests, launch.length);
     const result =
       requests === 0
-        ? "No request was answered"
+        ? load.noAnswer
         : failures === 0
-          ? "No request failed"
-          : `${failures.toLocaleString("en-GB")} of ${requests.toLocaleString("en-GB")} requests failed`;
-    return isStopped ? `${result}, stopped after ${duration(launch.length)}` : result;
+          ? load.noFailure
+          : load.failures(format.number(failures), format.number(requests));
+    return isStopped ? stopped(result) : result;
   }
   const steps = measuredSteps(launch).filter(({ state }) => state !== "stopped");
-  if (steps.length === 0) return "Stopped during the first step";
+  if (steps.length === 0) return load.stoppedAtOnce;
   const broken = steps.findIndex(({ state }) => state !== "held");
   const held = steps[broken === -1 ? steps.length - 1 : broken - 1];
   const result = held
-    ? `Held up to ${held.visitors} visitors`
-    : `Did not hold ${steps[0]?.visitors} visitors`;
-  return isStopped ? `${result}, stopped after ${duration(launch.length)}` : result;
+    ? load.held(held.visitors)
+    : load.notHeld(steps[0]?.visitors ?? 0);
+  return isStopped ? stopped(result) : result;
 }

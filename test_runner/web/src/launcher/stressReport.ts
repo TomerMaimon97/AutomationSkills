@@ -1,6 +1,5 @@
-import { label } from "../components/Value";
-import { SITES } from "../kinds/kind";
-import { duration, moment } from "../kinds/runs";
+import { nameOf } from "../kinds/kind";
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
 import {
   loadVerdict,
@@ -13,14 +12,12 @@ import {
 } from "./loadRun";
 import { CHART_STYLE, columns } from "./reportCharts";
 import { fact, reportPage, table } from "./reportPage";
-import { milliseconds, share } from "./responseTimes";
+import { share } from "./responseTimes";
 
-export const STATES: Record<StepState, string> = {
-  held: "Held",
-  slow: "Too slow",
-  failing: "Failing",
-  stopped: "Stopped",
-};
+/** Reports are always in English. */
+const { texts, format } = ENGLISH;
+
+const STATES = texts.launcher.load.states;
 const COLORS: Record<StepState, string> = {
   held: "#00702c",
   slow: "#a35f00",
@@ -72,21 +69,21 @@ export function stressReport(launch: LoadLaunch): Promise<string> {
     String(step.requests),
     `${step.failures} (${share(step)})`,
     step.perSecond.toFixed(1),
-    milliseconds(step.median),
-    milliseconds(step.percentile95),
+    format.milliseconds(step.median),
+    format.milliseconds(step.percentile95),
   ]);
   const body = `${stairs(steps)}
 <p class="note">A step does not hold when more than ${100 * MOST_FAILED}% of its requests fail, or when its 95% response time is more than ${MOST_SLOWER} times that of the first step. This is the rule of this report: no limit has been agreed.</p>
 <dl class="facts">${[
-    fact("Started", moment(startedAt.toISOString())),
-    fact("Time", duration(length)),
+    fact("Started", format.moment(startedAt.toISOString())),
+    fact("Time", format.duration(length)),
     fact("Each step", `${settings.load.seconds} s`),
     fact("Request", "GET /products/search"),
   ].join("")}</dl>
 <div class="pair">${chart(
     "95% response time by visitors",
     ({ percentile95 }) => percentile95,
-    ({ percentile95 }) => milliseconds(percentile95),
+    ({ percentile95 }) => format.milliseconds(percentile95),
   )}${chart("Failed requests by visitors", (step) => step.failures / Math.max(1, step.requests), share)}</div>
 <h2>Every step</h2>
 ${table("Every step", ["Visitors", "Result", "Requests", "Failed", "Per second", "Median", "95% within"], rows, true)}
@@ -94,8 +91,8 @@ ${table("Every step", ["Visitors", "Result", "Requests", "Failed", "Per second",
 <pre>${escaped(launch.command)}</pre>`;
   return reportPage({
     kind: "Stress report",
-    name: `${label(settings.site, SITES)} on ${settings.environment}`,
-    verdict: loadVerdict(launch),
+    name: `${nameOf(settings.site)} on ${settings.environment}`,
+    verdict: loadVerdict(launch, ENGLISH),
     style: CHART_STYLE + STYLE,
     body,
   });

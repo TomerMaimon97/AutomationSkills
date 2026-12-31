@@ -1,0 +1,31 @@
+import { counted } from "./common";
+
+export const plans = {
+  title: "Test plans",
+  intro: "The test cases that belong together, and how many of them are automated.",
+  menu: "Test plans on this page",
+  create: "New test plan",
+  notLoaded: "The test plans could not be loaded",
+  onlyManual: "Not automated only",
+  noneOnSite: "This site has no test plans yet.",
+  automatedOf: (automated: number, all: number) => `${automated} of ${all} automated`,
+  add: "Add test cases",
+  addNumber: (number: number) => `Add ${counted(number, "test case")}`,
+  addTo: (plan: string) => `Add test cases to ${plan}`,
+  edit: (plan: string) => `Edit ${plan}`,
+  remove: (plan: string) => `Remove ${plan}`,
+  removeTitle: (plan: string) => `Remove ${plan}?`,
+  removal:
+    "The plan disappears only in this browser. Its test cases stay. A plan that you added yourself is gone for good.",
+  noCases: "No test cases",
+  allAutomated: "All automated",
+  empty: "This plan has no test cases here yet. Choose Add test cases.",
+  nothingManual: "Every case in this plan is automated.",
+  cases: "Test cases",
+  testCase: "Test case",
+  siteAndPage: "Site and page",
+  name: "Name",
+  goal: "Goal",
+  goalHelp: "What this plan proves, or when to run it",
+  chooseCases: "Choose test cases",
+};

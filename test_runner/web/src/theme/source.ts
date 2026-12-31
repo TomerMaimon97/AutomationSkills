@@ -5,13 +5,14 @@ export const furrow = defineTheme({
   name: "furrow",
   typography: {
     scale: { base: 15, ratio: 1.2 },
-    body: { family: "Red Hat Text Variable", fallbacks: "ui-sans-serif, system-ui, sans-serif" },
+    // Red Hat has no Hebrew letters, so Heebo draws those.
+    body: { family: "Red Hat Text Variable", fallbacks: "'Heebo Variable', ui-sans-serif, system-ui, sans-serif" },
     heading: {
       family: "Red Hat Display Variable",
-      fallbacks: "ui-sans-serif, system-ui, sans-serif",
+      fallbacks: "'Heebo Variable', ui-sans-serif, system-ui, sans-serif",
       weight: "semibold",
     },
-    code: { family: "Red Hat Mono Variable", fallbacks: "ui-monospace, monospace" },
+    code: { family: "Red Hat Mono Variable", fallbacks: "'Heebo Variable', ui-monospace, monospace" },
   },
   radius: { base: 3, multiplier: 1 },
   // A pair holds the light and the dark value.

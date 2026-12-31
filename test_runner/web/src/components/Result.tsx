@@ -4,8 +4,8 @@ import { Token } from "@astryxdesign/core/Token";
 import { Bug, CircleCheck, CircleMinus, CircleX, TriangleAlert } from "lucide-react";
 
 import type { ResultStatus, RunSummary } from "../api/client";
-import { words } from "../kinds/kind";
 import { STATUSES } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 
 const COLORS: Partial<Record<ResultStatus, "green" | "orange" | "red">> = {
   failed: "red",
@@ -23,13 +23,13 @@ const ICONS: Record<ResultStatus, IconType> = {
 };
 
 export function Result({ status, count }: { status: ResultStatus; count?: number }) {
-  const text = words(status);
+  const { texts } = useLanguage();
   return (
     <Token
       size="sm"
       icon={<Icon icon={ICONS[status]} size="xsm" color="inherit" />}
       color={COLORS[status] ?? "default"}
-      label={count === undefined ? text : `${count} ${text.toLowerCase()}`}
+      label={count === undefined ? texts.values[status] : texts.runs.ended[status](count)}
     />
   );
 }

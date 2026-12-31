@@ -4,7 +4,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 
 import type { Content, StoredRecord } from "../api/client";
-import { words, type Column, type Field, type Option } from "../kinds/kind";
+import { valueText, type Column, type Field } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 
 /** Only values that need attention or are finished get a colour. */
 const COLORS: Record<string, "green" | "orange" | "red"> = {
@@ -19,10 +20,6 @@ export function read(content: Content, name: string): unknown {
   return (content as unknown as Record<string, unknown>)[name];
 }
 
-export function label(value: string, options?: Option[]): string {
-  return options?.find((option) => option.value === value)?.label ?? words(value);
-}
-
 export function automation(record: StoredRecord<Content>): string {
   if (record.linked_test) return "automated";
   return read(record.content, "automation_plan") === "planned" ? "planned" : "not_automated";
@@ -30,19 +27,20 @@ export function automation(record: StoredRecord<Content>): string {
 
 /** The value of one field on the page of a record. */
 export function FieldValue({ field, value }: { field: Field; value: unknown }) {
+  const { texts } = useLanguage();
   if (Array.isArray(value)) {
     return value.length === 0 ? (
-      <Text color="secondary">None</Text>
+      <Text color="secondary">{texts.common.none}</Text>
     ) : (
       <HStack gap={1} wrap="wrap">
         {value.map((item: string) => (
-          <Item key={item} field={field.name} value={item} text={label(item, field.options)} />
+          <Item key={item} field={field.name} value={item} text={field.options ? valueText(item, texts) : item} />
         ))}
       </HStack>
     );
   }
   const text = String(value ?? "");
-  return <Text>{field.options ? label(text, field.options) : text}</Text>;
+  return <Text>{field.options ? valueText(text, texts) : <bdi>{text}</bdi>}</Text>;
 }
 
 function Item({ field, value, text }: { field: string; value: string; text: string }) {
@@ -61,10 +59,12 @@ function Item({ field, value, text }: { field: string; value: string; text: stri
 export function Cell(props: {
   record: StoredRecord<Content>;
   column: Column;
-  options?: Option[];
+  /** Its value is one of a fixed set, which has texts. */
+  isFixed: boolean;
   onFilter: (name: string, value: string) => string;
 }) {
-  const { record, column, options, onFilter } = props;
+  const { record, column, isFixed, onFilter } = props;
+  const { texts } = useLanguage();
   const value =
     column.name === "automation" ? automation(record) : read(record.content, column.name);
   if (Array.isArray(value)) {
@@ -84,14 +84,14 @@ export function Cell(props: {
   if (column.filter) {
     return (
       <Link color="primary" href={onFilter(column.filter, text)}>
-        {options ? label(text, options) : text}
+        {isFixed ? valueText(text, texts) : text}
       </Link>
     );
   }
   const color = COLORS[text];
   return color ? (
-    <Token size="sm" color={color} label={label(text, options)} />
+    <Token size="sm" color={color} label={valueText(text, texts)} />
   ) : (
-    label(text, options)
+    valueText(text, texts)
   );
 }

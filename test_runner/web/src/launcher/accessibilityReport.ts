@@ -1,12 +1,15 @@
-import { label } from "../components/Value";
-import { counted, SITES, words } from "../kinds/kind";
-import { moment } from "../kinds/runs";
+import { nameOf, words } from "../kinds/kind";
+import { counted } from "../language/en/common";
+import { ENGLISH } from "../language/languages";
 import type { Impact } from "./axeRules";
 import { escaped } from "./download";
 import { findings, IMPACTS, pageOf, type Findings, type Problem } from "./findings";
 import type { FinishedLaunch } from "./finished";
 import type { LaunchResult } from "./launch";
 import { fact, reportPage, table } from "./reportPage";
+
+/** Reports are always in English. */
+const { format } = ENGLISH;
 
 const NAMES: Record<Impact, string> = {
   critical: "Critical",
@@ -91,7 +94,7 @@ export function accessibilityReport(launch: FinishedLaunch): Promise<string> {
     fact("New", String(problems.length - known)),
   ].join("")}</dl>
 <dl class="facts">${[
-    fact("Started", moment(startedAt.toISOString())),
+    fact("Started", format.moment(startedAt.toISOString())),
     fact("Browser", words(settings.browser)),
     fact("Scans", String(scans.length)),
     fact("Standard", "WCAG 2.2, levels A and AA"),
@@ -113,7 +116,7 @@ ${unexplained.length ? `<h2>Scans that failed for another reason</h2>${unexplain
 <pre>${escaped(launch.command)}</pre>`;
   return reportPage({
     kind: "Accessibility report",
-    name: `${label(settings.site, SITES)} on ${settings.environment}`,
+    name: `${nameOf(settings.site)} on ${settings.environment}`,
     verdict: verdict(found, slots.length < schedule.slots.length),
     style: STYLE,
     body,

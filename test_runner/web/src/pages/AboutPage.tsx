@@ -8,39 +8,43 @@ import { BriefcaseBusiness, Download, GraduationCap, UserRound, Wrench } from "l
 
 import "../about/about.css";
 import { Experience } from "../about/Experience";
-import { BACKGROUND, CV, EMAIL, FIGURES, GITHUB, LINKEDIN } from "../about/profile";
+import { EMAIL, GITHUB, LINKEDIN } from "../about/profile";
 import { SkillExplorer } from "../about/SkillExplorer";
 import { skillNamed } from "../about/skills";
 import { useFilters } from "../api/useFilters";
 import { FileLink } from "../components/FileLink";
+import { useLanguage } from "../language/Language";
 import { Sections } from "../sections/Sections";
 
 const SKILL = "skill";
 const SECTIONS = [
-  { id: "profile", label: "Profile", icon: UserRound },
-  { id: "skills", label: "Skills", icon: Wrench },
-  { id: "experience", label: "Experience", icon: BriefcaseBusiness },
-  { id: "background", label: "Background", icon: GraduationCap },
-];
+  { id: "profile", icon: UserRound },
+  { id: "skills", icon: Wrench },
+  { id: "experience", icon: BriefcaseBusiness },
+  { id: "background", icon: GraduationCap },
+] as const;
 
 /** Tomer's CV, where each skill shows its proof. The address keeps the chosen skill. */
 export function AboutPage() {
   const { params, change } = useFilters();
+  const { about, common } = useLanguage().texts;
   const skill = skillNamed(params.get(SKILL));
   return (
-    <Sections label="Sections of this page" items={SECTIONS}>
+    <Sections label={common.sectionsOfThisPage}
+      items={SECTIONS.map((section) => ({ ...section, label: about.sections[section.id] }))}
+    >
       <Profile />
       <SkillExplorer chosen={skill} onChoose={({ id }) => change(SKILL, id)} />
       <Experience skill={skill} />
       <section id="background" className="story-section" tabIndex={-1}>
         <VStack gap={4}>
-          <Heading level={2}>Background</Heading>
+          <Heading level={2}>{about.sections.background}</Heading>
           <div className="background">
-            {BACKGROUND.map(({ title, lines }) => (
+            {Object.values(about.background).map(({ title, ...lines }) => (
               <VStack key={title} gap={2}>
                 <Heading level={3}>{title}</Heading>
                 <ul>
-                  {lines.map((line) => (
+                  {Object.values(lines).filter(Boolean).map((line) => (
                     <li key={line}>
                       <Text color="secondary">{line}</Text>
                     </li>
@@ -56,35 +60,34 @@ export function AboutPage() {
 }
 
 function Profile() {
+  const { about } = useLanguage().texts;
   return (
     <section id="profile" className="story-section introduction" tabIndex={-1}>
       <VStack gap={5}>
         <VStack gap={2}>
           <Heading level={1} className="headline">
-            Tomer Maimon
+            {about.name}
           </Heading>
-          <Text type="large">Test automation and infrastructure engineer</Text>
+          <Text type="large">{about.title}</Text>
         </VStack>
         <Text as="p" color="secondary" className="intro">
-          Tomer builds test frameworks from the ground up, makes existing ones faster and more
-          reliable, and brings AI agents into the daily work of testing, for web, mobile, voice and
-          blockchain systems.
+          {about.intro}
         </Text>
         <HStack gap={2} wrap="wrap">
           <Button
-            label="Download CV"
+            label={about.downloadCv}
             variant="primary"
             icon={<Icon icon={Download} size="sm" />}
-            href={CV}
+            href={about.cv}
             as={FileLink}
           />
-          <Button label="Email" href={`mailto:${EMAIL}`} />
+          <Button label={about.email} href={`mailto:${EMAIL}`} />
           <Button label="LinkedIn" href={LINKEDIN} />
           <Button label="GitHub" href={GITHUB} />
         </HStack>
       </VStack>
       <dl className="figures about-figures">
-        {FIGURES.map(({ name, value, note }) => (
+        {Object.values(about.figures).map(({ name, value, note }) => (
           <div key={name}>
             <dt>{name}</dt>
             <dd className="figure">{value}</dd>

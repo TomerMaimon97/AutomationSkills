@@ -1,7 +1,10 @@
-import { duration } from "../kinds/runs";
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
 import type { LoadLaunch } from "./loadRun";
-import { linePath, milliseconds, timeTop, windows, type Window } from "./responseTimes";
+import { linePath, timeTop, windows, type Window } from "./responseTimes";
+
+/** Reports are always in English. */
+const { format } = ENGLISH;
 
 /** One bar of a chart. */
 export interface Column {
@@ -40,7 +43,7 @@ export const CHART_STYLE = `
 function hover(part: Window, length: number): string {
   const x = (100 * part.start) / length;
   const width = (100 * (part.end - part.start)) / length;
-  const text = `${part.start / 1000} to ${part.end / 1000} s: median ${milliseconds(part.median)}, 95% within ${milliseconds(part.percentile95)}`;
+  const text = `${part.start / 1000} to ${part.end / 1000} s: median ${format.milliseconds(part.median)}, 95% within ${format.milliseconds(part.percentile95)}`;
   return `<rect x="${x.toFixed(2)}" y="0" width="${width.toFixed(2)}" height="100"><title>${escaped(text)}</title></rect>`;
 }
 
@@ -53,10 +56,10 @@ export function timeline(launch: LoadLaunch): string {
     `<path d="${linePath(parts, value, top, length)}" stroke="${color}"/>`;
   return `<figure class="chart"><figcaption>Response time over time</figcaption>
 <div class="key"><span style="--color:${PERCENTILE}">95% of requests were faster</span><span style="--color:${MEDIAN}">Half were faster (median)</span></div>
-<div class="plot"><div class="scale"><span>${milliseconds(top)}</span><span>${milliseconds(top / 2)}</span><span>0</span></div>
+<div class="plot"><div class="scale"><span>${format.milliseconds(top)}</span><span>${format.milliseconds(top / 2)}</span><span>0</span></div>
 <div class="area"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Median and 95% response time during the launch. The table below has the figures.">
 ${line(({ percentile95 }) => percentile95, PERCENTILE)}${line(({ median }) => median, MEDIAN)}${parts.map((part) => hover(part, length)).join("")}</svg></div>
-<div class="ends"><span>0 s</span><span>${escaped(duration(length))}</span></div></div></figure>`;
+<div class="ends"><span>0 s</span><span>${escaped(format.duration(length))}</span></div></div></figure>`;
 }
 
 /** Bars beside each other, all from the same baseline. */

@@ -11,6 +11,7 @@ import { RouterLink } from "./components/RouterLink";
 import { Shell } from "./components/Shell";
 import { bugs } from "./kinds/bugs";
 import { cases } from "./kinds/cases";
+import { LanguageProvider, rememberedLanguage } from "./language/Language";
 import { DashboardPage } from "./pages/DashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ColorModeProvider } from "./theme/ColorMode";
@@ -54,37 +55,42 @@ const AboutPage = lazy(() =>
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no root element");
 
+// The texts come first, so that no visitor sees another language for a moment.
+const language = await rememberedLanguage();
+
 createRoot(root).render(
   <StrictMode>
-    <ColorModeProvider>
-      <BrowserRouter>
-        <LinkProvider component={RouterLink}>
-          <SessionProvider>
-            <Routes>
-              <Route element={<Shell />}>
-                <Route index element={<DashboardPage />} />
-                {/* The key starts a page afresh when the kind changes. */}
-                <Route path="cases" element={<ListPage key="cases" kind={cases} />} />
-                <Route path="cases/new" element={<NewPage key="cases" kind={cases} />} />
-                <Route path="cases/:id" element={<RecordPage key="cases" kind={cases} />} />
-                <Route path="cases/:id/edit" element={<EditPage key="cases" kind={cases} />} />
-                <Route path="bugs" element={<ListPage key="bugs" kind={bugs} />} />
-                <Route path="bugs/new" element={<NewPage key="bugs" kind={bugs} />} />
-                <Route path="bugs/:id" element={<RecordPage key="bugs" kind={bugs} />} />
-                <Route path="bugs/:id/edit" element={<EditPage key="bugs" kind={bugs} />} />
-                <Route path="runs" element={<RunListPage />} />
-                <Route path="runs/:id" element={<RunPage />} />
-                <Route path="map" element={<MapPage />} />
-                <Route path="plans" element={<PlansPage />} />
-                <Route path="launcher" element={<LauncherPage />} />
-                <Route path="integrations" element={<IntegrationsPage />} />
-                <Route path="about" element={<AboutPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-            </Routes>
-          </SessionProvider>
-        </LinkProvider>
-      </BrowserRouter>
-    </ColorModeProvider>
+    <LanguageProvider initial={language}>
+      <ColorModeProvider>
+        <BrowserRouter>
+          <LinkProvider component={RouterLink}>
+            <SessionProvider>
+              <Routes>
+                <Route element={<Shell />}>
+                  <Route index element={<DashboardPage />} />
+                  {/* The key starts a page afresh when the kind changes. */}
+                  <Route path="cases" element={<ListPage key="cases" kind={cases} />} />
+                  <Route path="cases/new" element={<NewPage key="cases" kind={cases} />} />
+                  <Route path="cases/:id" element={<RecordPage key="cases" kind={cases} />} />
+                  <Route path="cases/:id/edit" element={<EditPage key="cases" kind={cases} />} />
+                  <Route path="bugs" element={<ListPage key="bugs" kind={bugs} />} />
+                  <Route path="bugs/new" element={<NewPage key="bugs" kind={bugs} />} />
+                  <Route path="bugs/:id" element={<RecordPage key="bugs" kind={bugs} />} />
+                  <Route path="bugs/:id/edit" element={<EditPage key="bugs" kind={bugs} />} />
+                  <Route path="runs" element={<RunListPage />} />
+                  <Route path="runs/:id" element={<RunPage />} />
+                  <Route path="map" element={<MapPage />} />
+                  <Route path="plans" element={<PlansPage />} />
+                  <Route path="launcher" element={<LauncherPage />} />
+                  <Route path="integrations" element={<IntegrationsPage />} />
+                  <Route path="about" element={<AboutPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Routes>
+            </SessionProvider>
+          </LinkProvider>
+        </BrowserRouter>
+      </ColorModeProvider>
+    </LanguageProvider>
   </StrictMode>,
 );

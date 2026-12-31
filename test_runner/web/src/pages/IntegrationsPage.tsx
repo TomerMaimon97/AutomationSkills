@@ -11,23 +11,25 @@ import { Bot, BrainCircuit, Building2, LayoutGrid, Workflow } from "lucide-react
 import { startTransition, useState, ViewTransition } from "react";
 
 import { CompanyFlow } from "../company/CompanyFlow";
-import { SERVICES, STAGES, type Service, type ToolId } from "../company/services";
+import { service, SERVICES, STAGES, type NamedService, type ToolId } from "../company/services";
 import { AgentDemo } from "../components/AgentDemo";
 import { AgentTools } from "../components/AgentTools";
 import { AiProviders } from "../components/AiProviders";
 import { AutomationFlow } from "../components/AutomationFlow";
+import { useLanguage } from "../language/Language";
 import { Sections } from "../sections/Sections";
 
 const SECTIONS = [
-  { id: "together", label: "Together", icon: Workflow },
-  { id: "company", label: "Company", icon: Building2 },
-  { id: "agents", label: "AI agents", icon: Bot },
-  { id: "providers", label: "AI providers", icon: BrainCircuit },
-  { id: "services", label: "Services", icon: LayoutGrid },
-];
+  { id: "together", icon: Workflow },
+  { id: "company", icon: Building2 },
+  { id: "agents", icon: Bot },
+  { id: "providers", icon: BrainCircuit },
+  { id: "services", icon: LayoutGrid },
+] as const;
 
 /** The services around an automation repository, in the order of its work. It connects to none. */
 export function IntegrationsPage() {
+  const { integrations, common } = useLanguage().texts;
   const [tool, setTool] = useState<ToolId | null>(null);
   const showTool = (next: ToolId) => {
     setTool(next);
@@ -37,15 +39,15 @@ export function IntegrationsPage() {
     heading?.focus({ preventScroll: true });
   };
   return (
-    <Sections label="Sections of this page" items={SECTIONS}>
+    <Sections label={common.sectionsOfThisPage}
+      items={SECTIONS.map((section) => ({ ...section, label: integrations.sections[section.id] }))}
+    >
       <section id="together" className="story-section" tabIndex={-1}>
         <VStack gap={8}>
           <VStack gap={1}>
-            <Heading level={1}>Integrations</Heading>
+            <Heading level={1}>{integrations.title}</Heading>
             <Text as="p" color="secondary" className="intro">
-              The services that an automation repository works with, from a new test to a released fix.
-              Through MCP, an AI agent such as Claude can use each of them directly. “Used here” means
-              that this project uses the service itself, not its MCP server. The others are examples.
+              {integrations.intro}
             </Text>
           </VStack>
           <AutomationFlow onTool={showTool} />
@@ -63,49 +65,52 @@ export function IntegrationsPage() {
 
 /** The services with an MCP server, by the part of the work that they belong to. */
 function ServiceList({ onShow }: { onShow: (tool: ToolId) => void }) {
+  const { texts } = useLanguage();
+  const { list } = texts.integrations;
   const [stage, setStage] = useState("all");
   const [isOnlyUsed, setIsOnlyUsed] = useState(false);
-  const shown = (Object.entries(SERVICES) as [ToolId, Service][]).filter(
-    ([, service]) => (stage === "all" || service.stage === stage) && (!isOnlyUsed || service.isUsed),
+  const shown = (Object.keys(SERVICES) as ToolId[]).filter(
+    (id) =>
+      (stage === "all" || SERVICES[id].stage === stage) && (!isOnlyUsed || SERVICES[id].isUsed),
   );
   const groups = STAGES.map((name) => ({
     name,
-    services: shown.filter(([, service]) => service.stage === name),
+    services: shown.filter((id) => SERVICES[id].stage === name),
   })).filter(({ services }) => services.length > 0);
   return (
     <section id="services" className="story-section" tabIndex={-1}>
       <VStack gap={6}>
-        <Heading level={2}>All services</Heading>
+        <Heading level={2}>{list.title}</Heading>
         <div className="agent-choices">
           <div className="choice wide-choice">
             <SegmentedControl
-              label="Part of the work"
+              label={list.part}
               value={stage}
               onChange={(value) => startTransition(() => setStage(value))}
             >
-              <SegmentedControlItem value="all" label="All" />
+              <SegmentedControlItem value="all" label={texts.common.all} />
               {STAGES.map((name) => (
-                <SegmentedControlItem key={name} value={name} label={name} />
+                <SegmentedControlItem key={name} value={name} label={texts.services.stages[name]} />
               ))}
             </SegmentedControl>
           </div>
           <Switch
-            label="Used here only"
+            label={list.onlyUsed}
             value={isOnlyUsed}
             onChange={(isChecked) => startTransition(() => setIsOnlyUsed(isChecked))}
           />
         </div>
         {groups.length === 0 && (
-          <Text color="secondary">This project uses none of the services in this part.</Text>
+          <Text color="secondary">{list.noneUsed}</Text>
         )}
         {groups.map(({ name, services }) => (
           <ViewTransition key={name} default="glide">
             <section>
               <VStack gap={2}>
-                <Heading level={3}>{name}</Heading>
+                <Heading level={3}>{texts.services.stages[name]}</Heading>
                 <ul className="results">
-                  {services.map(([id, service]) => (
-                    <ServiceRow key={id} {...service} onShow={() => onShow(id)} />
+                  {services.map((id) => (
+                    <ServiceRow key={id} {...service(id, texts)} onShow={() => onShow(id)} />
                   ))}
                 </ul>
               </VStack>
@@ -117,7 +122,8 @@ function ServiceList({ onShow }: { onShow: (tool: ToolId) => void }) {
   );
 }
 
-function ServiceRow(props: Service & { onShow: () => void }) {
+function ServiceRow(props: NamedService & { onShow: () => void }) {
+  const { integrations, common } = useLanguage().texts;
   const { icon, name, text, isUsed, server, href, onShow } = props;
   return (
     <li className="integration">
@@ -132,15 +138,15 @@ function ServiceRow(props: Service & { onShow: () => void }) {
         <Token
           size="sm"
           color={isUsed ? "green" : "default"}
-          label={isUsed ? "Used here" : "Example"}
+          label={isUsed ? common.usedHere : common.example}
         />
       </span>
       <Link {...(href && { href })} isExternalLink>
         {server}
       </Link>
       <span>
-        <Button size="sm" variant="ghost" label={`Show in the flow: ${name}`} onClick={onShow}>
-          Show in the flow
+        <Button size="sm" variant="ghost" label={integrations.list.showOne(name)} onClick={onShow}>
+          {integrations.list.show}
         </Button>
       </span>
     </li>

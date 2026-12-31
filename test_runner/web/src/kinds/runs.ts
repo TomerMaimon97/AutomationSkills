@@ -1,25 +1,21 @@
 import type { ResultStatus, RunSummary } from "../api/client";
-import { label } from "../components/Value";
-import { options, SITES, words } from "./kind";
+import type { Language } from "../language/languages";
+import { ENVIRONMENTS, nameOf, words } from "./kind";
 
 /** In the order of the server: what needs attention comes first. */
 export const STATUSES: ResultStatus[] = ["failed", "broken", "known_defect", "skipped", "passed"];
 
-export const RUN_FILTERS = [
-  { name: "environment", label: "Environment", options: options("staging", "preprod", "prod") },
-];
+export const RUN_FILTERS = [{ name: "environment", options: ENVIRONMENTS }] as const;
 
 /** Red never touches green, which some people cannot tell apart. The words say it as well. */
 export const BAR_ORDER: ResultStatus[] = ["passed", "known_defect", "skipped", "broken", "failed"];
 
-const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
-
-export function moment(time: string): string {
-  return DATE.format(new Date(time));
-}
-
-export function target(run: RunSummary): string {
-  return `${label(run.site, SITES)} on ${run.environment}`;
+/** What was tested, such as "Toolshop on preprod". */
+export function target(
+  { site, environment }: Pick<RunSummary, "site" | "environment">,
+  { texts }: Pick<Language, "texts">,
+): string {
+  return texts.runs.target(nameOf(site), environment);
 }
 
 /** How many tests ended in this run. */
@@ -32,32 +28,25 @@ function passRate(run: RunSummary): number {
 }
 
 /** The share that passed, and the change since the run before it on the same site and environment. */
-export function passTrend(run: RunSummary, runs: RunSummary[]): string {
+export function passTrend(run: RunSummary, runs: RunSummary[], { texts }: Language): string {
   const rate = passRate(run);
   const before = runs
     .slice(runs.indexOf(run) + 1)
     .find((other) => other.site === run.site && other.environment === run.environment);
-  if (!before) return `${rate}% passed`;
+  if (!before) return texts.runs.passed(rate);
   const change = rate - passRate(before);
-  if (change === 0) return `${rate}% passed, the same as the run before`;
-  const points = Math.abs(change) === 1 ? "point" : "points";
-  return `${rate}% passed, ${change > 0 ? "up" : "down"} ${Math.abs(change)} ${points} since the run before`;
+  return change === 0 ? texts.runs.passedSame(rate) : texts.runs.passedChanged(rate, change);
 }
 
-export function duration(milliseconds: number): string {
-  const seconds = milliseconds / 1000;
-  if (seconds < 60) return `${seconds.toFixed(1)} s`;
-  return `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`;
-}
-
-export function runTime(run: RunSummary): string {
-  return duration(Date.parse(run.finished_at) - Date.parse(run.started_at));
+export function runTime(run: RunSummary, { format }: Language): string {
+  return format.duration(Date.parse(run.finished_at) - Date.parse(run.started_at));
 }
 
 /** The commit as people know it, and whether the code differed from it. */
-export function version(commit: string): string {
-  if (!commit) return "Not recorded";
-  return commit.slice(0, 7) + (commit.endsWith("-dirty") ? " with changes" : "");
+export function version(commit: string, { texts }: Language): string {
+  if (!commit) return texts.runs.notRecorded;
+  const short = commit.slice(0, 7);
+  return commit.endsWith("-dirty") ? texts.runs.withChanges(short) : short;
 }
 
 /** Turn `tests/ui/test_home_page.py::test_shop_opens` into "Shop opens". */

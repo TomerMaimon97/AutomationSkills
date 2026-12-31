@@ -1,9 +1,9 @@
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
-import { duration } from "../kinds/runs";
+import { useLanguage } from "../language/Language";
 import { measure, type LoadLaunch } from "./loadRun";
-import { linePath, milliseconds, timeTop, windows } from "./responseTimes";
+import { linePath, timeTop, windows } from "./responseTimes";
 
 interface LoadFiguresProps {
   launch: LoadLaunch;
@@ -13,12 +13,14 @@ interface LoadFiguresProps {
 
 /** What a load or stress launch has measured so far. */
 export function LoadFigures({ launch, visitors }: LoadFiguresProps) {
+  const { texts, format } = useLanguage();
+  const { load } = texts.launcher;
   const total = measure(launch.requests, launch.length);
   const figures = [
-    { name: "Visitors", value: String(visitors) },
-    { name: "Requests", value: total.requests.toLocaleString("en-GB") },
-    { name: "Failed", value: total.failures.toLocaleString("en-GB") },
-    { name: "95% within", value: total.requests ? milliseconds(total.percentile95) : "–" },
+    { name: load.visitors, value: String(visitors) },
+    { name: load.requests, value: format.number(total.requests) },
+    { name: load.failed, value: format.number(total.failures) },
+    { name: load.percentile, value: total.requests ? format.milliseconds(total.percentile95) : "–" },
   ];
   return (
     <VStack gap={6}>
@@ -37,26 +39,29 @@ export function LoadFigures({ launch, visitors }: LoadFiguresProps) {
 
 /** The response times over the whole planned time, so the lines grow from the left. */
 function ResponseChart({ launch }: { launch: LoadLaunch }) {
+  const { texts, format } = useLanguage();
+  const { load } = texts.launcher;
   const { planned } = launch;
   const parts = windows(launch);
   const top = timeTop(parts);
   const hasParts = parts.length > 0;
   return (
-    <figure className="response-chart">
+    // Time runs from left to right in every language.
+    <figure className="response-chart" dir="ltr">
       <figcaption>
-        <Text weight="medium">Response time</Text>
+        <Text weight="medium">{load.responseTime}</Text>
         <span className="legend">
           <span data-line="percentile" aria-hidden="true" />
-          <Text>95% were faster</Text>
+          <Text>{load.mostFaster}</Text>
         </span>
         <span className="legend">
           <span data-line="median" aria-hidden="true" />
-          <Text>Half were faster</Text>
+          <Text>{load.halfFaster}</Text>
         </span>
       </figcaption>
       <div className="response-scale">
         <Text color="secondary" hasTabularNumbers>
-          {hasParts ? milliseconds(top) : ""}
+          {hasParts ? format.milliseconds(top) : ""}
         </Text>
         <Text color="secondary">0</Text>
       </div>
@@ -64,15 +69,15 @@ function ResponseChart({ launch }: { launch: LoadLaunch }) {
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         role="img"
-        aria-label="Response times during the launch"
+        aria-label={load.chart}
       >
         <path data-line="percentile" d={linePath(parts, (part) => part.percentile95, top, planned)} />
         <path data-line="median" d={linePath(parts, (part) => part.median, top, planned)} />
       </svg>
       <div className="chart-ends response-ends">
-        <Text color="secondary">0 s</Text>
+        <Text color="secondary">{texts.units.seconds("0")}</Text>
         <Text color="secondary" hasTabularNumbers>
-          {duration(planned)}
+          {format.duration(planned)}
         </Text>
       </div>
     </figure>

@@ -8,7 +8,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Play, X } from "lucide-react";
 
-import { SERVICES, type ToolId } from "./services";
+import { useLanguage } from "../language/Language";
+import { service, type ToolId } from "./services";
 import { STORIES, type Story } from "./stories";
 
 interface Props {
@@ -19,10 +20,12 @@ interface Props {
 
 /** What one tool does, whom it works with, and the stories in which it appears. */
 export function ToolPanel({ tool, onPlay, onClose }: Props) {
-  const { name, text, server, href } = SERVICES[tool];
+  const { texts } = useLanguage();
+  const { company } = texts;
+  const { name, text, server, href } = service(tool, texts);
   const steps = STORIES.flatMap((story) => story.steps);
   const names = (tools: ToolId[]) =>
-    [...new Set(tools)].map((id) => SERVICES[id].name).join(", ") || "Nothing here";
+    [...new Set(tools)].map((id) => service(id, texts).name).join(", ") || company.nothingHere;
   const sources = names(steps.filter(({ to }) => to === tool).map(({ from }) => from));
   const targets = names(steps.filter(({ from }) => from === tool).map(({ to }) => to));
   const stories = STORIES.map((story) => ({
@@ -37,8 +40,8 @@ export function ToolPanel({ tool, onPlay, onClose }: Props) {
           <IconButton
             size="sm"
             variant="ghost"
-            label="Back to the story"
-            tooltip="Back to the story"
+            label={company.back}
+            tooltip={company.back}
             icon={<Icon icon={X} size="sm" />}
             onClick={onClose}
           />
@@ -49,14 +52,14 @@ export function ToolPanel({ tool, onPlay, onClose }: Props) {
             {server}
           </Link>
         ) : (
-          server && <Text color="secondary">{server}, which is not switched on</Text>
+          server && <Text color="secondary">{company.notSwitchedOn(server)}</Text>
         )}
       </VStack>
       <VStack gap={3}>
         <dl className="company-ends">
-          <dt>Hears from</dt>
+          <dt>{company.hearsFrom}</dt>
           <dd>{sources}</dd>
-          <dt>Passes on to</dt>
+          <dt>{company.passesOnTo}</dt>
           <dd>{targets}</dd>
         </dl>
         <HStack gap={2} wrap="wrap">
@@ -64,11 +67,11 @@ export function ToolPanel({ tool, onPlay, onClose }: Props) {
             <Button
               key={story.id}
               size="sm"
-              label={`Play “${story.name}” from ${name}`}
+              label={company.playFrom(company.stories[story.id].name, name)}
               icon={<Icon icon={Play} size="sm" color="inherit" />}
               onClick={() => onPlay(story, index)}
             >
-              {story.name}
+              {company.stories[story.id].name}
             </Button>
           ))}
         </HStack>

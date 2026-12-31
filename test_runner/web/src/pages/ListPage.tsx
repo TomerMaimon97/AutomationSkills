@@ -23,12 +23,16 @@ import { useLoaded } from "../api/useLoaded";
 import { Problem } from "../components/Problem";
 import { Cell } from "../components/Value";
 import { VisitorNote } from "../components/VisitorNote";
-import type { Kind } from "../kinds/kind";
+import { options, type Kind } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
 
 const TYPING_PAUSE = 300;
 
 /** The list of one kind. Its search, filters and page are part of the address. */
 export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
+  const { texts } = useLanguage();
+  const { fields, list } = texts.records;
+  const own = texts.records[kind.path];
   const { params, withParam, change, clear } = useFilters();
   const { data, error, reload } = useLoaded<RecordList<C>>(`/api/${kind.path}?${params}`);
 
@@ -43,10 +47,10 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
     <VStack gap={5}>
       <HStack hAlign="between" vAlign="end" gap={4} wrap="wrap">
         <VStack gap={1}>
-          <Heading level={1}>{kind.many}</Heading>
-          <Text color="secondary">{kind.intro}</Text>
+          <Heading level={1}>{own.many}</Heading>
+          <Text color="secondary">{own.intro}</Text>
         </VStack>
-        <Button label={kind.create} variant="primary" href={`/${kind.path}/new`} />
+        <Button label={own.create} variant="primary" href={`/${kind.path}/new`} />
       </HStack>
       <VisitorNote onUndone={reload} />
 
@@ -55,9 +59,9 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
         {kind.filters.map((filter) => (
           <Selector
             key={filter.name}
-            label={filter.label}
-            options={filter.options}
-            placeholder="All"
+            label={fields[filter.name]}
+            options={options(filter.options, texts)}
+            placeholder={texts.common.all}
             hasClear
             width={160}
             value={params.get(filter.name)}
@@ -65,14 +69,14 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           />
         ))}
         <CheckboxInput
-          label="Archived only"
+          label={list.archivedOnly}
           value={params.get("archived") === "true"}
           onChange={(isChecked) => change("archived", isChecked ? "true" : null)}
         />
         {chosen.map(({ name, value }) => (
           <Token
             key={name}
-            label={`${name === "tag" ? "Tag" : "Page"}: ${value}`}
+            label={name === "tag" ? list.tag(value) : list.page(value)}
             onRemove={() => change(name, null)}
           />
         ))}
@@ -80,9 +84,9 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
 
       {error && (
         <Problem
-          title="The list could not be loaded"
+          title={list.notLoaded}
           error={error}
-          action={{ label: "Try again", onClick: reload }}
+          action={{ label: texts.actions.tryAgain, onClick: reload }}
         />
       )}
       {!data && !error && <Loading />}
@@ -90,7 +94,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
         <VStack gap={3}>
           <div role="status">
             <Text color="secondary" hasTabularNumbers>
-              {data.total === 1 ? `1 ${kind.one}` : `${data.total} ${kind.one}s`}
+              {own.counted(data.total)}
             </Text>
           </div>
           <div className="register">
@@ -98,13 +102,9 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
               <EmptyState
                 headingLevel={2}
                 icon={<Icon icon={isFiltered ? SearchX : ClipboardList} size="lg" />}
-                title={isFiltered ? "Nothing matches" : `No ${kind.one}s yet`}
-                description={
-                  isFiltered
-                    ? "Try fewer filters or another word."
-                    : "Add the first one, and it appears here."
-                }
-                actions={isFiltered && <Button label="Clear filters" onClick={clear} />}
+                title={isFiltered ? list.nothingMatches : own.noneYet}
+                description={isFiltered ? list.tryOther : list.addFirst}
+                actions={isFiltered && <Button label={texts.actions.clearFilters} onClick={clear} />}
               />
             </Register>
           </div>
@@ -131,6 +131,7 @@ function Register<C extends Content>(props: {
   const { kind, data, withParam, children } = props;
   type Row = StoredRecord<C> & Record<string, unknown>;
   const { site } = useSite();
+  const { fields } = useLanguage().texts.records;
   // With one site chosen, every row would say the same.
   const columns = kind.columns.filter((column) => !site || column.name !== "site");
   return (
@@ -153,23 +154,26 @@ function Register<C extends Content>(props: {
         },
         {
           key: "title",
-          header: "Title",
+          header: fields.title,
           width: proportional(1, { minWidth: 260 }),
           renderCell: (record) => (
             <Link color="primary" weight="medium" href={`/${kind.path}/${record.id}`}>
-              {record.content.title}
+              <bdi>{record.content.title}</bdi>
             </Link>
           ),
         },
         ...columns.map((column) => ({
           key: column.name,
-          header: column.label,
+          header: fields[column.name],
           width: pixel(column.width),
           renderCell: (record: Row) => (
             <Cell
               record={record}
               column={column}
-              options={kind.fields.find((field) => field.name === column.name)?.options}
+              isFixed={
+                column.name === "automation" ||
+                kind.fields.some(({ name, options: own }) => name === column.name && own)
+              }
               onFilter={(name, value) => `/${kind.path}?${withParam(name, value)}`}
             />
           ),
@@ -181,6 +185,7 @@ function Register<C extends Content>(props: {
 
 /** Waits for a pause in the typing, so that not every letter is a request. */
 function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const { list } = useLanguage().texts.records;
   const [text, setText] = useState(value);
   const [sent, setSent] = useState(value);
   const [known, setKnown] = useState(value);
@@ -205,7 +210,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
     <div className="search">
       <TextInput
         type="search"
-        label="Search by ID or title"
+        label={list.search}
         startIcon="search"
         width="100%"
         value={text}

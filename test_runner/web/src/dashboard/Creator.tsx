@@ -7,68 +7,62 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Download } from "lucide-react";
 
-import { CV, FIGURES, folder, JOBS } from "../about/profile";
+import { folder, JOBS } from "../about/profile";
 import { useSite } from "../api/site";
 import { FileLink } from "../components/FileLink";
+import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
 
 /** Each opens the skill on the page about Tomer, or its tests where that page has no such skill. */
 const SKILLS = [
   {
-    name: "OOP and design patterns",
+    id: "oop",
     href: "/about?skill=oop",
-    text: "Pages, checks and tools are classes with one job each.",
   },
   {
-    name: "Test infrastructure",
+    id: "infrastructure",
     href: "/about?skill=infrastructure",
-    text: "One framework tests three sites in several environments, and two options choose them.",
   },
   {
-    name: "APIs and databases",
+    id: "api",
     href: "/about?skill=api",
-    text: "Tests check the answers and access rules of two APIs, and this website keeps its records in PostgreSQL.",
   },
   {
-    name: "Security testing",
+    id: "security",
     href: folder("tests/cs"),
-    text: "Penetration tests and an OWASP ZAP scan, run on private copies.",
   },
   {
-    name: "Python and TypeScript",
+    id: "python",
     href: "/about?skill=python",
-    text: "Strictly typed Python for the tests and the server, TypeScript for this website.",
   },
   {
-    name: "AI agents",
+    id: "agents",
     href: "/about?skill=ai-agents",
-    text: "Claude agents help plan, write and review tests, under written rules.",
   },
-];
+] as const;
 
 /** Who Tomer is, and which skills this project shows. */
 export function Creator() {
   const { onSite } = useSite();
+  const { about, dashboard } = useLanguage().texts;
+  const { creator } = dashboard;
   return (
     <Section
       id="tomer"
-      title="Who built this"
-      text="Tomer Maimon, test automation and infrastructure engineer."
+      title={creator.title}
+      text={creator.text}
     >
       <div className="creator">
         <VStack gap={5}>
           <VStack gap={3}>
             <Text as="p" type="large" weight="normal">
-              Tomer builds test frameworks from the ground up, makes existing ones faster and more
-              reliable, and brings AI agents into the daily work of testing. That work began in
-              2023, and covers web, mobile, voice and blockchain systems.
+              {creator.work}
             </Text>
             <Text as="p" color="secondary">
-              Tomer designed this project and wrote code for it, with Claude as an assistant. It
-              shows in the open how Tomer works.
+              {creator.project}
             </Text>
           </VStack>
-          <ul className="companies" aria-label="Companies Tomer worked for">
+          <ul className="companies" aria-label={creator.companies}>
             {JOBS.map(({ company, logo }) => (
               <li key={company}>
                 <img src={logo} alt="" width={32} height={32} />
@@ -77,17 +71,17 @@ export function Creator() {
             ))}
           </ul>
           <HStack gap={2} wrap="wrap">
-            <Button label="See the full career" href={onSite("/about")} />
+            <Button label={creator.career} href={onSite("/about")} />
             <Button
-              label="Download CV"
+              label={about.downloadCv}
               icon={<Icon icon={Download} size="sm" />}
-              href={CV}
+              href={about.cv}
               as={FileLink}
             />
           </HStack>
         </VStack>
         <dl className="figures creator-figures">
-          {FIGURES.map(({ name, value, note }) => (
+          {Object.values(about.figures).map(({ name, value, note }) => (
             <div key={name}>
               <dt>{name}</dt>
               <dd className="figure">{value}</dd>
@@ -99,14 +93,14 @@ export function Creator() {
         </dl>
       </div>
       <VStack gap={3}>
-        <Heading level={3}>Skills this project shows</Heading>
+        <Heading level={3}>{creator.skillsTitle}</Heading>
         <ul className="results">
-          {SKILLS.map(({ name, href, text }) => (
-            <li key={name} className="shown-skill">
+          {SKILLS.map(({ id, href }) => (
+            <li key={id} className="shown-skill">
               <Link color="primary" weight="medium" href={href}>
-                {name}
+                {creator.skills[id].name}
               </Link>
-              <Text color="secondary">{text}</Text>
+              <Text color="secondary">{creator.skills[id].text}</Text>
             </li>
           ))}
         </ul>

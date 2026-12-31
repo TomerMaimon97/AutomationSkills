@@ -149,10 +149,7 @@ export class VisitorChanges {
     try {
       localStorage.setItem(KEY, JSON.stringify(changes));
     } catch {
-      throw new ApiError(
-        0,
-        "Your browser could not save this. Its storage is full or blocked for this website.",
-      );
+      throw new ApiError(0, "storage");
     }
     this.tell();
   }

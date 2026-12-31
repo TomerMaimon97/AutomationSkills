@@ -11,6 +11,7 @@ import { checkedPlan } from "../api/checks";
 import type { CaseContent, StoredRecord } from "../api/client";
 import { useSession } from "../api/session";
 import { withCases, type Plan } from "../kinds/plans";
+import { useLanguage } from "../language/Language";
 import { Problem } from "./Problem";
 
 type Case = StoredRecord<CaseContent>;
@@ -19,23 +20,25 @@ type Case = StoredRecord<CaseContent>;
 export function PlanForm(props: { plan?: Plan; cases: Case[]; onClose: () => void }) {
   const { plan, cases, onClose } = props;
   const { api } = useSession();
+  const { texts } = useLanguage();
+  const { plans, actions } = texts;
   const [name, setName] = useState(plan?.name ?? "");
   const [goal, setGoal] = useState(plan?.goal ?? "");
   const [chosen, setChosen] = useState<string[]>([]);
   return (
     <PlanDialog
-      title={plan ? `Edit ${plan.name}` : "New test plan"}
-      action="Save"
+      title={plan ? plans.edit(plan.name) : plans.create}
+      action={actions.save}
       onClose={onClose}
       onSave={() => {
-        const texts = checkedPlan({ name, goal });
-        api.changes.changePlan(plan?.id ?? null, (old) => withCases({ ...old, ...texts }, chosen));
+        const checked = checkedPlan({ name, goal });
+        api.changes.changePlan(plan?.id ?? null, (old) => withCases({ ...old, ...checked }, chosen));
       }}
     >
-      <TextInput label="Name" isRequired value={name} onChange={setName} />
+      <TextInput label={plans.name} isRequired value={name} onChange={setName} />
       <TextArea
-        label="Goal"
-        description="What this plan proves, or when to run it"
+        label={plans.goal}
+        description={plans.goalHelp}
         value={goal}
         onChange={setGoal}
       />
@@ -49,11 +52,11 @@ export function AddCases(props: { plan: Plan; others: Case[]; onClose: () => voi
   const { plan, others, onClose } = props;
   const { api } = useSession();
   const [chosen, setChosen] = useState<string[]>([]);
-  const add = chosen.length === 1 ? "Add 1 test case" : `Add ${chosen.length} test cases`;
+  const { plans } = useLanguage().texts;
   return (
     <PlanDialog
-      title={`Add test cases to ${plan.name}`}
-      action={chosen.length === 0 ? "Add test cases" : add}
+      title={plans.addTo(plan.name)}
+      action={chosen.length === 0 ? plans.add : plans.addNumber(chosen.length)}
       isDisabled={chosen.length === 0}
       onClose={onClose}
       onSave={() => api.changes.changePlan(plan.id, (old) => withCases(old, chosen))}
@@ -69,10 +72,11 @@ function CasePicker(props: {
   onChange: (ids: string[]) => void;
 }) {
   const { cases, chosen, onChange } = props;
+  const { plans } = useLanguage().texts;
   return (
     <MultiSelector
-      label="Test cases"
-      placeholder="Choose test cases"
+      label={plans.cases}
+      placeholder={plans.chooseCases}
       hasSearch
       hasClear
       options={cases.map(({ id, content }) => ({ value: id, label: `${id} ${content.title}` }))}
@@ -94,6 +98,7 @@ interface PlanDialogProps {
 
 function PlanDialog(props: PlanDialogProps) {
   const { title, action, isDisabled = false, onClose, onSave, children } = props;
+  const { texts } = useLanguage();
   const [error, setError] = useState<Error | null>(null);
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -110,9 +115,9 @@ function PlanDialog(props: PlanDialogProps) {
       <VStack as="form" gap={4} onSubmit={submit}>
         <DialogHeader title={title} onOpenChange={onClose} />
         {children}
-        {error && <Problem title="This was not saved" error={error} />}
+        {error && <Problem title={texts.records.form.notSaved} error={error} />}
         <HStack gap={2} hAlign="end">
-          <Button label="Cancel" variant="ghost" onClick={onClose} />
+          <Button label={texts.actions.cancel} variant="ghost" onClick={onClose} />
           <Button type="submit" label={action} variant="primary" isDisabled={isDisabled} />
         </HStack>
       </VStack>

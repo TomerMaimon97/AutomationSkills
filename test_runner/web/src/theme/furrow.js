@@ -78,9 +78,9 @@ export const furrowTheme = {
     "--radius-page": "21px",
     "--radius-full": "9999px",
     "--radius-data-key": "2px",
-    "--font-family-body": "\"Red Hat Text Variable\", ui-sans-serif, system-ui, sans-serif",
-    "--font-family-heading": "\"Red Hat Display Variable\", ui-sans-serif, system-ui, sans-serif",
-    "--font-family-code": "\"Red Hat Mono Variable\", ui-monospace, monospace",
+    "--font-family-body": "\"Red Hat Text Variable\", 'Heebo Variable', ui-sans-serif, system-ui, sans-serif",
+    "--font-family-heading": "\"Red Hat Display Variable\", 'Heebo Variable', ui-sans-serif, system-ui, sans-serif",
+    "--font-family-code": "\"Red Hat Mono Variable\", 'Heebo Variable', ui-monospace, monospace",
     "--color-accent": "oklch(70% 0.19 40)",
     "--color-on-accent": "oklch(18% 0.012 255)",
     "--color-text-accent": "light-dark(oklch(44% 0.14 40), oklch(85% 0.1 50))",
@@ -231,16 +231,16 @@ export const furrowTheme = {
       },
       "body": {
         "family": "Red Hat Text Variable",
-        "fallbacks": "ui-sans-serif, system-ui, sans-serif"
+        "fallbacks": "'Heebo Variable', ui-sans-serif, system-ui, sans-serif"
       },
       "heading": {
         "family": "Red Hat Display Variable",
-        "fallbacks": "ui-sans-serif, system-ui, sans-serif",
+        "fallbacks": "'Heebo Variable', ui-sans-serif, system-ui, sans-serif",
         "weight": "semibold"
       },
       "code": {
         "family": "Red Hat Mono Variable",
-        "fallbacks": "ui-monospace, monospace"
+        "fallbacks": "'Heebo Variable', ui-monospace, monospace"
       }
     },
     "radius": {

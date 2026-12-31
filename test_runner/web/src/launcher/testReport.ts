@@ -1,12 +1,15 @@
 import type { ResultStatus } from "../api/client";
-import { label } from "../components/Value";
-import { SITES, words } from "../kinds/kind";
-import { duration, moment, STATUSES } from "../kinds/runs";
+import { nameOf, words } from "../kinds/kind";
+import { STATUSES } from "../kinds/runs";
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
 import { verdict, type FinishedLaunch } from "./finished";
 import type { LaunchResult } from "./launch";
 import { fact, reportPage, table } from "./reportPage";
 import { count } from "./schedule";
+
+/** Reports are always in English. */
+const { format } = ENGLISH;
 
 const COLORS: Record<ResultStatus, string> = {
   passed: "#00702c",
@@ -44,7 +47,7 @@ function row(result: LaunchResult): string[] {
     escaped(result.title),
     escaped(words(result.record.content.page)),
     status(result),
-    escaped(duration(result.duration_ms)),
+    escaped(format.duration(result.duration_ms)),
   ];
 }
 
@@ -62,8 +65,8 @@ export function testReport(launch: FinishedLaunch): Promise<string> {
     .map((status) => `<span style="background:${COLORS[status]};flex-grow:${counts[status]}"></span>`)
     .join("")}</div>
 <dl class="facts">${[
-    fact("Started", moment(startedAt.toISOString())),
-    fact("Time", duration(length)),
+    fact("Started", format.moment(startedAt.toISOString())),
+    fact("Time", format.duration(length)),
     fact("Browser", words(settings.browser)),
     fact("Nodes", String(launch.schedule.workers)),
     fact("Tests", String(slots.length)),
@@ -74,8 +77,8 @@ ${attention.length ? `<h2>Failures and known defects</h2>${attention.map(failure
 ${table("All tests", ["Case", "Test", "Page", "Result", "Time"], results.map(row))}`;
   return reportPage({
     kind: "Test report",
-    name: `${label(settings.site, SITES)} on ${settings.environment}`,
-    verdict: verdict(launch),
+    name: `${nameOf(settings.site)} on ${settings.environment}`,
+    verdict: verdict(launch, ENGLISH),
     style: STYLE,
     body,
   });

@@ -1,5 +1,8 @@
+import { ENGLISH } from "../language/languages";
 import { escaped } from "./download";
-import { DEMO } from "./finished";
+
+/** Reports are always in English. */
+const { texts } = ENGLISH;
 
 const LOGO = "/icon.svg";
 
@@ -58,7 +61,7 @@ export function table(name: string, heads: string[], rows: string[][], hasNumber
 async function logo(): Promise<string> {
   const answer = await fetch(LOGO).catch(() => undefined);
   const drawing = answer?.ok ? await answer.text() : "";
-  if (!drawing.startsWith("<svg")) throw new Error("The logo could not be loaded. Try again.");
+  if (!drawing.startsWith("<svg")) throw new Error("logo");
   return drawing.replace("<svg", '<svg aria-hidden="true"');
 }
 
@@ -70,7 +73,7 @@ export async function reportPage(content: ReportContent): Promise<string> {
 <title>${escaped(`${kind}: ${name}`)}</title><style>${STYLE}${style}</style></head><body>
 <header class="brand">${await logo()}<strong>Test Runner</strong><span>${escaped(kind)}</span></header>
 <main><h1>${escaped(name)}</h1>
-<p class="quiet">${escaped(verdict)}. ${DEMO}.</p>
+<p class="quiet">${escaped(verdict)}. ${texts.launcher.demo}.</p>
 ${body}</main>
 </body></html>`;
 }

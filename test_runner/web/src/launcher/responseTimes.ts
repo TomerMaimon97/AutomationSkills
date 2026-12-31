@@ -48,10 +48,6 @@ export function linePath(
     .join("");
 }
 
-export function milliseconds(value: number): string {
-  return `${Math.round(value).toLocaleString("en-GB")} ms`;
-}
-
 export function share(measured: Measure): string {
   return `${((100 * measured.failures) / Math.max(1, measured.requests)).toFixed(1)}%`;
 }

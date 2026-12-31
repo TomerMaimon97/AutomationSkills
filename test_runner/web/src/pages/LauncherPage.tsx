@@ -4,7 +4,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useCallback, useState } from "react";
 
 import { useSite } from "../api/site";
-import { DEMO, type FinishedLaunch } from "../launcher/finished";
+import { useLanguage } from "../language/Language";
+import type { FinishedLaunch } from "../launcher/finished";
 import type { Launch, Settings } from "../launcher/launch";
 import { LaunchForm, startingSettings } from "../launcher/LaunchForm";
 import { LaunchSummary } from "../launcher/LaunchSummary";
@@ -17,6 +18,7 @@ import type { Slot } from "../launcher/schedule";
 /** Sets up a launch, plays it and offers its reports. No test is started anywhere. */
 export function LauncherPage() {
   const { site } = useSite();
+  const { launcher } = useLanguage().texts;
   const [launch, setLaunch] = useState<Launch | LoadLaunch>();
   const [finished, setFinished] = useState<FinishedLaunch | LoadLaunch>();
   const [last, setLast] = useState<Settings>();
@@ -41,8 +43,8 @@ export function LauncherPage() {
   return (
     <VStack gap={6}>
       <VStack gap={1}>
-        <Heading level={1}>Launcher</Heading>
-        <Text color="secondary">{DEMO}.</Text>
+        <Heading level={1}>{launcher.title}</Heading>
+        <Text color="secondary">{launcher.demo}.</Text>
       </VStack>
       {finished && "kind" in finished ? (
         <LoadSummary launch={finished} onAgain={again} />

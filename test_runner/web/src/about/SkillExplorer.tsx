@@ -6,9 +6,9 @@ import { VStack } from "@astryxdesign/core/VStack";
 
 import { useRef } from "react";
 
-import { counted } from "../kinds/kind";
-import { textOf } from "./profile";
-import { jobsWith, OTHER_SKILLS, SKILL_GROUPS, type Skill } from "./skills";
+import { useLanguage } from "../language/Language";
+import type { Texts } from "../language/en";
+import { jobsWith, SKILL_GROUPS, type Skill } from "./skills";
 
 /** Pixels of the proof on the screen that are enough to notice it. */
 const LEAST_SEEN = 160;
@@ -16,6 +16,8 @@ const LEAST_SEEN = 160;
 /** Every skill as a button, beside the jobs and the examples of the chosen one. */
 export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) => void }) {
   const { chosen, onChoose } = props;
+  const { texts } = useLanguage();
+  const { explorer, skillGroups, skills: names } = texts.about;
   const proof = useRef<HTMLDivElement>(null);
   const choose = (skill: Skill) => {
     onChoose(skill);
@@ -29,16 +31,16 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
     <section id="skills" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <VStack gap={1}>
-          <Heading level={2}>Skills, and where to see them</Heading>
+          <Heading level={2}>{explorer.title}</Heading>
           <Text as="p" color="secondary" className="intro">
-            Choose a skill to see where Tomer used it, and how it works in this project.
+            {explorer.intro}
           </Text>
         </VStack>
         <div className="skills">
           <VStack gap={5}>
-            {SKILL_GROUPS.map(({ name, skills }) => (
-              <div key={name} className="skill-group" role="group" aria-label={name}>
-                <Text color="secondary">{name}</Text>
+            {SKILL_GROUPS.map(({ id, skills }) => (
+              <div key={id} className="skill-group" role="group" aria-label={skillGroups[id]}>
+                <Text color="secondary">{skillGroups[id]}</Text>
                 <div className="skill-choices">
                   {skills.map((skill) => (
                     <button
@@ -48,7 +50,7 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
                       aria-pressed={skill === chosen}
                       onClick={() => choose(skill)}
                     >
-                      {skill.name}
+                      {names[skill.id]}
                     </button>
                   ))}
                 </div>
@@ -60,11 +62,11 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
           </div>
         </div>
         <div className="skill-group">
-          <Text color="secondary">Also works with</Text>
-          <Text>{OTHER_SKILLS}</Text>
+          <Text color="secondary">{explorer.alsoWorksWith}</Text>
+          <Text>{explorer.others}</Text>
         </div>
         <div role="status">
-          <VisuallyHidden>{summary(chosen)}</VisuallyHidden>
+          <VisuallyHidden>{summary(chosen, texts)}</VisuallyHidden>
         </div>
       </VStack>
     </section>
@@ -72,30 +74,31 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
 }
 
 /** For screen readers, because the proof changes away from the chosen button. */
-function summary(skill: Skill): string {
+function summary(skill: Skill, { about }: Texts): string {
   const jobs = jobsWith(skill).map(({ company }) => company);
-  const used = skill.isInEveryJob
-    ? "used in all jobs"
-    : jobs.length > 0
-      ? `for example at ${jobs.join(" and ")}`
-      : "used in this project";
-  const number = skill.examples.length;
-  return `${skill.name}: ${used}${number > 0 ? `, with ${counted(number, "example")} here` : ""}.`;
+  return about.explorer.summary(
+    about.skills[skill.id],
+    skill.isInEveryJob ?? false,
+    jobs,
+    skill.examples.length,
+  );
 }
 
 function Proof({ skill }: { skill: Skill }) {
+  const { about } = useLanguage().texts;
+  const { explorer } = about;
   const jobs = jobsWith(skill);
   return (
     <div className="proof">
-      <Heading level={3}>{skill.name}</Heading>
+      <Heading level={3}>{about.skills[skill.id]}</Heading>
       {skill.examples.length > 0 && (
         <VStack gap={2}>
-          <Text weight="semibold">See it in this project</Text>
+          <Text weight="semibold">{explorer.seeIt}</Text>
           <ul className="results arriving">
             {skill.examples.map(({ text, href }) => (
               <li key={text}>
                 <Link href={href} color="primary" isExternalLink={href.startsWith("https:")}>
-                  {text}
+                  {about.examples[text]}
                 </Link>
               </li>
             ))}
@@ -105,18 +108,18 @@ function Proof({ skill }: { skill: Skill }) {
       {jobs.length > 0 && (
         <VStack gap={2}>
           <Text weight="semibold">
-            {skill.isInEveryJob ? "Used in all three jobs" : "Examples from work"}
+            {skill.isInEveryJob ? explorer.inAllJobs : explorer.fromWork}
           </Text>
           <ul className="results arriving">
             {jobs.map(({ company, years, achievements }) => (
               <li key={company}>
                 <VStack gap={1}>
                   <Text weight="medium">
-                    {company}, {years}
+                    <bdi>{company}</bdi>, <bdi dir="ltr">{years}</bdi>
                   </Text>
                   {achievements.map((achievement) => (
                     <Text key={achievement} as="p" color="secondary">
-                      {textOf(achievement)}
+                      {about.achievements[achievement]}
                     </Text>
                   ))}
                 </VStack>

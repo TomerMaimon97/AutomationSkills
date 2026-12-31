@@ -1,0 +1,60 @@
+/* What a language that is read from right to left needs. Styles elsewhere use `inline-start` and
+   `inline-end`, which follow the language by themselves. */
+
+.flag {
+  border-radius: 2px;
+  display: block;
+  /* The white of a flag would otherwise melt into a light page. */
+  outline: 1px solid oklch(50% 0.02 255 / 0.4);
+  outline-offset: -1px;
+}
+
+.site-row-switch {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Code and commands are always read from left to right. */
+code,
+.command {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] {
+  /* Arrows that point to what comes next. */
+  .next {
+    scale: -1 1;
+  }
+
+  .how > li:not(:last-child)::before {
+    transform-origin: right;
+  }
+
+  .hero::after {
+    inset: 0 62% 0 0;
+    mask-image: linear-gradient(to left, transparent, black);
+  }
+
+  /* Charts and maps run from left to right, but their texts are still in this language. */
+  [dir="ltr"] :is(div, p, span, strong, h3) {
+    unicode-bidi: plaintext;
+  }
+
+  figcaption,
+  .company-tool,
+  .flow-step,
+  .map-node {
+    direction: rtl;
+  }
+
+  /* A command starts where the other lines start. */
+  .agent-tools code {
+    width: fit-content;
+  }
+
+  .agent-talk .command,
+  .launch-bar .command {
+    align-self: start;
+  }
+}

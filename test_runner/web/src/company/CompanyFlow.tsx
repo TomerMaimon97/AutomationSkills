@@ -11,8 +11,9 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react"
 import { lazy, Suspense } from "react";
 
 import { useSeen } from "../components/useSeen";
+import { useLanguage } from "../language/Language";
 import "./company.css";
-import { SERVICES, type ToolId } from "./services";
+import { service, type ToolId } from "./services";
 import { StepPanel } from "./StepPanel";
 import { STORIES, type Story } from "./stories";
 import { ToolPanel } from "./ToolPanel";
@@ -30,6 +31,7 @@ interface Props {
 
 /** How the tools of a large company work together, as stories that people can play. */
 export function CompanyFlow({ tool, onTool }: Props) {
+  const { company, common } = useLanguage().texts;
   const { ref, isVisible } = useSeen<HTMLDivElement>();
   const story = useStory(isVisible && tool === null);
   // Moving in the story always leaves the tool that was open.
@@ -59,19 +61,18 @@ export function CompanyFlow({ tool, onTool }: Props) {
         <VStack gap={1}>
           <HStack gap={3} vAlign="center" wrap="wrap">
             <Heading level={2} id="company-flow" tabIndex={-1}>
-              How a large company works
+              {company.title}
             </Heading>
-            <Token size="sm" label="Demo" />
+            <Token size="sm" label={common.demo} />
           </HStack>
           <Text as="p" color="secondary" className="intro">
-            Follow a bug, a feature or a release through every tool, or choose a tool to see what it
-            does. The company and all its data are made up.
+            {company.intro}
           </Text>
         </VStack>
         <div className="choice wide-choice">
-          <SegmentedControl label="Story" value={story.story.id} onChange={start}>
-            {STORIES.map(({ id, name }) => (
-              <SegmentedControlItem key={id} value={id} label={name} />
+          <SegmentedControl label={company.story} value={story.story.id} onChange={start}>
+            {STORIES.map(({ id }) => (
+              <SegmentedControlItem key={id} value={id} label={company.stories[id].name} />
             ))}
           </SegmentedControl>
         </div>
@@ -89,11 +90,11 @@ export function CompanyFlow({ tool, onTool }: Props) {
         <HStack gap={4} wrap="wrap">
           <span className="legend">
             <span className="company-key" />
-            <Text color="secondary">Direct integration</Text>
+            <Text color="secondary">{company.direct}</Text>
           </span>
           <span className="legend">
             <span className="company-key" data-agent />
-            <Text color="secondary">AI agent through MCP</Text>
+            <Text color="secondary">{company.throughMcp}</Text>
           </span>
         </HStack>
       </VStack>
@@ -103,20 +104,22 @@ export function CompanyFlow({ tool, onTool }: Props) {
 
 function Controls({ playing }: { playing: Playing }) {
   const { story, index, isPlaying, isLast, show, play, pause } = playing;
+  const { texts } = useLanguage();
+  const { company } = texts;
   const isOver = isLast && !isPlaying;
   const [label, icon] = isPlaying
-    ? ["Pause the story", Pause]
+    ? [company.pause, Pause]
     : isOver
-      ? ["Play the story again", RotateCcw]
-      : ["Play the story", Play];
+      ? [company.playAgain, RotateCcw]
+      : [company.play, Play];
   return (
     <div className="company-controls">
       <HStack gap={1} vAlign="center">
         <IconButton
           variant="ghost"
-          label="Previous step"
-          tooltip="Previous step"
-          icon={<Icon icon={ChevronLeft} />}
+          label={company.previous}
+          tooltip={company.previous}
+          icon={<Icon icon={ChevronLeft} className="next" />}
           isDisabled={index === 0}
           onClick={() => show(index - 1)}
         />
@@ -128,9 +131,9 @@ function Controls({ playing }: { playing: Playing }) {
         />
         <IconButton
           variant="ghost"
-          label="Next step"
-          tooltip="Next step"
-          icon={<Icon icon={ChevronRight} />}
+          label={company.next}
+          tooltip={company.next}
+          icon={<Icon icon={ChevronRight} className="next" />}
           isDisabled={isLast}
           onClick={() => show(index + 1)}
         />
@@ -140,7 +143,11 @@ function Controls({ playing }: { playing: Playing }) {
           <li key={number}>
             <button
               type="button"
-              aria-label={`Step ${number + 1}: ${SERVICES[step.from].name} to ${SERVICES[step.to].name}`}
+              aria-label={company.stepBetween(
+                number + 1,
+                service(step.from, texts).name,
+                service(step.to, texts).name,
+              )}
               aria-current={number === index ? "step" : undefined}
               data-past={number < index || undefined}
               onClick={() => show(number)}
@@ -149,7 +156,7 @@ function Controls({ playing }: { playing: Playing }) {
         ))}
       </ol>
       <Text color="secondary" className="company-intro">
-        {story.intro}
+        {company.stories[story.id].intro}
       </Text>
     </div>
   );

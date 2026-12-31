@@ -16,7 +16,9 @@ import type { SiteName } from "../api/client";
 import { useSession } from "../api/session";
 import { useAll } from "../api/useAll";
 import { Problem } from "../components/Problem";
-import { ENVIRONMENTS, SITES, words, type Option } from "../kinds/kind";
+import { ENVIRONMENTS, nameOf, SITE_OPTIONS, words, type Option } from "../kinds/kind";
+import { useLanguage } from "../language/Language";
+import type { Texts } from "../language/en";
 import {
   chosenCases,
   command,
@@ -40,22 +42,9 @@ import {
   type LoadLaunch,
 } from "./loadRun";
 
-const SUITES: Option[] = [
-  { value: "all", label: "All" },
-  { value: "smoke", label: "Smoke" },
-  { value: "api", label: "API" },
-  { value: "ui", label: "UI" },
-  { value: "accessibility", label: "Accessibility" },
-];
-const LOADS: Option[] = [
-  { value: "load", label: "Load" },
-  { value: "stress", label: "Stress" },
-];
-const BROWSERS: Option[] = [
-  { value: "chromium", label: "Chromium" },
-  { value: "firefox", label: "Firefox" },
-  { value: "webkit", label: "WebKit" },
-];
+const SUITES = ["all", "smoke", "api", "ui", "accessibility"] as const;
+const LOADS = ["load", "stress"] as const;
+const BROWSERS = ["chromium", "firefox", "webkit"].map((value) => ({ value, label: nameOf(value) }));
 /**
  * Where each site can be tested. The first is chosen when the site changes, so it is the one
  * where the most tests can run.
@@ -90,6 +79,9 @@ interface LaunchFormProps {
 /** Everything that can be chosen about a launch, and what it comes down to. */
 export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
   const { api } = useSession();
+  const language = useLanguage();
+  const { texts } = language;
+  const { form, suites } = texts.launcher;
   const [settings, setSettings] = useState(initial);
   const [refusal, setRefusal] = useState<Error>();
   const { site, environment, suite, pages, browser, workers, hasRetries } = settings;
@@ -132,21 +124,21 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
   return (
     <VStack gap={6}>
       <div className="launch-form">
-        <Setting name="Where">
+        <Setting name={form.where}>
           <Selector
-            label="Site"
-            options={SITES}
+            label={form.site}
+            options={SITE_OPTIONS}
             value={site}
             onChange={(value) => setSettings(startingSettings(value as SiteName))}
           />
           <Choice
-            label="Environment"
-            options={ENVIRONMENTS.filter(({ value }) =>
+            label={form.environment}
+            options={ENVIRONMENTS.filter((value) =>
               kind
                 ? value === LOAD_HOME.environment
                 : HOMES[site].includes(value as Environment),
-            )}
-            note={kind && "Load runs only on the private copy, never on a public site"}
+            ).map((value) => ({ value, label: nameOf(value) }))}
+            note={kind && form.onlyPrivate}
             value={environment}
             onChange={(value) => {
               const next = value as Environment;
@@ -155,25 +147,28 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
           />
           {!kind && (
             <Selector
-              label="Browser"
+              label={form.browser}
               options={BROWSERS}
               value={browser}
               onChange={(value) => set({ browser: value as Browser })}
             />
           )}
         </Setting>
-        <Setting name="What">
+        <Setting name={form.what}>
           <Choice
-            label="Tests"
+            label={form.tests}
             isWide
-            options={site === LOAD_HOME.site ? [...SUITES, ...LOADS] : SUITES}
+            options={(site === LOAD_HOME.site ? [...SUITES, ...LOADS] : SUITES).map((value) => ({
+              value,
+              label: suites[value],
+            }))}
             value={suite}
             onChange={(value) => chooseSuite(value as Suite)}
           />
           {!kind && (
             <MultiSelector
-              label="Pages"
-              placeholder="All pages"
+              label={form.pages}
+              placeholder={form.allPages}
               hasClear
               options={names.map((name) => ({ value: name, label: words(name) }))}
               value={pages}
@@ -181,7 +176,7 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
             />
           )}
         </Setting>
-        <Setting name="How">
+        <Setting name={form.how}>
           {kind ? (
             <LoadFields
               key={kind}
@@ -192,8 +187,8 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
           ) : (
             <>
               <NumberInput
-                label="Nodes"
-                description={`Tests that run in parallel, at most ${MOST_NODES[environment]} on ${environment}`}
+                label={form.nodes}
+                description={form.nodesHelp(MOST_NODES[environment], environment)}
                 min={1}
                 max={MOST_NODES[environment]}
                 isIntegerOnly
@@ -202,7 +197,7 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
                 onChange={(value) => set({ workers: value ?? 1 })}
               />
               <Switch
-                label="Try failed tests once more"
+                label={form.retry}
                 value={hasRetries}
                 onChange={(value) => set({ hasRetries: value })}
               />
@@ -213,10 +208,10 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
 
       {error && (
         <Problem
-          title="The tests could not be loaded"
+          title={form.notLoaded}
           error={error}
           action={{
-            label: "Try again",
+            label: texts.actions.tryAgain,
             onClick: () => {
               cases.reload();
               bugs.reload();
@@ -224,19 +219,19 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
           }}
         />
       )}
-      {refusal && <Problem title="The launch could not start" error={refusal} />}
+      {refusal && <Problem title={form.notStarted} error={refusal} />}
       {!error && !(chosen && bugs.items) && <Skeleton height={96} />}
       {!error && chosen && bugs.items && (
         <div className="launch-bar">
           <VStack gap={1}>
             <div role="status">
               <Text weight="medium" hasTabularNumbers>
-                {kind && chosen.length > 0 ? describePlan(kind, settings.load) : summary(chosen)}
+                {kind && chosen.length > 0 ? describePlan(kind, settings.load, language) : summary(chosen, texts)}
               </Text>
             </div>
             {!kind && everywhere > chosen.length && (
               <Text color="secondary" hasTabularNumbers>
-                {`${everywhere - chosen.length} of the ${everywhere} matching test cases cannot run on ${environment}`}
+                {form.leftOut(everywhere - chosen.length, everywhere, environment)}
               </Text>
             )}
             {chosen.length > 0 && (
@@ -246,7 +241,7 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
             )}
           </VStack>
           <Button
-            label="Launch"
+            label={form.launch}
             variant="primary"
             size="lg"
             icon={<Icon icon={Rocket} size="sm" color="inherit" />}
@@ -259,11 +254,10 @@ export function LaunchForm({ initial, onLaunch }: LaunchFormProps) {
   );
 }
 
-function summary(cases: Case[]): string {
-  if (cases.length === 0) return "No tests match. Choose other tests, pages or environment.";
+function summary(cases: Case[], { launcher }: Texts): string {
+  if (cases.length === 0) return launcher.form.noTests;
   const pages = new Set(cases.map(({ content }) => content.page)).size;
-  const tests = cases.length === 1 ? "1 test case" : `${cases.length} test cases`;
-  return `${tests} on ${pages === 1 ? "1 page" : `${pages} pages`}`;
+  return launcher.form.casesOnPages(cases.length, pages);
 }
 
 function Setting({ name, children }: { name: string; children: ReactNode }) {
