@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { SectionMenu, type SectionItem } from "./SectionMenu";
 import "./sections.css";
+import { useSectionSlide } from "./useSectionSlide";
 
 interface SectionsProps {
   /** Names the menu for screen readers. */
@@ -15,8 +16,10 @@ interface SectionsProps {
 
 /** A page of several sections, with a menu that stays in view and follows them. */
 export function Sections({ label, items, compact = false, children }: SectionsProps) {
+  const story = useRef<HTMLDivElement>(null);
+  useSectionSlide(story, !compact);
   return (
-    <div className={compact ? "story compact" : "story"}>
+    <div ref={story} className={compact ? "story compact" : "story"}>
       <div className="story-menu">
         {items.length > 0 && <SectionMenu label={label} items={items} />}
       </div>

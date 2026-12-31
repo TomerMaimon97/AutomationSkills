@@ -168,4 +168,9 @@
   .story-section {
     --rest: calc(var(--top) + var(--spacing-6));
   }
+
+  /* The text under a title may use the width, because every line counts in one window. */
+  .story-section .intro {
+    max-width: 68rem;
+  }
 }

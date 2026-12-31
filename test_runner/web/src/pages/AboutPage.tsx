@@ -63,13 +63,13 @@ export function AboutPage() {
 function Profile() {
   const { about } = useLanguage().texts;
   return (
-    <section id="profile" className="story-section introduction" tabIndex={-1}>
+    <section id="profile" className="story-section introduction about-profile" tabIndex={-1}>
       <VStack gap={5}>
         <VStack gap={2}>
           <Heading level={1} className="headline">
             {about.name}
           </Heading>
-          <Text type="large">{about.title}</Text>
+          <Text type="large" className="about-title">{about.title}</Text>
         </VStack>
         <Text as="p" color="secondary" className="intro">
           {about.intro}

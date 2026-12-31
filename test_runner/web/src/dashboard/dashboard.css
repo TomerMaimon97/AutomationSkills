@@ -440,6 +440,54 @@
   }
 }
 
+/* Where a section has the window to itself, the short ones speak up. */
+@media (min-width: 64rem) {
+  /* A few tiles, of the sites. The many tiles of the pages of one site stay small. */
+  .tiles:not(:has(> :nth-child(5))) > .coverage {
+    align-content: end;
+    min-height: 17rem;
+    padding: var(--spacing-6);
+  }
+
+  .tiles:not(:has(> :nth-child(5))) > .coverage > a {
+    font-size: 1.25rem;
+  }
+
+  .tiles:not(:has(> :nth-child(5))) .coverage-share {
+    font-size: clamp(3rem, 2rem + 2vw, 4.25rem);
+    line-height: 1.25;
+  }
+
+  .story-section .how {
+    --icon: 4.5rem;
+
+    gap: var(--spacing-10);
+    padding-block: var(--spacing-6);
+  }
+
+  .story-section .how > li {
+    gap: var(--spacing-5);
+  }
+
+  .story-section .how svg {
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  .story-section .how a {
+    font-size: 1.375rem;
+  }
+
+  .story-section .how li span:not(.how-icon) {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .story-section .how > li:not(:last-child)::before {
+    inset-inline-end: calc(-1 * var(--spacing-10));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .break-even svg {
     animation: grow-right 1100ms cubic-bezier(0.3, 0.6, 0.2, 1);
