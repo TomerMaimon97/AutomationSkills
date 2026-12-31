@@ -3,7 +3,7 @@ import { counted } from "./common";
 export const records = {
   cases: {
     many: "Test cases",
-    intro: "What we check on each site, and whether a test does it for us.",
+    intro: "What I check on each site, and whether a test does it for me.",
     create: "New case",
     all: "All test cases",
     counted: (number: number) => counted(number, "test case"),

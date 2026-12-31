@@ -23,6 +23,7 @@ import { CodeDesign } from "../dashboard/CodeDesign";
 import { Coverage } from "../dashboard/Coverage";
 import { Creator } from "../dashboard/Creator";
 import "../dashboard/dashboard.css";
+import { LiveTest } from "../dashboard/live/LiveTest";
 import { Figures } from "../dashboard/Figures";
 import { Project } from "../dashboard/Project";
 import { Runs } from "../dashboard/Runs";
@@ -68,6 +69,7 @@ export function DashboardPage() {
       <section id="overview" className="story-section overview" tabIndex={-1} aria-label={dashboard.sections.overview}>
         <div className="hero">
           <Introduction />
+          <LiveTest />
         </div>
         {error && (
           <Problem

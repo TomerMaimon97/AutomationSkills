@@ -59,19 +59,6 @@
   line-height: 1.15;
 }
 
-@media (min-width: 80rem) {
-  /* Rows of dots, like the results of a run, in the empty end of the band. */
-  .hero::after {
-    background: radial-gradient(circle, var(--color-accent) 2.5px, transparent 3px) 0 0 / 1.25rem 1.25rem;
-    content: "";
-    inset: 0 0 0 62%;
-    mask-image: linear-gradient(to right, transparent, black);
-    opacity: 0.45;
-    position: absolute;
-    z-index: -1;
-  }
-}
-
 /* Who Tomer is, beside the figures of the career. */
 .creator {
   display: grid;
@@ -116,32 +103,18 @@
 }
 
 .shown-skill {
-  align-items: baseline;
+  border-inline-start: 2px solid var(--color-accent);
+  min-height: 5.5rem;
+  padding-inline-start: var(--spacing-4);
+}
+
+.shown-skill > div {
   display: grid;
-  gap: var(--spacing-1) var(--spacing-6);
+  gap: var(--spacing-2);
+  justify-items: start;
 }
 
-@media (min-width: 48rem) {
-  .shown-skill {
-    grid-template-columns: 14rem minmax(0, 1fr);
-  }
-}
-
-/* Cards that open the code behind them. */
-.cards {
-  display: grid;
-  gap: var(--spacing-3);
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--card, 15rem), 100%), 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* Six cards make two rows of three, without gaps at the end. */
-.cards:has(> :nth-child(6):last-child) {
-  --card: 20rem;
-}
-
+/* A card that opens the code behind it. */
 .card {
   align-content: start;
   background: var(--color-background-muted);
@@ -481,7 +454,6 @@
   }
 
   /* They wait until someone can see them. */
-  .cards:not([data-seen]) > .card,
   .break-even:not([data-seen]) :is(svg, .break-even-mark),
   .tiles:not([data-seen]) > .coverage::before {
     animation-play-state: paused;

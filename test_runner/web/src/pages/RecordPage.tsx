@@ -23,8 +23,10 @@ import type {
   StoredRecord,
 } from "../api/client";
 import { useSession } from "../api/session";
+import { knownTitle } from "../api/knownTitles";
 import { useSite } from "../api/site";
 import { useLoaded } from "../api/useLoaded";
+import { GlidingTitle } from "../components/GlidingTitle";
 import { Problem } from "../components/Problem";
 import { Result } from "../components/Result";
 import { automation, FieldValue, read } from "../components/Value";
@@ -93,7 +95,27 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
       </VStack>
     );
   }
-  if (!record) return <Skeleton height={320} />;
+  const title = record?.content.title ?? knownTitle(kind.path, id);
+  const heading = title && (
+    <Heading level={1} wordBreak="break-word">
+      <GlidingTitle id={id}>
+        <bdi>{title}</bdi>
+      </GlidingTitle>
+    </Heading>
+  );
+  if (!record)
+    return (
+      <VStack gap={6}>
+        <VStack gap={2} hAlign="start">
+          {back}
+          <Text type="code" color="secondary">
+            {id}
+          </Text>
+          {heading}
+        </VStack>
+        <Skeleton height={320} />
+      </VStack>
+    );
 
   const { content } = record;
   const written = kind.fields.filter((field) => field.type === "text" && read(content, field.name));
@@ -108,9 +130,7 @@ export function RecordPage<C extends Content>({ kind }: { kind: Kind<C> }) {
           {record.id}
           {content.archived ? `, ${one.archived}` : ""}
         </Text>
-        <Heading level={1} wordBreak="break-word">
-          <bdi>{content.title}</bdi>
-        </Heading>
+        {heading}
         <HStack gap={2} wrap="wrap" vAlign="end">
           <div ref={status} className="saved">
             <Selector

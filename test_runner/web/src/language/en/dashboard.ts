@@ -4,7 +4,7 @@ export const dashboard = {
   menu: "Sections of the dashboard",
   sections: {
     overview: "Overview",
-    tomer: "Tomer",
+    tomer: "About me",
     project: "Project",
     code: "Code",
     benefits: "Benefits",
@@ -15,11 +15,25 @@ export const dashboard = {
   },
   notLoaded: "The dashboard could not be loaded",
   introduction: {
-    title: "Tomer’s test automation, on display",
-    text: "Tomer Maimon is a test automation and infrastructure engineer. This website shows Tomer’s own project at work: tests that use real web shops as a careful customer would, the bugs they find, and the code behind them.",
+    title: "I’m Tomer, and this is my test automation at work",
+    text: "I’m a test automation and infrastructure engineer. On this website I show my own project: tests that use real web shops as a careful customer would, the bugs they find, and the code behind them.",
     seeCode: "See the code on GitHub",
     watchLaunch: "Watch a demo launch",
-    about: "About Tomer",
+    about: "About me",
+  },
+  live: {
+    name: "Watch a test find a bug",
+    pause: "Pause the test",
+    play: "Play the test",
+    playAgain: "Play the test again",
+    steps: {
+      open: "Open the shop, whose list is slow",
+      search: "Search for pliers",
+      check: "See only pliers",
+      late: "The slow first list arrives",
+      found: "Bug: it replaces the search results",
+    },
+    record: "A real bug: {bug}, checked by {test}.",
   },
   figures: {
     cases: "Test cases",
@@ -33,14 +47,15 @@ export const dashboard = {
     runIn: (target: string, time: string) => `${target}, in ${time}`,
   },
   creator: {
-    title: "Who built this",
-    text: "Tomer Maimon, test automation and infrastructure engineer.",
-    work: "Tomer builds test frameworks from the ground up, makes existing ones faster and more reliable, and brings AI agents into the daily work of testing. That work began in 2023, and covers web, mobile, voice and blockchain systems.",
+    title: "Who I am",
+    text: "I’m Tomer Maimon, a test automation and infrastructure engineer.",
+    work: "I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of testing. I started in 2023, and have worked on web, mobile, voice and blockchain systems.",
     project:
-      "Tomer designed this project and wrote code for it, with Claude as an assistant. It shows in the open how Tomer works.",
-    companies: "Companies Tomer worked for",
-    career: "See the full career",
+      "I designed this project and wrote code for it, with Claude as an assistant. It shows in the open how I work.",
+    companies: "Companies I worked for",
+    career: "See my full career",
     skillsTitle: "Skills this project shows",
+    whereToSee: (skill: string) => `See where I used it: ${skill}`,
     skills: {
       oop: {
         name: "OOP and design patterns",
@@ -91,7 +106,8 @@ export const dashboard = {
   },
   code: {
     title: "How the code is designed",
-    text: "The project is object-oriented and follows the Page Object Model: a test says what to check, and classes know how. Each card opens the code that shows it.",
+    text: "The project is object-oriented and follows the Page Object Model: a test says what to check, and classes know how. Scroll to see each principle take shape. Its name opens the code.",
+    principlesLabel: "The principles",
     principles: {
       inheritance: {
         name: "Inheritance",
@@ -123,7 +139,7 @@ export const dashboard = {
       },
       adapter: {
         name: "Adapter",
-        text: "Playwright, Locust and other tools sit behind our own classes, so one can be replaced in one place.",
+        text: "Playwright, Locust and other tools sit behind my own classes, so one can be replaced in one place.",
       },
     },
     checked:

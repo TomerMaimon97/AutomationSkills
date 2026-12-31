@@ -166,6 +166,25 @@
     transition: border-color 160ms ease-out;
   }
 
+  ::view-transition-group(.title-glide) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    z-index: 1;
+  }
+
+  /* The words keep their shape while their place and size change. */
+  ::view-transition-old(.title-glide),
+  ::view-transition-new(.title-glide) {
+    height: 100%;
+    width: auto;
+    animation: none;
+  }
+
+  /* Only the new words are shown, because both at once look doubled. */
+  ::view-transition-old(.title-glide) {
+    opacity: 0;
+  }
+
   ::view-transition-old(.page-change) {
     animation: 100ms ease-out both fade-out;
   }

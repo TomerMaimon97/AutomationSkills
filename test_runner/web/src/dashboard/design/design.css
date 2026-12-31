@@ -1,0 +1,199 @@
+/* The principles of the code, beside a drawing that stays in view and changes its shape. */
+.design {
+  display: grid;
+  gap: var(--spacing-6) var(--spacing-10);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.design-steps {
+  display: grid;
+  gap: var(--spacing-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.design-steps > li {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+.design-steps h3 {
+  font-size: 1.25rem;
+}
+
+/* A link sets its text inside a span of its own. */
+.design-steps h3 :is(a, span) {
+  font: inherit;
+}
+
+.drawing {
+  background: var(--color-background-muted);
+  border-radius: 0.75rem;
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.design-steps .drawing {
+  margin-block-start: var(--spacing-2);
+  max-width: 28rem;
+}
+
+.drawing text {
+  dominant-baseline: central;
+  fill: var(--color-text-primary);
+  font-family: var(--font-family-code);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.drawing .drawing-title {
+  text-anchor: start;
+}
+
+.drawing-box {
+  transform: translate(var(--x), var(--y));
+}
+
+.drawing-box > rect {
+  fill: var(--color-background-card);
+  stroke: var(--color-border-control);
+}
+
+.drawing-box[data-main] > rect {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.drawing-box[data-main] > text {
+  fill: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.drawing-box[data-outside] > rect {
+  fill: var(--color-background-muted);
+  stroke-dasharray: 4 4;
+}
+
+.drawing-box[data-hidden] {
+  opacity: 0;
+}
+
+.drawing-frame {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 1.5;
+}
+
+.drawing-line {
+  fill: none;
+  stroke: var(--color-border-control);
+  stroke-dasharray: 1;
+  stroke-width: 1.5;
+}
+
+@media (min-width: 60rem) {
+  .design {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  }
+
+  .design-steps {
+    gap: 0;
+  }
+
+  /* Tall enough to look at the drawing before the next step comes. */
+  .design-steps > li {
+    align-content: center;
+    border-inline-start: 2px solid var(--color-border);
+    min-height: max(11rem, 26vh);
+    padding-inline-start: var(--spacing-5);
+  }
+
+  .design-steps > [data-current] {
+    border-color: var(--color-accent);
+  }
+
+  .design-view {
+    align-self: start;
+    display: grid;
+    gap: var(--spacing-3);
+    inset-block-start: max(calc(var(--top) + var(--spacing-6)), calc(50vh - 13rem));
+    justify-items: center;
+    position: sticky;
+  }
+}
+
+.dots {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The target is larger than the mark in it. */
+.dots button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  height: 1.75rem;
+  padding: 0;
+  place-items: center;
+  width: 1.75rem;
+}
+
+.dots button::before {
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: "";
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.dots button[data-past]::before {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+}
+
+.dots button[aria-current]::before {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  scale: 1.4;
+}
+
+.dots button:hover::before {
+  border-color: var(--color-accent);
+}
+
+.dots button:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--focus-outline-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawing-box {
+    transition:
+      opacity 300ms ease-out,
+      transform 600ms cubic-bezier(0.3, 0.1, 0.1, 1);
+  }
+
+  .drawing-box > rect {
+    transition:
+      fill 300ms ease-out,
+      stroke 300ms ease-out;
+  }
+
+  .design-view .drawing-new {
+    animation: fade-in 300ms ease-out 350ms backwards;
+  }
+
+  .design-view .drawing-line {
+    animation: draw-path 500ms ease-out 400ms backwards;
+  }
+
+  .design-steps > li {
+    transition: border-color 200ms ease-out;
+  }
+}

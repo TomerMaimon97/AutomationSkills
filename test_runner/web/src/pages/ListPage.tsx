@@ -14,12 +14,14 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ClipboardList, SearchX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState, ViewTransition } from "react";
 
 import type { Content, RecordList, StoredRecord } from "../api/client";
+import { remember } from "../api/knownTitles";
 import { useSite } from "../api/site";
 import { useFilters } from "../api/useFilters";
 import { useLoaded } from "../api/useLoaded";
+import { GlidingTitle } from "../components/GlidingTitle";
 import { Problem } from "../components/Problem";
 import { Cell } from "../components/Value";
 import { VisitorNote } from "../components/VisitorNote";
@@ -34,7 +36,12 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
   const { fields, list } = texts.records;
   const own = texts.records[kind.path];
   const { params, withParam, change, clear } = useFilters();
-  const { data, error, reload } = useLoaded<RecordList<C>>(`/api/${kind.path}?${params}`);
+  const { data: loaded, error, reload } = useLoaded<RecordList<C>>(`/api/${kind.path}?${params}`);
+  // Deferred, so that another filter fades the rows instead of swapping them.
+  const data = useDeferredValue(loaded);
+  useEffect(() => {
+    if (loaded) remember(kind.path, loaded.items);
+  }, [loaded, kind.path]);
 
   // These are chosen in the table and not above it, so they need a way back.
   const chosen = ["page_name", "tag"].flatMap((name) => {
@@ -97,6 +104,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
               {own.counted(data.total)}
             </Text>
           </div>
+          <ViewTransition default="none" update="page-change">
           <div className="register">
             <Register kind={kind} data={data} withParam={withParam}>
               <EmptyState
@@ -108,6 +116,7 @@ export function ListPage<C extends Content>({ kind }: { kind: Kind<C> }) {
               />
             </Register>
           </div>
+          </ViewTransition>
           {data.total > data.page_size && (
             <Pagination
               page={data.page}
@@ -158,7 +167,9 @@ function Register<C extends Content>(props: {
           width: proportional(1, { minWidth: 260 }),
           renderCell: (record) => (
             <Link color="primary" weight="medium" href={`/${kind.path}/${record.id}`}>
-              <bdi>{record.content.title}</bdi>
+              <GlidingTitle id={record.id}>
+                <bdi>{record.content.title}</bdi>
+              </GlidingTitle>
             </Link>
           ),
         },

@@ -1,0 +1,238 @@
+/* The kinds of tests, as tiles of mixed sizes that keep their order. */
+.kinds {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 40rem) {
+  .kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .kinds {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .kind {
+    grid-column: span 3;
+  }
+
+  .kind:is([data-kind="ui"], [data-kind="load"]) {
+    grid-column: span 4;
+  }
+
+  .kind:is([data-kind="api"], [data-kind="security"]) {
+    grid-column: span 2;
+  }
+}
+
+.scene {
+  background: var(--color-background-card);
+  border-radius: 0.5rem;
+  display: block;
+  height: 7rem;
+  margin-block-end: var(--spacing-1);
+  width: 100%;
+}
+
+.scene * {
+  transform-box: fill-box;
+}
+
+.scene [transform],
+.scene-cursor {
+  transform-box: view-box;
+}
+
+.scene-box,
+.scene-line,
+.scene-way,
+.scene-ring,
+.scene-check,
+.scene-tick,
+.scene-shield,
+.scene-attack {
+  fill: none;
+  stroke: var(--color-border-control);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.scene-fill {
+  fill: var(--color-background-muted);
+}
+
+.scene-press,
+.scene-dot {
+  fill: var(--color-accent);
+}
+
+.scene-check {
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+}
+
+.scene-press ~ .scene-check {
+  stroke: var(--color-on-accent);
+}
+
+.scene-good {
+  fill: light-dark(#2f7d3b, #4fb060);
+}
+
+.scene-tick {
+  stroke: light-dark(white, #10231a);
+  stroke-width: 2.5;
+}
+
+.scene-way {
+  stroke: light-dark(#2f7d3b, #4fb060);
+  stroke-dasharray: 1;
+  stroke-width: 3;
+}
+
+.scene-ring {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+.scene-shield {
+  fill: var(--color-background-muted);
+}
+
+.scene-attack {
+  stroke: light-dark(#b3322b, #f07a70);
+  stroke-width: 3;
+}
+
+.scene-visitors {
+  fill: light-dark(#0080a0, #35a6c0);
+}
+
+.scene-cursor {
+  fill: var(--color-text-primary);
+  stroke: var(--color-background-card);
+  transform: translate(212px, 68px);
+}
+
+.scene-ask {
+  translate: 128px 0;
+}
+
+.scene-answer {
+  translate: -128px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-cursor {
+    animation: scene-walk 900ms cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+
+  .scene-press {
+    animation: scene-press 260ms ease-out 900ms;
+    transform-origin: center;
+  }
+
+  .scene-late {
+    animation: fade-in 200ms ease-out 1100ms backwards;
+  }
+
+  .scene-ask {
+    animation: scene-ask 700ms ease-in-out backwards;
+  }
+
+  .scene-answer {
+    animation: scene-answer 700ms ease-in-out 850ms backwards;
+  }
+
+  .scene-way {
+    animation: draw-path 1200ms linear;
+  }
+
+  .scene-stop {
+    animation: fade-in 160ms ease-out backwards;
+  }
+
+  .scene-ring {
+    animation: scene-focus 1500ms steps(1);
+  }
+
+  .scene-attack {
+    animation: scene-bounce 700ms ease-out backwards;
+  }
+
+  .scene-second {
+    --side: 1;
+
+    animation-delay: 500ms;
+  }
+
+  .scene-visitors {
+    animation: grow-up 400ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    transform-origin: bottom;
+  }
+
+  /* A scene waits until someone can see it. */
+  .kind:not([data-seen]) .scene * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scene-walk {
+  from {
+    transform: translate(90px, 84px);
+  }
+}
+
+@keyframes scene-press {
+  50% {
+    scale: 0.92;
+  }
+}
+
+@keyframes scene-ask {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes scene-answer {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+@keyframes scene-focus {
+  0% {
+    translate: -176px 0;
+  }
+
+  40% {
+    translate: -88px 0;
+  }
+
+  80% {
+    translate: 0 0;
+  }
+}
+
+@keyframes scene-bounce {
+  from {
+    opacity: 0;
+    translate: calc(var(--side, -1) * 70px) -20px;
+  }
+
+  60% {
+    opacity: 1;
+    translate: calc(var(--side, -1) * -20px) 0;
+  }
+}

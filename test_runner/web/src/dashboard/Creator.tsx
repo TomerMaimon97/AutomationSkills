@@ -6,9 +6,12 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Download } from "lucide-react";
+import { useState } from "react";
 
 import { folder, JOBS } from "../about/profile";
 import { useSite } from "../api/site";
+import "../components/chips.css";
+import { CountUp } from "../components/CountUp";
 import { FileLink } from "../components/FileLink";
 import { useLanguage } from "../language/Language";
 import { Section } from "./Section";
@@ -81,10 +84,11 @@ export function Creator() {
           </HStack>
         </VStack>
         <dl className="figures creator-figures">
-          {Object.values(about.figures).map(({ name, value, note }) => (
+          {Object.entries(about.figures).map(([id, { name, value, note }]) => (
             <div key={name}>
               <dt>{name}</dt>
-              <dd className="figure">{value}</dd>
+              {/* A year is no amount, so it does not count up. */}
+              <dd className="figure">{id === "since" ? value : <CountUp text={value} />}</dd>
               <dd>
                 <Text color="secondary">{note}</Text>
               </dd>
@@ -94,17 +98,42 @@ export function Creator() {
       </div>
       <VStack gap={3}>
         <Heading level={3}>{creator.skillsTitle}</Heading>
-        <ul className="results">
-          {SKILLS.map(({ id, href }) => (
-            <li key={id} className="shown-skill">
-              <Link color="primary" weight="medium" href={href}>
-                {creator.skills[id].name}
-              </Link>
-              <Text color="secondary">{creator.skills[id].text}</Text>
-            </li>
-          ))}
-        </ul>
+        <ShownSkills />
       </VStack>
     </Section>
+  );
+}
+
+/** The skills as choices. One is always open, so that the page below stays where it is. */
+function ShownSkills() {
+  const { creator } = useLanguage().texts.dashboard;
+  const [chosen, setChosen] = useState<(typeof SKILLS)[number]>(SKILLS[0]);
+  const { name, text } = creator.skills[chosen.id];
+  return (
+    <>
+      <div className="chips" role="group" aria-label={creator.skillsTitle}>
+        {SKILLS.map((skill) => (
+          <button
+            key={skill.id}
+            type="button"
+            className="chip"
+            aria-pressed={skill === chosen}
+            onClick={() => setChosen(skill)}
+          >
+            {creator.skills[skill.id].name}
+          </button>
+        ))}
+      </div>
+      <div className="shown-skill" aria-live="polite">
+        <div key={chosen.id} className="chosen">
+          <Text as="p" type="large" weight="normal">
+            {text}
+          </Text>
+          <Link color="primary" weight="medium" href={chosen.href} isExternalLink={chosen.href.startsWith("https:")}>
+            {creator.whereToSee(name)}
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }

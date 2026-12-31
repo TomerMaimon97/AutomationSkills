@@ -38,39 +38,6 @@
   }
 }
 
-.skill-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-}
-
-.skill {
-  background: var(--color-background-card);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-container);
-  color: var(--color-text-primary);
-  cursor: pointer;
-  font: inherit;
-  min-height: 2.25rem;
-  padding: var(--spacing-1) var(--spacing-3);
-  text-align: start;
-}
-
-.skill:hover {
-  border-color: var(--color-text-primary);
-}
-
-.skill:focus-visible {
-  outline: 2px solid var(--focus-outline-color);
-  outline-offset: 2px;
-}
-
-.skill[aria-pressed="true"] {
-  background: var(--color-text-primary);
-  border-color: var(--color-text-primary);
-  color: var(--color-background-card);
-}
-
 .proof {
   align-content: start;
   background: var(--color-background-card);
@@ -93,9 +60,43 @@
   padding-block: var(--spacing-5);
 }
 
+/* A line runs along the jobs, from the newest to the first. */
+.jobs {
+  border: 0;
+  padding-inline-start: var(--spacing-8);
+  position: relative;
+}
+
+.jobs::before,
+.jobs::after {
+  background: var(--color-border);
+  content: "";
+  inset-block: var(--spacing-8);
+  inset-inline-start: 0;
+  position: absolute;
+  transform-origin: top;
+  width: 2px;
+}
+
+.jobs::after {
+  background: var(--color-accent);
+}
+
+.jobs > .job:last-child {
+  border-block-end: 0;
+}
+
 @media (min-width: 60rem) {
   .results > .job {
     grid-template-columns: 17rem minmax(0, 1fr);
+    padding-block: var(--spacing-8);
+  }
+
+  /* The company stays beside what was done there. */
+  .job > :first-child {
+    align-self: start;
+    inset-block-start: calc(var(--top) + var(--spacing-6));
+    position: sticky;
   }
 }
 
@@ -166,13 +167,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skill {
-    transition:
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out;
-  }
-
   .achievements > li {
     transition: color 160ms ease-out;
   }

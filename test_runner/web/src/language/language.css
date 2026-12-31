@@ -31,11 +31,6 @@ code,
     transform-origin: right;
   }
 
-  .hero::after {
-    inset: 0 62% 0 0;
-    mask-image: linear-gradient(to left, transparent, black);
-  }
-
   /* Charts and maps run from left to right, but their texts are still in this language. */
   [dir="ltr"] :is(div, p, span, strong, h3) {
     unicode-bidi: plaintext;

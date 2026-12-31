@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 
 import { useRef } from "react";
 
+import "../components/chips.css";
 import { useLanguage } from "../language/Language";
 import type { Texts } from "../language/en";
 import { jobsWith, SKILL_GROUPS, type Skill } from "./skills";
@@ -41,12 +42,12 @@ export function SkillExplorer(props: { chosen: Skill; onChoose: (skill: Skill) =
             {SKILL_GROUPS.map(({ id, skills }) => (
               <div key={id} className="skill-group" role="group" aria-label={skillGroups[id]}>
                 <Text color="secondary">{skillGroups[id]}</Text>
-                <div className="skill-choices">
+                <div className="chips">
                   {skills.map((skill) => (
                     <button
                       key={skill.id}
                       type="button"
-                      className="skill"
+                      className="chip"
                       aria-pressed={skill === chosen}
                       onClick={() => choose(skill)}
                     >
@@ -89,7 +90,7 @@ function Proof({ skill }: { skill: Skill }) {
   const { explorer } = about;
   const jobs = jobsWith(skill);
   return (
-    <div className="proof">
+    <div className="proof chosen">
       <Heading level={3}>{about.skills[skill.id]}</Heading>
       {skill.examples.length > 0 && (
         <VStack gap={2}>

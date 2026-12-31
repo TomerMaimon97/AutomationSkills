@@ -7,10 +7,13 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { LESS_MOTION } from "../components/useSteps";
 import { useLanguage } from "../language/Language";
 import type { Guide } from "./guide";
 
 const KEY = "explained-pages";
+/** Milliseconds that the test in the opening of the dashboard plays before the bubble covers it. */
+const LIVE_TEST = 11_000;
 
 /** The kinds of page that were explained in this browser. */
 function explained(): string[] {
@@ -37,9 +40,15 @@ function remember(id: string) {
  */
 export function useBubble(guide: Guide, isSeen: boolean) {
   const [shown, setShown] = useState({ id: "", isOpen: false });
+  const waits = guide.id === "dashboard" && !window.matchMedia(LESS_MOTION).matches;
   if (shown.id !== guide.id) {
-    setShown({ id: guide.id, isOpen: !explained().includes(guide.id) });
+    setShown({ id: guide.id, isOpen: !waits && !explained().includes(guide.id) });
   }
+  useEffect(() => {
+    if (!waits || explained().includes(guide.id)) return;
+    const timer = setTimeout(() => setShown({ id: guide.id, isOpen: true }), LIVE_TEST);
+    return () => clearTimeout(timer);
+  }, [guide.id, waits]);
   useEffect(() => {
     if (isSeen) remember(guide.id);
   }, [guide.id, isSeen]);

@@ -20,7 +20,7 @@ export const shell = {
   },
   mapPage: {
     intro:
-      "The sites that we test, and their pages. Drag to move around, and open a page to see its test cases.",
+      "The sites that I test, and their pages. Drag to move around, and open a page to see its test cases.",
     notLoaded: "The map could not be loaded",
     automated: (share: number) => `${share}% automated`,
   },

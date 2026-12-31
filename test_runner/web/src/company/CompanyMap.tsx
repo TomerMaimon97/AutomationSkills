@@ -33,7 +33,8 @@ import { useLanguage } from "../language/Language";
 import type { Texts } from "../language/en";
 import { service, SERVICES, type ToolId } from "./services";
 import { stepTexts } from "./stories";
-import { LESS_MOTION, type Playing } from "./useStory";
+import { LESS_MOTION } from "../components/useSteps";
+import type { Playing } from "./useStory";
 
 /** Beside the tools of the current step, and of the steps before it. */
 type State = "active" | "reached" | "faded" | undefined;

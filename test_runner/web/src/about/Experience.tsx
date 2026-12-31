@@ -15,7 +15,7 @@ export function Experience({ skill }: { skill: Skill }) {
     <section id="experience" className="story-section" tabIndex={-1}>
       <VStack gap={4}>
         <Heading level={2}>{about.sections.experience}</Heading>
-        <ol className="results">
+        <ol className="results jobs">
           {JOBS.map(({ id, company, logo, years, achievements }) => {
             const { field, size, role, results } = about.jobs[id];
             const isUsed = using.includes(company);

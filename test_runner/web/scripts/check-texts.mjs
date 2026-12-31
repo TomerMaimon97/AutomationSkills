@@ -11,6 +11,8 @@ const ALLOWED_FILES = [
   "src/api/schema.ts",
   // The names of services and of their MCP servers.
   "src/company/services.ts",
+  // The names of classes in the code.
+  "src/dashboard/design/shapes.ts",
   // The reports to download are always in English, and so are made-up errors of tools.
   "src/launcher/accessibilityReport.ts",
   "src/launcher/allureReport.ts",

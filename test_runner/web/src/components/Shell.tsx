@@ -38,7 +38,7 @@ const PAGES = [
 /** Too narrow for one row, so the switch gets its own. */
 const NARROW = "(width < 80rem)";
 /** Room for one row, but only without the icons of the pages. */
-const TIGHT = "(width < 86rem)";
+const TIGHT = "(width < 96rem)";
 
 export function Shell() {
   return (

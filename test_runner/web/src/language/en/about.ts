@@ -12,7 +12,7 @@ export const about = {
   name: "Tomer Maimon",
   title: "Test automation and infrastructure engineer",
   intro:
-    "Tomer builds test frameworks from the ground up, makes existing ones faster and more reliable, and brings AI agents into the daily work of testing, for web, mobile, voice and blockchain systems.",
+    "I build test frameworks from the ground up, make existing ones faster and more reliable, and bring AI agents into the daily work of testing, for web, mobile, voice and blockchain systems.",
   email: "Email",
   figures: {
     tests: { name: "Automated tests written", value: "1,000+", note: "Over all jobs" },
@@ -106,7 +106,7 @@ export const about = {
   },
   explorer: {
     title: "Skills, and where to see them",
-    intro: "Choose a skill to see where Tomer used it, and how it works in this project.",
+    intro: "Choose a skill to see where I used it, and how it works in this project.",
     alsoWorksWith: "Also works with",
     others:
       "JavaScript, functional programming, Applitools, Tuskr, Postman, Bitbucket, Confluence, Linear, Argo CD and Azure.",
@@ -158,7 +158,7 @@ export const about = {
   },
   examples: {
     browserTests: "Browser tests of two shops and of this website",
-    playwrightClasses: "Our own classes around Playwright",
+    playwrightClasses: "My own classes around Playwright",
     latestRuns: "Results of the latest test runs",
     allTests: "All tests, by kind",
     managers: "One manager for each tested site",

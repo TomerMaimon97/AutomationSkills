@@ -12,6 +12,7 @@ import { EMAIL, GITHUB, LINKEDIN } from "../about/profile";
 import { SkillExplorer } from "../about/SkillExplorer";
 import { skillNamed } from "../about/skills";
 import { useFilters } from "../api/useFilters";
+import { CountUp } from "../components/CountUp";
 import { FileLink } from "../components/FileLink";
 import { useLanguage } from "../language/Language";
 import { Sections } from "../sections/Sections";
@@ -87,10 +88,11 @@ function Profile() {
         </HStack>
       </VStack>
       <dl className="figures about-figures">
-        {Object.values(about.figures).map(({ name, value, note }) => (
+        {Object.entries(about.figures).map(([id, { name, value, note }]) => (
           <div key={name}>
             <dt>{name}</dt>
-            <dd className="figure">{value}</dd>
+            {/* A year is no amount, so it does not count up. */}
+            <dd className="figure">{id === "since" ? value : <CountUp text={value} />}</dd>
             <dd>
               <Text color="secondary">{note}</Text>
             </dd>

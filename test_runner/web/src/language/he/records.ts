@@ -4,7 +4,7 @@ import { counted } from "./common";
 export const records: Texts["records"] = {
   cases: {
     many: "מקרי בדיקה",
-    intro: "מה אנחנו בודקים בכל אתר, והאם יש בדיקה אוטומטית שעושה זאת בשבילנו.",
+    intro: "מה צריך לבדוק בכל אתר, והאם יש בדיקה אוטומטית שעושה זאת בשבילי.",
     create: "מקרה חדש",
     all: "כל מקרי הבדיקה",
     counted: (number) => counted(number, "מקרה בדיקה אחד", "מקרי בדיקה"),
